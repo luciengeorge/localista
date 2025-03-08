@@ -1,5 +1,5 @@
 import {EventType} from '@prisma/client'
-import {Link, NavLink, useLocation} from '@remix-run/react'
+import {Link, NavLink} from '@remix-run/react'
 import {useRef} from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
@@ -45,7 +45,6 @@ export function EventFloatingMenu({
 }) {
 	const isMobile = useIsMobile()
 	const {state} = useSidebar()
-	const {pathname} = useLocation()
 	const ref = useRef<HTMLDivElement>(null)
 
 	const ownedEvent = eventType === EventType.OWNED
@@ -78,22 +77,25 @@ export function EventFloatingMenu({
 							{cancelled ? <div className="absolute inset-0 z-30" /> : null}
 							{ownedEvent ? (
 								<MenubarMenu>
-									<MenubarTrigger asChild>
-										<Link
+									<MenubarTrigger className="p-0 flex-1">
+										<NavLink
 											to={`/events/${eventId}/pages`}
 											prefetch="intent"
-											className={cn(
-												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-												pathname.includes('/pages')
-													? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
-													: null,
-											)}
+											className={({isActive}) =>
+												cn(
+													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+													{
+														'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+															isActive,
+													},
+												)
+											}
 										>
 											<PageIcon className="fill-primary size-8 sm:size-10 md:size-12" />
 											<span className="text-xs sm:text-sm">
 												Manage <br /> Pages
 											</span>
-										</Link>
+										</NavLink>
 									</MenubarTrigger>
 								</MenubarMenu>
 							) : null}
@@ -105,9 +107,10 @@ export function EventFloatingMenu({
 										className={({isActive}) =>
 											cn(
 												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-												isActive
-													? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
-													: null,
+												{
+													'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+														isActive,
+												},
 											)
 										}
 									>
@@ -178,54 +181,91 @@ export function EventFloatingMenu({
 										</MenubarContent>
 									</MenubarMenu>
 									<MenubarMenu>
-										<MenubarTrigger asChild>
-											<Link
+										<MenubarTrigger className="p-0 flex-1">
+											<NavLink
 												to={`/events/${eventId}/workshops`}
 												prefetch="intent"
-												className={cn(
-													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-													pathname.includes('/workshops')
-														? 'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full'
-														: null,
-												)}
+												className={({isActive}) =>
+													cn(
+														'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+														{
+															'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+																isActive,
+														},
+													)
+												}
 											>
 												<BroadcastIcon className="fill-primary size-8 sm:size-10 md:size-12" />
 												<span className="text-xs sm:text-sm">
 													Manage <br /> Workshops
 												</span>
-											</Link>
+											</NavLink>
 										</MenubarTrigger>
 									</MenubarMenu>
 								</>
 							) : null}
 
 							<MenubarMenu>
-								<MenubarTrigger asChild disabled={guestCount === 0}>
-									<Link
-										to={`/events/${eventId}/analytics`}
-										prefetch="intent"
-										className={cn(
-											'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-											{
-												'cursor-not-allowed !opacity-50 !text-foreground':
-													guestCount === 0,
-												'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-													pathname.includes('/analytics'),
-											},
-										)}
-									>
-										<DashboardIcon
+								<MenubarTrigger
+									className="p-0 flex-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
+									disabled={guestCount === 0}
+								>
+									{guestCount > 0 ? (
+										<NavLink
+											to={`/events/${eventId}/analytics`}
+											prefetch="intent"
+											onClick={event => {
+												if (guestCount === 0) {
+													event.preventDefault()
+												}
+											}}
+											className={({isActive}) =>
+												cn(
+													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+													{
+														'cursor-not-allowed !opacity-50 !text-foreground':
+															guestCount === 0,
+														'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+															isActive,
+													},
+												)
+											}
+										>
+											<DashboardIcon
+												className={cn(
+													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
+													guestCount > 0
+														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
+														: null,
+												)}
+											/>
+											<span className="text-xs sm:text-sm">
+												Analytics <br /> Dashboard
+											</span>
+										</NavLink>
+									) : (
+										<div
 											className={cn(
-												'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
-												guestCount > 0
-													? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-													: null,
+												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+												{
+													'cursor-not-allowed !opacity-50 !text-foreground':
+														guestCount === 0,
+												},
 											)}
-										/>
-										<span className="text-xs sm:text-sm">
-											Analytics <br /> Dashboard
-										</span>
-									</Link>
+										>
+											<DashboardIcon
+												className={cn(
+													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
+													guestCount > 0
+														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
+														: null,
+												)}
+											/>
+											<span className="text-xs sm:text-sm">
+												Analytics <br /> Dashboard
+											</span>
+										</div>
+									)}
 								</MenubarTrigger>
 							</MenubarMenu>
 						</Menubar>

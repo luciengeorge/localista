@@ -93,7 +93,7 @@ export function ShareEventDialog() {
 						<TooltipContent>Copied</TooltipContent>
 					</Tooltip>
 				</div>
-				<Separator />
+				<Separator className="my-4 md:my-0" />
 				<div className="space-y-4">
 					<div className="text-sm font-medium">Or share on</div>
 					<div className="grid gap-6">
