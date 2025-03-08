@@ -1,6 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
+	ArrowDown01Icon,
 	Contact01Icon,
 	CursorInWindowIcon,
 	File02Icon,
@@ -914,7 +915,16 @@ export default function Guests() {
 								value={currentTab}
 								onValueChange={newTab => changeCurrentTab(newTab, true)}
 							>
-								<SelectTrigger className="w-full mb-2">
+								<SelectTrigger
+									className="w-full mb-2 bg-transparent border-none shadow-none [&>span]:text-3xl h-auto !outline-none !ring-0"
+									icon={
+										<ArrowDown01Icon
+											type="standard"
+											variant="stroke"
+											className="size-10 text-foreground"
+										/>
+									}
+								>
 									<SelectValue placeholder="Select a tab" />
 								</SelectTrigger>
 								<SelectContent>
@@ -1036,7 +1046,7 @@ export default function Guests() {
 				}}
 			>
 				<ResponsiveSheetContent
-					className="height-95 md:!h-auto flex flex-col"
+					className="height-95 md:!h-auto flex flex-col overflow-hidden"
 					forceMount
 				>
 					<Outlet />

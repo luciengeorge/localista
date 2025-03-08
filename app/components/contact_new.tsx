@@ -1,19 +1,21 @@
 import {UserAdd01Icon} from '@hugeicons/react'
 import {useLocation, useSearchParams} from '@remix-run/react'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
-import {type LoaderReturnType} from '~/routes/contacts+/new'
+import {type LoaderReturnType as ContactLoaderReturnType} from '~/routes/contacts+/new'
+import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/new'
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from './ui/responsive-sheet'
-import {ScrollArea} from './ui/scroll-area'
 
 export function ContactNew({
 	customFields,
 	client,
+	guestListFieldInfos,
 }: {
-	customFields: LoaderReturnType['customFields']
-	client: LoaderReturnType['client']
+	customFields: ContactLoaderReturnType['customFields']
+	client: ContactLoaderReturnType['client']
+	guestListFieldInfos?: GuestLoaderReturnType['guestListFieldInfos']
 }) {
 	const {pathname} = useLocation()
 	const [searchParams] = useSearchParams()
@@ -42,15 +44,15 @@ export function ContactNew({
 						: `Add a ${pathname.includes('guests') ? 'guest' : 'contact'}`}
 				</ResponsiveSheetTitle>
 			</ResponsiveSheetHeader>
-			<ScrollArea className="h-0 grow">
-				<ContactForm
-					client={client}
-					clientCustomFields={customFields}
-					enrichmentPrefilledData={
-						prefilledDataAvailable ? enrichmentPrefilledData : undefined
-					}
-				/>
-			</ScrollArea>
+
+			<ContactForm
+				client={client}
+				clientCustomFields={customFields}
+				guestListFieldInfos={guestListFieldInfos}
+				enrichmentPrefilledData={
+					prefilledDataAvailable ? enrichmentPrefilledData : undefined
+				}
+			/>
 		</>
 	)
 }

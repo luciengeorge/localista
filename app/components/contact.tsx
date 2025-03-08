@@ -65,11 +65,11 @@ export function Contact({
 					</div>
 				</ResponsiveSheetHeader>
 			)}
-			<div className="pb-1 sm:pb-6 grow overflow-y-auto">
+			<div className="pb-1 sm:pb-6 bg-accent border rounded-md px-2 grow overflow-y-auto">
 				<div>
 					<div className="px-4 py-5 sm:px-0 sm:py-0">
-						<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
+						<dl className="divide-y divide-gray-200">
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Bio
 								</dt>
@@ -81,7 +81,7 @@ export function Contact({
 									</p>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Phone
 								</dt>
@@ -99,7 +99,47 @@ export function Contact({
 									</span>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Company
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+									<span>
+										{contact.companyName || (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</span>
+								</dd>
+							</div>
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Role
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+									<span>
+										{contact.companyPosition || (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</span>
+								</dd>
+							</div>
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Linkedin Profile URL
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+									<span>
+										{contact.linkedinProfileUrl ? (
+											<Link to={contact.linkedinProfileUrl}>
+												{contact.linkedinProfileUrl}
+											</Link>
+										) : (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</span>
+								</dd>
+							</div>
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Birthday
 								</dt>
@@ -115,7 +155,7 @@ export function Contact({
 									</span>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Instagram Handle
 								</dt>
@@ -127,7 +167,7 @@ export function Contact({
 									</span>
 								</dd>
 							</div>
-							<div className="sm:flex sm:px-4 sm:py-5 items-center justify-between">
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Tags
 								</dt>
