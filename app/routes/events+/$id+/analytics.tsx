@@ -923,13 +923,16 @@ function MetricsGroup({
 }) {
 	return (
 		<div
-			className={cn('border p-3 sm:p-6 pt-4 rounded-xl bg-accent', className)}
+			className={cn(
+				'border p-2 sm:p-6 sm:pt-4 rounded-xl bg-accent',
+				className,
+			)}
 		>
 			<div className="flex justify-between items-center mb-2">
 				<h3>{title}</h3>
 				{icon
 					? React.createElement(icon, {
-							className: 'size-6',
+							className: 'size-4 sm:size-6',
 						})
 					: null}
 			</div>
@@ -998,12 +1001,14 @@ export default function Analytics() {
 						<NumericalMetricCard
 							title="Total Leads Captured"
 							value={totalLeadsCaptured}
+							variant="compact"
 							className="col-span-1"
 							infoText="Number of leads scanned/added during event"
 						/>
 						<NumericalMetricCard
 							title="Total Meetings Booked"
 							value={totalMeetingsBooked}
+							variant="compact"
 							className="col-span-1"
 							infoText="Number of meetings with leads booked during event"
 						/>
