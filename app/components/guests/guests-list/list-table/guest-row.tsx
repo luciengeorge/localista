@@ -18,6 +18,11 @@ import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
+import {ContactAvatar} from '~/components/contact_avatar'
+import {Badge} from '~/components/ui/badge'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {TableCell, TableRow} from '~/components/ui/table'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
 import {
 	serialize,
@@ -26,11 +31,6 @@ import {
 	type LoaderReturnType,
 } from '~/routes/events+/$id+/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-import {ConfirmDeleteDialog} from '../../../confirm_delete_dialog'
-import {ContactAvatar} from '../../../contact_avatar'
-import {Badge} from '../../../ui/badge'
-import {Button, buttonVariants} from '../../../ui/button'
-import {TableCell, TableRow} from '../../../ui/table'
 
 export function GuestRow({
 	guest,
@@ -47,6 +47,7 @@ export function GuestRow({
 	const [open, setOpen] = useState(false)
 	const contact = guest.contact
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
+	const [query] = useQueryState('q')
 	const fetcher = useFetcher<typeof reviewGuestAction>()
 	const [form, fields] = useForm({
 		id: `guest-${guest.id}-review`,
@@ -190,7 +191,7 @@ export function GuestRow({
 						</fetcher.Form>
 					) : null}
 					<Link
-						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null})}`}
+						to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null, q: query})}`}
 						prefetch="intent"
 						preventScrollReset
 					>

@@ -15,8 +15,10 @@ const SelectTrigger = React.forwardRef<
 	React.ElementRef<typeof SelectPrimitive.Trigger>,
 	React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
 		loading?: boolean
+		icon?: React.ReactNode
+		iconClassName?: string
 	}
->(({className, children, loading, ...props}, ref) => (
+>(({className, children, loading, icon, iconClassName, ...props}, ref) => (
 	<SelectPrimitive.Trigger
 		ref={ref}
 		className={cn(
@@ -30,7 +32,9 @@ const SelectTrigger = React.forwardRef<
 			{loading ? (
 				<Spinner active={true} className="size-4 text-primary" />
 			) : (
-				<UnfoldMoreIcon className="size-4 opacity-50" />
+				icon || (
+					<UnfoldMoreIcon className={cn('size-4 opacity-50', iconClassName)} />
+				)
 			)}
 		</SelectPrimitive.Icon>
 	</SelectPrimitive.Trigger>

@@ -46,6 +46,7 @@ import {Button} from '~/components/ui/button'
 import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
 import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
@@ -790,334 +791,349 @@ export function ContactForm({
 					minimal ? 'overflow-visible' : 'overflow-y-auto',
 				)}
 			>
-				<AuthenticityTokenInput />
-				<HoneypotInputs />
-				{enrichmentPrefilledData?.imageUrl ? (
-					<img
-						src={enrichmentPrefilledData.imageUrl}
-						alt={'Contact'}
-						className="size-[140px] sm:size-[160px] border rounded-r-2xl sm:rounded-r-3xl mb-4"
-					/>
-				) : null}
-				<div
-					className={cn(
-						'grow px-1',
-						minimal ? 'overflow-visible' : 'overflow-y-auto',
-					)}
-				>
-					<input
-						{...getInputProps(fields.imageUrl, {
-							type: 'hidden',
-						})}
-					/>
-					<input
-						{...getInputProps(fields.crmConnection, {type: 'hidden'})}
-						defaultValue={
-							fetcherConnection.data?.status === 'success'
-								? fetcherConnection.data.connection?.providerId
-								: undefined
-						}
-					/>
-					<input
-						{...getInputProps(fields.crmProvider, {type: 'hidden'})}
-						defaultValue={
-							fetcherConnection.data?.status === 'success'
-								? fetcherConnection.data.connection?.providerName
-								: undefined
-						}
-					/>
-					<input
-						{...getInputProps(fields.preferredCommunicationChannel, {
-							type: 'hidden',
-						})}
-					/>
-					{eventId ? (
-						<input
-							{...getInputProps(fields.eventId, {type: 'hidden'})}
-							defaultValue={eventId}
-						/>
-					) : null}
-					{fieldsAutoFilledCount > 0 ? (
-						<p className="text-sm">
-							<span className="text-success">
-								{fieldsAutoFilledCount}{' '}
-								{pluralize('field', fieldsAutoFilledCount)}
-							</span>{' '}
-							auto filled from scan
-						</p>
-					) : null}
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-						<Field
-							inputProps={{
-								...getInputProps(fields.firstName, {
-									type: 'text',
-								}),
-								placeholder: 'Enter the first name',
-							}}
-							labelProps={{
-								htmlFor: fields.firstName.id,
-								children: 'First name',
-							}}
-							errors={fields.firstName.errors}
-							badgeCrmSync={badgeSyncCrm}
-						/>
-						<Field
-							inputProps={{
-								...getInputProps(fields.lastName, {type: 'text'}),
-								placeholder: 'Enter the last name',
-							}}
-							labelProps={{
-								htmlFor: fields.lastName.id,
-								children: 'Last name',
-							}}
-							errors={fields.lastName.errors}
-							badgeCrmSync={badgeSyncCrm}
-						/>
-					</div>
-					<div
-						className={cn(
-							'grid gap-x-10',
-							isFieldHidden(guestListFieldInfos, fields.phone.name)
-								? 'grid-cols-1'
-								: 'grid-cols-1 md:grid-cols-2',
-						)}
-					>
-						<Field
-							inputProps={{
-								...getInputProps(fields.email, {type: 'text'}),
-								placeholder: 'Enter the email',
-								required: true,
-							}}
-							labelProps={{
-								htmlFor: fields.email.id,
-								children: 'Email',
-							}}
-							errors={fields.email.errors}
-							badgeCrmSync={badgeSyncCrm}
-						/>
-						{isFieldHidden(guestListFieldInfos, fields.phone.name) ? (
-							<input
-								{...getInputProps(fields.phone, {type: 'hidden'})}
-								disabled
+				<ScrollArea>
+					<>
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+						{enrichmentPrefilledData?.imageUrl ? (
+							<img
+								src={enrichmentPrefilledData.imageUrl}
+								alt={'Contact'}
+								className="size-[140px] sm:size-[160px] border rounded-r-2xl sm:rounded-r-3xl mb-4"
 							/>
-						) : (
-							<div>
-								<div className="min-h-7">
-									<Label htmlFor={fields.phone.id}>Phone</Label>
-								</div>
-								<div className="mt-2 [&>.iti]:w-full">
-									{isHydrated ? (
-										<IntlTelInput
-											initialValue={phone?.number}
-											inputProps={{
-												...getInputProps(fields.phone, {type: 'text'}),
-												className: cn(INPUT_CLASSNAMES, 'w-full'),
-											}}
-											initOptions={{
-												nationalMode: true,
-												initialCountry: phone?.country || 'auto',
-												formatOnDisplay: true,
-												formatAsYouType: true,
-												hiddenInput: _telInputName => ({
-													phone: 'phone_full',
-												}),
-												loadUtils: () =>
-													// @ts-expect-error
-													import('intl-tel-input/build/js/utils.js'),
-												geoIpLookup: (success, failure) => {
-													fetch('https://ipapi.co/json')
-														.then(resp => resp.json())
-														.then(json => {
-															success(json.country_code)
-														})
-														.catch(failure)
-												},
-											}}
-										/>
-									) : (
-										<input
-											{...getInputProps(fields.phone, {type: 'text'})}
-											className={cn(INPUT_CLASSNAMES, 'w-full')}
-											disabled
-										/>
-									)}
-								</div>
-								<InputErrorWrapper>
-									<ErrorList errors={fields.phone.errors} />
-								</InputErrorWrapper>
+						) : null}
+						<div
+							className={cn(
+								'grow px-1',
+								minimal ? 'overflow-visible' : 'overflow-y-auto',
+							)}
+						>
+							<input
+								{...getInputProps(fields.imageUrl, {
+									type: 'hidden',
+								})}
+							/>
+							<input
+								{...getInputProps(fields.crmConnection, {type: 'hidden'})}
+								defaultValue={
+									fetcherConnection.data?.status === 'success'
+										? fetcherConnection.data.connection?.providerId
+										: undefined
+								}
+							/>
+							<input
+								{...getInputProps(fields.crmProvider, {type: 'hidden'})}
+								defaultValue={
+									fetcherConnection.data?.status === 'success'
+										? fetcherConnection.data.connection?.providerName
+										: undefined
+								}
+							/>
+							<input
+								{...getInputProps(fields.preferredCommunicationChannel, {
+									type: 'hidden',
+								})}
+							/>
+							{eventId ? (
+								<input
+									{...getInputProps(fields.eventId, {type: 'hidden'})}
+									defaultValue={eventId}
+								/>
+							) : null}
+							{fieldsAutoFilledCount > 0 ? (
+								<p className="text-sm">
+									<span className="text-success">
+										{fieldsAutoFilledCount}{' '}
+										{pluralize('field', fieldsAutoFilledCount)}
+									</span>{' '}
+									auto filled from scan
+								</p>
+							) : null}
+							<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+								<Field
+									inputProps={{
+										...getInputProps(fields.firstName, {
+											type: 'text',
+										}),
+										placeholder: 'Enter the first name',
+									}}
+									labelProps={{
+										htmlFor: fields.firstName.id,
+										children: 'First name',
+									}}
+									errors={fields.firstName.errors}
+									badgeCrmSync={badgeSyncCrm}
+								/>
+								<Field
+									inputProps={{
+										...getInputProps(fields.lastName, {type: 'text'}),
+										placeholder: 'Enter the last name',
+									}}
+									labelProps={{
+										htmlFor: fields.lastName.id,
+										children: 'Last name',
+									}}
+									errors={fields.lastName.errors}
+									badgeCrmSync={badgeSyncCrm}
+								/>
 							</div>
-						)}
-					</div>
-					{isFieldHidden(
-						guestListFieldInfos,
-						fields.linkedinProfileUrl.name,
-					) ? (
-						<input
-							{...getInputProps(fields.linkedinProfileUrl, {type: 'hidden'})}
-							disabled
-						/>
-					) : (
-						<Field
-							inputProps={{
-								...getInputProps(fields.linkedinProfileUrl, {type: 'text'}),
-								placeholder: 'Enter the LinkedIn profile URL',
-							}}
-							labelProps={{
-								htmlFor: fields.linkedinProfileUrl.id,
-								children: 'LinkedIn Profile URL',
-							}}
-							errors={fields.linkedinProfileUrl.errors}
-							badgeCrmSync={badgeSyncCrm}
-						/>
-					)}
-					{isFieldHidden(guestListFieldInfos, fields.companyName.name) ? (
-						<input
-							{...getInputProps(fields.companyName, {type: 'hidden'})}
-							disabled
-						/>
-					) : (
-						<Field
-							inputProps={{
-								...getInputProps(fields.companyName, {type: 'text'}),
-								placeholder: 'Enter the company name',
-							}}
-							labelProps={{
-								htmlFor: fields.companyName.id,
-								children: 'Company Name',
-							}}
-							errors={fields.companyName.errors}
-							badgeCrmSync={badgeSyncCrm}
-						/>
-					)}
-					{isFieldHidden(guestListFieldInfos, fields.companyPosition.name) ? (
-						<input
-							{...getInputProps(fields.companyPosition, {type: 'hidden'})}
-							disabled
-						/>
-					) : (
-						<Field
-							inputProps={{
-								...getInputProps(fields.companyPosition, {type: 'text'}),
-								placeholder: 'Enter the company position',
-							}}
-							labelProps={{
-								htmlFor: fields.companyPosition.id,
-								children: 'Company Position',
-							}}
-							errors={fields.companyPosition.errors}
-							badgeCrmSync={badgeSyncCrm}
-						/>
-					)}
-					{minimal ? null : (
-						<>
 							<div
 								className={cn(
 									'grid gap-x-10',
-									isFieldHidden(guestListFieldInfos, fields.birthdate.name) ||
-										isFieldHidden(
-											guestListFieldInfos,
-											fields.instagramHandle.name,
-										)
+									isFieldHidden(guestListFieldInfos, fields.phone.name)
 										? 'grid-cols-1'
 										: 'grid-cols-1 md:grid-cols-2',
 								)}
 							>
-								{isFieldHidden(
-									guestListFieldInfos,
-									fields.birthdate.name,
-								) ? null : (
-									<Field
-										inputProps={{
-											...getInputProps(fields.birthdate, {
-												type: 'date',
-											}),
-											placeholder: '1999-01-01',
-										}}
-										labelProps={{
-											htmlFor: fields.birthdate.id,
-											children: 'Birthdate',
-										}}
-										errors={fields.birthdate.errors}
+								<Field
+									inputProps={{
+										...getInputProps(fields.email, {type: 'text'}),
+										placeholder: 'Enter the email',
+										required: true,
+									}}
+									labelProps={{
+										htmlFor: fields.email.id,
+										children: 'Email',
+									}}
+									errors={fields.email.errors}
+									badgeCrmSync={badgeSyncCrm}
+								/>
+								{isFieldHidden(guestListFieldInfos, fields.phone.name) ? (
+									<input
+										{...getInputProps(fields.phone, {type: 'hidden'})}
+										disabled
 									/>
-								)}
-								{isFieldHidden(
-									guestListFieldInfos,
-									fields.instagramHandle.name,
-								) ? null : (
-									<Field
-										inputProps={{
-											...getInputProps(fields.instagramHandle, {
-												type: 'text',
-											}),
-										}}
-										labelProps={{
-											htmlFor: fields.instagramHandle.id,
-											children: 'Instagram Handle',
-										}}
-										errors={fields.instagramHandle.errors}
-										prefix={<AtIcon className="size-5 text-primary" />}
-									/>
+								) : (
+									<div>
+										<div className="min-h-7">
+											<Label htmlFor={fields.phone.id}>Phone</Label>
+										</div>
+										<div className="mt-2 [&>.iti]:w-full">
+											{isHydrated ? (
+												<IntlTelInput
+													initialValue={phone?.number}
+													inputProps={{
+														...getInputProps(fields.phone, {type: 'text'}),
+														className: cn(INPUT_CLASSNAMES, 'w-full'),
+													}}
+													initOptions={{
+														nationalMode: true,
+														initialCountry: phone?.country || 'auto',
+														formatOnDisplay: true,
+														formatAsYouType: true,
+														hiddenInput: _telInputName => ({
+															phone: 'phone_full',
+														}),
+														loadUtils: () =>
+															// @ts-expect-error
+															import('intl-tel-input/build/js/utils.js'),
+														geoIpLookup: (success, failure) => {
+															fetch('https://ipapi.co/json')
+																.then(resp => resp.json())
+																.then(json => {
+																	success(json.country_code)
+																})
+																.catch(failure)
+														},
+													}}
+												/>
+											) : (
+												<input
+													{...getInputProps(fields.phone, {type: 'text'})}
+													className={cn(INPUT_CLASSNAMES, 'w-full')}
+													disabled
+												/>
+											)}
+										</div>
+										<InputErrorWrapper>
+											<ErrorList errors={fields.phone.errors} />
+										</InputErrorWrapper>
+									</div>
 								)}
 							</div>
 							{isFieldHidden(
 								guestListFieldInfos,
-								fields.description.name,
-							) ? null : (
-								<TextareaField
-									textareaProps={{
-										...getTextareaProps(fields.description),
-										className: 'resize-none',
-										placeholder: 'Jot something down here...',
+								fields.linkedinProfileUrl.name,
+							) ? (
+								<input
+									{...getInputProps(fields.linkedinProfileUrl, {
+										type: 'hidden',
+									})}
+									disabled
+								/>
+							) : (
+								<Field
+									inputProps={{
+										...getInputProps(fields.linkedinProfileUrl, {type: 'text'}),
+										placeholder: 'Enter the LinkedIn profile URL',
 									}}
 									labelProps={{
-										htmlFor: fields.description.id,
-										children: 'Bio',
+										htmlFor: fields.linkedinProfileUrl.id,
+										children: 'LinkedIn Profile URL',
 									}}
-									errors={fields.description.errors}
+									errors={fields.linkedinProfileUrl.errors}
+									badgeCrmSync={badgeSyncCrm}
 								/>
 							)}
-							{!guest ||
-							isFieldHidden(guestListFieldInfos, fields.rating.name) ? null : (
-								<RatingInput
-									{...getInputProps(fields.rating, {type: 'number'})}
+							{isFieldHidden(guestListFieldInfos, fields.companyName.name) ? (
+								<input
+									{...getInputProps(fields.companyName, {type: 'hidden'})}
+									disabled
+								/>
+							) : (
+								<Field
+									inputProps={{
+										...getInputProps(fields.companyName, {type: 'text'}),
+										placeholder: 'Enter the company name',
+									}}
+									labelProps={{
+										htmlFor: fields.companyName.id,
+										children: 'Company Name',
+									}}
+									errors={fields.companyName.errors}
+									badgeCrmSync={badgeSyncCrm}
 								/>
 							)}
-							{customFieldsFieldList.length > 0 ? (
+							{isFieldHidden(
+								guestListFieldInfos,
+								fields.companyPosition.name,
+							) ? (
+								<input
+									{...getInputProps(fields.companyPosition, {type: 'hidden'})}
+									disabled
+								/>
+							) : (
+								<Field
+									inputProps={{
+										...getInputProps(fields.companyPosition, {type: 'text'}),
+										placeholder: 'Enter the company position',
+									}}
+									labelProps={{
+										htmlFor: fields.companyPosition.id,
+										children: 'Company Position',
+									}}
+									errors={fields.companyPosition.errors}
+									badgeCrmSync={badgeSyncCrm}
+								/>
+							)}
+							{minimal ? null : (
 								<>
-									<Separator className="mb-3" />
-									{customFieldsFieldList.map(customField => (
-										<ContactCustomFieldFieldset
-											key={customField.key}
-											fieldMetaData={customField}
-											guestListFieldInfos={guestListFieldInfos}
-											customFields={clientCustomFields}
+									<div
+										className={cn(
+											'grid gap-x-10',
+											isFieldHidden(
+												guestListFieldInfos,
+												fields.birthdate.name,
+											) ||
+												isFieldHidden(
+													guestListFieldInfos,
+													fields.instagramHandle.name,
+												)
+												? 'grid-cols-1'
+												: 'grid-cols-1 md:grid-cols-2',
+										)}
+									>
+										{isFieldHidden(
+											guestListFieldInfos,
+											fields.birthdate.name,
+										) ? null : (
+											<Field
+												inputProps={{
+													...getInputProps(fields.birthdate, {
+														type: 'date',
+													}),
+													placeholder: '1999-01-01',
+												}}
+												labelProps={{
+													htmlFor: fields.birthdate.id,
+													children: 'Birthdate',
+												}}
+												errors={fields.birthdate.errors}
+											/>
+										)}
+										{isFieldHidden(
+											guestListFieldInfos,
+											fields.instagramHandle.name,
+										) ? null : (
+											<Field
+												inputProps={{
+													...getInputProps(fields.instagramHandle, {
+														type: 'text',
+													}),
+												}}
+												labelProps={{
+													htmlFor: fields.instagramHandle.id,
+													children: 'Instagram Handle',
+												}}
+												errors={fields.instagramHandle.errors}
+												prefix={<AtIcon className="size-5 text-primary" />}
+											/>
+										)}
+									</div>
+									{isFieldHidden(
+										guestListFieldInfos,
+										fields.description.name,
+									) ? null : (
+										<TextareaField
+											textareaProps={{
+												...getTextareaProps(fields.description),
+												className: 'resize-none',
+												placeholder: 'Jot something down here...',
+											}}
+											labelProps={{
+												htmlFor: fields.description.id,
+												children: 'Bio',
+											}}
+											errors={fields.description.errors}
 										/>
-									))}
+									)}
+									{!guest ||
+									isFieldHidden(
+										guestListFieldInfos,
+										fields.rating.name,
+									) ? null : (
+										<RatingInput
+											{...getInputProps(fields.rating, {type: 'number'})}
+										/>
+									)}
+									{customFieldsFieldList.length > 0 ? (
+										<>
+											<Separator className="mb-3" />
+											{customFieldsFieldList.map(customField => (
+												<ContactCustomFieldFieldset
+													key={customField.key}
+													fieldMetaData={customField}
+													guestListFieldInfos={guestListFieldInfos}
+													customFields={clientCustomFields}
+												/>
+											))}
+										</>
+									) : null}
+								</>
+							)}
+							{!contact?.id && eventId ? (
+								<>
+									<div className="flex items-center gap-2">
+										<input
+											{...getInputProps(fields.checkIn, {type: 'hidden'})}
+											defaultValue={checkInField.value}
+										/>
+										<Switch
+											checked={checkInField.value === 'true'}
+											onCheckedChange={value =>
+												checkInField.change(value.toString())
+											}
+										/>
+										<Label>Check them in?</Label>
+									</div>
+									<InputErrorWrapper>
+										<ErrorList errors={fields.checkIn.errors} />
+									</InputErrorWrapper>
 								</>
 							) : null}
-						</>
-					)}
-					{!contact?.id && eventId ? (
-						<>
-							<div className="flex items-center gap-2">
-								<input
-									{...getInputProps(fields.checkIn, {type: 'hidden'})}
-									defaultValue={checkInField.value}
-								/>
-								<Switch
-									checked={checkInField.value === 'true'}
-									onCheckedChange={value =>
-										checkInField.change(value.toString())
-									}
-								/>
-								<Label>Check them in?</Label>
-							</div>
-							<InputErrorWrapper>
-								<ErrorList errors={fields.checkIn.errors} />
-							</InputErrorWrapper>
-						</>
-					) : null}
-				</div>
+						</div>
+					</>
+				</ScrollArea>
 				<ResponsiveSheetFooter className="px-0 pb-0 pt-3 shrink-0">
 					<div className="flex justify-end gap-3">
 						{minimal ? null : (

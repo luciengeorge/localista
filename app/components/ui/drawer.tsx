@@ -35,7 +35,7 @@ const DrawerOverlay = React.forwardRef<
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName
 
 const DrawerHandle = () => (
-	<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-secondary shrink-0" />
+	<div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-secondary-500 shrink-0" />
 )
 
 const DrawerContent = React.forwardRef<
@@ -65,7 +65,9 @@ const DrawerContent = React.forwardRef<
 				<span className="sr-only">Close</span>
 			</DrawerPrimitive.Close>
 			<DrawerHandle />
-			<div className="relative z-10 flex flex-col grow">{children}</div>
+			<div className="relative z-10 flex flex-col grow overflow-hidden">
+				{children}
+			</div>
 			<div className="absolute z-0 left-0 top-0 w-full h-full bg-gradient-to-br from-primary/10 via-white/90 to-white/90" />
 		</DrawerPrimitive.Content>
 	</DrawerPortal>
