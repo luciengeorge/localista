@@ -1,4 +1,3 @@
-import {invariantResponse} from '@epic-web/invariant'
 import {
 	type ActionFunctionArgs,
 } from '@remix-run/node'
@@ -7,10 +6,8 @@ import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
 
-export async function action({params, request}: ActionFunctionArgs) {
+export async function action({request}: ActionFunctionArgs) {
 	try {
-		invariantResponse(params.clientId, 'clientId should be defined');
-
 		const formData = await validatePostRequest(request);
 		const formDataAsObject = Object.fromEntries([...formData.entries()]);
 		const dataParsed = Object.keys(formDataAsObject).reduce((acc, item) => {
