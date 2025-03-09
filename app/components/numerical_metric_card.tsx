@@ -3,7 +3,11 @@ import React from 'react'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from './ui/hybrid-tooltip'
 
 interface NumericalMetricCardCardProps {
 	title: string
@@ -76,12 +80,14 @@ export default function NumericalMetricCard({
 						</Button>
 					) : null}
 					{infoText ? (
-						<Tooltip>
-							<TooltipTrigger asChild className="p-0">
+						<HybridTooltip>
+							<HybridTooltipTrigger asChild className="p-0">
 								<InformationCircleIcon className="size-4" />
-							</TooltipTrigger>
-							<TooltipContent className="max-w-64">{infoText}</TooltipContent>
-						</Tooltip>
+							</HybridTooltipTrigger>
+							<HybridTooltipContent className="max-w-64">
+								{infoText}
+							</HybridTooltipContent>
+						</HybridTooltip>
 					) : null}
 				</div>
 			</CardContent>
