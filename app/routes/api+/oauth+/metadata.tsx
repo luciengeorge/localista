@@ -1,0 +1,69 @@
+import {data, type LoaderFunctionArgs} from '@remix-run/node'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import {requireUser} from '~/utils/auth.server'
+import {unified} from '~/utils/unified.server'
+import { oauthConnectionState } from './connection';
+
+export async function loader({request}: LoaderFunctionArgs) {
+	try {
+		const {client} = await requireUser(request);
+		const oauthState = oauthConnectionState ? await oauthConnectionState(client.id) : {status: 'error'}
+
+		if (oauthState.status === 'error') {
+			return data({status: 'error', code: 401, message: 'Unauthorized'}, {status: 401})
+		}
+
+		const url = new URL(request.url)
+		const queryParams = new Map()
+		const unifiedQueryParamsCommun = {
+			connectionId: oauthState.connection?.providerId,
+		}
+
+		for (const [key, value] of url.searchParams.entries()) {
+			if (value.match(/^\d+$/)) {
+				queryParams.set(key, parseInt(value))
+				continue
+			}
+
+			queryParams.set(key, value)
+		}
+		const payload = {
+			...unifiedQueryParamsCommun,
+			...(queryParams.size && Object.fromEntries(queryParams.entries()))
+		};
+
+		const metadata = await unified.metadata.listMetadataMetadatas(payload)
+
+		return {status: 'success', fields: metadata, hasMore: metadata.length >= (queryParams.get('limit') || unifiedQueryParamsCommun.limit)} as const;
+	} catch(error: Error | PrismaClientKnownRequestError | unknown | SDKError) {
+		if (error instanceof SDKError) {
+			const unifiedErrorObject = JSON.parse(error.body)
+
+			return data(
+				{
+					code: unifiedErrorObject.statusCode,
+					message: unifiedErrorObject.message,
+					status: 'error',
+				} as const,
+				{status: 500},
+			)
+		}
+
+		return data(
+			{
+				status: 'error',
+				code: 500,
+				message:
+					process.env.NODE_ENV === 'development' &&
+					(error instanceof Error ||
+						error instanceof PrismaClientKnownRequestError)
+						? error.message
+						: 'Something went wrong while fetching data from your CRM. Please try again or contact us',
+			} as const,
+			{
+				status: 500,
+			},
+		)
+	}
+}
