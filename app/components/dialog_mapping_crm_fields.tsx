@@ -1,6 +1,6 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
-import { useLoaderData, useNavigation } from '@remix-run/react'
-import { Settings02Icon, PlusSignIcon } from '@hugeicons/react'
+import { useState, useMemo, useRef, useEffect, Dispatch, SetStateAction } from 'react'
+import { useLoaderData, useNavigation, useFetcher } from '@remix-run/react'
+import {PlusSignIcon} from '@hugeicons/react'
 import { Trash2 } from 'lucide-react'
 import { Form } from './forms'
 import {
@@ -9,7 +9,6 @@ import {
 	DialogDescription,
 	DialogHeader,
 	DialogTitle,
-	DialogTrigger,
 } from '~/components/ui/dialog'
 import {Input} from './ui/input.tsx'
 import {Spinner} from './spinner.tsx'
@@ -17,21 +16,40 @@ import { Button } from '~/components/ui/button'
 import { ScrollArea } from '~/components/ui/scroll-area'
 import { Label } from '~/components/ui/label'
 import {InfiniteScrollList} from '~/components/infinite_scroll_list.tsx'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select"
+import {loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
+import {loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
+import {loader as LoaderLocalistaFields} from '~/routes/api+/customFields+/index.tsx'
 import { type LoaderReturnType } from '~/routes/settings+/integrations'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
 
-export function DialogMappingCrmFields({ providerName }: { providerName: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME }) {
-	const { customFields, baseFieldNames, connections, crmFieldsMapped } = useLoaderData<LoaderReturnType>();
+export function DialogMappingCrmFields({ providerName, open, setOpen}: { providerName: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME, open: boolean, setOpen: Dispatch<SetStateAction<boolean>> }) {
+	const {crmFieldsMapped} = useLoaderData<LoaderReturnType>();
+	const fetcherFields = useFetcher<typeof LoaderMetadata>();
+	const fetcherConnection = useFetcher<typeof LoaderConnection>();
+	const fetcherLocalistaFields = useFetcher<typeof LoaderLocalistaFields>();
+
 	const navigation = useNavigation();
 
 	const [map, setMap] = useState<Array<typeof crmFieldsMapped[0] & {isDirty: boolean, isValid: boolean}>>([]);
 	const [garbage, setGarbage] = useState<Array<typeof crmFieldsMapped[0] & {isDirty: boolean, isValid: boolean}>>([]);
+	const [fromFields, setFromFields] = useState<Array<Array<{value: string, label: string}>>>([[]]);
+	const [toFields, setToFields] = useState<Array<Array<{value: string, label: string, id: string}>>>([[]])
+	const [hasFromMoreItems, setHasFromMoreItems] = useState<boolean>(true);
+	const [hasToMoreItems, setHasToMoreItems] = useState<boolean>(true);
 
+	const fetchLimitItemsParams = useRef<number>(25);
 	const keysMapped = useRef<Map<'from' | 'to', Set<string>>>(new Map([['from', new Set()], ['to', new Set()]]));
+	const fromFieldsPageFetched = useRef<number>(0)
+	const toFieldsPageFetched = useRef<number>(0)
+
+	const isMappingAvailable = useMemo(() => {
+		if (!fetcherConnection.data) return false;
+		if (fetcherConnection.data.status === 'error') return false;
+		return true;
+	}, [fetcherConnection])
 
 	const isBtnDisabled = useMemo(() => {
 		if (navigation.state !== 'idle') return true;
@@ -44,24 +62,13 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 
 		return !map.some(field => field.isDirty);
 	}, [map, garbage, navigation])
-	const connection = useMemo(() => {
-		return connections.find(connection => connection.providerName === providerName);
-	}, [])
-	const fromFields = useMemo(() => {
-		return [{value: 'name', label: 'Name'}];
-	}, []);
-	const toFields = useMemo(() => {
-		const cf = customFields.find(item => item?.providerName === providerName);
-		const keepFields = ['firstName', 'lastName', 'instagramHandle', 'birthdate', 'phone', 'email'];
-		const commonFields = baseFieldNames.filter(field => keepFields.includes(field)).map(field => field.replace(/([A-Z])/g, ' $1').toLowerCase())
-
-		return cf ? commonFields.concat(cf.fields.map(field => field.label)) : commonFields
-	}, [])
 
 	const onAddMapping = () => {
+		if (!fetcherConnection.data || fetcherConnection.data.status === 'error') return;
+
 		const newMap = [...map];
 
-		newMap.push({from: '', type: 'link', to: '', provider: providerName.toUpperCase(), clientId: connection?.clientId, isDirty: false, isValid: false})
+		newMap.push({from: '', type: 'link', to: '', provider: providerName.toUpperCase(), clientId: fetcherConnection.data.connection?.clientId, isDirty: false, isValid: false})
 		setMap(newMap);
 	};
 	const onDeleteMapp = (index: number) => {
@@ -78,6 +85,29 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 
 		setMap(newMap);
 	}
+
+
+	const onFromToFields = async () => {
+		if (fetcherFields.data?.status === 'error') return;
+		if (fetcherFields.data?.hasMore === false) return;
+	
+		if (fromFields[fromFieldsPageFetched.current].length) {
+			fromFieldsPageFetched.current += 1;
+		}
+
+		fetcherFields.load(`/api/oauth/metadata?limit=${fetchLimitItemsParams.current}&offset=${fetchLimitItemsParams.current * fromFieldsPageFetched.current}&type=crm_contact`)
+	}
+
+	const onGetToFields = async () => {
+		if (fetcherLocalistaFields.data?.status === 'error') return;
+
+		if (toFields[toFieldsPageFetched.current].length) {
+			toFieldsPageFetched.current += 1;
+		}
+	
+		fetcherLocalistaFields.load(`/api/customFields?limit=${fetchLimitItemsParams.current}&cursor=${toFields[toFields.length - 1][toFields[toFields.length - 1].length -  1].id}`)
+	}
+
 	const onSelectChange = (typeField: 'from' | 'to', childIndex: number, value: string, oldValue: string) => {
 		if (keysMapped.current.get(typeField)?.has(value)) return	
 
@@ -114,20 +144,51 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 		setGarbage([]);
 	}, [crmFieldsMapped])
 
+	useEffect(() => {
+		if (!fetcherFields.data) return;
+		if (fetcherFields.data.status === 'error') return;
+		
+		const newFromFields = [...fromFields]
+		newFromFields[fromFieldsPageFetched.current] = fetcherFields.data.fields.map(item => ({value: item.name, label: item.name}))
+		
+		setFromFields(newFromFields)
+		setHasFromMoreItems(fetcherFields.data?.hasMore)
+	}, [fetcherFields])
+
+	useEffect(() => {
+		if (!fetcherLocalistaFields.data) return;
+		if (fetcherLocalistaFields.data.status === 'error') return;
+
+		const newFields = [...toFields]
+		newFields[toFieldsPageFetched.current] = fetcherLocalistaFields.data?.fields.map(item => ({value: item.name, label: item.label, id: item.id}))
+
+		setToFields(newFields)
+	}, [fetcherLocalistaFields])
+
+	useEffect(() => {
+		if (fetcherConnection.data?.status === 'success') {
+			fetcherFields.load(`/api/oauth/metadata?limit=${fetchLimitItemsParams.current}&type=crm_contact`)
+			fetcherLocalistaFields.load(`/api/customFields?limit=${fetchLimitItemsParams.current}`)
+		}
+	}, [fetcherConnection])
+
+	useEffect(() => {
+		fetcherConnection.load('/api/oauth/connection');
+	}, [])
+
 	return (
-		<Dialog>
-			<DialogTrigger asChild>
-				<Button variant="default">
-					<Settings02Icon size="14" />
-					Configure
-				</Button>
-			</DialogTrigger>
+		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent className="w-11/12 sm:max-w-2xl">
+				{
+					!isMappingAvailable ? (
+						<div className="text-lg text-muted-foreground flex justify-center items-center h-full max-h-[500px]">Connect to CRM provider</div>					
+					) : (
+				<>
 				<DialogHeader>
-					<DialogTitle className="text-center">Configure mapping fields for {connection?.providerName}</DialogTitle>
+					<DialogTitle className="text-center">Configure mapping fields for {fetcherConnection.data?.connection?.providerName}</DialogTitle>
 					<DialogDescription className="text-center">In order to update datas to your CRM you must linked some Localista form fields</DialogDescription>
 				</DialogHeader>
-				<Form method="post" action={`/api/mappings/${connection?.clientId}`}>
+				<Form method="post" action={`/api/mappings`}>
 					<ScrollArea className="max-h-[500px]">
 						{
 							garbage.map((deleteItem, index) => <Input key={deleteItem.id} type="hidden" name={`garbage[${index}].delete`} value={deleteItem.id}/>)
@@ -146,21 +207,12 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 											  <Input type="hidden" name={`item[${index}].clientId`} value={item.clientId}/>
 												<div className="space-y-2 flex-grow flex flex-col">
 													<Label htmlFor={`source-field-crm-${index}`}>Crm fields</Label>
-													<InfiniteScrollList list={fromFields} btnPlaceholder="Select CRM field" inputPlaceholder="Search" onLoadMore={() => Promise.resolve(true)}/>
+													<InfiniteScrollList list={fromFields.flat()} hasMoreItems={hasFromMoreItems} btnPlaceholder="Select CRM field" onLoadMore={onFromToFields}/>
 												</div>
 												<span>→</span>
-												<div className="space-y-2 flex-grow">
+												<div className="space-y-2 flex-grow flex flex-col">
 													<Label htmlFor={`source-field-localista-${index}`}>Localista fields</Label>
-													<Select name={`item[${index}].to`} value={item.to} onValueChange={(value) => onSelectChange('to', index, value, item.to)}>
-														<SelectTrigger id={`source-field-localista-${index}`}>
-															<SelectValue placeholder="Select Localista field" />
-														</SelectTrigger>
-														<SelectContent>
-															{
-																toFields.map(field => <SelectItem key={field} value={field} className={{'opacity-50': keysMapped.current.get('to')?.has(field), 'hover:pointer-events-none': keysMapped.current.get('to')?.has(field)}}>{field}</SelectItem>)
-															}
-														</SelectContent>
-													</Select>
+													<InfiniteScrollList list={toFields.flat()} hasMoreItems={hasToMoreItems} btnPlaceholder="Select Localista Field" onLoadMore={onGetToFields}/>
 												</div>
 												<Button variant="ghost" size="icon" type="button">
 													<Trash2 className="w-4 h-4" onClick={() => onDeleteMapp(index)} />
@@ -173,9 +225,12 @@ export function DialogMappingCrmFields({ providerName }: { providerName: typeof 
 					</ScrollArea>
 					<div className="flex items-center justify-between">
 						<Button variant="default" type="button" onClick={onAddMapping}><PlusSignIcon size="14" /> Add mapping</Button>
-						<Button disabled={isBtnDisabled} type="submit" name="intent" value="post"><Spinner active={navigation.state !== 'idle'} clasName="text-black"/> Save changes</Button>
+						<Button disabled={isBtnDisabled} type="submit" name="intent" value="post"><Spinner active={navigation.state !== 'idle'} className="text-black"/> Save changes</Button>
 					</div>
 				</Form>
+				</>
+					)
+				}
 			</DialogContent>
 		</Dialog>
 	);
