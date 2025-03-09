@@ -12,60 +12,76 @@ import {
 } from "~/components/ui/command"
 import {
   Popover,
-  PopoverContent,
+	PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover"
+import { Spinner } from './spinner'
 
 export function InfiniteScrollList({
 	list,
 	btnPlaceholder,
-	inputPlaceholder,
+	inputPlaceholder = 'Search',
+	hasMoreItems,
+	itemsDisabled,
 	onLoadMore,
 }: {
 	list: Array<{value: string, label: string} & Record<string, unknown>>
 	btnPlaceholder: string
-	inputPlaceholder: string
-	onLoadMore: () => Promise<boolean>
+	onLoadMore: () => Promise<void>
+	hasMoreItems: boolean
+	inputPlaceholder?: string
+	itemsDisabled?: Array<number>
 }) {
 	const [open, setOpen] = useState<boolean>(false)
 	const [itemSelectedIndex, setItemSelectedIndex] = useState<null | number>(null)
 	const [loading, setIsLoading] = useState<boolean>(false);
-	const [hasMoreItems, setHasMoreItems] = useState<boolean>(true);
 
 	const containerRef = useRef<HTMLDivElement>(null);
+	const debounceRef = useRef<NodeJS.Timeout | null>(null)
+	const loadingRef = useRef<boolean>(false)
 
 	const onSelect = (itemIndex: number) => {
 		setItemSelectedIndex(itemIndex)
 	}
 
 	const handleScroll = useCallback(async () => {
-		if (!containerRef.current || loading || !hasMoreItems) return;
+		if (loadingRef.current || !hasMoreItems || !containerRef.current) return;
 		
 		const {scrollHeight, scrollTop, clientHeight} = containerRef.current
 
 		if (scrollHeight - scrollTop <= clientHeight + 50) {
-			setIsLoading(true);
+			if (debounceRef.current) {
+				clearTimeout(debounceRef.current)
+			}
 
-			try {
-				const hasMoreItems = await onLoadMore();
-				setHasMoreItems(hasMoreItems);
-			} catch(error) {
+			debounceRef.current = setTimeout(async () => {
+				if (loadingRef.current || !hasMoreItems) return;
+				
+				loadingRef.current = true;
+				setIsLoading(true)
 
-			} finally {
-				setIsLoading(false);
+				try {
+					await onLoadMore();
+				} catch(error) {
+					console.error(error)
+				} finally {
+					loadingRef.current = false;
+					setIsLoading(false);
+				}
+			}, 300)
+		}
+	}, [hasMoreItems, onLoadMore])
+
+	useEffect(() => {
+		return () => {
+			if (debounceRef.current) {
+				clearTimeout(debounceRef.current)
 			}
 		}
 	}, [])
 
-	useEffect(() => {
-		if (containerRef.current) {
-			containerRef.current.addEventListener('scroll', handleScroll);
-			return () => containerRef.current?.removeEventListener('scroll', handleScroll);
-		}
-	}, [handleScroll])
-
 	return (
-		<Popover open={open} onOpenChange={setOpen}>
+		<Popover open={open} onOpenChange={setOpen} modal={true}>
 			<PopoverTrigger asChild>
 				<Button variant="default" role="combobox" aria-expanded={open} className={cn('justify-between', !setItemSelectedIndex && 'text-muted-foreground')}>
 					{
@@ -74,10 +90,10 @@ export function InfiniteScrollList({
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent>
+			<PopoverContent className="w-full p-0" align="start">
 				<Command>
 					<CommandInput placeholder={inputPlaceholder} className={cn('h-9')}/>
-					<div ref={containerRef} className="max-h-60 overflow-auto relative">
+					<div ref={containerRef} className="max-h-60 overflow-auto relative" onScroll={handleScroll}>
 						<CommandList>
 							<CommandEmpty>No items found..</CommandEmpty>
 							<CommandGroup>
@@ -99,6 +115,14 @@ export function InfiniteScrollList({
 							</CommandGroup>
 						</CommandList>
 					</div>
+						{loading && (
+              <div className="absolute bottom-0 left-0 right-0 top-0 flex inset-0 justify-center items-center bg-background/80 p-2">
+                <Spinner className="h-6 w-6 text-foreground" active={true}/>
+              </div>
+            )}
+            {!hasMoreItems && list.length > 0 && (
+              <div className="text-center py-2 text-sm text-muted-foreground">No more items to load</div>
+            )}
 				</Command>
 			</PopoverContent>
 		</Popover>
