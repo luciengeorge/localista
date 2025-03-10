@@ -1,4 +1,5 @@
 import {Alert01Icon, InformationCircleIcon} from '@hugeicons/react'
+import {useState} from 'react'
 import {cn} from '~/utils/misc'
 import {
 	HybridTooltip,
@@ -17,15 +18,17 @@ export default function HintTooltip({
 	className,
 	variant = 'info',
 }: HintTooltipProps) {
+	const [open, setOpen] = useState(false)
+
 	return (
-		<HybridTooltip>
+		<HybridTooltip onOpenChange={setOpen}>
 			<HybridTooltipTrigger
 				className={cn(
 					'p-2 rounded-md',
 					{
-						'data-[state=open]:bg-accent': variant === 'info',
-						'data-[state=open]:bg-warning-50': variant === 'warning',
-						'data-[state=open]:bg-destructive-50': variant === 'destructive',
+						'bg-muted/25': variant === 'info' && open,
+						'bg-warning-50': variant === 'warning' && open,
+						'bg-destructive-50': variant === 'destructive' && open,
 					},
 					className,
 				)}

@@ -61,7 +61,11 @@ function HybridTooltipTrigger(
 ) {
 	const isTouch = useTouch()
 
-	return isTouch ? <PopoverTrigger {...props} /> : <TooltipTrigger {...props} />
+	return isTouch ? (
+		<PopoverTrigger {...props} type="button" />
+	) : (
+		<TooltipTrigger {...props} type="button" />
+	)
 }
 
 const HybridTooltipContent = React.forwardRef<

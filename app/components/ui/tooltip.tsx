@@ -4,7 +4,7 @@ import * as React from 'react'
 import {cn} from '~/utils/misc'
 
 export const TooltipContentClassName =
-	'flex max-w-[90vw] items-center gap-1 z-50 overflow-hidden border !outline-none rounded-md bg-white px-3 py-1.5 text-xs bg-muted/75 backdrop-blur text-foreground  animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
+	'flex max-w-[90vw] sm:max-w-[500px] items-center gap-1 z-50 overflow-hidden border !outline-none rounded-md bg-white px-3 py-1.5 text-xs bg-muted/75 backdrop-blur text-foreground  animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
 export const TooltipContentDefaultSideOffset = 4
 
 const TooltipProvider = TooltipPrimitive.Provider
