@@ -10,7 +10,6 @@ import {
 	HybridTooltipContent,
 	HybridTooltipTrigger,
 } from './hybrid-tooltip'
-import {Tooltip, TooltipContent, TooltipTrigger} from './tooltip'
 
 const Breadcrumb = React.forwardRef<
 	HTMLElement,
@@ -103,18 +102,18 @@ const BreadcrumbPage = React.forwardRef<
 			{...props}
 		>
 			{label.length > maxLength ? (
-				<Tooltip>
-					<TooltipTrigger>
+				<HybridTooltip>
+					<HybridTooltipTrigger>
 						{label.length > maxLength
 							? label.slice(0, maxLength) + '...'
 							: label}
-					</TooltipTrigger>
-					<TooltipContent
+					</HybridTooltipTrigger>
+					<HybridTooltipContent
 						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
 					>
 						{label}
-					</TooltipContent>
-				</Tooltip>
+					</HybridTooltipContent>
+				</HybridTooltip>
 			) : label.length > maxLength ? (
 				label.slice(0, maxLength) + '...'
 			) : (
