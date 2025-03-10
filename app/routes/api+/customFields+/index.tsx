@@ -29,25 +29,17 @@ export async function loader({request}: LoaderFunctionArgs) {
 			prismaRequestParams.set(key, value)
 		}
 
-		console.log(
-			await prisma.$transaction([
-				prisma.customField.count({where: {clientId: client.id}}),
-				await prisma.customField.findMany({
-					...(prismaRequestParams.size && Object.fromEntries(prismaRequestParams.entries())),
-					where: {
-						clientId: client.id,
-					},
-				})
-			])
-		);
-		const customFields = await prisma.customField.findMany({
-			...(prismaRequestParams.size && Object.fromEntries(prismaRequestParams.entries())),
-			where: {
-				clientId: client.id,
-			},
-		});
+		const result = await prisma.$transaction([
+			prisma.customField.count({where: {clientId: client.id}}),
+			prisma.customField.findMany({
+				...(prismaRequestParams.size && Object.fromEntries(prismaRequestParams.entries())),
+				where: {
+					clientId: client.id,
+				},
+			})
+		])
 
-		return {fields: customFields, status: 'success'} as const 
+		return {fields: result[1], total: result[0], status: 'success'} as const 
 	} catch(error: PrismaClientKnownRequestError | unknown) {
 		return data(
 			{
