@@ -47,8 +47,10 @@ model crmFieldsMapped {
 	provider	CrmProvider
 	unifiedObjectType String
 	from	String
+	fromValue String
 	type	String
 	to	String
+	toValue String
 
 	@@unique([provider, from, to])
 }
