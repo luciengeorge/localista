@@ -21,16 +21,18 @@ export function InfiniteScrollList({
 	list,
 	btnPlaceholder,
 	inputPlaceholder = 'Search',
-	hasMoreItems,
 	itemsDisabled,
+	hasMoreItems,
 	onLoadMore,
+	onValueChange,
 }: {
-	list: Array<{value: string, label: string} & Record<string, unknown>>
+	list: Array<{value: string, label: string, cursorId?: string} & Record<string, unknown>>
 	btnPlaceholder: string
 	onLoadMore: () => Promise<void>
 	hasMoreItems: boolean
+	itemsDisabled?: Set<string>
 	inputPlaceholder?: string
-	itemsDisabled?: Array<number>
+	onValueChange?: (newValue: string, oldValue: string | null) => void
 }) {
 	const [open, setOpen] = useState<boolean>(false)
 	const [itemSelectedIndex, setItemSelectedIndex] = useState<null | number>(null)
@@ -42,6 +44,11 @@ export function InfiniteScrollList({
 
 	const onSelect = (itemIndex: number) => {
 		setItemSelectedIndex(itemIndex)
+		if (onValueChange) {
+			onValueChange(list[itemIndex].value, itemSelectedIndex !== null ? list[itemSelectedIndex].value : null)
+		}
+
+		setOpen(false)
 	}
 
 	const handleScroll = useCallback(async () => {
@@ -83,9 +90,9 @@ export function InfiniteScrollList({
 	return (
 		<Popover open={open} onOpenChange={setOpen} modal={true}>
 			<PopoverTrigger asChild>
-				<Button variant="default" role="combobox" aria-expanded={open} className={cn('justify-between', !setItemSelectedIndex && 'text-muted-foreground')}>
+				<Button variant="default" role="combobox" aria-expanded={open} className={cn('justify-between', !itemSelectedIndex && 'text-muted-foreground')}>
 					{
-						itemSelectedIndex ? list[itemSelectedIndex].label : btnPlaceholder
+						 itemSelectedIndex !== null ? list[itemSelectedIndex].label : btnPlaceholder
 					}
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
@@ -99,7 +106,7 @@ export function InfiniteScrollList({
 							<CommandGroup>
 								{
 									list.map((item, index) => (
-										<CommandItem key={item.value} value={item.value} onSelect={() => onSelect(index)}>
+										<CommandItem key={item.value} value={item.value} disabled={itemsDisabled ? itemsDisabled.has(item.value) : false} onSelect={() => onSelect(index)}>
 											{item.label}
 											<Check
 												className={cn(
