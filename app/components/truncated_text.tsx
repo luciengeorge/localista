@@ -20,9 +20,7 @@ export function TruncatedText({
 					{truncate ? text.slice(0, maxLength) + '...' : text}
 				</span>
 			</TooltipTrigger>
-			<TooltipContent data-state={truncate ? 'instant-open' : 'closed'}>
-				{text}
-			</TooltipContent>
+			<TooltipContent hidden={!truncate}>{text}</TooltipContent>
 		</Tooltip>
 	)
 }
