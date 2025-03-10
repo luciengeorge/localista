@@ -13,7 +13,7 @@
 		--background: 0 0% 100%;
 		--foreground: 0 0% 16.1%;
 
-		--muted: 0 0% 86.3%;
+		--muted: 0 0% 90%;
 		--muted-foreground: 0 0% 48.6%;
 
 		--popover: 0 0% 100%;
@@ -61,10 +61,31 @@
 		--success: 142 70.6% 45.3%;
 
 		--destructive: 0 70% 50%;
+		--destructive-50: 0 100% 97%;
+		--destructive-100: 0 95% 90%;
+		--destructive-200: 0 90% 82%;
+		--destructive-300: 0 85% 74%;
+		--destructive-400: 0 80% 65%;
+		--destructive-500: 0 75% 55%;
 		--destructive-600: 0 71.8% 41.8%;
+		--destructive-700: 0 65% 35%;
+		--destructive-800: 0 60% 28%;
+		--destructive-900: 0 55% 20%;
+		--destructive-950: 0 50% 12%;
 		--destructive-foreground: 0 0% 100%;
 
 		--warning: 20.5 90.2% 48.2%;
+		--warning-50: 20.5 100% 97%;
+		--warning-100: 20.5 95% 90%;
+		--warning-200: 20.5 90% 82%;
+		--warning-300: 20.5 85% 74%;
+		--warning-400: 20.5 80% 65%;
+		--warning-500: 20.5 75% 55%;
+		--warning-600: 20.5 70% 45%;
+		--warning-700: 20.5 65% 37%;
+		--warning-800: 20.5 60% 28%;
+		--warning-900: 20.5 55% 20%;
+		--warning-950: 20.5 50% 12%;
 		--warning-foreground: 0 0% 100%;
 
 		--ring: 20.3 90.2% 48.2%;
