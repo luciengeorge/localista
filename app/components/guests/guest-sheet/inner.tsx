@@ -238,22 +238,32 @@ export function GuestSheetInner({
 								type="button"
 								disabled={updateLeadTypeFetcher.state !== 'idle'}
 								variant="primary"
-								size="icon-lg"
+								size={isMobile ? 'icon-lg' : 'icon-xl'}
 								className="relative flex flex-col justify-end border border-foreground"
 								onClick={() => updateLeadType(ContactLeadType.HOT)}
 							>
-								<FlameIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 shrink-0" />
+								<FlameIcon
+									className={cn(
+										'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] shrink-0',
+										isMobile ? 'size-6' : 'size-8',
+									)}
+								/>
 								<span className="text-xxs">Hot Lead</span>
 							</Button>
 							<Button
 								type="button"
 								disabled={updateLeadTypeFetcher.state !== 'idle'}
 								variant="destructive"
-								size="icon-lg"
+								size={isMobile ? 'icon-lg' : 'icon-xl'}
 								className="relative flex flex-col justify-end border border-foreground"
 								onClick={() => updateLeadType(ContactLeadType.COLD)}
 							>
-								<CloudIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 shrink-0" />
+								<CloudIcon
+									className={cn(
+										'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] shrink-0',
+										isMobile ? 'size-8' : 'size-10',
+									)}
+								/>
 								<span className="text-xxs">Cold Lead</span>
 							</Button>
 						</div>
