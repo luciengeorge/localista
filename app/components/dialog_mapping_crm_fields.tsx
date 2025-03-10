@@ -1,5 +1,5 @@
 import {PlusSignIcon} from '@hugeicons/react'
-import {useFetcher, useLoaderData, useNavigation} from '@remix-run/react'
+import {useFetcher, useNavigation} from '@remix-run/react'
 import {Trash2} from 'lucide-react'
 import {
 	Dispatch,
@@ -23,7 +23,7 @@ import {ScrollArea} from '~/components/ui/scroll-area'
 import {loader as LoaderLocalistaFields} from '~/routes/api+/customFields+/index.tsx'
 import {loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
 import {loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
-import {type LoaderReturnType} from '~/routes/settings+/integrations'
+import {loader as LoaderFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
 import {Form} from './forms'
 import {
 	HUBSPOT_PROVIDER_NAME,
@@ -41,18 +41,18 @@ export function DialogMappingCrmFields({
 	open: boolean
 	setOpen: Dispatch<SetStateAction<boolean>>
 }) {
-	const {crmFieldsMapped} = useLoaderData<LoaderReturnType>()
 	const fetcherFields = useFetcher<typeof LoaderMetadata>()
 	const fetcherConnection = useFetcher<typeof LoaderConnection>()
 	const fetcherLocalistaFields = useFetcher<typeof LoaderLocalistaFields>()
+	const fetcherFieldsMapped = useFetcher<typeof LoaderFieldsMapped>()
 
 	const navigation = useNavigation()
 
 	const [map, setMap] = useState<
-		Array<(typeof crmFieldsMapped)[0] & {isDirty: boolean; isValid: boolean}>
+		Array<(typeof LoaderFieldsMapped['fields'])[number] & {isDirty: boolean; isValid: boolean}>
 	>([])
 	const [garbage, setGarbage] = useState<
-		Array<(typeof crmFieldsMapped)[0] & {isDirty: boolean; isValid: boolean}>
+		Array<(typeof LoaderFieldsMapped['fields'])[number] & {isDirty: boolean; isValid: boolean}>
 	>([])
 	const [fromFields, setFromFields] = useState<
 		Array<Array<{value: string; label: string}>>
@@ -81,7 +81,10 @@ export function DialogMappingCrmFields({
 
 	const isBtnDisabled = useMemo(() => {
 		if (navigation.state !== 'idle') return true
-		if (map.length === 0) return crmFieldsMapped.length ? false : true
+		if (!fetcherFieldsMapped.data) return true;
+		if (fetcherFieldsMapped.data.status === 'error') return true;
+
+		if (fetcherFieldsMapped.data.fields.length === 0) return fetcherFieldsMapped.data.fields.length ? false : true
 
 		const hasNewMap = map.findIndex(field => field.id === undefined)
 
@@ -92,7 +95,7 @@ export function DialogMappingCrmFields({
 		if (garbage.length) return false
 
 		return !map.some(field => field.isDirty)
-	}, [map, garbage, navigation])
+	}, [map, garbage, navigation, fetcherFieldsMapped])
 
 	const onAddMapping = () => {
 		if (!fetcherConnection.data || fetcherConnection.data.status === 'error')
@@ -102,8 +105,11 @@ export function DialogMappingCrmFields({
 
 		newMap.push({
 			from: '',
+			fromValue: '',
 			type: 'link',
 			to: '',
+			toValue: '',
+			unifiedObjectType: 'crm_contact',
 			provider: providerName.toUpperCase(),
 			clientId: fetcherConnection.data.connection?.clientId,
 			isDirty: false,
@@ -114,8 +120,8 @@ export function DialogMappingCrmFields({
 	const onDeleteMapp = (index: number) => {
 		const newMap = [...map]
 
-		keysMapped.current.get('from')?.delete(newMap[index].from)
-		keysMapped.current.get('to')?.delete(newMap[index].to)
+		keysMapped.current.get('from')?.delete(newMap[index].fromValue)
+		keysMapped.current.get('to')?.delete(newMap[index].toValue)
 
 		const rest = newMap.splice(index, 1)
 
@@ -154,28 +160,28 @@ export function DialogMappingCrmFields({
 	const onSelectChange = (
 		typeField: 'from' | 'to',
 		childIndex: number,
-		value: string,
-		oldValue: string | null,
+		newItem: {value: string, label: string},
+		oldItem: {value: string, label: string} | null,
 	) => {
-		if (keysMapped.current.get(typeField)?.has(value)) return
-
+		if (fetcherFieldsMapped.data?.status === 'error') return;
 		const newMap = [...map]
 		const setter = keysMapped.current.get(typeField)
 
 		if (setter) {
-			if (oldValue && setter?.has(oldValue)) {
-				setter.delete(oldValue)
-				setter.add(value)
+			if (oldItem && setter?.has(oldItem.value)) {
+				setter.delete(oldItem.value)
+				setter.add(newItem.value)
 			} else {
-				setter.add(value)
+				setter.add(newItem.value)
 			}
 
 			keysMapped.current.set(typeField, setter)
 		}
 
-		newMap[childIndex][typeField] = value
+		newMap[childIndex][typeField] = newItem.label 
+		newMap[childIndex][`${typeField}Value`] = newItem.value
 		newMap[childIndex].isDirty = newMap[childIndex].id
-			? value === crmFieldsMapped[childIndex][typeField]
+			? newItem.value === fetcherFieldsMapped.data?.fields[childIndex][`${typeField}Value`]
 				? false
 				: true
 			: true
@@ -186,18 +192,21 @@ export function DialogMappingCrmFields({
 	}
 
 	useEffect(() => {
-		if (crmFieldsMapped.length === 0) return
+		if (fetcherFieldsMapped.state !== 'idle') return;
+		if (!fetcherFieldsMapped.data) return;
+		if (fetcherFieldsMapped.data?.status === 'error') return;
+		if (fetcherFieldsMapped.data?.fields.length === 0) return
 
-		const newMap = [...crmFieldsMapped].map(field => {
-			keysMapped.current.get('from')?.add(field.from)
-			keysMapped.current.get('to')?.add(field.to)
+		const newMap = fetcherFieldsMapped.data?.fields.map(field => {
+			keysMapped.current.get('from')?.add(field.fromValue)
+			keysMapped.current.get('to')?.add(field.toValue)
 
 			return {...field, isDirty: false, isValid: true}
 		})
 
 		setMap(newMap)
 		setGarbage([])
-	}, [crmFieldsMapped])
+	}, [fetcherFieldsMapped])
 
 	useEffect(() => {
 		if (!fetcherFields.data) return
@@ -243,6 +252,7 @@ export function DialogMappingCrmFields({
 			fetcherLocalistaFields.load(
 				`/api/customFields?limit=${fetchLimitItemsParams.current}`,
 			)
+			fetcherFieldsMapped.load(`/api/mappings?provider=${fetcherConnection.data.connection?.providerName.toUpperCase()}`)
 		}
 	}, [fetcherConnection])
 
@@ -317,6 +327,31 @@ export function DialogMappingCrmFields({
 													name={`item[${index}].clientId`}
 													value={item.clientId}
 												/>
+												<Input
+													type="hidden"
+													name={`item[${index}].unifiedObjectType`}
+													value={item.unifiedObjectType}
+												/>
+												<Input
+													type="hidden"
+													name={`item[${index}].from`}
+													value={item.from}
+												/>
+												<Input
+													type="hidden"
+													name={`item[${index}].fromValue`}
+													value={item.fromValue}
+												/>
+												<Input
+													type="hidden"
+													name={`item[${index}].to`}
+													value={item.to}
+												/>
+												<Input
+													type="hidden"
+													name={`item[${index}].toValue`}
+													value={item.toValue}
+												/>
 												<div className="space-y-2 flex-grow flex flex-col">
 													<Label htmlFor={`source-field-crm-${index}`}>
 														Crm fields
@@ -326,6 +361,7 @@ export function DialogMappingCrmFields({
 														itemsDisabled={keysMapped.current.get('from')}
 														hasMoreItems={hasFromMoreItems}
 														btnPlaceholder="Select CRM field"
+														defaultIndexSelected={map[index].from.length ? fromFields.flat().findIndex(item => item.label === map[index].from) : undefined}
 														onLoadMore={onFromToFields}
 														onValueChange={(newValue, oldValue) =>
 															onSelectChange('from', index, newValue, oldValue)
@@ -342,6 +378,7 @@ export function DialogMappingCrmFields({
 														itemsDisabled={keysMapped.current.get('to')}
 														hasMoreItems={hasToMoreItems}
 														btnPlaceholder="Select Localista Field"
+														defaultIndexSelected={map[index].to.length ? toFields.flat().findIndex(item => item.label === map[index].to) : undefined}
 														onLoadMore={onGetToFields}
 														onValueChange={(newValue, oldValue) =>
 															onSelectChange('to', index, newValue, oldValue)
@@ -363,18 +400,20 @@ export function DialogMappingCrmFields({
 								<Button variant="default" type="button" onClick={onAddMapping}>
 									<PlusSignIcon size="14" /> Add mapping
 								</Button>
-								<Button
-									disabled={isBtnDisabled}
-									type="submit"
-									name="intent"
-									value="post"
-								>
-									<Spinner
-										active={navigation.state !== 'idle'}
-										className="text-black"
-									/>{' '}
-									Save changes
-								</Button>
+								<div className="flex items-center">
+									<Button
+										disabled={isBtnDisabled}
+										type="submit"
+										name="intent"
+										value="post"
+									>
+										<Spinner
+											active={navigation.state !== 'idle'}
+											className="text-black"
+										/>{' '}
+										Save changes
+									</Button>
+								</div>
 							</div>
 						</Form>
 					</>

@@ -1,8 +1,36 @@
-import {type ActionFunctionArgs} from '@remix-run/node'
+import { invariantResponse } from '@epic-web/invariant'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {type LoaderFunctionArgs, type ActionFunctionArgs, data} from '@remix-run/node'
 import {sendAppsignalError} from '~/utils/appsignal.server'
+import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
 import {validatePostRequest} from '~/utils/forms.server'
+
+export async function loader({request}: LoaderFunctionArgs) {
+	try {
+		const {client} = await requireUser(request)
+		const url = new URL(request.url)
+
+		invariantResponse(url.searchParams.has('provider'), 'Must include provider query params')
+
+		const result = await prisma.$transaction([
+			prisma.crmFieldsMapped.count({where: {clientId: client.id, provider: url.searchParams.get('provider') as 'SALESFORCE' | 'HUBSPOT'}}),
+			prisma.crmFieldsMapped.findMany({
+				where: {
+					clientId: client.id,
+					provider: url.searchParams.get('provider') as 'SALESFORCE' | 'HUBSPOT' 
+				},
+			})
+		])
+		return {status: 'success', fields: result[1], total: result[0]} as const
+	} catch(error: Error | PrismaClientKnownRequestError | unknown) {
+		return data(
+			{status: 'error', message: error instanceof Error || error instanceof PrismaClientKnownRequestError ? error.message: 'Internal Error'} as const,
+			{status: 500}
+		)
+	}
+}
 
 export async function action({request}: ActionFunctionArgs) {
 	try {
