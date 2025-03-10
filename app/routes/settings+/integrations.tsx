@@ -102,18 +102,23 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
-	const connections = (await prisma.connection.findMany({
-		where: {
-			OR: [{userId: user.id}, {clientId: client.id}],
-		},
-	})).filter(connection => {
-		if (connection.providerName === SALESFORCE_PROVIDER_NAME || connection.providerName === HUBSPOT_PROVIDER_NAME) {
-			if (!oauthState) return false;
-			if (oauthState.status === 'error') return false;
-			if (oauthState.connection?.id !== connection.id) return false;
-			return true;
+	const connections = (
+		await prisma.connection.findMany({
+			where: {
+				OR: [{userId: user.id}, {clientId: client.id}],
+			},
+		})
+	).filter(connection => {
+		if (
+			connection.providerName === SALESFORCE_PROVIDER_NAME ||
+			connection.providerName === HUBSPOT_PROVIDER_NAME
+		) {
+			if (!oauthState) return false
+			if (oauthState.status === 'error') return false
+			if (oauthState.connection?.id !== connection.id) return false
+			return true
 		}
-		return true;
+		return true
 	})
 	const baseFieldNames = Object.keys(ContactSchema.shape)
 	const customFields = (

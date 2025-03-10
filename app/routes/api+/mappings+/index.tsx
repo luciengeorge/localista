@@ -1,6 +1,10 @@
-import { invariantResponse } from '@epic-web/invariant'
+import {invariantResponse} from '@epic-web/invariant'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {type LoaderFunctionArgs, type ActionFunctionArgs, data} from '@remix-run/node'
+import {
+	type ActionFunctionArgs,
+	data,
+	type LoaderFunctionArgs,
+} from '@remix-run/node'
 import {sendAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
@@ -12,22 +16,41 @@ export async function loader({request}: LoaderFunctionArgs) {
 		const {client} = await requireUser(request)
 		const url = new URL(request.url)
 
-		invariantResponse(url.searchParams.has('provider'), 'Must include provider query params')
+		invariantResponse(
+			url.searchParams.has('provider'),
+			'Must include provider query params',
+		)
 
 		const result = await prisma.$transaction([
-			prisma.crmFieldsMapped.count({where: {clientId: client.id, provider: url.searchParams.get('provider') as 'SALESFORCE' | 'HUBSPOT'}}),
+			prisma.crmFieldsMapped.count({
+				where: {
+					clientId: client.id,
+					provider: url.searchParams.get('provider') as
+						| 'SALESFORCE'
+						| 'HUBSPOT',
+				},
+			}),
 			prisma.crmFieldsMapped.findMany({
 				where: {
 					clientId: client.id,
-					provider: url.searchParams.get('provider') as 'SALESFORCE' | 'HUBSPOT' 
+					provider: url.searchParams.get('provider') as
+						| 'SALESFORCE'
+						| 'HUBSPOT',
 				},
-			})
+			}),
 		])
 		return {status: 'success', fields: result[1], total: result[0]} as const
-	} catch(error: Error | PrismaClientKnownRequestError | unknown) {
+	} catch (error: Error | PrismaClientKnownRequestError | unknown) {
 		return data(
-			{status: 'error', message: error instanceof Error || error instanceof PrismaClientKnownRequestError ? error.message: 'Internal Error'} as const,
-			{status: 500}
+			{
+				status: 'error',
+				message:
+					error instanceof Error ||
+					error instanceof PrismaClientKnownRequestError
+						? error.message
+						: 'Internal Error',
+			} as const,
+			{status: 500},
 		)
 	}
 }

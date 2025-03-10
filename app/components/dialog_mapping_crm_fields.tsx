@@ -21,9 +21,9 @@ import {
 import {Label} from '~/components/ui/label'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {loader as LoaderLocalistaFields} from '~/routes/api+/customFields+/index.tsx'
+import {loader as LoaderFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
 import {loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
 import {loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
-import {loader as LoaderFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
 import {Form} from './forms'
 import {
 	HUBSPOT_PROVIDER_NAME,
@@ -49,10 +49,20 @@ export function DialogMappingCrmFields({
 	const navigation = useNavigation()
 
 	const [map, setMap] = useState<
-		Array<(typeof LoaderFieldsMapped['fields'])[number] & {isDirty: boolean; isValid: boolean}>
+		Array<
+			(typeof LoaderFieldsMapped)['fields'][number] & {
+				isDirty: boolean
+				isValid: boolean
+			}
+		>
 	>([])
 	const [garbage, setGarbage] = useState<
-		Array<(typeof LoaderFieldsMapped['fields'])[number] & {isDirty: boolean; isValid: boolean}>
+		Array<
+			(typeof LoaderFieldsMapped)['fields'][number] & {
+				isDirty: boolean
+				isValid: boolean
+			}
+		>
 	>([])
 	const [fromFields, setFromFields] = useState<
 		Array<Array<{value: string; label: string}>>
@@ -81,10 +91,11 @@ export function DialogMappingCrmFields({
 
 	const isBtnDisabled = useMemo(() => {
 		if (navigation.state !== 'idle') return true
-		if (!fetcherFieldsMapped.data) return true;
-		if (fetcherFieldsMapped.data.status === 'error') return true;
+		if (!fetcherFieldsMapped.data) return true
+		if (fetcherFieldsMapped.data.status === 'error') return true
 
-		if (fetcherFieldsMapped.data.fields.length === 0) return fetcherFieldsMapped.data.fields.length ? false : true
+		if (fetcherFieldsMapped.data.fields.length === 0)
+			return fetcherFieldsMapped.data.fields.length ? false : true
 
 		const hasNewMap = map.findIndex(field => field.id === undefined)
 
@@ -160,10 +171,10 @@ export function DialogMappingCrmFields({
 	const onSelectChange = (
 		typeField: 'from' | 'to',
 		childIndex: number,
-		newItem: {value: string, label: string},
-		oldItem: {value: string, label: string} | null,
+		newItem: {value: string; label: string},
+		oldItem: {value: string; label: string} | null,
 	) => {
-		if (fetcherFieldsMapped.data?.status === 'error') return;
+		if (fetcherFieldsMapped.data?.status === 'error') return
 		const newMap = [...map]
 		const setter = keysMapped.current.get(typeField)
 
@@ -178,10 +189,11 @@ export function DialogMappingCrmFields({
 			keysMapped.current.set(typeField, setter)
 		}
 
-		newMap[childIndex][typeField] = newItem.label 
+		newMap[childIndex][typeField] = newItem.label
 		newMap[childIndex][`${typeField}Value`] = newItem.value
 		newMap[childIndex].isDirty = newMap[childIndex].id
-			? newItem.value === fetcherFieldsMapped.data?.fields[childIndex][`${typeField}Value`]
+			? newItem.value ===
+				fetcherFieldsMapped.data?.fields[childIndex][`${typeField}Value`]
 				? false
 				: true
 			: true
@@ -192,9 +204,9 @@ export function DialogMappingCrmFields({
 	}
 
 	useEffect(() => {
-		if (fetcherFieldsMapped.state !== 'idle') return;
-		if (!fetcherFieldsMapped.data) return;
-		if (fetcherFieldsMapped.data?.status === 'error') return;
+		if (fetcherFieldsMapped.state !== 'idle') return
+		if (!fetcherFieldsMapped.data) return
+		if (fetcherFieldsMapped.data?.status === 'error') return
 		if (fetcherFieldsMapped.data?.fields.length === 0) return
 
 		const newMap = fetcherFieldsMapped.data?.fields.map(field => {
@@ -252,7 +264,9 @@ export function DialogMappingCrmFields({
 			fetcherLocalistaFields.load(
 				`/api/customFields?limit=${fetchLimitItemsParams.current}`,
 			)
-			fetcherFieldsMapped.load(`/api/mappings?provider=${fetcherConnection.data.connection?.providerName.toUpperCase()}`)
+			fetcherFieldsMapped.load(
+				`/api/mappings?provider=${fetcherConnection.data.connection?.providerName.toUpperCase()}`,
+			)
 		}
 	}, [fetcherConnection])
 
@@ -361,7 +375,15 @@ export function DialogMappingCrmFields({
 														itemsDisabled={keysMapped.current.get('from')}
 														hasMoreItems={hasFromMoreItems}
 														btnPlaceholder="Select CRM field"
-														defaultIndexSelected={map[index].from.length ? fromFields.flat().findIndex(item => item.label === map[index].from) : undefined}
+														defaultIndexSelected={
+															map[index].from.length
+																? fromFields
+																		.flat()
+																		.findIndex(
+																			item => item.label === map[index].from,
+																		)
+																: undefined
+														}
 														onLoadMore={onFromToFields}
 														onValueChange={(newValue, oldValue) =>
 															onSelectChange('from', index, newValue, oldValue)
@@ -378,7 +400,15 @@ export function DialogMappingCrmFields({
 														itemsDisabled={keysMapped.current.get('to')}
 														hasMoreItems={hasToMoreItems}
 														btnPlaceholder="Select Localista Field"
-														defaultIndexSelected={map[index].to.length ? toFields.flat().findIndex(item => item.label === map[index].to) : undefined}
+														defaultIndexSelected={
+															map[index].to.length
+																? toFields
+																		.flat()
+																		.findIndex(
+																			item => item.label === map[index].to,
+																		)
+																: undefined
+														}
 														onLoadMore={onGetToFields}
 														onValueChange={(newValue, oldValue) =>
 															onSelectChange('to', index, newValue, oldValue)

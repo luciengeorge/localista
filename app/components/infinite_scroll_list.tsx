@@ -29,10 +29,13 @@ export function InfiniteScrollList({
 	btnPlaceholder: string
 	onLoadMore: () => Promise<void>
 	hasMoreItems: boolean
-	defaultIndexSelected?: number 
+	defaultIndexSelected?: number
 	itemsDisabled?: Set<string>
 	inputPlaceholder?: string
-	onValueChange?: (newValue: typeof list[number], oldValue: typeof list[number] | null) => void
+	onValueChange?: (
+		newValue: (typeof list)[number],
+		oldValue: (typeof list)[number] | null,
+	) => void
 }) {
 	const [open, setOpen] = useState<boolean>(false)
 	const [itemSelectedIndex, setItemSelectedIndex] = useState<null | number>(
@@ -108,7 +111,9 @@ export function InfiniteScrollList({
 						!itemSelectedIndex && 'text-muted-foreground',
 					)}
 				>
-					{itemSelectedIndex !== null ? list[itemSelectedIndex].label : btnPlaceholder}
+					{itemSelectedIndex !== null
+						? list[itemSelectedIndex].label
+						: btnPlaceholder}
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
 			</PopoverTrigger>
@@ -136,7 +141,7 @@ export function InfiniteScrollList({
 										<Check
 											className={cn(
 												'ml-auto',
-												(itemSelectedIndex === index)
+												itemSelectedIndex === index
 													? 'opacity-100'
 													: 'opacity-0',
 											)}
