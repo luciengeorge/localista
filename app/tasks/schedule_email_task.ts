@@ -1,10 +1,10 @@
-import {logger, task} from '@trigger.dev/sdk/v3'
+import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds, isAfter, isBefore} from 'date-fns'
 import {computeSendAt} from '~/utils/campaign.server'
 import {upsertCommunication} from '~/utils/communication.server'
 import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {sendEmailTask} from './send_email_task'
+import {SEND_EMAIL_TASK_ID, sendEmailTask} from './send_email_task'
 
 export type ScheduleEmailTaskPayload = {
 	guestId: string
@@ -132,10 +132,10 @@ export const scheduleEmailTask = task({
 				)
 				continue
 			}
-			// const idempotencyKey = await idempotencyKeys.create(
-			// 	[guestId, eventId, communication.id, SEND_EMAIL_TASK_ID],
-			// 	{scope: 'global'},
-			// )
+			const idempotencyKey = await idempotencyKeys.create(
+				[guestId, eventId, communication.id, SEND_EMAIL_TASK_ID],
+				{scope: 'global'},
+			)
 
 			if (!sendAt) {
 				await sendEmailTask.trigger(
@@ -150,7 +150,7 @@ export const scheduleEmailTask = task({
 							`eventId:${eventId}`,
 							`communicationId:${communication.id}`,
 						],
-						// idempotencyKey,
+						idempotencyKey,
 					},
 				)
 			} else {
@@ -166,7 +166,7 @@ export const scheduleEmailTask = task({
 							`eventId:${eventId}`,
 							`communicationId:${communication.id}`,
 						],
-						// idempotencyKey,
+						idempotencyKey,
 						delay: sendAt,
 						ttl:
 							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,
