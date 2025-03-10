@@ -38,6 +38,7 @@ import {Document} from './components/document'
 import {MainLayout} from './components/main_layout'
 import {TooltipProvider} from './components/ui/tooltip'
 import {useCurrentBreakpoint} from './hooks/use-breakpoint'
+import {TouchProvider} from './providers/touch-provider'
 import {EVENT_PATH_REGEX} from './routes/events+/$id+'
 import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
@@ -363,13 +364,15 @@ export default function AppWithProviders() {
 		<AppsignalErrorBoundary instance={appsignal} fallback={fallback}>
 			<IntlProvider locale={data.locale}>
 				<NuqsAdapter>
-					<TooltipProvider delayDuration={0}>
-						<HoneypotProvider {...data.honeyProps}>
-							<AuthenticityTokenProvider token={data.csrfToken}>
-								<App />
-							</AuthenticityTokenProvider>
-						</HoneypotProvider>
-					</TooltipProvider>
+					<TouchProvider>
+						<TooltipProvider delayDuration={0}>
+							<HoneypotProvider {...data.honeyProps}>
+								<AuthenticityTokenProvider token={data.csrfToken}>
+									<App />
+								</AuthenticityTokenProvider>
+							</HoneypotProvider>
+						</TooltipProvider>
+					</TouchProvider>
 				</NuqsAdapter>
 			</IntlProvider>
 		</AppsignalErrorBoundary>

@@ -6,12 +6,16 @@ import {
 	useState,
 } from 'react'
 
-const TouchContext = createContext<boolean | undefined>(undefined)
+const TouchContext = createContext<boolean>(false)
 
-export const useTouch = () => useContext(TouchContext)
+export const useTouch = () => {
+	const context = useContext(TouchContext)
+
+	return context === undefined ? false : context
+}
 
 export const TouchProvider = (props: PropsWithChildren) => {
-	const [isTouch, setTouch] = useState<boolean>()
+	const [isTouch, setTouch] = useState<boolean>(false)
 
 	useEffect(() => {
 		setTouch(window.matchMedia('(pointer: coarse)').matches)
