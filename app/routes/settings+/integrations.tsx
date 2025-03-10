@@ -27,6 +27,7 @@ import {requireUser} from '~/utils/auth/auth.server.ts'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {prisma} from '~/utils/data/db.server.ts'
 
+
 export const icons = {
 	instagram: InstagramIcon,
 	email: EmailIcon,
@@ -106,35 +107,41 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 	const baseFieldNames = Object.keys(ContactSchema.shape)
-	const customFields = (await Promise.all(
-		connections.map(async connection => {
-			if (!connection.providerName) return null;
-			const response = await  prisma.customField.findMany({
-				where: {
-					clientId: client.id,
-				},
-				select: {
-					name: true,
-					label: true,
-				},
-			})
-			return {providerName: connection.providerName, fields: response};
-		}),
-	)).filter(item => item);
-	const crmFieldsMapped = (await Promise.all(
-		connections.map(async connection => {
-			if (!connection.providerName) return null;
-			const response = await prisma.crmFieldsMapped.findMany({
-				where: {
-					AND: [
-						{clientId: client.id},
-						{provider: connection.providerName.toUpperCase()},
-					],
-				},
-			});
-			return response;
-		})
-	)).flat().filter(item => item);
+	const customFields = (
+		await Promise.all(
+			connections.map(async connection => {
+				if (!connection.providerName) return null
+				const response = await prisma.customField.findMany({
+					where: {
+						clientId: client.id,
+					},
+					select: {
+						name: true,
+						label: true,
+					},
+				})
+				return {providerName: connection.providerName, fields: response}
+			}),
+		)
+	).filter(item => item)
+	const crmFieldsMapped = (
+		await Promise.all(
+			connections.map(async connection => {
+				if (!connection.providerName) return null
+				const response = await prisma.crmFieldsMapped.findMany({
+					where: {
+						AND: [
+							{clientId: client.id},
+							{provider: connection.providerName.toUpperCase()},
+						],
+					},
+				})
+				return response
+			}),
+		)
+	)
+		.flat()
+		.filter(item => item)
 
 	const connectionsFiltered = connections.filter(
 		connection =>

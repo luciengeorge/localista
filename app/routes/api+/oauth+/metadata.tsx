@@ -1,17 +1,22 @@
-import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {requireUser} from '~/utils/auth.server'
 import {unified} from '~/utils/unified.server'
-import { oauthConnectionState } from './connection';
+import {oauthConnectionState} from './connection'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	try {
-		const {client} = await requireUser(request);
-		const oauthState = oauthConnectionState ? await oauthConnectionState(client.id) : {status: 'error'}
+		const {client} = await requireUser(request)
+		const oauthState = oauthConnectionState
+			? await oauthConnectionState(client.id)
+			: {status: 'error'}
 
 		if (oauthState.status === 'error') {
-			return data({status: 'error', code: 401, message: 'Unauthorized'}, {status: 401})
+			return data(
+				{status: 'error', code: 401, message: 'Unauthorized'},
+				{status: 401},
+			)
 		}
 
 		const url = new URL(request.url)
@@ -30,13 +35,19 @@ export async function loader({request}: LoaderFunctionArgs) {
 		}
 		const payload = {
 			...unifiedQueryParamsCommun,
-			...(queryParams.size && Object.fromEntries(queryParams.entries()))
-		};
+			...(queryParams.size && Object.fromEntries(queryParams.entries())),
+		}
 
 		const metadata = await unified.metadata.listMetadataMetadatas(payload)
 
-		return {status: 'success', fields: metadata, hasMore: metadata.length >= (queryParams.get('limit') || unifiedQueryParamsCommun.limit)} as const;
-	} catch(error: Error | PrismaClientKnownRequestError | unknown | SDKError) {
+		return {
+			status: 'success',
+			fields: metadata,
+			hasMore:
+				metadata.length >=
+				(queryParams.get('limit') || unifiedQueryParamsCommun.limit),
+		} as const
+	} catch (error: Error | PrismaClientKnownRequestError | unknown | SDKError) {
 		if (error instanceof SDKError) {
 			const unifiedErrorObject = JSON.parse(error.body)
 
