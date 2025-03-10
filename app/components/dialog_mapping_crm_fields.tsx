@@ -36,7 +36,7 @@ export function DialogMappingCrmFields({ providerName, open, setOpen}: { provide
 	const [map, setMap] = useState<Array<typeof crmFieldsMapped[0] & {isDirty: boolean, isValid: boolean}>>([]);
 	const [garbage, setGarbage] = useState<Array<typeof crmFieldsMapped[0] & {isDirty: boolean, isValid: boolean}>>([]);
 	const [fromFields, setFromFields] = useState<Array<Array<{value: string, label: string}>>>([[]]);
-	const [toFields, setToFields] = useState<Array<Array<{value: string, label: string, id: string}>>>([[]])
+	const [toFields, setToFields] = useState<Array<Array<{value: string, label: string, cursorId: string}>>>([[]])
 	const [hasFromMoreItems, setHasFromMoreItems] = useState<boolean>(true);
 	const [hasToMoreItems, setHasToMoreItems] = useState<boolean>(true);
 
@@ -86,7 +86,6 @@ export function DialogMappingCrmFields({ providerName, open, setOpen}: { provide
 		setMap(newMap);
 	}
 
-
 	const onFromToFields = async () => {
 		if (fetcherFields.data?.status === 'error') return;
 		if (fetcherFields.data?.hasMore === false) return;
@@ -105,23 +104,25 @@ export function DialogMappingCrmFields({ providerName, open, setOpen}: { provide
 			toFieldsPageFetched.current += 1;
 		}
 	
-		fetcherLocalistaFields.load(`/api/customFields?limit=${fetchLimitItemsParams.current}&cursor=${toFields[toFields.length - 1][toFields[toFields.length - 1].length -  1].id}`)
+		fetcherLocalistaFields.load(`/api/customFields?limit=${fetchLimitItemsParams.current}&cursor=${toFields[toFields.length - 1][toFields[toFields.length - 1].length -  1].cursorId}`)
 	}
 
-	const onSelectChange = (typeField: 'from' | 'to', childIndex: number, value: string, oldValue: string) => {
+	const onSelectChange = (typeField: 'from' | 'to', childIndex: number, value: string, oldValue: string | null) => {
 		if (keysMapped.current.get(typeField)?.has(value)) return	
 
 		const newMap = [...map];
 		const setter = keysMapped.current.get(typeField);
 
-		if (setter?.has(oldValue)) {
-			setter.delete(oldValue);
-			setter.add(value);
-		} else {
-			setter.add(value);
-		}
+		if (setter) {
+			if (oldValue && setter?.has(oldValue)) {
+				setter.delete(oldValue);
+				setter.add(value);
+			} else {
+				setter.add(value);
+			}
 
-		keysMapped.current.set(typeField, setter);
+			keysMapped.current.set(typeField, setter);
+		}
 
 		newMap[childIndex][typeField] = value;
 		newMap[childIndex].isDirty = newMap[childIndex].id ? value === crmFieldsMapped[childIndex][typeField] ? false : true : true;
@@ -147,6 +148,7 @@ export function DialogMappingCrmFields({ providerName, open, setOpen}: { provide
 	useEffect(() => {
 		if (!fetcherFields.data) return;
 		if (fetcherFields.data.status === 'error') return;
+		if (fetcherFields.state !== 'idle') return;
 		
 		const newFromFields = [...fromFields]
 		newFromFields[fromFieldsPageFetched.current] = fetcherFields.data.fields.map(item => ({value: item.name, label: item.name}))
@@ -158,11 +160,16 @@ export function DialogMappingCrmFields({ providerName, open, setOpen}: { provide
 	useEffect(() => {
 		if (!fetcherLocalistaFields.data) return;
 		if (fetcherLocalistaFields.data.status === 'error') return;
+		if (fetcherLocalistaFields.state !== 'idle') return;
 
 		const newFields = [...toFields]
-		newFields[toFieldsPageFetched.current] = fetcherLocalistaFields.data?.fields.map(item => ({value: item.name, label: item.label, id: item.id}))
 
-		setToFields(newFields)
+		if (fetcherLocalistaFields.data?.fields.length) {
+			newFields[toFieldsPageFetched.current] = fetcherLocalistaFields.data?.fields.map(item => ({value: item.name, label: item.label, cursorId: item.id}))
+			setToFields(newFields)
+		}
+
+		setHasToMoreItems(Boolean(fetcherLocalistaFields.data?.fields.length))
 	}, [fetcherLocalistaFields])
 
 	useEffect(() => {
@@ -207,12 +214,12 @@ export function DialogMappingCrmFields({ providerName, open, setOpen}: { provide
 											  <Input type="hidden" name={`item[${index}].clientId`} value={item.clientId}/>
 												<div className="space-y-2 flex-grow flex flex-col">
 													<Label htmlFor={`source-field-crm-${index}`}>Crm fields</Label>
-													<InfiniteScrollList list={fromFields.flat()} hasMoreItems={hasFromMoreItems} btnPlaceholder="Select CRM field" onLoadMore={onFromToFields}/>
+													<InfiniteScrollList list={fromFields.flat()} itemsDisabled={keysMapped.current.get('from')} hasMoreItems={hasFromMoreItems} btnPlaceholder="Select CRM field" onLoadMore={onFromToFields} onValueChange={(newValue, oldValue) => onSelectChange('from', index, newValue, oldValue)}/>
 												</div>
 												<span>→</span>
 												<div className="space-y-2 flex-grow flex flex-col">
 													<Label htmlFor={`source-field-localista-${index}`}>Localista fields</Label>
-													<InfiniteScrollList list={toFields.flat()} hasMoreItems={hasToMoreItems} btnPlaceholder="Select Localista Field" onLoadMore={onGetToFields}/>
+													<InfiniteScrollList list={toFields.flat()} itemsDisabled={keysMapped.current.get('to')} hasMoreItems={hasToMoreItems} btnPlaceholder="Select Localista Field" onLoadMore={onGetToFields} onValueChange={(newValue, oldValue) => onSelectChange('to', index, newValue, oldValue)}/>
 												</div>
 												<Button variant="ghost" size="icon" type="button">
 													<Trash2 className="w-4 h-4" onClick={() => onDeleteMapp(index)} />
