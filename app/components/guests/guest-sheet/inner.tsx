@@ -229,32 +229,41 @@ export function GuestSheetInner({
 						</div>
 					</div>
 				</div>
-				{!guestContactLeadType && !workshopsMode ? (
+				{!guestContactLeadType &&
+				!workshopsMode &&
+				(!detailsTab || detailsTab === 'about') ? (
 					<div>
-						<p className="text-xs text-center text-muted-foreground">
-							Mark lead type to see other guest features
-						</p>
 						<div className="flex justify-center items-center gap-x-4 mt-2">
 							<Button
 								type="button"
 								disabled={updateLeadTypeFetcher.state !== 'idle'}
 								variant="primary"
-								size="icon-xl"
+								size={isMobile ? 'icon-lg' : 'icon-xl'}
 								className="relative flex flex-col justify-end border border-foreground"
 								onClick={() => updateLeadType(ContactLeadType.HOT)}
 							>
-								<FlameIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 shrink-0" />
+								<FlameIcon
+									className={cn(
+										'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] shrink-0',
+										isMobile ? 'size-6' : 'size-8',
+									)}
+								/>
 								<span className="text-xxs">Hot Lead</span>
 							</Button>
 							<Button
 								type="button"
 								disabled={updateLeadTypeFetcher.state !== 'idle'}
 								variant="destructive"
-								size="icon-xl"
+								size={isMobile ? 'icon-lg' : 'icon-xl'}
 								className="relative flex flex-col justify-end border border-foreground"
 								onClick={() => updateLeadType(ContactLeadType.COLD)}
 							>
-								<CloudIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-10 shrink-0" />
+								<CloudIcon
+									className={cn(
+										'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] shrink-0',
+										isMobile ? 'size-8' : 'size-10',
+									)}
+								/>
 								<span className="text-xxs">Cold Lead</span>
 							</Button>
 						</div>
@@ -362,7 +371,7 @@ export function GuestSheetInner({
 							</>
 						) : null}
 					</nav>
-				) : guestContactLeadType && !workshopsMode ? (
+				) : !workshopsMode ? (
 					<div className="flex items-center justify-center gap-x-3 mt-2">
 						<Button
 							type="button"
@@ -402,7 +411,7 @@ export function GuestSheetInner({
 								onClick={() => setDetailsTab(miniGuestForms[0].title)}
 								className={cn(
 									'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
-									detailsTab === miniGuestForms[0].title
+									detailsTab?.split('-')[0] === miniGuestForms[0].title
 										? 'border-black'
 										: 'border-transparent hover:border-black',
 								)}

@@ -115,7 +115,7 @@ export function MiniGuestFormForm({
 				animate={{opacity: open ? 1 : 0}}
 				transition={{duration: 0.1, ease: 'easeInOut'}}
 				className={cn(
-					'flex flex-col justify-between outline-none mt-0 !h-[0px]',
+					'flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 mb-4 !h-[0px]',
 					open ? 'grow' : 'order-last',
 				)}
 			>
