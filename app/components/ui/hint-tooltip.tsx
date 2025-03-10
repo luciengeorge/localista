@@ -40,8 +40,9 @@ export default function HintTooltip({
 			</HybridTooltipTrigger>
 			<HybridTooltipContent
 				className={cn({
-					'text-warning-800 bg-warning-200': variant === 'warning',
-					'text-destructive-800 bg-destructive-200': variant === 'destructive',
+					'text-warning-800 bg-warning-200/75': variant === 'warning',
+					'text-destructive-800 bg-destructive-200/75':
+						variant === 'destructive',
 				})}
 			>
 				{text}

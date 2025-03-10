@@ -1177,7 +1177,6 @@ export function EventForm({
 								</div>
 							</TooltipTrigger>
 							<TooltipContent
-								type="warning"
 								data-state={
 									type.value === EventType.THIRD_PARTY
 										? 'instant-open'

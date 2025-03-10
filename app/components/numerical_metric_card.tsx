@@ -1,13 +1,9 @@
-import {InformationCircleIcon, type HugeiconsProps} from '@hugeicons/react'
+import {type HugeiconsProps} from '@hugeicons/react'
 import React from 'react'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from './ui/hybrid-tooltip'
+import HintTooltip from './ui/hint-tooltip'
 
 interface NumericalMetricCardCardProps {
 	title: string
@@ -80,14 +76,7 @@ export default function NumericalMetricCard({
 						</Button>
 					) : null}
 					{infoText ? (
-						<HybridTooltip>
-							<HybridTooltipTrigger asChild className="p-0">
-								<InformationCircleIcon className="size-4" />
-							</HybridTooltipTrigger>
-							<HybridTooltipContent className="max-w-64">
-								{infoText}
-							</HybridTooltipContent>
-						</HybridTooltip>
+						<HintTooltip text={infoText} variant="destructive" />
 					) : null}
 				</div>
 			</CardContent>
