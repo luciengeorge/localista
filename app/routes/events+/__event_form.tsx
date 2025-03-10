@@ -11,6 +11,7 @@ import {TZDate} from '@date-fns/tz'
 import {
 	Cancel01Icon,
 	Globe02Icon,
+	InformationCircleIcon,
 	PencilEdit01Icon,
 	Tick02Icon,
 	UnfoldMoreIcon,
@@ -1153,40 +1154,36 @@ export function EventForm({
 							}}
 							errors={fields.externalLandingPageUrl.errors}
 						/>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<div
-									className={cn('flex flex-col', {
-										'opacity-50': type.value === EventType.THIRD_PARTY,
-									})}
-								>
-									<div className="flex items-center justify-between">
-										<Label>Want to add a waitlist?</Label>
-										<Switch
-											checked={waitlistEnabled.value === 'true'}
-											onCheckedChange={value =>
-												waitlistEnabled.change(value.toString())
-											}
-											className="!opacity-100"
-											disabled={type.value === EventType.THIRD_PARTY}
-										/>
-									</div>
-									<span className="text-xs text-muted-foreground font-body !normal-case">
-										Add a waitlist to your event.
-									</span>
-								</div>
-							</TooltipTrigger>
-							<TooltipContent
-								type="warning"
-								data-state={
-									type.value === EventType.THIRD_PARTY
-										? 'instant-open'
-										: 'closed'
-								}
-							>
-								Third party events do not support waitlists
-							</TooltipContent>
-						</Tooltip>
+						<div
+							className={cn('flex flex-col', {
+								'opacity-50': type.value === EventType.THIRD_PARTY,
+							})}
+						>
+							<div className="flex items-center justify-between">
+								<Label className="flex items-center gap-1">
+									Want to add a waitlist?{' '}
+									<Tooltip>
+										<TooltipTrigger>
+											<InformationCircleIcon className="size-4" />
+										</TooltipTrigger>
+										<TooltipContent type="warning">
+											Third party events do not support waitlists
+										</TooltipContent>
+									</Tooltip>
+								</Label>
+								<Switch
+									checked={waitlistEnabled.value === 'true'}
+									onCheckedChange={value =>
+										waitlistEnabled.change(value.toString())
+									}
+									className="!opacity-100"
+									disabled={type.value === EventType.THIRD_PARTY}
+								/>
+							</div>
+							<span className="text-xs text-muted-foreground font-body !normal-case">
+								Add a waitlist to your event.
+							</span>
+						</div>
 
 						<input
 							{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}

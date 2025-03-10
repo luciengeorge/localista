@@ -128,10 +128,7 @@ export function GuestsBulkActions({
 										</MenubarSubContent>
 									</MenubarSub>
 								</TooltipTrigger>
-								<TooltipContent
-									side="right"
-									data-state={waitlistEnabled ? 'instant-open' : 'closed'}
-								>
+								<TooltipContent side="right" hidden={!waitlistEnabled}>
 									Available for events with a waitlist
 								</TooltipContent>
 							</Tooltip>
@@ -172,10 +169,7 @@ export function GuestsBulkActions({
 										</MenubarSubContent>
 									</MenubarSub>
 								</TooltipTrigger>
-								<TooltipContent
-									side="right"
-									data-state={!ownedEvent ? 'instant-open' : 'closed'}
-								>
+								<TooltipContent side="right" hidden={ownedEvent}>
 									Available for owned events
 								</TooltipContent>
 							</Tooltip>

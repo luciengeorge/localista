@@ -64,9 +64,7 @@ const BreadcrumbLink = React.forwardRef<
 							? label.slice(0, maxLength) + '...'
 							: label}
 					</TooltipTrigger>
-					<TooltipContent
-						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
-					>
+					<TooltipContent hidden={label.length <= maxLength}>
 						{label}
 					</TooltipContent>
 				</Tooltip>
@@ -104,9 +102,7 @@ const BreadcrumbPage = React.forwardRef<
 							? label.slice(0, maxLength) + '...'
 							: label}
 					</TooltipTrigger>
-					<TooltipContent
-						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
-					>
+					<TooltipContent hidden={label.length <= maxLength}>
 						{label}
 					</TooltipContent>
 				</Tooltip>
