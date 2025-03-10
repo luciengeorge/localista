@@ -68,9 +68,7 @@ const BreadcrumbLink = React.forwardRef<
 							? label.slice(0, maxLength) + '...'
 							: label}
 					</HybridTooltipTrigger>
-					<HybridTooltipContent
-						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
-					>
+					<HybridTooltipContent hidden={label.length <= maxLength}>
 						{label}
 					</HybridTooltipContent>
 				</HybridTooltip>
@@ -108,9 +106,7 @@ const BreadcrumbPage = React.forwardRef<
 							? label.slice(0, maxLength) + '...'
 							: label}
 					</HybridTooltipTrigger>
-					<HybridTooltipContent
-						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
-					>
+					<HybridTooltipContent hidden={label.length <= maxLength}>
 						{label}
 					</HybridTooltipContent>
 				</HybridTooltip>

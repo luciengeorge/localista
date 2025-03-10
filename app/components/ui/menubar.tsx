@@ -38,7 +38,7 @@ const MenubarTrigger = React.forwardRef<
 >(({className, tooltipText, ...props}, ref) =>
 	tooltipText ? (
 		<Tooltip>
-			<TooltipTrigger>
+			<TooltipTrigger asChild>
 				<MenubarPrimitive.Trigger
 					ref={ref}
 					className={cn(

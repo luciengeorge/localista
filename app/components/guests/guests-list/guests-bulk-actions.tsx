@@ -81,7 +81,7 @@ export function GuestsBulkActions({
 	return isMobile ? null : (
 		<>
 			<div className="flex items-center sm:justify-center h-9">
-				<Menubar>
+				<Menubar className="overflow-x-scroll">
 					<MenubarMenu>
 						<MenubarTrigger
 							disabled={selectedGuestIds.length === 0}
@@ -90,7 +90,7 @@ export function GuestsBulkActions({
 									? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
 									: undefined
 							}
-							className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
+							className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground shrink-0"
 							asChild
 						>
 							<button type="button">
@@ -128,10 +128,7 @@ export function GuestsBulkActions({
 										</MenubarSubContent>
 									</MenubarSub>
 								</TooltipTrigger>
-								<TooltipContent
-									side="right"
-									data-state={waitlistEnabled ? 'instant-open' : 'closed'}
-								>
+								<TooltipContent side="right" hidden={!waitlistEnabled}>
 									Available for events with a waitlist
 								</TooltipContent>
 							</Tooltip>
@@ -172,17 +169,14 @@ export function GuestsBulkActions({
 										</MenubarSubContent>
 									</MenubarSub>
 								</TooltipTrigger>
-								<TooltipContent
-									side="right"
-									data-state={!ownedEvent ? 'instant-open' : 'closed'}
-								>
+								<TooltipContent side="right" hidden={ownedEvent}>
 									Available for owned events
 								</TooltipContent>
 							</Tooltip>
 						</MenubarContent>
 					</MenubarMenu>
 					<MenubarMenu>
-						<MenubarTrigger className="cursor-pointer">
+						<MenubarTrigger className="cursor-pointer shrink-0">
 							<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
 						</MenubarTrigger>
 						<MenubarContent>
@@ -193,7 +187,7 @@ export function GuestsBulkActions({
 									Add Manually
 								</Link>
 							</MenubarItem>
-							<MenubarItem className="!block  cursor-pointer" asChild>
+							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link
 									to={`/events/${event.id}/guests${thirdPartyEvent ? '' : '/new'}${serialize({tab, q, scan: true})}`}
 								>
@@ -244,16 +238,19 @@ export function GuestsBulkActions({
 						</Tooltip>
 					</MenubarMenu>
 					<MenubarMenu>
-						<MenubarTrigger asChild>
-							<Link
-								to={`/api/events/${event.id}/guests/download.csv?tab=${currentTab}`}
-								reloadDocument
-								tooltipText="Download guests"
-								className="cursor-pointer"
-							>
-								<Download04Icon className="size-5" />
-							</Link>
-						</MenubarTrigger>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Link
+									to={`/api/events/${event.id}/guests/download.csv?tab=${currentTab}`}
+									reloadDocument
+									className="cursor-pointer"
+								>
+									<Download04Icon className="size-5" />
+								</Link>
+							</TooltipTrigger>
+							<TooltipContent>Download guests</TooltipContent>
+						</Tooltip>
+						<MenubarTrigger asChild></MenubarTrigger>
 					</MenubarMenu>
 				</Menubar>
 			</div>

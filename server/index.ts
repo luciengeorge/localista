@@ -177,9 +177,10 @@ app.use(
 					"'self'",
 					'https://www.google.com/',
 					'https://vaultjs.apideck.com/',
-					'https://*.localista.ai',
+					'https://*.localista.ai/events/p/*',
 					'http://localhost:*',
 					'https://localhost:*',
+					'https://meetings.hubspot.com/',
 					'*',
 				],
 				'frame-ancestors': [

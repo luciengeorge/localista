@@ -106,25 +106,29 @@ export function Connection({
 			{connection.providerName === HUBSPOT_PROVIDER_NAME ? (
 				<CardFooter className="!pt-0 flex-col gap-y-1 items-start">
 					<ResponsiveSheet>
-						<ResponsiveSheetTrigger>Add meeting links</ResponsiveSheetTrigger>
+						<ResponsiveSheetTrigger>
+							Add meeting calendars
+						</ResponsiveSheetTrigger>
 						<Suspense>
 							<Await resolve={meetingLinks}>
 								{meetingLinks => (
 									<p className="text-xs text-muted-foreground">
 										{meetingLinks.length === 0
-											? 'No meeting links added'
-											: `${pluralize('meeting link', meetingLinks.length, true)} added`}
+											? 'No meeting calendars added'
+											: `${pluralize('meeting calendar', meetingLinks.length, true)} added`}
 									</p>
 								)}
 							</Await>
 						</Suspense>
 						<ResponsiveSheetContent>
 							<ResponsiveSheetHeader>
-								<ResponsiveSheetTitle>Add meeting links</ResponsiveSheetTitle>
+								<ResponsiveSheetTitle>
+									Add meeting calendars
+								</ResponsiveSheetTitle>
 							</ResponsiveSheetHeader>
 							<ResponsiveSheetDescription>
-								Choose your meeting link from the list below. You can add
-								multiple meeting links to your account.
+								Choose your meeting calendar from the list below. You can add
+								multiple meeting calendars to your account.
 							</ResponsiveSheetDescription>
 							<ConnectHubspotMeetingForm connectionId={connection.id} />
 							<Suspense
