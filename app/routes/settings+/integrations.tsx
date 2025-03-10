@@ -26,7 +26,7 @@ import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {prisma} from '~/utils/data/db.server.ts'
-
+import {oauthConnectionState} from '~/utils/oauth_connection.server'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -90,6 +90,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		)
 	}
 
+	const oauthState = await oauthConnectionState(client.id)
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: {id: client.id},
 		select: {
@@ -101,10 +102,18 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
-	const connections = await prisma.connection.findMany({
+	const connections = (await prisma.connection.findMany({
 		where: {
 			OR: [{userId: user.id}, {clientId: client.id}],
 		},
+	})).filter(connection => {
+		if (connection.providerName === SALESFORCE_PROVIDER_NAME || connection.providerName === HUBSPOT_PROVIDER_NAME) {
+			if (!oauthState) return false;
+			if (oauthState.status === 'error') return false;
+			if (oauthState.connection?.id !== connection.id) return false;
+			return true;
+		}
+		return true;
 	})
 	const baseFieldNames = Object.keys(ContactSchema.shape)
 	const customFields = (
