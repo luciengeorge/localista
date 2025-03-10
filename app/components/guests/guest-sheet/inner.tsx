@@ -35,7 +35,6 @@ import {
 	ResponsiveSheetTitle,
 } from '~/components/ui/responsive-sheet'
 import {TabsLink, TabsTriggerBaseClassName} from '~/components/ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
@@ -49,6 +48,11 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '~/components/ui/hybrid-tooltip'
 import {type loader} from '~/routes/events+/$id+/guests+/$guestId+/index'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -134,8 +138,8 @@ export function GuestSheetInner({
 		<>
 			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
 				{guestContactLeadType ? (
-					<Tooltip>
-						<TooltipTrigger asChild>
+					<HybridTooltip>
+						<HybridTooltipTrigger asChild>
 							<div className="absolute top-1 left-1 flex flex-col justify-end border bg-accent rounded-md size-8">
 								{guestContactLeadType === ContactLeadType.HOT ? (
 									<FlameIcon className="absolute-center shrink-0 h-full" />
@@ -143,12 +147,12 @@ export function GuestSheetInner({
 									<CloudIcon className="absolute-center shrink-0 h-full" />
 								)}
 							</div>
-						</TooltipTrigger>
-						<TooltipContent>
+						</HybridTooltipTrigger>
+						<HybridTooltipContent>
 							{guestContactLeadType === ContactLeadType.HOT ? 'Hot' : 'Cold'}{' '}
 							Lead
-						</TooltipContent>
-					</Tooltip>
+						</HybridTooltipContent>
+					</HybridTooltip>
 				) : null}
 				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
 					<div

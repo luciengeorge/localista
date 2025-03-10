@@ -1,4 +1,3 @@
-import {InformationCircleIcon} from '@hugeicons/react'
 import {ArrowDown, ArrowUp, Search} from 'lucide-react'
 import {useMemo, useState} from 'react'
 import {Button} from '~/components/ui/button'
@@ -16,8 +15,8 @@ import {CoinIcon} from '../icons/coin-icon'
 import {MagnifyingGlassIcon} from '../icons/magnifying-glass-icon'
 import {RocketIcon} from '../icons/rocket_icon'
 import {Avatar, AvatarFallback, AvatarImage} from '../ui/avatar'
+import HintTooltip from '../ui/hint-tooltip'
 import {ScrollArea} from '../ui/scroll-area'
-import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 export type SalespersonLeaderboardData = {
 	userId: string
@@ -231,17 +230,7 @@ export default function SalesLeaderboard({
 										</div>
 										<p className="absolute right-1 bottom-1 text-muted-foreground self-end">
 											<span className="inline-flex items-center gap-x-1 text-xs sm:text-sm">
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<InformationCircleIcon className="size-3" />
-													</TooltipTrigger>
-													<TooltipContent className="max-w-64">
-														<p>
-															Lead Captured = <strong>1</strong> point. Meeting
-															booked = <strong>2</strong> points.
-														</p>
-													</TooltipContent>
-												</Tooltip>
+												<HintTooltip text="Lead Captured = 1 point. Meeting booked = 2 points." />
 												Score:
 											</span>{' '}
 											<span className="font-medium text-base sm:text-lg text-foreground">

@@ -38,7 +38,6 @@ import {
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 import {H1} from './ui/heading'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type EventProps = Pick<
 	Event,
@@ -201,51 +200,61 @@ export function EventDetails({
 											? 'draft'
 											: 'live'}
 								</Badge>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<DropdownMenu>
-											<DropdownMenuTrigger
-												className={cn(
-													buttonVariants({
-														variant: 'ghost',
-														size: 'icon',
-													}),
-													'!ring-0',
-												)}
+								<DropdownMenu>
+									<DropdownMenuTrigger
+										className={cn(
+											buttonVariants({
+												variant: 'ghost',
+												size: 'icon',
+											}),
+											'!ring-0',
+										)}
+										asChild
+									>
+										<Button
+											type="button"
+											variant="unset"
+											size="unset"
+											className="size-5"
+											style={{
+												color: eventConfig?.bgColor
+													? getContrastingColor(eventConfig.bgColor)
+													: '',
+											}}
+											tooltipText="Options"
+										>
+											{' '}
+											<Settings02Icon
+												className="size-5"
+												style={{
+													color: eventConfig?.bgColor
+														? getContrastingColor(eventConfig.bgColor)
+														: '',
+												}}
+											/>
+										</Button>
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end">
+										<DropdownMenuItem
+											onClick={() => setConfigFormOpen?.(true)}
+											className="gap-2"
+										>
+											<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
+											<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
+												Customise theme
+											</span>
+										</DropdownMenuItem>
+										<DropdownMenuItem asChild>
+											<Link
+												to={`/events/${event.id}/pages`}
+												className="w-full flex items-center gap-2"
 											>
-												<Settings02Icon
-													className="size-5"
-													style={{
-														color: eventConfig?.bgColor
-															? getContrastingColor(eventConfig.bgColor)
-															: '',
-													}}
-												/>
-											</DropdownMenuTrigger>
-											<DropdownMenuContent align="end">
-												<DropdownMenuItem
-													onClick={() => setConfigFormOpen?.(true)}
-													className="gap-2"
-												>
-													<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
-													<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
-														Customise theme
-													</span>
-												</DropdownMenuItem>
-												<DropdownMenuItem asChild>
-													<Link
-														to={`/events/${event.id}/pages`}
-														className="w-full flex items-center gap-2"
-													>
-														<File01Icon className="size-4" />
-														<span>Manage pages</span>
-													</Link>
-												</DropdownMenuItem>
-											</DropdownMenuContent>
-										</DropdownMenu>
-									</TooltipTrigger>
-									<TooltipContent>Options</TooltipContent>
-								</Tooltip>
+												<File01Icon className="size-4" />
+												<span>Manage pages</span>
+											</Link>
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenu>
 							</>
 						) : null}
 					</div>

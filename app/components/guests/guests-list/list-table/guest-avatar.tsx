@@ -1,8 +1,12 @@
 import {useState} from 'react'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '~/components/ui/hybrid-tooltip'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc'
 import {ContactAvatar} from '../../../contact_avatar'
-import {Tooltip, TooltipContent, TooltipTrigger} from '../../../ui/tooltip'
 
 type GuestAvatarType = {
 	contact: Pick<EditableContact, 'firstName' | 'lastName' | 'image'>
@@ -14,8 +18,8 @@ export function GuestAvatar({contact, index}: GuestAvatarType) {
 	const fullName = `${contact.firstName} ${contact.lastName}`.trim()
 
 	return (
-		<Tooltip open={showTooltip}>
-			<TooltipTrigger
+		<HybridTooltip open={showTooltip}>
+			<HybridTooltipTrigger
 				onMouseEnter={() => setShowTooltip(true)}
 				onMouseLeave={() => setShowTooltip(false)}
 				className="rounded-full"
@@ -28,8 +32,8 @@ export function GuestAvatar({contact, index}: GuestAvatarType) {
 						index === 0 ? '' : '-ml-2',
 					)}
 				/>
-			</TooltipTrigger>
-			<TooltipContent>{fullName}</TooltipContent>
-		</Tooltip>
+			</HybridTooltipTrigger>
+			<HybridTooltipContent>{fullName}</HybridTooltipContent>
+		</HybridTooltip>
 	)
 }

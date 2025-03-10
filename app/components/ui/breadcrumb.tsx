@@ -5,6 +5,11 @@ import * as React from 'react'
 
 import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc.ts'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from './hybrid-tooltip'
 import {Tooltip, TooltipContent, TooltipTrigger} from './tooltip'
 
 const Breadcrumb = React.forwardRef<
@@ -58,18 +63,18 @@ const BreadcrumbLink = React.forwardRef<
 			{...props}
 		>
 			{label.length > maxLength ? (
-				<Tooltip>
-					<TooltipTrigger>
+				<HybridTooltip>
+					<HybridTooltipTrigger>
 						{label.length > maxLength
 							? label.slice(0, maxLength) + '...'
 							: label}
-					</TooltipTrigger>
-					<TooltipContent
+					</HybridTooltipTrigger>
+					<HybridTooltipContent
 						data-state={label.length > maxLength ? 'instant-open' : 'closed'}
 					>
 						{label}
-					</TooltipContent>
-				</Tooltip>
+					</HybridTooltipContent>
+				</HybridTooltip>
 			) : label.length > maxLength ? (
 				label.slice(0, maxLength) + '...'
 			) : (

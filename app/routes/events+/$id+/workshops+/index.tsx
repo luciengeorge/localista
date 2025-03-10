@@ -38,7 +38,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
 import {cn} from '~/utils/misc'
 
@@ -281,54 +280,50 @@ export default function Workshops() {
 												</span>
 											</div>
 
-											<Tooltip>
-												<TooltipTrigger>
-													<DropdownMenu>
-														<DropdownMenuTrigger asChild>
+											<DropdownMenu>
+												<DropdownMenuTrigger asChild>
+													<Button
+														type="button"
+														variant="ghost"
+														size="icon"
+														className="p-0 hover:bg-accent group focus:outline-none text-xs mr-2"
+														tooltipText="View more options"
+													>
+														<span className="sr-only">more options</span>
+														<MoreVerticalCircle01Icon className="size-4" />
+													</Button>
+												</DropdownMenuTrigger>
+												<DropdownMenuContent align="end">
+													<DropdownMenuItem asChild>
+														<Link
+															to={`/events/${event.id}/workshops/${workshop.id}/edit?workshop=${workshop.id}`}
+															className="w-full flex items-center gap-x-2"
+														>
+															<PencilEdit01Icon className="size-4" />
+															<span>Edit</span>
+														</Link>
+													</DropdownMenuItem>
+													<DropdownMenuItem asChild>
+														<ConfirmDialog
+															title="Delete Workshop?"
+															description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action is permanent and cannot be undone."
+															variant="destructive"
+															onConfirm={() =>
+																deleteWorkshopSubmit(workshop.id)
+															}
+														>
 															<Button
 																type="button"
-																variant="ghost"
-																size="icon"
-																className="p-0 hover:bg-accent group focus:outline-none text-xs mr-2"
+																variant="link-destructive"
+																className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
 															>
-																<span className="sr-only">more options</span>
-																<MoreVerticalCircle01Icon className="size-4" />
+																<Delete02Icon className="size-4" />
+																<span>Delete</span>
 															</Button>
-														</DropdownMenuTrigger>
-														<DropdownMenuContent align="end">
-															<DropdownMenuItem asChild>
-																<Link
-																	to={`/events/${event.id}/workshops/${workshop.id}/edit?workshop=${workshop.id}`}
-																	className="w-full flex items-center gap-x-2"
-																>
-																	<PencilEdit01Icon className="size-4" />
-																	<span>Edit</span>
-																</Link>
-															</DropdownMenuItem>
-															<DropdownMenuItem asChild>
-																<ConfirmDialog
-																	title="Delete Workshop?"
-																	description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action is permanent and cannot be undone."
-																	variant="destructive"
-																	onConfirm={() =>
-																		deleteWorkshopSubmit(workshop.id)
-																	}
-																>
-																	<Button
-																		type="button"
-																		variant="link-destructive"
-																		className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
-																	>
-																		<Delete02Icon className="size-4" />
-																		<span>Delete</span>
-																	</Button>
-																</ConfirmDialog>
-															</DropdownMenuItem>
-														</DropdownMenuContent>
-													</DropdownMenu>
-												</TooltipTrigger>
-												<TooltipContent>View more options</TooltipContent>
-											</Tooltip>
+														</ConfirmDialog>
+													</DropdownMenuItem>
+												</DropdownMenuContent>
+											</DropdownMenu>
 										</div>
 									</AccordionTrigger>
 									<AccordionContent className="bg-accent p-4 rounded-lg">

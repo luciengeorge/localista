@@ -13,7 +13,6 @@ import {
 	ResponsiveDialogContent,
 	ResponsiveDialogTitle,
 } from './ui/responsive-dialog'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
@@ -132,23 +131,19 @@ export default function NoteTranscriber({
 
 	return (
 		<>
-			<Tooltip>
-				<TooltipTrigger asChild>
-					<Button
-						type="button"
-						variant="default"
-						onClick={() => setOpen(true)}
-						size={'icon'}
-						className={cn(
-							buttonClassName,
-							'rounded-full hover:text-primary opacity-75 hover:opacity-100',
-						)}
-					>
-						<Mic01Icon className="size-4 aspect-square" />
-					</Button>
-				</TooltipTrigger>
-				<TooltipContent>Record Note</TooltipContent>
-			</Tooltip>
+			<Button
+				type="button"
+				variant="default"
+				onClick={() => setOpen(true)}
+				size={'icon'}
+				className={cn(
+					buttonClassName,
+					'rounded-full hover:text-primary opacity-75 hover:opacity-100',
+				)}
+				tooltipText="Record Note"
+			>
+				<Mic01Icon className="size-4 aspect-square" />
+			</Button>
 
 			<ResponsiveDialog
 				open={open}

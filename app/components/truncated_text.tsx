@@ -1,5 +1,9 @@
 import {cn} from '~/utils/misc'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from './ui/hybrid-tooltip'
 
 type TruncatedTextProps = React.ComponentPropsWithoutRef<'span'> & {
 	text: string
@@ -14,15 +18,15 @@ export function TruncatedText({
 }: TruncatedTextProps) {
 	const truncate = text.length > maxLength
 	return (
-		<Tooltip>
-			<TooltipTrigger asChild>
+		<HybridTooltip>
+			<HybridTooltipTrigger asChild>
 				<span {...props} className={cn('text-inherit', props.className)}>
 					{truncate ? text.slice(0, maxLength) + '...' : text}
 				</span>
-			</TooltipTrigger>
-			<TooltipContent data-state={truncate ? 'instant-open' : 'closed'}>
-				{text}
-			</TooltipContent>
-		</Tooltip>
+			</HybridTooltipTrigger>
+			<HybridTooltipContent data-state={truncate ? 'instant-open' : 'closed'}>
+				"{text}"
+			</HybridTooltipContent>
+		</HybridTooltip>
 	)
 }

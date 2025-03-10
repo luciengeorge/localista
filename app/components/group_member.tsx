@@ -2,14 +2,18 @@ import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {type Member} from '~/routes/groups+/$id'
 import {ContactAvatar} from './contact_avatar'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from './ui/hybrid-tooltip'
 
 export function GroupMember({member}: {member: Member}) {
 	const [open, setOpen] = useState(false)
 
 	return (
-		<Tooltip open={open}>
-			<TooltipTrigger
+		<HybridTooltip open={open}>
+			<HybridTooltipTrigger
 				onMouseEnter={() => setOpen(true)}
 				onMouseLeave={() => setOpen(false)}
 			>
@@ -19,10 +23,10 @@ export function GroupMember({member}: {member: Member}) {
 						className="ring-2 ring-white size-7 !text-secondary-950 text-xs"
 					/>
 				</dd>
-			</TooltipTrigger>
-			<TooltipContent>
+			</HybridTooltipTrigger>
+			<HybridTooltipContent>
 				{capitalCase(`${member.contact.firstName} ${member.contact.lastName}`)}
-			</TooltipContent>
-		</Tooltip>
+			</HybridTooltipContent>
+		</HybridTooltip>
 	)
 }
