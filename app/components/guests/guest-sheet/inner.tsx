@@ -1,11 +1,13 @@
 import {
 	AlertCircleIcon,
+	Calendar03Icon,
 	Cancel01Icon,
 	CorporateIcon,
 	DocumentValidationIcon,
 	PencilEdit02Icon,
-	PlusSignIcon,
 	Tick02Icon,
+	UserGroupIcon,
+	Video02Icon,
 } from '@hugeicons/react'
 import {ContactLeadType, EventType, ReviewStatus} from '@prisma/client'
 // import {ReviewStatus} from '@prisma/client'
@@ -34,7 +36,7 @@ import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from '~/components/ui/responsive-sheet'
-import {TabsLink, TabsTriggerBaseClassName} from '~/components/ui/tabs'
+import {TabsLink} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -42,16 +44,17 @@ import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/ch
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc'
 
+import {ExternalLinkIcon} from 'lucide-react'
+import {EmptyState} from '~/components/empty-state'
 import {UserCrownIcon} from '~/components/icons/user_crown_icon'
 import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
-import {type loader} from '~/routes/events+/$id+/guests+/$guestId+/index'
-
-type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '~/components/ui/select'
+import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+/index'
 
 interface GuestSheetInnerProps {
 	loaderData: Pick<
@@ -90,11 +93,19 @@ export function GuestSheetInner({
 		meetingLinks,
 	} = loaderData
 	const isMobile = useIsMobile()
-	const [detailsTab, setDetailsTab] = useQueryState('detailsTab')
+	const [detailsTab, setDetailsTab] = useQueryState('detailsTab', {
+		defaultValue: 'about',
+	})
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [query] = useQueryState('q')
 	const navigate = useNavigate()
 	const navigation = useNavigation()
+	const [selectedMeetingLink, setSelectedMeetingLink] = useState<
+		string | undefined
+	>(meetingLinks?.[0]?.link)
+	const selectedMeeting = meetingLinks?.find(
+		meeting => meeting.link === selectedMeetingLink,
+	)
 
 	const tabs = [
 		{
@@ -136,7 +147,7 @@ export function GuestSheetInner({
 				{guestContactLeadType ? (
 					<Tooltip>
 						<TooltipTrigger asChild>
-							<div className="absolute top-1 left-1 flex flex-col justify-end border bg-accent rounded-md size-8">
+							<div className="absolute top-4 left-1 flex flex-col justify-end border rounded-md size-8">
 								{guestContactLeadType === ContactLeadType.HOT ? (
 									<FlameIcon className="absolute-center shrink-0 h-full" />
 								) : (
@@ -162,12 +173,9 @@ export function GuestSheetInner({
 						<ContactAvatar
 							contact={contact}
 							className={cn(
-								'border rounded-2xl sm:rounded-3xl transition-[width,height]',
-								collapseHeader
-									? 'size-[80px] sm:size-[100px]'
-									: 'size-[180px] sm:size-[200px]',
+								'border rounded-2xl sm:rounded-3xl transition-[width,height] size-[50px] sm:size-[100px]',
 							)}
-							fallbackClassName="text-3xl"
+							fallbackClassName="text-2xl sm:text-3xl"
 						/>
 						<div>
 							<div
@@ -304,52 +312,12 @@ export function GuestSheetInner({
 										))
 									: null}
 								{event.type === EventType.THIRD_PARTY && connection?.id ? (
-									meetingLinks?.length === 0 ? (
-										<Link
-											to="/settings/integrations"
-											variant="link"
-											className={cn(TabsTriggerBaseClassName, 'pt-0')}
-										>
-											Meetings{' '}
-											<PlusSignIcon className="size-4" variant="solid" />
-										</Link>
-									) : meetingLinks?.length === 1 ? (
-										<Link
-											to={meetingLinks[0].link}
-											target="_blank"
-											variant="link"
-											className={cn(TabsTriggerBaseClassName, 'pt-0')}
-										>
-											Meetings{' '}
-											<PlusSignIcon className="size-4" variant="solid" />
-										</Link>
-									) : (
-										<DropdownMenu>
-											<DropdownMenuTrigger asChild>
-												<Button
-													type="button"
-													variant="link"
-													className={cn(TabsTriggerBaseClassName, 'pt-0')}
-												>
-													Meetings{' '}
-													<PlusSignIcon className="size-4" variant="solid" />
-												</Button>
-											</DropdownMenuTrigger>
-											<DropdownMenuContent className="max-w-72">
-												{meetingLinks?.map(meetingLink => (
-													<DropdownMenuItem key={meetingLink.id} asChild>
-														<Link
-															to={meetingLink.link}
-															target="_blank"
-															className="break-words text-wrap"
-														>
-															{meetingLink.link}
-														</Link>
-													</DropdownMenuItem>
-												))}
-											</DropdownMenuContent>
-										</DropdownMenu>
-									)
+									<TabsLink
+										to={`?detailsTab=bookedMeetings`}
+										active={detailsTab === 'bookedMeetings'}
+									>
+										Meetings
+									</TabsLink>
 								) : null}
 								{event.waitlistEnabledAt ? (
 									<TabsLink
@@ -421,120 +389,69 @@ export function GuestSheetInner({
 							</Button>
 						) : null}
 						{event.type === EventType.THIRD_PARTY && connection?.id ? (
-							meetingLinks?.length === 0 ? (
-								<Link
-									to="/settings/integrations"
-									variant="default"
-									size="icon-lg"
-									className={cn(
-										'relative !rounded-full !flex flex-col bg-secondary-100 border !justify-end',
-										detailsTab === 'meetings'
-											? 'border-black'
-											: 'border-transparent hover:border-black',
-									)}
-								>
-									<CalendarIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
-									<span className="text-xxs">Meetings</span>
-								</Link>
-							) : meetingLinks?.length === 1 ? (
-								<Link
-									to={meetingLinks[0].link}
-									target="_blank"
-									variant="default"
-									size="icon-lg"
-									className={cn(
-										'relative !rounded-full !flex flex-col bg-secondary-100 border !justify-end',
-										detailsTab === 'meetings'
-											? 'border-black'
-											: 'border-transparent hover:border-black',
-									)}
-								>
-									<CalendarIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
-									<span className="text-xxs">Meetings</span>
-								</Link>
-							) : (
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<Button
-											type="button"
-											variant="default"
-											size="icon-lg"
-											className={cn(
-												'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
-												detailsTab === 'meetings'
-													? 'border-black'
-													: 'border-transparent hover:border-black',
-											)}
-										>
-											<CalendarIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
-											<span className="text-xxs">Meetings</span>
-										</Button>
-									</DropdownMenuTrigger>
-									<DropdownMenuContent className="max-w-72">
-										{meetingLinks?.map(meetingLink => (
-											<DropdownMenuItem key={meetingLink.id} asChild>
-												<Link
-													to={meetingLink.link}
-													target="_blank"
-													className="break-words text-wrap"
-												>
-													{meetingLink.link}
-												</Link>
-											</DropdownMenuItem>
-										))}
-									</DropdownMenuContent>
-								</DropdownMenu>
-							)
+							<Button
+								type="button"
+								variant="default"
+								size="icon-lg"
+								onClick={() => setDetailsTab('bookedMeetings')}
+								className={cn(
+									'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
+									detailsTab === 'bookedMeetings'
+										? 'border-black'
+										: 'border-transparent hover:border-black',
+								)}
+							>
+								<CalendarIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
+								<span className="text-xxs">Meetings</span>
+							</Button>
 						) : null}
 					</div>
 				) : null}
 			</ResponsiveSheetHeader>
 
-			<motion.div
-				initial={{opacity: 0}}
-				animate={{opacity: !detailsTab || detailsTab === 'about' ? 1 : 0}}
-				transition={{duration: 0.1, ease: 'easeInOut'}}
-				className={cn(
-					'flex flex-col justify-between outline-none mt-0 !h-[0px]',
-					!detailsTab || detailsTab === 'about' ? 'grow' : 'order-last',
-				)}
-			>
-				<GuestSheetAbout
-					guest={guest}
-					eventId={eventId}
-					eventType={event.type}
-					contact={contact}
-					guestListFieldInfos={guestListFieldInfos}
-					showTermsConsent={!!registrationForm?.termsConsentUrl}
-					showMarketingConsent={!!registrationForm?.marketingConsentUrl}
-					customFields={customFields}
-				/>
-			</motion.div>
-
-			{!workshopsMode ? (
+			{detailsTab === 'about' ? (
+				<motion.div
+					initial={{opacity: 0}}
+					animate={{opacity: !detailsTab || detailsTab === 'about' ? 1 : 0}}
+					transition={{duration: 0.1, ease: 'easeInOut'}}
+					className={cn(
+						'flex flex-col justify-between outline-none mt-0 overflow-hidden',
+					)}
+				>
+					<GuestSheetAbout
+						guest={guest}
+						eventId={eventId}
+						eventType={event.type}
+						contact={contact}
+						guestListFieldInfos={guestListFieldInfos}
+						showTermsConsent={!!registrationForm?.termsConsentUrl}
+						showMarketingConsent={!!registrationForm?.marketingConsentUrl}
+						customFields={customFields}
+					/>
+				</motion.div>
+			) : !workshopsMode ? (
 				<>
-					<motion.div
-						initial={{opacity: 0}}
-						animate={{opacity: detailsTab === 'notes' ? 1 : 0}}
-						transition={{duration: 0.1, ease: 'easeInOut'}}
-						className={cn(
-							'flex flex-col justify-between outline-none mt-0 !h-[0px]',
-							detailsTab === 'notes' ? 'grow' : 'order-last',
-						)}
-					>
-						<GuestSheetNotes guest={guest} />
-					</motion.div>
-
-					{event.waitlistEnabledAt &&
-					registrationForm &&
-					contactRegFormCustomFields ? (
+					{detailsTab === 'notes' ? (
 						<motion.div
 							initial={{opacity: 0}}
-							animate={{opacity: detailsTab === 'registration-review' ? 1 : 0}}
+							animate={{opacity: 1}}
 							transition={{duration: 0.1, ease: 'easeInOut'}}
 							className={cn(
-								'flex flex-col justify-between outline-none mt-0 !h-[0px]',
-								detailsTab === 'registration-review' ? 'grow' : 'order-last',
+								'flex flex-col justify-between outline-none mt-0 grow overflow-hidden',
+							)}
+						>
+							<GuestSheetNotes guest={guest} />
+						</motion.div>
+					) : detailsTab === 'registration-review' &&
+					  event.waitlistEnabledAt &&
+					  registrationForm &&
+					  contactRegFormCustomFields ? (
+						<motion.div
+							initial={{opacity: 0}}
+							animate={{opacity: 1}}
+							transition={{duration: 0.1, ease: 'easeInOut'}}
+							className={cn(
+								'flex flex-col justify-between outline-none mt-0 grow',
 							)}
 						>
 							<ReviewRegistrationForm
@@ -543,6 +460,78 @@ export function GuestSheetInner({
 								contact={contact}
 								guest={guest}
 							/>
+						</motion.div>
+					) : detailsTab === 'bookedMeetings' ? (
+						<motion.div
+							initial={{opacity: 0}}
+							animate={{opacity: 1}}
+							transition={{duration: 0.1, ease: 'easeInOut'}}
+							className={cn(
+								'flex flex-col justify-between outline-none mt-0 grow',
+							)}
+						>
+							{meetingLinks?.length === 0 ? (
+								<div className="flex flex-col justify-start items-center h-full">
+									<EmptyState
+										title="No meeting calendars"
+										description="You haven't set any meeting calendars for this event"
+										icons={[Calendar03Icon, Video02Icon, UserGroupIcon]}
+										action={{
+											label: 'Add meeting calendar',
+											to: `/settings/integrations`,
+										}}
+									/>
+								</div>
+							) : (
+								<div className="flex flex-col justify-start items-start h-full">
+									{meetingLinks?.length && meetingLinks.length > 1 ? (
+										<Select
+											value={selectedMeetingLink}
+											onValueChange={setSelectedMeetingLink}
+										>
+											<SelectTrigger>
+												<SelectValue placeholder="Select a meeting">
+													{selectedMeeting?.name}
+												</SelectValue>
+											</SelectTrigger>
+											<SelectContent>
+												{meetingLinks.map(meetingLink => (
+													<SelectItem
+														key={meetingLink.id}
+														value={meetingLink.link}
+													>
+														<div className="flex flex-col">
+															{meetingLink.name}
+															<span className="text-xs text-muted-foreground">
+																{meetingLink.link}
+															</span>
+														</div>
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									) : null}
+									{selectedMeetingLink ? (
+										<div className="h-full w-full flex flex-col items-center">
+											<div className="w-full text-left">
+												<Link
+													to={selectedMeetingLink}
+													target="_blank"
+													className="text-sm text-muted-foreground"
+												>
+													Open in new tab{' '}
+													<ExternalLinkIcon className="size-4" />
+												</Link>
+											</div>
+											<iframe
+												title="Hubspot Meeting"
+												src={`${selectedMeetingLink}?embed=true`}
+												className="w-full h-full"
+											/>
+										</div>
+									) : null}
+								</div>
+							)}
 						</motion.div>
 					) : null}
 

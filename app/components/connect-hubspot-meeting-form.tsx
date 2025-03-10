@@ -99,7 +99,7 @@ export function ConnectHubspotMeetingForm({
 						>
 							{selectedMeetingLink
 								? selectedMeetingLink.name
-								: 'Select a meeting link'}
+								: 'Select a meeting calendar'}
 						</Button>
 					</PopoverTrigger>
 					<PopoverContent
@@ -108,7 +108,7 @@ export function ConnectHubspotMeetingForm({
 						container={meetingLinkContainerRef.current}
 					>
 						<Command>
-							<CommandInput placeholder="Find your meeting link" />
+							<CommandInput placeholder="Find your meeting calendar" />
 							<CommandList className="p-1 max-h-96">
 								<CommandEmpty
 									className={cn({
@@ -241,7 +241,7 @@ export function ConnectHubspotMeetingForm({
 					Cancel
 				</ResponsiveSheetClose>
 				<Button type="submit" className="flex-1" disabled={isPending}>
-					Add meeting link
+					Add meeting calendar
 					<Spinner active={isLoading} />
 				</Button>
 			</div>

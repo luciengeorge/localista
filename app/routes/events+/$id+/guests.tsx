@@ -51,7 +51,6 @@ import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-tab
 import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
-import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -225,64 +224,58 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
 
-	let meetings
-	if (connectionState.status === 'success') {
-		meetings =
-			connectionState.connection?.providerName === HUBSPOT_PROVIDER_NAME
-				? prisma.meeting
-						.findMany({
-							where: {
-								meetingLink: {
-									eventId: event.id,
-									userId: user.id,
-								},
-							},
+	const meetings = prisma.meeting
+		.findMany({
+			where: {
+				meetingLink: {
+					eventId: event.id,
+					userId: user.id,
+				},
+			},
+			select: {
+				id: true,
+				title: true,
+				startTime: true,
+				endTime: true,
+				timezone: true,
+				outcome: true,
+				location: true,
+				meetingParticipants: {
+					select: {
+						contact: {
 							select: {
 								id: true,
-								title: true,
-								startTime: true,
-								endTime: true,
-								timezone: true,
-								outcome: true,
-								location: true,
-								meetingParticipants: {
+								firstName: true,
+								lastName: true,
+								companyName: true,
+								guests: {
 									select: {
-										contact: {
+										id: true,
+									},
+									where: {
+										eventId: event.id,
+									},
+								},
+								image: {
+									select: {
+										id: true,
+										variants: {
 											select: {
-												id: true,
-												firstName: true,
-												lastName: true,
-												companyName: true,
-												guests: {
-													select: {
-														id: true,
-													},
-													where: {
-														eventId: event.id,
-													},
-												},
-												image: {
-													select: {
-														id: true,
-														variants: {
-															select: {
-																url: true,
-															},
-														},
-													},
-												},
+												url: true,
 											},
 										},
 									},
 								},
 							},
-							orderBy: {
-								startTime: 'asc',
-							},
-						})
-						.then(res => res)
-				: Promise.resolve([])
-	}
+						},
+					},
+				},
+			},
+			orderBy: {
+				startTime: 'asc',
+			},
+		})
+		.then(res => res)
 
 	const bookedMeetingsCount = prisma.meeting
 		.count({

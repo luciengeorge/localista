@@ -108,15 +108,18 @@ export function MiniGuestFormForm({
 		? detailsTab === `${existingForm.title}-edit`
 		: detailsTab === 'new-form'
 
+	if (!open) {
+		return null
+	}
+
 	return (
 		<>
 			<motion.div
 				initial={{opacity: 0}}
-				animate={{opacity: open ? 1 : 0}}
+				animate={{opacity: 1}}
 				transition={{duration: 0.1, ease: 'easeInOut'}}
 				className={cn(
-					'flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 mb-4 !h-[0px]',
-					open ? 'grow' : 'order-last',
+					'flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 mb-4 overflow-hidden',
 				)}
 			>
 				<ScrollArea>
