@@ -75,9 +75,7 @@ export default function NumericalMetricCard({
 							{viewMoreText ?? 'View more'}
 						</Button>
 					) : null}
-					{infoText ? (
-						<HintTooltip text={infoText} variant="destructive" />
-					) : null}
+					{infoText ? <HintTooltip text={infoText} /> : null}
 				</div>
 			</CardContent>
 		</Card>
