@@ -19,6 +19,7 @@ export function InfiniteScrollList({
 	inputPlaceholder = 'Search',
 	itemsDisabled,
 	hasMoreItems,
+	defaultIndexSelected,
 	onLoadMore,
 	onValueChange,
 }: {
@@ -28,9 +29,10 @@ export function InfiniteScrollList({
 	btnPlaceholder: string
 	onLoadMore: () => Promise<void>
 	hasMoreItems: boolean
+	defaultIndexSelected?: number 
 	itemsDisabled?: Set<string>
 	inputPlaceholder?: string
-	onValueChange?: (newValue: string, oldValue: string | null) => void
+	onValueChange?: (newValue: typeof list[number], oldValue: typeof list[number] | null) => void
 }) {
 	const [open, setOpen] = useState<boolean>(false)
 	const [itemSelectedIndex, setItemSelectedIndex] = useState<null | number>(
@@ -46,8 +48,8 @@ export function InfiniteScrollList({
 		setItemSelectedIndex(itemIndex)
 		if (onValueChange) {
 			onValueChange(
-				list[itemIndex].value,
-				itemSelectedIndex !== null ? list[itemSelectedIndex].value : null,
+				list[itemIndex],
+				itemSelectedIndex !== null ? list[itemSelectedIndex] : null,
 			)
 		}
 
@@ -83,6 +85,10 @@ export function InfiniteScrollList({
 	}, [hasMoreItems, onLoadMore])
 
 	useEffect(() => {
+		if (defaultIndexSelected !== undefined) {
+			setItemSelectedIndex(defaultIndexSelected)
+		}
+
 		return () => {
 			if (debounceRef.current) {
 				clearTimeout(debounceRef.current)
@@ -102,14 +108,12 @@ export function InfiniteScrollList({
 						!itemSelectedIndex && 'text-muted-foreground',
 					)}
 				>
-					{itemSelectedIndex !== null
-						? list[itemSelectedIndex].label
-						: btnPlaceholder}
+					{itemSelectedIndex !== null ? list[itemSelectedIndex].label : btnPlaceholder}
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="w-full p-0" align="start">
-				<Command>
+				<Command value={'test'}>
 					<CommandInput placeholder={inputPlaceholder} className={cn('h-9')} />
 					<div
 						ref={containerRef}
@@ -121,7 +125,7 @@ export function InfiniteScrollList({
 							<CommandGroup>
 								{list.map((item, index) => (
 									<CommandItem
-										key={item.value}
+										key={`${item.value}-${index}`}
 										value={item.value}
 										disabled={
 											itemsDisabled ? itemsDisabled.has(item.value) : false
@@ -132,7 +136,7 @@ export function InfiniteScrollList({
 										<Check
 											className={cn(
 												'ml-auto',
-												itemSelectedIndex === index
+												(itemSelectedIndex === index)
 													? 'opacity-100'
 													: 'opacity-0',
 											)}
