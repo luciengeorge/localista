@@ -18,6 +18,7 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from './ui/drawer'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 interface OCRTextScannerProps {
 	onResult: (text: string) => void
@@ -173,15 +174,19 @@ export function OCRTextScanner({
 	return (
 		<>
 			{!hideButton ? (
-				<Button
-					type="button"
-					variant="ghost"
-					className="px-0"
-					onClick={() => setOpen(true)}
-					tooltipText="Scan a document"
-				>
-					<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
-				</Button>
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<Button
+							type="button"
+							variant="ghost"
+							className="px-0"
+							onClick={() => setOpen(true)}
+						>
+							<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
+						</Button>
+					</TooltipTrigger>
+					<TooltipContent>Scan a document</TooltipContent>
+				</Tooltip>
 			) : null}
 			<Drawer
 				open={open}

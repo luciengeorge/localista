@@ -83,21 +83,25 @@ export function GuestsBulkActions({
 			<div className="flex items-center sm:justify-center h-9">
 				<Menubar className="overflow-x-scroll">
 					<MenubarMenu>
-						<MenubarTrigger
-							disabled={selectedGuestIds.length === 0}
-							tooltipText={
-								selectedGuestIds.length === 0
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<MenubarTrigger
+									disabled={selectedGuestIds.length === 0}
+									className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground shrink-0"
+									asChild
+								>
+									<button type="button">
+										<UserEdit01Icon className="size-4 mr-2" />{' '}
+										<span>Manage guests</span>
+									</button>
+								</MenubarTrigger>
+							</TooltipTrigger>
+							<TooltipContent hidden={selectedGuestIds.length === 0}>
+								{selectedGuestIds.length === 0
 									? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
-									: undefined
-							}
-							className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground shrink-0"
-							asChild
-						>
-							<button type="button">
-								<UserEdit01Icon className="size-4 mr-2" />{' '}
-								<span>Manage guests</span>
-							</button>
-						</MenubarTrigger>
+									: undefined}
+							</TooltipContent>
+						</Tooltip>
 
 						<MenubarContent>
 							<Tooltip>

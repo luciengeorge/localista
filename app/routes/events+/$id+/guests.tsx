@@ -82,6 +82,7 @@ import {
 } from '~/components/ui/select'
 import {Skeleton} from '~/components/ui/skeleton'
 import {TabsLink} from '~/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
@@ -851,40 +852,52 @@ export default function Guests() {
 						<div
 							className={cn('flex items-center gap-x-2', {hidden: !isMobile})}
 						>
-							<Button
-								type="button"
-								variant="default"
-								onClick={() => {
-									ownedEvent
-										? setQrScannerOpen(true)
-										: setCreateEnrichedOpen(true)
-								}}
-								className="w-fit"
-								tooltipText="Use Guest Pass Scanner"
-							>
-								<ScanIcon className="size-5 text-primary stroke-[5px]" />
-								Scan {ownedEvent ? 'Pass' : 'Lead'}
-							</Button>
-							<Link
-								to={`/events/${event.id}/guests/new`}
-								variant="default"
-								className="w-fit"
-								size="default"
-								tooltipText="Add a new guest manually"
-							>
-								<PlusIcon className="size-5" />
-								Quick Add
-							</Link>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Button
+										type="button"
+										variant="default"
+										onClick={() => {
+											ownedEvent
+												? setQrScannerOpen(true)
+												: setCreateEnrichedOpen(true)
+										}}
+										className="w-fit"
+									>
+										<ScanIcon className="size-5 text-primary stroke-[5px]" />
+										Scan {ownedEvent ? 'Pass' : 'Lead'}
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>Use the Guest Pass Scanner</TooltipContent>
+							</Tooltip>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Link
+										to={`/events/${event.id}/guests/new`}
+										variant="default"
+										className="w-fit"
+										size="default"
+									>
+										<PlusIcon className="size-5" />
+										Quick Add
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent>Add a new guest manually</TooltipContent>
+							</Tooltip>
 						</div>
-						<Button
-							type="button"
-							variant="ghost"
-							onClick={() => setQrScannerOpen(true)}
-							tooltipText="Use Guest Pass Scanner"
-							className={cn('px-0', {hidden: !ownedEvent || isMobile})}
-						>
-							<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-						</Button>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<Button
+									type="button"
+									variant="ghost"
+									onClick={() => setQrScannerOpen(true)}
+									className={cn('px-0', {hidden: !ownedEvent || isMobile})}
+								>
+									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+								</Button>
+							</TooltipTrigger>
+							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+						</Tooltip>
 						{ownedEvent ? (
 							<GuestCheckInScanner
 								open={qrScannerOpen}
@@ -957,17 +970,21 @@ export default function Guests() {
 								</nav>
 								<div className="flex items-center justify-end gap-3 shrink-0">
 									<DropdownMenu>
-										<DropdownMenuTrigger asChild>
-											<Button
-												type="button"
-												variant="default"
-												size="icon"
-												className="shrink-0"
-												tooltipText="Change field visibility"
-											>
-												<ViewIcon className="size-4" />
-											</Button>
-										</DropdownMenuTrigger>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<DropdownMenuTrigger asChild>
+													<Button
+														type="button"
+														variant="default"
+														size="icon"
+														className="shrink-0"
+													>
+														<ViewIcon className="size-4" />
+													</Button>
+												</DropdownMenuTrigger>
+											</TooltipTrigger>
+											<TooltipContent>Change field visibility</TooltipContent>
+										</Tooltip>
 
 										<DropdownMenuContent
 											align="end"

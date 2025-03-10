@@ -3,7 +3,6 @@ import * as MenubarPrimitive from '@radix-ui/react-menubar'
 import * as React from 'react'
 
 import {cn} from '~/utils/misc.ts'
-import {Tooltip, TooltipContent, TooltipTrigger} from './tooltip'
 
 const MenubarMenu = MenubarPrimitive.Menu
 
@@ -32,35 +31,17 @@ Menubar.displayName = MenubarPrimitive.Root.displayName
 
 const MenubarTrigger = React.forwardRef<
 	React.ElementRef<typeof MenubarPrimitive.Trigger>,
-	React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Trigger> & {
-		tooltipText?: string
-	}
->(({className, tooltipText, ...props}, ref) =>
-	tooltipText ? (
-		<Tooltip>
-			<TooltipTrigger asChild>
-				<MenubarPrimitive.Trigger
-					ref={ref}
-					className={cn(
-						'flex cursor-default select-none items-center rounded-sm px-3 py-1 font-heading text-sm uppercase font-medium outline-none focus:bg-white focus:text-accent-foreground hover:bg-white data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
-						className,
-					)}
-					{...props}
-				/>
-			</TooltipTrigger>
-			<TooltipContent>{tooltipText}</TooltipContent>
-		</Tooltip>
-	) : (
-		<MenubarPrimitive.Trigger
-			ref={ref}
-			className={cn(
-				'flex cursor-default select-none items-center rounded-sm px-3 py-1 font-heading text-sm uppercase font-medium outline-none focus:bg-white focus:text-accent-foreground hover:bg-white data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
-				className,
-			)}
-			{...props}
-		/>
-	),
-)
+	React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Trigger>
+>(({className, ...props}, ref) => (
+	<MenubarPrimitive.Trigger
+		ref={ref}
+		className={cn(
+			'flex cursor-default select-none items-center rounded-sm px-3 py-1 font-heading text-sm uppercase font-medium outline-none focus:bg-white focus:text-accent-foreground hover:bg-white data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
+			className,
+		)}
+		{...props}
+	/>
+))
 MenubarTrigger.displayName = MenubarPrimitive.Trigger.displayName
 
 const MenubarSubTrigger = React.forwardRef<

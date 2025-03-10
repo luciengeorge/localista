@@ -38,6 +38,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
 import {cn} from '~/utils/misc'
 
@@ -281,18 +282,22 @@ export default function Workshops() {
 											</div>
 
 											<DropdownMenu>
-												<DropdownMenuTrigger asChild>
-													<Button
-														type="button"
-														variant="ghost"
-														size="icon"
-														className="p-0 hover:bg-accent group focus:outline-none text-xs mr-2"
-														tooltipText="View more options"
-													>
-														<span className="sr-only">more options</span>
-														<MoreVerticalCircle01Icon className="size-4" />
-													</Button>
-												</DropdownMenuTrigger>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<DropdownMenuTrigger asChild>
+															<Button
+																type="button"
+																variant="ghost"
+																size="icon"
+																className="p-0 hover:bg-accent group focus:outline-none text-xs mr-2"
+															>
+																<span className="sr-only">more options</span>
+																<MoreVerticalCircle01Icon className="size-4" />
+															</Button>
+														</DropdownMenuTrigger>
+													</TooltipTrigger>
+													<TooltipContent>View more options</TooltipContent>
+												</Tooltip>
 												<DropdownMenuContent align="end">
 													<DropdownMenuItem asChild>
 														<Link

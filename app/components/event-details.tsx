@@ -38,6 +38,7 @@ import {
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 import {H1} from './ui/heading'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 type EventProps = Pick<
 	Event,
@@ -211,28 +212,32 @@ export function EventDetails({
 										)}
 										asChild
 									>
-										<Button
-											type="button"
-											variant="unset"
-											size="unset"
-											className="size-5"
-											style={{
-												color: eventConfig?.bgColor
-													? getContrastingColor(eventConfig.bgColor)
-													: '',
-											}}
-											tooltipText="Options"
-										>
-											{' '}
-											<Settings02Icon
-												className="size-5"
-												style={{
-													color: eventConfig?.bgColor
-														? getContrastingColor(eventConfig.bgColor)
-														: '',
-												}}
-											/>
-										</Button>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Button
+													type="button"
+													variant="unset"
+													size="unset"
+													className="size-5"
+													style={{
+														color: eventConfig?.bgColor
+															? getContrastingColor(eventConfig.bgColor)
+															: '',
+													}}
+												>
+													{' '}
+													<Settings02Icon
+														className="size-5"
+														style={{
+															color: eventConfig?.bgColor
+																? getContrastingColor(eventConfig.bgColor)
+																: '',
+														}}
+													/>
+												</Button>
+											</TooltipTrigger>
+											<TooltipContent>Options</TooltipContent>
+										</Tooltip>
 									</DropdownMenuTrigger>
 									<DropdownMenuContent align="end">
 										<DropdownMenuItem

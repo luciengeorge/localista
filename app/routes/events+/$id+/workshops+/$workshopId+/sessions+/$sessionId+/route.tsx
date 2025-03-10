@@ -47,6 +47,7 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {WorkshopGuestCard} from '~/components/workshop_guest_card'
 import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
 import {requireUser} from '~/utils/auth.server'
@@ -395,29 +396,37 @@ export default function SessionRoute() {
 					{session.workshop.title} - Session {session.number}
 				</H1>
 				<div className="flex items-center gap-x-2">
-					<Button
-						type="button"
-						variant="ghost"
-						className="px-0"
-						onClick={() => setQrScannerOpen(true)}
-						tooltipText="Use Guest Pass Scanner"
-					>
-						<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
-					</Button>
-
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
+					<Tooltip>
+						<TooltipTrigger asChild>
 							<Button
 								type="button"
 								variant="ghost"
-								size="icon"
-								className="p-0 hover:bg-accent group focus:outline-none text-xs"
-								tooltipText="View options"
+								className="px-0"
+								onClick={() => setQrScannerOpen(true)}
 							>
-								<span className="sr-only">options</span>
-								<MoreVerticalCircle01Icon className="size-6" />
+								<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
 							</Button>
-						</DropdownMenuTrigger>
+						</TooltipTrigger>
+						<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+					</Tooltip>
+
+					<DropdownMenu>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<DropdownMenuTrigger asChild>
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon"
+										className="p-0 hover:bg-accent group focus:outline-none text-xs"
+									>
+										<span className="sr-only">options</span>
+										<MoreVerticalCircle01Icon className="size-6" />
+									</Button>
+								</DropdownMenuTrigger>
+							</TooltipTrigger>
+							<TooltipContent>View options</TooltipContent>
+						</Tooltip>
 						<DropdownMenuContent>
 							<DropdownMenuItem
 								asChild

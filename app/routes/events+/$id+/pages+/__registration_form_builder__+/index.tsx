@@ -42,6 +42,7 @@ import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {H1} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
 import {Tabs, TabsContent} from '~/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as updateConsentAction} from '~/routes/api+/registration_forms+/$id.consent.edit.tsx'
 import {type action as deleteConsentAction} from '~/routes/api+/registration_forms+/$id.consent.tsx'
@@ -406,45 +407,53 @@ export default function RegistrationFormBuilder({
 												{step.title}
 											</H1>
 											<div className="flex items-center">
-												<Button
-													type="button"
-													variant="ghost"
-													size="icon"
-													className={cn({
-														'hover:bg-transparent hover:opacity-85':
-															eventConfig?.accentColor,
-													})}
-													onClick={() => setEditFormId(step.id)}
-													style={{
-														color: eventConfig?.accentColor ?? '',
-													}}
-													tooltipText="Change Title"
-												>
-													<span className="sr-only">Change Title</span>
-													<PencilEdit01Icon className="size-4" />
-												</Button>
-												<Button
-													type="button"
-													variant="link-destructive"
-													size="icon"
-													className={cn({
-														'hover:bg-transparent hover:opacity-85':
-															eventConfig?.bgColor,
-													})}
-													onClick={() =>
-														editStepSubmit({
-															stepId: step.id,
-															title: '',
-														})
-													}
-													style={{
-														color: contrastingTextColor ?? '',
-													}}
-													tooltipText="Remove Title"
-												>
-													<span className="sr-only">Remove Title</span>
-													<Cancel01Icon className="size-4" />
-												</Button>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															variant="ghost"
+															size="icon"
+															className={cn({
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.accentColor,
+															})}
+															onClick={() => setEditFormId(step.id)}
+															style={{
+																color: eventConfig?.accentColor ?? '',
+															}}
+														>
+															<span className="sr-only">Change Title</span>
+															<PencilEdit01Icon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>Change title</TooltipContent>
+												</Tooltip>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															variant="link-destructive"
+															size="icon"
+															className={cn({
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.bgColor,
+															})}
+															onClick={() =>
+																editStepSubmit({
+																	stepId: step.id,
+																	title: '',
+																})
+															}
+															style={{
+																color: contrastingTextColor ?? '',
+															}}
+														>
+															<span className="sr-only">Remove Title</span>
+															<Cancel01Icon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>Remove title</TooltipContent>
+												</Tooltip>
 											</div>
 										</div>
 									) : (
@@ -458,26 +467,30 @@ export default function RegistrationFormBuilder({
 											>
 												Title
 											</H1>
-											<Button
-												type="button"
-												variant="link"
-												size="icon"
-												className={cn(
-													'text-muted-foreground hover:text-primary hover:bg-secondary-100',
-													{
-														'hover:bg-transparent hover:opacity-85':
-															eventConfig?.accentColor,
-													},
-												)}
-												onClick={() => setEditFormId(step.id)}
-												style={{
-													color: eventConfig?.accentColor ?? '',
-												}}
-												tooltipText="Add Title"
-											>
-												<span className="sr-only">Add Title</span>
-												<PlusSignIcon className="size-4" />
-											</Button>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="link"
+														size="icon"
+														className={cn(
+															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
+															{
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.accentColor,
+															},
+														)}
+														onClick={() => setEditFormId(step.id)}
+														style={{
+															color: eventConfig?.accentColor ?? '',
+														}}
+													>
+														<span className="sr-only">Add Title</span>
+														<PlusSignIcon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Add title</TooltipContent>
+											</Tooltip>
 										</div>
 									)}
 								</div>
@@ -490,52 +503,60 @@ export default function RegistrationFormBuilder({
 											{step.subTitle}
 										</p>
 										<div className="flex items-center">
-											<Button
-												type="button"
-												variant="link"
-												size="icon"
-												className={cn(
-													'text-muted-foreground hover:text-primary hover:bg-secondary-100',
-													{
-														'hover:bg-transparent hover:opacity-85':
-															eventConfig?.accentColor,
-													},
-												)}
-												onClick={() => setEditFormId(step.id)}
-												style={{
-													color: eventConfig?.accentColor ?? '',
-												}}
-												tooltipText="Change Sub-Title"
-											>
-												<span className="sr-only">Change Sub-title</span>
-												<PencilEdit01Icon className="size-4" />
-											</Button>
-											<Button
-												type="button"
-												variant="link-destructive"
-												size="icon"
-												className={cn(
-													'hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs',
-													{
-														'hover:bg-transparent hover:opacity-85':
-															eventConfig?.bgColor,
-													},
-												)}
-												onClick={() =>
-													editStepSubmit({
-														stepId: step.id,
-														subTitle: '',
-													})
-												}
-												style={{
-													color: contrastingTextColor ?? '',
-												}}
-												suppressHydrationWarning
-												tooltipText="Remove Sub-Title"
-											>
-												<span className="sr-only">Remove Sub-Title</span>
-												<Cancel01Icon className="size-4" />
-											</Button>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="link"
+														size="icon"
+														className={cn(
+															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
+															{
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.accentColor,
+															},
+														)}
+														onClick={() => setEditFormId(step.id)}
+														style={{
+															color: eventConfig?.accentColor ?? '',
+														}}
+													>
+														<span className="sr-only">Change Sub-title</span>
+														<PencilEdit01Icon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Change sub-title</TooltipContent>
+											</Tooltip>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="link-destructive"
+														size="icon"
+														className={cn(
+															'hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs',
+															{
+																'hover:bg-transparent hover:opacity-85':
+																	eventConfig?.bgColor,
+															},
+														)}
+														onClick={() =>
+															editStepSubmit({
+																stepId: step.id,
+																subTitle: '',
+															})
+														}
+														style={{
+															color: contrastingTextColor ?? '',
+														}}
+														suppressHydrationWarning
+													>
+														<span className="sr-only">Remove Sub-Title</span>
+														<Cancel01Icon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Remove sub-title</TooltipContent>
+											</Tooltip>
 										</div>
 									</div>
 								) : (
@@ -546,23 +567,27 @@ export default function RegistrationFormBuilder({
 										>
 											Sub-Title
 										</p>
-										<Button
-											type="button"
-											variant="ghost"
-											size="icon"
-											className={cn({
-												'hover:bg-transparent hover:opacity-85':
-													eventConfig?.accentColor,
-											})}
-											onClick={() => setEditFormId(step.id)}
-											style={{
-												color: eventConfig?.accentColor ?? '',
-											}}
-											tooltipText="Add Sub-Title"
-										>
-											<span className="sr-only">Add Sub-Title</span>
-											<PlusSignIcon className="size-4" />
-										</Button>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Button
+													type="button"
+													variant="ghost"
+													size="icon"
+													className={cn({
+														'hover:bg-transparent hover:opacity-85':
+															eventConfig?.accentColor,
+													})}
+													onClick={() => setEditFormId(step.id)}
+													style={{
+														color: eventConfig?.accentColor ?? '',
+													}}
+												>
+													<span className="sr-only">Add Sub-Title</span>
+													<PlusSignIcon className="size-4" />
+												</Button>
+											</TooltipTrigger>
+											<TooltipContent>Add sub-title</TooltipContent>
+										</Tooltip>
 									</div>
 								)}
 								<div className="flex flex-col gap-y-2 my-4 overflow-x-hidden">
@@ -643,54 +668,75 @@ export default function RegistrationFormBuilder({
 															</p>
 														</div>
 														{form.marketingConsentUrl ? (
-															<Link
-																to={form.marketingConsentUrl}
-																target="_blank"
-																tooltipText="View marketing consent Url"
-															>
-																<SquareArrowUpRightIcon className="size-4" />
-															</Link>
+															<Tooltip>
+																<TooltipTrigger asChild>
+																	<Link
+																		to={form.marketingConsentUrl}
+																		target="_blank"
+																	>
+																		<SquareArrowUpRightIcon className="size-4" />
+																	</Link>
+																</TooltipTrigger>
+																<TooltipContent>
+																	View marketing consent URL
+																</TooltipContent>
+															</Tooltip>
 														) : null}
 													</div>
 												</div>
 												<div className="flex items-center gap-x-2">
-													<Button
-														type="button"
-														variant="link"
-														size="icon"
-														className="hover:bg-secondary-100"
-														onClick={() => setUpdateMarketingConsentOpen(true)}
-														tooltipText={`${form.marketingConsentUrl ? 'Update' : 'Add'} marketing consent box`}
-													>
-														<span className="sr-only">
+													<Tooltip>
+														<TooltipTrigger asChild>
+															<Button
+																type="button"
+																variant="link"
+																size="icon"
+																className="hover:bg-secondary-100"
+																onClick={() =>
+																	setUpdateMarketingConsentOpen(true)
+																}
+															>
+																<span className="sr-only">
+																	{form.marketingConsentUrl ? 'Update' : 'Add'}{' '}
+																	marketing consent box
+																</span>
+																{form.marketingConsentUrl ? (
+																	<PencilEdit01Icon className="size-4" />
+																) : (
+																	<PlusSignIcon className="size-4" />
+																)}
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
 															{form.marketingConsentUrl ? 'Update' : 'Add'}{' '}
 															marketing consent box
-														</span>
-														{form.marketingConsentUrl ? (
-															<PencilEdit01Icon className="size-4" />
-														) : (
-															<PlusSignIcon className="size-4" />
-														)}
-													</Button>
+														</TooltipContent>
+													</Tooltip>
 													<div
 														className={cn({
 															'opacity-0 pointer-events-none touch-none':
 																!form.marketingConsentUrl,
 														})}
 													>
-														<Button
-															type="button"
-															variant="ghost-destructive"
-															size="icon"
-															className="hover:bg-destructive-100"
-															onClick={() => deleteMarketingConsent()}
-															tooltipText="Remove Marketing consent Url"
-														>
-															<span className="sr-only">
-																Remove marketing consent box
-															</span>
-															<Cancel01Icon className="size-4" />
-														</Button>
+														<Tooltip>
+															<TooltipTrigger asChild>
+																<Button
+																	type="button"
+																	variant="ghost-destructive"
+																	size="icon"
+																	className="hover:bg-destructive-100"
+																	onClick={() => deleteMarketingConsent()}
+																>
+																	<span className="sr-only">
+																		Remove marketing consent box
+																	</span>
+																	<Cancel01Icon className="size-4" />
+																</Button>
+															</TooltipTrigger>
+															<TooltipContent>
+																Remove marketing consent URL
+															</TooltipContent>
+														</Tooltip>
 													</div>
 												</div>
 											</div>
@@ -717,108 +763,144 @@ export default function RegistrationFormBuilder({
 															</p>
 														</div>
 														{form.termsConsentUrl ? (
-															<Link
-																to={form.termsConsentUrl}
-																target="_blank"
-																tooltipText="View T&C's consent Url"
-															>
-																<SquareArrowUpRightIcon className="size-4" />
-															</Link>
+															<Tooltip>
+																<TooltipTrigger asChild>
+																	<Link
+																		to={form.termsConsentUrl}
+																		target="_blank"
+																	>
+																		<SquareArrowUpRightIcon className="size-4" />
+																	</Link>
+																</TooltipTrigger>
+																<TooltipContent>
+																	View T&C's consent URL
+																</TooltipContent>
+															</Tooltip>
 														) : null}
 													</div>
 												</div>
 												<div className="flex items-center gap-x-2">
-													<Button
-														type="button"
-														variant="link"
-														size="icon"
-														className="hover:bg-secondary-100"
-														onClick={() => setUpdateConsentOpen(true)}
-														tooltipText={`${form.termsConsentUrl ? 'Update' : 'Add'} T&C's
-															consent box`}
-													>
-														<span className="sr-only">
+													<Tooltip>
+														<TooltipTrigger asChild>
+															<Button
+																type="button"
+																variant="link"
+																size="icon"
+																className="hover:bg-secondary-100"
+																onClick={() => setUpdateConsentOpen(true)}
+															>
+																<span className="sr-only">
+																	{form.termsConsentUrl ? 'Update' : 'Add'}{' '}
+																	T&C's consent box
+																</span>
+																{form.termsConsentUrl ? (
+																	<PencilEdit01Icon className="size-4" />
+																) : (
+																	<PlusSignIcon className="size-4" />
+																)}
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
 															{form.termsConsentUrl ? 'Update' : 'Add'} T&C's
 															consent box
-														</span>
-														{form.termsConsentUrl ? (
-															<PencilEdit01Icon className="size-4" />
-														) : (
-															<PlusSignIcon className="size-4" />
-														)}
-													</Button>
+														</TooltipContent>
+													</Tooltip>
 													<div
 														className={cn({
 															'opacity-0 pointer-events-none touch-none':
 																!form.termsConsentUrl,
 														})}
 													>
-														<Button
-															type="button"
-															variant="ghost-destructive"
-															size="icon"
-															className="hover:bg-destructive-100"
-															onClick={() => deleteConsent()}
-															tooltipText="Remove T&C's consent box"
-														>
-															<span className="sr-only">
+														<Tooltip>
+															<TooltipTrigger asChild>
+																<Button
+																	type="button"
+																	variant="ghost-destructive"
+																	size="icon"
+																	className="hover:bg-destructive-100"
+																	onClick={() => deleteConsent()}
+																>
+																	<span className="sr-only">
+																		Remove T&C's consent box
+																	</span>
+																	<Cancel01Icon className="size-4" />
+																</Button>
+															</TooltipTrigger>
+															<TooltipContent>
 																Remove T&C's consent box
-															</span>
-															<Cancel01Icon className="size-4" />
-														</Button>
+															</TooltipContent>
+														</Tooltip>
 													</div>
 												</div>
 											</div>
 
 											<div className="w-full flex items-center gap-x-3">
-												<Button
-													type="button"
-													className={cn(
-														buttonEventConfigProps.className,
-														'w-full',
-													)}
-													{...{
-														...buttonEventConfigProps.props,
-														style: {
-															...buttonEventConfigProps.props.style,
-															color: eventConfig?.btnColor
-																? getContrastingColor(
-																		eventConfig.btnColor,
-																		'very high',
-																	)
-																: '',
-														},
-													}}
-													tooltipText="This a preview button"
-												>
-													{form.submitButtonText ?? 'Submit'}
-												</Button>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															className={cn(
+																buttonEventConfigProps.className,
+																'w-full',
+															)}
+															{...{
+																...buttonEventConfigProps.props,
+																style: {
+																	...buttonEventConfigProps.props.style,
+																	color: eventConfig?.btnColor
+																		? getContrastingColor(
+																				eventConfig.btnColor,
+																				'very high',
+																			)
+																		: '',
+																},
+															}}
+														>
+															{form.submitButtonText ?? 'Submit'}
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>
+														This is a preview button
+													</TooltipContent>
+												</Tooltip>
 
 												<div className="flex items-center gap-x-2">
-													<Button
-														type="button"
-														variant="link"
-														size="icon"
-														className="hover:bg-secondary-100"
-														onClick={() => setUpdateFormOpen(true)}
-														tooltipText="Change submit button text"
-													>
-														<span className="sr-only">
+													<Tooltip>
+														<TooltipTrigger asChild>
+															<Button
+																type="button"
+																variant="link"
+																size="icon"
+																className="hover:bg-secondary-100"
+																onClick={() => setUpdateFormOpen(true)}
+															>
+																<span className="sr-only">
+																	Change submit button text
+																</span>
+																<PencilEdit01Icon className="size-4" />
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
 															Change submit button text
-														</span>
-														<PencilEdit01Icon className="size-4" />
-													</Button>
-													<Button
-														type="button"
-														variant="ghost"
-														className="hover:bg-secondary-100"
-														size="icon"
-														disabled={true}
-														tooltipText="Can't reposition the submit button"
-													>
-														<span className="sr-only">Move is locked</span>
-														<LockedIcon className="size-4" />
-													</Button>
+														</TooltipContent>
+													</Tooltip>
+													<Tooltip>
+														<TooltipTrigger asChild>
+															<Button
+																type="button"
+																variant="ghost"
+																className="hover:bg-secondary-100"
+																size="icon"
+																disabled={true}
+															>
+																<span className="sr-only">Move is locked</span>
+																<LockedIcon className="size-4" />
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
+															Can't reposition the submit button
+														</TooltipContent>
+													</Tooltip>
 												</div>
 											</div>
 										</>
