@@ -215,6 +215,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				select: {
 					id: true,
 					link: true,
+					name: true,
 				},
 			})
 		: []

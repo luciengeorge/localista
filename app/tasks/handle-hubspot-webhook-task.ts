@@ -85,6 +85,7 @@ export const handleHubspotWebhookTask = schemaTask({
 				continue
 			}
 
+			const clientId = connection.client.id
 			const hubspotClient = new HubspotClient(connection.providerId)
 			const eventsByObjectId = portalEvents.reduce<
 				Record<number, HubspotWebhookEvent[]>
@@ -162,10 +163,18 @@ export const handleHubspotWebhookTask = schemaTask({
 								continue
 							}
 
-							const hubspotContacts = await Promise.all(
-								hubspotMeeting.associations.contacts.results.map(contact =>
-									hubspotClient.getContact(contact.id),
-								),
+							const hubspotContacts = (
+								await Promise.all(
+									hubspotMeeting.associations.contacts.results.map(contact =>
+										hubspotClient.getContact(contact.id),
+									),
+								)
+							).filter(
+								(
+									contact,
+								): contact is HubspotContactType & {
+									properties: {email: string}
+								} => typeof contact?.properties?.email === 'string',
 							)
 							const contacts = await prisma.contact.findMany({
 								where: {
@@ -176,15 +185,9 @@ export const handleHubspotWebhookTask = schemaTask({
 										},
 									},
 									email: {
-										in: hubspotContacts
-											.filter(
-												(
-													contact,
-												): contact is HubspotContactType & {
-													properties: {email: string}
-												} => typeof contact?.properties?.email === 'string',
-											)
-											.map(contact => contact.properties.email),
+										in: hubspotContacts.map(
+											contact => contact.properties.email,
+										),
 									},
 								},
 							})
@@ -221,23 +224,72 @@ export const handleHubspotWebhookTask = schemaTask({
 									id: true,
 								},
 							})
-							await Promise.all(
-								contacts.map(contact =>
-									prisma.meetingParticipant.upsert({
-										where: {
-											meetingId_contactId: {
+							if (contacts.length > 0) {
+								await Promise.all(
+									contacts.map(contact =>
+										prisma.meetingParticipant.upsert({
+											where: {
+												meetingId_contactId: {
+													meetingId: meeting.id,
+													contactId: contact.id,
+												},
+											},
+											create: {
 												meetingId: meeting.id,
 												contactId: contact.id,
 											},
-										},
-										create: {
-											meetingId: meeting.id,
-											contactId: contact.id,
-										},
-										update: {},
-									}),
-								),
-							)
+											update: {},
+										}),
+									),
+								)
+							} else if (clientId) {
+								prisma.$transaction(async tx => {
+									await Promise.all(
+										hubspotContacts.map(async contact => {
+											const email = contact.properties.email
+												.toLowerCase()
+												.trim()
+											const firstName = contact.properties.firstname.trim()
+											const lastName = contact.properties.lastname.trim()
+											const dbContact = await prisma.contact.upsert({
+												where: {
+													clientId_email: {
+														email,
+														clientId,
+													},
+												},
+												create: {
+													clientId,
+													email,
+													firstName,
+													lastName,
+													guests: {
+														create: {
+															eventId: meetingLink.eventId,
+														},
+													},
+												},
+												update: {
+													guests: {
+														create: {
+															eventId: meetingLink.eventId,
+														},
+													},
+												},
+												select: {
+													id: true,
+												},
+											})
+											return tx.meetingParticipant.create({
+												data: {
+													meetingId: meeting.id,
+													contactId: dbContact.id,
+												},
+											})
+										}),
+									)
+								})
+							}
 							break
 						case 'object.deletion': {
 							await prisma.meeting

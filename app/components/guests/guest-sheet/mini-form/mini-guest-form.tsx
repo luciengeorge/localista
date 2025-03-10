@@ -142,6 +142,10 @@ export function MiniGuestForm({
 		showRating,
 	])
 
+	if (detailsTab !== title) {
+		return null
+	}
+
 	return !contactId ? (
 		Array.from({length: 5}).map((_v, i) => (
 			<Skeleton className="rounded-md w-full h-9 mb-3" key={i} />
@@ -149,11 +153,10 @@ export function MiniGuestForm({
 	) : (
 		<motion.div
 			initial={{opacity: 0}}
-			animate={{opacity: detailsTab === title ? 1 : 0}}
+			animate={{opacity: 1}}
 			transition={{duration: 0.1, ease: 'easeInOut'}}
 			className={cn(
-				'relative flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 !h-[0px]',
-				detailsTab === title ? 'grow' : 'order-last',
+				'relative flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 overflow-hidden',
 			)}
 		>
 			<Button

@@ -162,7 +162,6 @@ export async function action({request}: ActionFunctionArgs) {
 	await prisma.meetingLink.upsert({
 		where: {
 			providerId: meetingLink.id,
-			connectionId: connection.id,
 		},
 		update: {
 			userId: user.id,

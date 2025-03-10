@@ -65,6 +65,7 @@ export function GuestSheetNotes({guest}: GuestNotesProps) {
 						'relative w-full h-full z-10 !pr-0 border rounded-md bg-accent',
 						focused ? 'border-primary border-2' : 'border-border',
 					)}
+					onClick={() => textAreaRef.current?.focus()}
 				>
 					<Textarea
 						ref={textAreaRef}
