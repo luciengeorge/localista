@@ -8,15 +8,15 @@ import {
 } from './hybrid-tooltip'
 
 interface HintTooltipProps {
+	text: string
 	variant?: 'info' | 'warning' | 'destructive'
 	className?: string
-	text: string
 }
 
 export default function HintTooltip({
 	text,
-	className,
 	variant = 'info',
+	className,
 }: HintTooltipProps) {
 	const [open, setOpen] = useState(false)
 
