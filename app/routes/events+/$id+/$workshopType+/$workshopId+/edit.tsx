@@ -8,6 +8,7 @@ import {
 	data,
 } from '@remix-run/node'
 import {useLoaderData, useLocation, useNavigate} from '@remix-run/react'
+import pluralize from 'pluralize'
 import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
@@ -28,6 +29,7 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
+import {WorkshopTypeSchema} from '../route'
 
 export const EventWorkshopEditSchema = z.object({
 	title: z.string().min(3),
@@ -96,7 +98,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		client: {id: clientId},
 	} = await requireUser(request)
 
-	const {workshopId} = params
+	const {workshopId, workshopType} = params
+	const type = WorkshopTypeSchema.parse(workshopType)
 
 	invariantResponse(workshopId, 'Workshop ID is required', {status: 400})
 
@@ -111,16 +114,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	invariantResponse(workshop, 'Workshop not found', {status: 404})
 
-	return {workshop}
+	return {workshop, type}
 }
 
 export default function WorkshopForm() {
 	const navigate = useNavigate()
-	const {workshop} = useLoaderData<typeof loader>()
+	const {workshop, type} = useLoaderData<typeof loader>()
 	const [open, setOpen] = useState(true)
 	const {pathname} = useLocation()
 	const [form, fields] = useForm({
-		id: 'event-workshop-form',
+		id: `event-${type}-form-${workshop.id}`,
 		constraint: getZodConstraint(EventWorkshopEditSchema),
 		defaultValue: {
 			title: workshop.title,
@@ -136,7 +139,7 @@ export default function WorkshopForm() {
 	useEffect(() => {
 		setOpen(
 			!!pathname.match(
-				/^\/events\/(?<eventId>\w+)\/workshops\/(?<workshopId>\w+)\/edit\/?/,
+				/^\/events\/(?<eventId>\w+)\/(?<workshopType>\w+)\/(?<workshopId>\w+)\/edit\/?/,
 			),
 		)
 	}, [open, pathname])
@@ -157,7 +160,9 @@ export default function WorkshopForm() {
 					</div>
 					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<ResponsiveDialogHeader>
-							<ResponsiveDialogTitle>Edit workshop</ResponsiveDialogTitle>
+							<ResponsiveDialogTitle>
+								Edit {pluralize.singular(type)}
+							</ResponsiveDialogTitle>
 						</ResponsiveDialogHeader>
 					</div>
 				</div>
@@ -165,7 +170,7 @@ export default function WorkshopForm() {
 					<Field
 						inputProps={{
 							...getInputProps(fields.title, {type: 'text'}),
-							placeholder: 'Title your workshop',
+							placeholder: `Your ${pluralize.singular(type)}'s name`,
 						}}
 						labelProps={{
 							htmlFor: fields.title.id,
@@ -176,7 +181,7 @@ export default function WorkshopForm() {
 					<TextareaField
 						textareaProps={{
 							...getInputProps(fields.description, {type: 'text'}),
-							placeholder: 'Describe your workshop',
+							placeholder: `Describe your ${pluralize.singular(type)}`,
 						}}
 						labelProps={{
 							htmlFor: fields.description.id,

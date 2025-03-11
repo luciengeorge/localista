@@ -1,12 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
 // import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData, useParams} from '@remix-run/react'
+import {redirect, useLoaderData, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {Error} from '~/components/error'
 import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {serialize} from '~/routes/events+/$id+/guests'
+import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests.server'
@@ -52,6 +52,24 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const id = params.guestId
 	invariantResponse(id, 'Guest ID is required', {status: 404})
+
+	const connection = await prisma.connection.findFirst({
+		where: {
+			providerName: HUBSPOT_PROVIDER_NAME,
+			clientId,
+		},
+		select: {
+			id: true,
+		},
+	})
+
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const detailsTab = searchParams.get('detailsTab')
+	if (detailsTab === TabsSchema.Values.bookedMeetings && !connection?.id) {
+		searchParams.delete('detailsTab')
+		throw redirect(`${url.pathname}?${searchParams.toString()}`)
+	}
 
 	const customFields = await prisma.customField.findMany({
 		where: {
@@ -194,16 +212,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	)
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
-
-	const connection = await prisma.connection.findFirst({
-		where: {
-			providerName: HUBSPOT_PROVIDER_NAME,
-			clientId,
-		},
-		select: {
-			id: true,
-		},
-	})
 
 	const meetingLinks = connection?.id
 		? await prisma.meetingLink.findMany({
