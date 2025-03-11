@@ -1,5 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {tasks as triggerTask} from '@trigger.dev/sdk/v3'
+import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
 import {z} from 'zod'
 import {NameSchema} from '~/utils/auth/auth-schemas'
 
@@ -30,6 +32,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {NOT_ALLOWED_COMPANY_NAMES} from '../_auth+/onboarding'
+import { tasks } from 'googleapis/build/src/apis/tasks'
 
 export const ClientSchema = z.object({
 	name: z.string(),
@@ -80,6 +83,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		client: {id: clientId},
 		user: {id},
 	} = await requireUser(request)
+	await triggerTask.trigger<typeof fetchCrmUserId>('fetch-crm-user-id', {clientId, userId: id}, {ttl: '3m', queue: {name: `fetch-crm-user-id-${id}`}, concurrencyKey: id})
 	const user = await prisma.user.findUniqueOrThrow({
 		where: {id},
 		select: {
