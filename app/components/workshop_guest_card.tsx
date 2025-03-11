@@ -1,7 +1,9 @@
 import {Cancel01Icon, CheckmarkCircle01Icon} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
+import {type z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
-import {type loader as sessionLoader} from '~/routes/events+/$id+/workshops+/$workshopId+/sessions+/$sessionId+/route'
+import {type loader as sessionLoader} from '~/routes/events+/$id+/$workshopType+/$workshopId+/sessions+/$sessionId+/route'
+import {type WorkshopTypeSchema} from '~/routes/events+/$id+/$workshopType+/route'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
@@ -18,6 +20,7 @@ export function WorkshopGuestCard({
 	attending,
 	disabled,
 	toggleGuestAttendance,
+	workshopType,
 }: {
 	eventId: string
 	sessionId: string
@@ -27,6 +30,7 @@ export function WorkshopGuestCard({
 	attending: boolean
 	disabled: boolean
 	toggleGuestAttendance: (guestId: string) => void
+	workshopType: z.infer<typeof WorkshopTypeSchema>
 }) {
 	return (
 		<Card
@@ -34,7 +38,7 @@ export function WorkshopGuestCard({
 			className="relative w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-3 cursor-pointer hover:ring-1 hover:border-primary hover:ring-ring transition-all"
 		>
 			<Link
-				to={`/events/${eventId}/workshops/${workshopId}/sessions/${sessionId}/guests/${guest.id}`}
+				to={`/events/${eventId}/${workshopType}/${workshopId}/sessions/${sessionId}/guests/${guest.id}`}
 				key={guest.id}
 				preventScrollReset
 				className="absolute w-full h-full"

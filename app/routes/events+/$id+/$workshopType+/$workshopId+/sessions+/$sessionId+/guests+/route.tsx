@@ -8,11 +8,13 @@ import {
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
 import {prisma} from '~/utils/db.server'
+import {WorkshopTypeSchema} from '../../../../route'
 
 export async function loader({params}: LoaderFunctionArgs) {
-	const {sessionId} = params
+	const {sessionId, workshopType} = params
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 
+	const type = WorkshopTypeSchema.parse(workshopType)
 	const session = await prisma.workshopSession.findUnique({
 		where: {id: sessionId},
 		select: {
@@ -27,11 +29,11 @@ export async function loader({params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(session, 'Session not found', {status: 404})
 
-	return {session}
+	return {session, type}
 }
 
 export default function WorkshopSessionGuestsRoute() {
-	const {session} = useLoaderData<typeof loader>()
+	const {session, type} = useLoaderData<typeof loader>()
 	const {pathname} = useLocation()
 	const [open, setOpen] = useState(pathname.includes('guests'))
 	const navigate = useNavigate()
@@ -45,7 +47,7 @@ export default function WorkshopSessionGuestsRoute() {
 			onOpenChange={open => {
 				if (!open) {
 					navigate(
-						`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
+						`/events/${session.workshop.eventId}/${type}/${session.workshop.id}/sessions/${session.id}`,
 						{
 							preventScrollReset: true,
 						},
