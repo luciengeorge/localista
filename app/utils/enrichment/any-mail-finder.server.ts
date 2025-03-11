@@ -13,6 +13,7 @@ export class AnyMailFinderClient {
 				method: 'POST',
 				body: JSON.stringify(input),
 				headers: {
+					'Content-Type': 'application/json',
 					Authorization: `Bearer ${process.env.ANY_MAIL_FINDER_API_KEY}`,
 				},
 			})
@@ -51,6 +52,7 @@ export class AnyMailFinderClient {
 						linkedin_url,
 					}),
 					headers: {
+						'Content-Type': 'application/json',
 						Authorization: `Bearer ${process.env.ANY_MAIL_FINDER_API_KEY}`,
 					},
 				},
@@ -93,6 +95,7 @@ export class AnyMailFinderClient {
 					},
 				},
 			)
+
 			if (!response.ok) {
 				throw new Error(
 					`AnyMailFinder API error: ${response.status} ${response.statusText}`,
