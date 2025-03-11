@@ -98,7 +98,10 @@ export function Connection({
 					{isProviderOauth ? (
 						<>
 							<DialogMappingCrmFields
-								providerName={connection.providerName as typeof SALESFORCE_PROVIDER_NAME || typeof HUBSPOT_PROVIDER_NAME}
+								providerName={
+									(connection.providerName as typeof SALESFORCE_PROVIDER_NAME) ||
+									typeof HUBSPOT_PROVIDER_NAME
+								}
 								open={openDialogCrmMapping}
 								setOpen={setOpenDialogCrmMapping}
 							/>
