@@ -46,12 +46,11 @@ export default defineConfig(({mode}) => ({
 		dsv(),
 	],
 	build: {
-		sourcemap: 'hidden',
+		sourcemap: 'inline',
 		cssMinify: process.env.NODE_ENV === 'production',
 		rollupOptions: {
 			output: {
-				sourcemap: 'hidden',
-				sourcemapBaseUrl: 'https://app.localista.ai',
+				sourcemap: 'inline',
 			},
 		},
 	},
