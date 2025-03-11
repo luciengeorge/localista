@@ -40,6 +40,7 @@ export class PeopleDataLabsClient {
 			const data = await response.json()
 			return PeopleDataLabsResponseSchema.parse(data)
 		} catch (error) {
+			console.log({error})
 			sendAppsignalError(error, {
 				input: {linkedinUrl},
 				method: 'enrichContact',
@@ -56,11 +57,11 @@ export class PeopleDataLabsClient {
 			queryParams.append('titlecase', 'false')
 			queryParams.append('include_if_matched', 'false')
 			queryParams.append('min_likelihood', '2')
-			if ('companyName' in input) {
-				queryParams.append('company_name', input.companyName)
+			if ('companyName' in input && input.companyName) {
+				queryParams.append('name', input.companyName)
 			}
-			if ('domain' in input) {
-				queryParams.append('domain', input.domain)
+			if ('domain' in input && input.domain) {
+				queryParams.append('website', input.domain)
 			}
 			const response = await fetch(
 				`https://api.peopledatalabs.com/v5/company/enrich?${queryParams.toString()}`,

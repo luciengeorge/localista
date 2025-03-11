@@ -274,15 +274,18 @@ const PeopleDataLabsEnrichCompanyInputSchema = z
 	.object({
 		companyName: z.string(),
 		domain: z.string(),
+		linkedInUrl: z.string().optional(),
 	})
 	.or(
 		z.object({
 			companyName: z.string(),
+			linkedInUrl: z.string().optional(),
 		}),
 	)
 	.or(
 		z.object({
 			domain: z.string(),
+			linkedInUrl: z.string().optional(),
 		}),
 	)
 
@@ -305,7 +308,7 @@ export const PeopleDataLabsEnrichCompanyResponseSchema = z
 
 export const CoreSignalResponseSchema = z
 	.object({
-		detail: z.string(),
+		detail: z.string().optional(),
 	})
 	.or(
 		z
@@ -314,7 +317,7 @@ export const CoreSignalResponseSchema = z
 				name: z.string(),
 				first_name: z.string(),
 				last_name: z.string(),
-				title: z.string(),
+				title: z.string().nullable(),
 				user_generated_headline: z.string(),
 				url: z.string(),
 				canonical_url: z.string(),
@@ -328,10 +331,10 @@ export const CoreSignalResponseSchema = z
 							id: z.number(),
 							member_id: z.number(),
 							title: z.string().nullable(),
-							location: z.string(),
-							company_name: z.string(),
-							company_url: z.string(),
-							company_id: z.number(),
+							location: z.string().nullable(),
+							company_name: z.string().nullable(),
+							company_url: z.string().nullable(),
+							company_id: z.number().nullable(),
 						})
 						.passthrough(),
 				),

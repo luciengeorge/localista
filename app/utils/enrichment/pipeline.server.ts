@@ -242,19 +242,59 @@ export async function enrich(
 	// Extract useful information for further enrichment
 	const emails = initialMerged.email || [email].filter(Boolean)
 	const linkedinUrls = initialMerged.linkedinUrl || []
-	const companyDomains = initialMerged.companyDomain || []
+
+	// Extract company information from profiles if available
+	const profileCompany =
+		initialMerged.profiles?.[0]?.[Object.keys(initialMerged.profiles[0])[0]]
+			?.company
+
+	// Extract all company-related information from initial results
+	const companyDomains = [
+		...(initialMerged.companyDomain || []),
+		...(initialMerged.company?.domain ? [initialMerged.company.domain] : []),
+		...(initialMerged.companyWebsite
+			? [extractDomainFromUrl(initialMerged.companyWebsite)]
+			: []),
+		...(profileCompany?.domain ? [profileCompany.domain] : []),
+		...(profileCompany?.email_domain ? [profileCompany.email_domain] : []),
+		...(profileCompany?.website
+			? [extractDomainFromUrl(profileCompany.website)]
+			: []),
+	].filter(Boolean)
+
 	const companyNames = [
 		companyName,
 		...(initialMerged.companyName || []),
+		...(initialMerged.company?.name ? [initialMerged.company.name] : []),
+		...(profileCompany?.name ? [profileCompany.name] : []),
+	].filter(Boolean)
+
+	// Extract company LinkedIn URLs from initial results
+	const companyLinkedinUrls = [
+		...(initialMerged.companyLinkedinUrl || []),
+		...(initialMerged.company?.linkedinUrl
+			? [initialMerged.company.linkedinUrl]
+			: []),
+		...(profileCompany?.url ? [profileCompany.url] : []),
 	].filter(Boolean)
 
 	// Step 2: Enrich company information using People Data Labs
 	// console.log('Enriching company information...')
 	const companyPromises = companyNames.map(name =>
-		peopleDataLabsClient.enrichCompany({companyName: name}).catch(err => {
-			console.error('Error enriching company:', err)
-			return null
-		}),
+		peopleDataLabsClient
+			.enrichCompany({
+				companyName: name,
+				linkedInUrl:
+					companyLinkedinUrls[0] ||
+					linkedinUrls.find((url: string) =>
+						url.toLowerCase().includes('/company/'),
+					),
+				domain: companyDomains[0],
+			})
+			.catch(err => {
+				console.error('Error enriching company:', err)
+				return null
+			}),
 	)
 
 	const companyResults = await Promise.all(companyPromises)
@@ -294,13 +334,15 @@ export async function enrich(
 		)
 
 		// Add Coresignal client for LinkedIn URL enrichment
-		const coresignalPromises = linkedinUrls.map(
-			(url: string) =>
-				coresignalClient.enrichContact?.(url)?.catch?.((err: Error) => {
-					console.error('Error enriching with Coresignal LinkedIn:', err)
-					return null
-				}) || Promise.resolve(null),
-		)
+		const coresignalPromises = linkedinUrls.map((url: string) => {
+			const shorthand = url.split('/').filter(Boolean).pop()
+			return shorthand
+				? coresignalClient.enrichContact(shorthand).catch((err: Error) => {
+						console.error('Error enriching with Coresignal LinkedIn:', err)
+						return null
+					})
+				: Promise.resolve(null)
+		})
 
 		const linkedinResults = await Promise.all([
 			...pdlPromises,
@@ -466,8 +508,8 @@ export async function enrich(
 		uniqueEmails.forEach(emailAddr => {
 			emailValidationPromises.push(
 				anyMailFinderClient
-					.validateEmail?.(String(emailAddr))
-					?.catch?.((err: Error) => {
+					.validateEmail(String(emailAddr))
+					.catch((err: Error) => {
 						console.error('Error validating email:', err)
 						return null
 					}) || Promise.resolve(null),
@@ -481,7 +523,7 @@ export async function enrich(
 
 				const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${domain}`
 				emailValidationPromises.push(
-					anyMailFinderClient.validateEmail?.(email)?.catch?.((err: Error) => {
+					anyMailFinderClient.validateEmail(email).catch((err: Error) => {
 						console.error('Error validating email with domain:', err)
 						return null
 					}) || Promise.resolve(null),
@@ -492,12 +534,10 @@ export async function enrich(
 		// Try to find emails using LinkedIn URLs
 		linkedinUrls.forEach((url: string) => {
 			emailValidationPromises.push(
-				anyMailFinderClient
-					.findEmailByLinkedinUrl?.(url)
-					?.catch?.((err: Error) => {
-						console.error('Error finding email with LinkedIn:', err)
-						return null
-					}) || Promise.resolve(null),
+				anyMailFinderClient.findEmailByLinkedinUrl(url).catch((err: Error) => {
+					console.error('Error finding email with LinkedIn:', err)
+					return null
+				}) || Promise.resolve(null),
 			)
 		})
 
