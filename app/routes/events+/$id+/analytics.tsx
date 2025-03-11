@@ -864,9 +864,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(totalGuestsWithVisits / totalGuestsAttended) * 100,
 	)
 
+	const attendanceNumber = guests.filter(
+		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length > 0,
+	).length
 	const noShowNumber = guests.filter(
 		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length === 0,
 	).length
+	const attendanceRate = Math.round(
+		handleNaN(attendanceNumber / rsvpedYesCount) * 100,
+	)
 	const noShowRate = Math.round(handleNaN(noShowNumber / rsvpedYesCount) * 100)
 
 	return {
@@ -885,6 +891,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		totalGuestsAttended,
 		noShowNumber,
 		noShowRate,
+		attendanceNumber,
+		attendanceRate,
 		visitsChartData,
 		visitsByFormationSouhaitee,
 		totalVisitSessions,
@@ -968,6 +976,8 @@ export default function Analytics() {
 		totalGuestsAttended,
 		noShowNumber,
 		noShowRate,
+		attendanceNumber,
+		attendanceRate,
 		visitsChartData,
 		visitsByFormationSouhaitee,
 		totalVisitSessions,
@@ -1044,6 +1054,14 @@ export default function Analytics() {
 								value={totalGuestsAttended}
 								className="col-span-1"
 								infoText="Total number of guests + walk-ins that were checked in to the event"
+							/>
+
+							<NumericalMetricCard
+								title="Attendance Rate"
+								value={`${attendanceRate}%`}
+								secondaryValue={attendanceNumber}
+								className="col-span-1"
+								infoText="Percentage of guests who RSVPd as Going and checked in to the event"
 							/>
 
 							<NumericalMetricCard
