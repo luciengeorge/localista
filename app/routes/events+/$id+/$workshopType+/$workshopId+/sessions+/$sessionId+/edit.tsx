@@ -41,6 +41,7 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
+import {WorkshopTypeSchema} from '../../../route'
 
 export const WorkshopSessionEditSchema = z.object({
 	hostId: z.string().nullable().optional(),
@@ -53,7 +54,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 		client: {id: clientId},
 	} = await requireUser(request)
 	const formData = await validatePostRequest(request)
-	const {sessionId} = params
+	const {sessionId, workshopType} = params
+	const type = WorkshopTypeSchema.parse(workshopType)
 
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 
@@ -111,7 +113,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 	return await redirectWithToast(
-		`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
+		`/events/${session.workshop.eventId}/${type}/${session.workshop.id}/sessions/${session.id}`,
 		{
 			status: 'success',
 			description: `Workshop session updated`,
@@ -123,7 +125,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
-	const {sessionId} = params
+	const {sessionId, workshopType} = params
+	const type = WorkshopTypeSchema.parse(workshopType)
 
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 
@@ -167,16 +170,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		session,
 		clientUsers,
 		sessionStarted,
+		type,
 	}
 }
 
 export default function SessionEdit() {
 	const navigate = useNavigate()
-	const {session, sessionStarted, clientUsers} = useLoaderData<typeof loader>()
+	const {session, sessionStarted, clientUsers, type} =
+		useLoaderData<typeof loader>()
 	const {pathname} = useLocation()
 	const [open, setOpen] = useState(true)
 	const [form, fields] = useForm({
-		id: 'event-workshop-session-form',
+		id: `event-${type}-session-form-${session.id}`,
 		constraint: getZodConstraint(WorkshopSessionEditSchema),
 		defaultValue: {
 			hostId: session.hostId,
@@ -199,7 +204,7 @@ export default function SessionEdit() {
 	useEffect(() => {
 		setOpen(
 			!!pathname.match(
-				/^\/events\/(?<eventId>\w+)\/workshops\/(?<workshopId>\w+)\/sessions\/(?<sessionId>\w+)\/edit\/?/,
+				/^\/events\/(?<eventId>\w+)\/(?<workshopType>\w+)\/(?<workshopId>\w+)\/sessions\/(?<sessionId>\w+)\/edit\/?/,
 			),
 		)
 	}, [open, pathname])
@@ -210,7 +215,7 @@ export default function SessionEdit() {
 			onOpenChange={open => {
 				if (!open) {
 					navigate(
-						`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
+						`/events/${session.workshop.eventId}/${type}/${session.workshop.id}/sessions/${session.id}`,
 					)
 				}
 			}}
@@ -318,7 +323,7 @@ export default function SessionEdit() {
 							variant="default"
 							onClick={() =>
 								navigate(
-									`/events/${session.workshop.eventId}/workshops/${session.workshop.id}/sessions/${session.id}`,
+									`/events/${session.workshop.eventId}/${type}/${session.workshop.id}/sessions/${session.id}`,
 								)
 							}
 						>

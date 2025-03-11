@@ -13,6 +13,8 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {useActionData, useLoaderData, useNavigate} from '@remix-run/react'
+import {capitalCase} from 'change-case'
+import pluralize from 'pluralize'
 import {useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
@@ -42,6 +44,7 @@ import {
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
+import {WorkshopTypeSchema} from '../../route'
 
 export const WorkshopSessionCreateSchema = z.object({
 	workshopId: z.string(),
@@ -50,11 +53,13 @@ export const WorkshopSessionCreateSchema = z.object({
 	plannedEndTime: z.string().nullable().optional(),
 })
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request, params}: ActionFunctionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
 	const formData = await validatePostRequest(request)
+	const {workshopType} = params
+	const type = WorkshopTypeSchema.parse(workshopType)
 
 	const workshop = await prisma.workshop.findUnique({
 		where: {
@@ -107,10 +112,10 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 	return await redirectWithToast(
-		`/events/${eventId}/workshops/${workshop.id}/sessions/${workshopSession.id}`,
+		`/events/${eventId}/${type}/${workshop.id}/sessions/${workshopSession.id}`,
 		{
 			status: 'success',
-			description: `Workshop session created`,
+			description: `${capitalCase(pluralize.singular(type))} session created`,
 		},
 	)
 }
