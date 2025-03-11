@@ -93,7 +93,6 @@ export class AnyMailFinderClient {
 					},
 				},
 			)
-
 			if (!response.ok) {
 				throw new Error(
 					`AnyMailFinder API error: ${response.status} ${response.statusText}`,
