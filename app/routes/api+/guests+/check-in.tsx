@@ -7,6 +7,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
+import {getReferrerRoute} from '~/utils/misc'
 
 export const CheckInRequestSchema = z.object({
 	guestId: z.string(),
@@ -19,6 +20,7 @@ export const CheckInRequestSchema = z.object({
 
 export async function action({request}: ActionFunctionArgs) {
 	const formData = await validatePostRequest(request)
+	const referrer = getReferrerRoute(request)
 	const submission = await parseWithZod(formData, {
 		schema: CheckInRequestSchema.transform(async (data, ctx) => {
 			const guest = await prisma.guest.findFirst({
@@ -43,7 +45,6 @@ export async function action({request}: ActionFunctionArgs) {
 		async: true,
 	})
 
-	console.log(submission)
 	if (submission.status !== 'success') {
 		return data(
 			{
@@ -99,6 +100,12 @@ export async function action({request}: ActionFunctionArgs) {
 			headers: await createToastHeaders(toast),
 		})
 	}
+	if (referrer.includes('/sessions')) {
+		return data({status: 'success', result: submission.value} as const, {
+			headers: await createToastHeaders(toast),
+		})
+	}
+
 	throw await redirectWithToast(
 		`/events/${eventId}/guests/${guestId}/edit`,
 		toast,
