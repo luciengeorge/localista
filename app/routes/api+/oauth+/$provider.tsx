@@ -231,7 +231,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					`${process.env.DOMAIN}/settings/integrations`,
 				)
 				url.searchParams.set('external_xref', user.id)
-				url.searchParams.set('env', capitalCase(process.env.NODE_ENV))
+				url.searchParams.set('env', capitalCase(process.env.NODE_ENV === 'development' ? 'sandbox' : 'production'))
 				url.searchParams.set(
 					'state',
 					Buffer.from(JSON.stringify(state)).toString('base64'),
