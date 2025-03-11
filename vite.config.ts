@@ -51,7 +51,6 @@ export default defineConfig(({mode}) => ({
 		rollupOptions: {
 			output: {
 				sourcemap: 'inline',
-				sourcemapBaseUrl: 'https://app.localista.ai',
 			},
 		},
 	},
