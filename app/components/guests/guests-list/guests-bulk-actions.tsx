@@ -4,9 +4,9 @@ import {
 	UserEdit01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {EventType, type Event} from '@prisma/client'
+import {EventType, type Event, type User, type Connection} from '@prisma/client'
 import {useQueryState} from 'nuqs'
-import {useCallback, useState} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {DropdownGuestCrmSub} from '~/components/guests/guests-list/add-from-crm-submenu'
@@ -17,6 +17,8 @@ import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc/misc'
+import {Form} from '~/components/forms'
+import {Button} from '~/components/ui/button'
 import {
 	Menubar,
 	MenubarContent,
@@ -27,19 +29,25 @@ import {
 	MenubarSubTrigger,
 	MenubarTrigger,
 } from '../../ui/menubar'
+import { TooltipProvider } from '@radix-ui/react-tooltip'
+import { Spinner } from '~/components/spinner'
 
 export function GuestsBulkActions({
+	user,
+	connection,
 	event,
 	currentTab,
 	crmView,
 	selectedGuestIds,
 	clearSelectedGuestIds,
 }: {
+	user: User
 	event: Pick<Event, 'id' | 'waitlistEnabledAt' | 'type'>
 	currentTab: string | null
 	crmView: 'list' | 'grid'
 	selectedGuestIds: string[]
 	clearSelectedGuestIds: () => void
+	connection?: Connection
 }) {
 	const isMobile = useIsMobile()
 	const fetcher = useAsyncFetcher<typeof guestsAction>()
@@ -72,6 +80,14 @@ export function GuestsBulkActions({
 		},
 		[csrfToken, event.id, fetcher, selectedGuestIds, clearSelectedGuestIds],
 	)
+
+	const btnPushCrmContent = useMemo(() => {
+		if (!selectedGuestIds.length) return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
+		if (!connection) return 'Sign in to one of CRM provider on settings page'
+		//if (!user.hubspotUserId) return 'Sorry, we couldn\'t find you on your CRM provider in order to push new contact'
+
+		return null
+	}, [selectedGuestIds, crmView, user, connection])
 
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
@@ -209,6 +225,25 @@ export function GuestsBulkActions({
 							<DropdownGuestCrmSub />
 						</MenubarContent>
 					</MenubarMenu>
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<span tabIndex={0}>
+									<Form action="/api/oauth/ressources" method="POST" navigate={false}>
+										<input type="hidden" name="payload" value={selectedGuestIds.length ? JSON.stringify(selectedGuestIds) : undefined}/>
+										<input type="hidden" name="schema" value="contact"/>
+										<Button variant="ghost" disabled={btnPushCrmContent === null ? false : true} type="submit">
+											Push to CRM
+											<Spinner className='text-foreground'/>
+										</Button>
+									</Form>
+								</span>
+							</TooltipTrigger>
+							<TooltipContent>
+								{btnPushCrmContent}
+							</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
