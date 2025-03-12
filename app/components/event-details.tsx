@@ -3,7 +3,6 @@ import {
 	Cancel01Icon,
 	File01Icon,
 	Settings02Icon,
-	Tick02Icon,
 } from '@hugeicons/react'
 import {
 	EventType,
@@ -307,15 +306,13 @@ export function EventDetails({
 									'flex-1',
 								)}
 								{...buttonEventConfigProps.props}
-								{...{
-									...buttonEventConfigProps.props,
-									style: {
-										...buttonEventConfigProps.props.style,
-										color: eventConfig?.btnColor
-											? getContrastingColor(eventConfig.btnColor, 'very high')
-											: '',
-									},
+								style={{
+									...buttonEventConfigProps.props.style,
+									color: eventConfig?.btnColor
+										? getContrastingColor(eventConfig.btnColor, 'very high')
+										: '',
 								}}
+								suppressHydrationWarning
 							>
 								Share event
 							</Link>
@@ -323,7 +320,7 @@ export function EventDetails({
 					) : (
 						<Link
 							to={
-								(registered === true && !userInOrg) || eventEnded || !event.form
+								eventEnded || !event.form
 									? ''
 									: `/events/p/${event.id}/register`
 							}
@@ -333,22 +330,20 @@ export function EventDetails({
 								buttonEventConfigProps.className,
 								'flex-1',
 							)}
-							{...{
-								...buttonEventConfigProps.props,
-								style: {
-									...buttonEventConfigProps.props.style,
-									color: eventConfig?.btnColor
-										? getContrastingColor(eventConfig.btnColor, 'very high')
-										: '',
-								},
+							{...buttonEventConfigProps.props}
+							suppressHydrationWarning
+							style={{
+								...buttonEventConfigProps.props.style,
+								color: eventConfig?.btnColor
+									? getContrastingColor(eventConfig.btnColor, 'very high')
+									: '',
 							}}
 						>
 							{registered
-								? 'Registered'
+								? 'Update my RSVP'
 								: eventEnded || !event.form
 									? 'Registration Closed'
 									: 'Register'}
-							{registered ? <Tick02Icon className="size-4" /> : null}
 						</Link>
 					)}
 				</div>
