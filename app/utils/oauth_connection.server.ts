@@ -9,8 +9,10 @@ import {prisma} from '~/utils/db.server'
 import {unified} from '~/utils/unified.server'
 
 export const oauthConnectionState = async (clientId: string) => {
+	let connection;
+
 	try {
-		const connection = await prisma.connection.findFirst({
+		connection = await prisma.connection.findFirst({
 			where: {
 				clientId: clientId,
 				providerName: {
@@ -33,6 +35,7 @@ export const oauthConnectionState = async (clientId: string) => {
 				unifiedErrorObject.statusCode === 404 ||
 				unifiedErrorObject.statusCode === 401
 			) {
+				await prisma.connection.delete({where: {id: connection?.id}})
 				return {
 					code: unifiedErrorObject.statusCode,
 					message: unifiedErrorObject.message,
