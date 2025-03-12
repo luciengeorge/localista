@@ -10,6 +10,7 @@ import {EventType, ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
+import pluralize from 'pluralize'
 import React, {type ReactNode, useState} from 'react'
 import SalesLeaderboard, {
 	type SalespersonLeaderboardData,
@@ -34,166 +35,6 @@ import {prisma} from '~/utils/db.server'
 import {calculateMedianTimeSpentAtEvent} from '~/utils/event/event.server'
 import {calculateMedianTimeSpent, cn, secondsToDhm} from '~/utils/misc'
 import {handleNaN} from '~/utils/numbers.server'
-
-export const salespersonLeaderboardMock: SalespersonLeaderboardData[] = [
-	{
-		userId: '1',
-		name: 'Alex Johnson',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 7,
-		meetingsBooked: 3,
-	},
-	{
-		userId: '2',
-		name: 'Taylor Smith',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 2,
-		meetingsBooked: 1,
-	},
-	{
-		userId: '3',
-		name: 'Jordan Lee',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 10,
-		meetingsBooked: 5,
-	},
-	{
-		userId: '4',
-		name: 'Morgan Brown',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 4,
-		meetingsBooked: 2,
-	},
-	{
-		userId: '5',
-		name: 'Casey Wilson',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 3,
-		meetingsBooked: 4,
-	},
-	{
-		userId: '6',
-		name: 'Jamie Martinez',
-		imageUrl: '',
-		leadsCaptured: 1,
-		meetingsBooked: 0,
-	},
-	{
-		userId: '7',
-		name: 'Drew Garcia',
-		imageUrl: '',
-		leadsCaptured: 9,
-		meetingsBooked: 5,
-	},
-	{
-		userId: '8',
-		name: 'Chris Hernandez',
-		imageUrl: '',
-		leadsCaptured: 6,
-		meetingsBooked: 3,
-	},
-	{
-		userId: '9',
-		name: 'Taylor White',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 0,
-		meetingsBooked: 1,
-	},
-	{
-		userId: '10',
-		name: 'Avery Thomas',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 5,
-		meetingsBooked: 2,
-	},
-	{
-		userId: '11',
-		name: 'Riley Scott',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 8,
-		meetingsBooked: 3,
-	},
-	{
-		userId: '12',
-		name: 'Peyton Adams',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 2,
-		meetingsBooked: 0,
-	},
-	{
-		userId: '13',
-		name: 'Skyler Walker',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 7,
-		meetingsBooked: 1,
-	},
-	{
-		userId: '14',
-		name: 'Dakota Lewis',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 4,
-		meetingsBooked: 4,
-	},
-	{
-		userId: '15',
-		name: 'Cameron Young',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 3,
-		meetingsBooked: 2,
-	},
-	{
-		userId: '16',
-		name: 'Reese Hall',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 5,
-		meetingsBooked: 1,
-	},
-	{
-		userId: '17',
-		name: 'Quinn Allen',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 1,
-		meetingsBooked: 2,
-	},
-	{
-		userId: '18',
-		name: 'Spencer King',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 10,
-		meetingsBooked: 4,
-	},
-	{
-		userId: '19',
-		name: 'Logan Robinson',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 6,
-		meetingsBooked: 0,
-	},
-	{
-		userId: '20',
-		name: 'Casey Miller',
-		imageUrl:
-			'https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg',
-		leadsCaptured: 2,
-		meetingsBooked: 3,
-	},
-]
 
 export const handle = {
 	breadcrumb: 'analytics',
@@ -357,10 +198,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			})
 		}
 	})
-
-	// ! DEV ONLY
-	if (process.env.NODE_ENV === 'development')
-		salesPeopleData.push(...salespersonLeaderboardMock)
 
 	const totalLeadsCaptured = salesPeopleData.reduce(
 		(acc, curr) => (acc += curr.leadsCaptured),
@@ -600,12 +437,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		if (fillIndex >= 9) fillIndex = 0
 		return {
 			title: workshop.title,
-			description:
+			description: `${
 				workshop.hosts.length > 0
 					? 'Hosted by: ' +
 						workshop.hosts.map(h => `${h.firstName} ${h.lastName}`).join(', ')
-					: undefined,
+					: 'No host marked'
+			} - ${workshop.sessionCount} ${pluralize('session', workshop.sessionCount)}`,
 			count: workshop.uniqueAttendeeCount,
+			sessionsCountLabel: `${workshop.sessionCount} ${pluralize('session', workshop.sessionCount)}`,
 			linkTo: `/events/${eventId}/workshops?workshop=${workshop.id}`,
 			fill:
 				fillIndex % 2 === 0
@@ -848,6 +687,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 		: null
 
+	console.log({rsvpedGuests})
+
 	const totalGuestsAttended = guests.filter(
 		guest => guest.eventCheckIns.length > 0,
 	).length
@@ -864,9 +705,18 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(totalGuestsWithVisits / totalGuestsAttended) * 100,
 	)
 
-	const noShowNumber = guests.filter(
-		guest => guest.rsvp === Rsvp.YES && guest.eventCheckIns.length === 0,
+	const attendanceNumber = guests.filter(
+		guest => guest.eventCheckIns.length > 0,
 	).length
+	const noShowNumber = guests.filter(
+		guest =>
+			guest.rsvp === Rsvp.YES &&
+			guest.rsvpedAt &&
+			guest.eventCheckIns.length === 0,
+	).length
+	const attendanceRate = Math.round(
+		handleNaN(attendanceNumber / rsvpedYesCount) * 100,
+	)
 	const noShowRate = Math.round(handleNaN(noShowNumber / rsvpedYesCount) * 100)
 
 	return {
@@ -885,6 +735,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		totalGuestsAttended,
 		noShowNumber,
 		noShowRate,
+		attendanceNumber,
+		attendanceRate,
 		visitsChartData,
 		visitsByFormationSouhaitee,
 		totalVisitSessions,
@@ -968,6 +820,8 @@ export default function Analytics() {
 		totalGuestsAttended,
 		noShowNumber,
 		noShowRate,
+		attendanceNumber,
+		attendanceRate,
 		visitsChartData,
 		visitsByFormationSouhaitee,
 		totalVisitSessions,
@@ -1044,6 +898,14 @@ export default function Analytics() {
 								value={totalGuestsAttended}
 								className="col-span-1"
 								infoText="Total number of guests + walk-ins that were checked in to the event"
+							/>
+
+							<NumericalMetricCard
+								title="Attendance Rate"
+								value={`${attendanceRate}%`}
+								secondaryValue={attendanceNumber}
+								className="col-span-1"
+								infoText="Percentage of RSVP'd guests checked in to the event"
 							/>
 
 							<NumericalMetricCard
@@ -1128,6 +990,8 @@ export default function Analytics() {
 									data={visitsByFormationSouhaitee}
 									countName="Visit"
 									className="col-span-1 lg:col-span-2"
+									showLegend
+									legendLimit={5}
 								/>
 							) : null}
 							<BarChartCard
@@ -1170,11 +1034,15 @@ export default function Analytics() {
 								nameKey="workshopCombo"
 								countName="Guest"
 								className="col-span-1 lg:col-span-2"
+								showLegend
+								legendLimit={5}
 							/>
 
 							<BarChartCard
 								title="Best Performing Workshops"
+								description="Workshops ordered by total attendance"
 								data={workshopsChartData}
+								innerBarLabelKey="sessionsCountLabel"
 								nameKey="title"
 								countName="Total Attendance"
 								className="lg:order-3 col-span-1 md:col-span-3 lg:col-span-4"
@@ -1189,6 +1057,8 @@ export default function Analytics() {
 									nameKey="type"
 									countName="Guest"
 									className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
+									showLegend
+									legendLimit={5}
 								/>
 								<PieChartCard
 									title="Guests by Département"
@@ -1196,6 +1066,8 @@ export default function Analytics() {
 									nameKey="departement"
 									countName="Guest"
 									className="col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-2"
+									showLegend
+									legendLimit={5}
 								/>
 
 								<BarChartCard

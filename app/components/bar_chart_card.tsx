@@ -2,7 +2,9 @@ import {Link} from '@remix-run/react'
 import {
 	Bar,
 	BarChart,
+	CartesianGrid,
 	Customized,
+	LabelList,
 	ResponsiveContainer,
 	Text,
 	XAxis,
@@ -20,7 +22,10 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc'
+import {TruncatedText} from './truncated_text'
+import {ScrollArea} from './ui/scroll-area'
 interface BarChartDataItem {
 	label?: string
 	linkTo?: string
@@ -40,6 +45,8 @@ interface BaseBarChartCardProps {
 	description?: string
 	className?: string
 	countName?: string
+	innerBarLabelKey?: string
+	showBarCountLabel?: boolean
 }
 
 type BarChartCardProps =
@@ -72,14 +79,23 @@ export default function BarChartCard({
 	countName,
 	className,
 	data,
+	innerBarLabelKey,
+	showBarCountLabel,
 }: BarChartCardProps) {
+	function getItemLabel(item: BarChartDataItem) {
+		return (item.label ??
+			item[nameKey as keyof typeof item] ??
+			item.name) as string
+	}
+	const isMobile = useIsMobile()
+
 	return (
 		<Card className={cn('flex flex-col bg-background rounded-md', className)}>
 			<CardHeader>
 				<CardTitle>{title}</CardTitle>
 				{description ? <CardDescription>{description}</CardDescription> : null}
 			</CardHeader>
-			<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-2">
+			<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-4">
 				{data.length > 0 ? (
 					<>
 						<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
@@ -99,11 +115,10 @@ export default function BarChartCard({
 									) : null}
 									<div className="flex w-full items-center justify-between gap-x-2">
 										<div>
-											<span className="text-sm font-medium leading-none">
-												{item.label ??
-													item[nameKey as keyof typeof item] ??
-													item.name}
-											</span>
+											<TruncatedText
+												className="relative z-10 font-heading text-inherit !text-sm !font-medium leading-none"
+												text={getItemLabel(item)}
+											/>
 
 											{item.description ? (
 												<p className="text-xs text-muted-foreground font-normal font-body !normal-case">
@@ -124,73 +139,111 @@ export default function BarChartCard({
 								</div>
 							))}
 						</div>
-						<ResponsiveContainer
-							width="100%"
-							className="min-h-[300px] col-span-1 lg:col-span-2"
-						>
-							<ChartContainer
-								config={{
-									[countKey ?? 'count']: {
-										label: countName ?? 'Count',
-										color: 'hsl(var(--secondary-100))',
-									},
-								}}
+						<ScrollArea className="lg:col-span-2 w-full" dir="ltr">
+							<ResponsiveContainer
+								width={isMobile ? '200%' : '100%'}
+								className="min-h-[300px]"
 							>
-								<BarChart data={data}>
-									<XAxis
-										dataKey={nameKey ?? 'name'}
-										stroke="#292929"
-										fontSize={12}
-										tickLine={false}
-										axisLine={false}
-										className="!font-heading"
-									/>
-									<YAxis
-										stroke="#292929"
-										fontSize={12}
-										tickLine={false}
-										axisLine={false}
-										interval="preserveStartEnd"
-										allowDecimals={false}
-										domain={
-											data.length === 0
-												? undefined
-												: [
-														0,
-														data.reduce((max, item) => {
-															const count = countKey
-																? item[countKey as keyof typeof item]
-																: item.count
-
-															return Math.max(
-																max,
-																typeof count === 'number' ? count : 0,
-															)
-														}, 0),
-													]
+								<ChartContainer
+									config={{
+										[countKey ?? 'count']: {
+											label: countName ?? 'Count',
+											color: 'hsl(var(--secondary-100))',
+										},
+									}}
+								>
+									<BarChart
+										data={data}
+										className="overflow-visible"
+										margin={
+											showBarCountLabel
+												? {
+														top: 20,
+													}
+												: {}
 										}
-									/>
-									<ChartTooltip content={<ChartTooltipContent />} />
-									<Bar dataKey={countKey ?? 'count'} radius={[4, 4, 0, 0]} />
-									<Customized
-										component={() => {
-											return data.length === 0 ? (
-												<Text
-													style={{transform: `translate(50%, 50%)`}}
-													x={0}
-													textAnchor="middle"
-													verticalAnchor="middle"
-													fontSize={14}
-													suppressHydrationWarning
-												>
-													No data available
-												</Text>
-											) : null
-										}}
-									/>
-								</BarChart>
-							</ChartContainer>
-						</ResponsiveContainer>
+									>
+										<CartesianGrid vertical={false} />
+										<XAxis
+											dataKey={nameKey ?? 'name'}
+											stroke="#292929"
+											fontSize={12}
+											tickLine={false}
+											axisLine={false}
+											className="!font-heading"
+											padding={{left: 0, right: 20}}
+											tickFormatter={value =>
+												value.length <= 5 ? value : `${value.slice(0, 4)}...`
+											}
+										/>
+										<YAxis
+											stroke="#292929"
+											fontSize={12}
+											tickLine={false}
+											axisLine={false}
+											interval="preserveStartEnd"
+											allowDecimals={false}
+											domain={
+												data.length === 0
+													? undefined
+													: [
+															0,
+															data.reduce((max, item) => {
+																const count = countKey
+																	? item[countKey as keyof typeof item]
+																	: item.count
+
+																return Math.max(
+																	max,
+																	typeof count === 'number' ? count : 0,
+																)
+															}, 0),
+														]
+											}
+										/>
+										<ChartTooltip content={<ChartTooltipContent />} />
+										<Bar
+											dataKey={countKey ?? 'count'}
+											radius={[4, 4, 0, 0]}
+											maxBarSize={70}
+										>
+											{innerBarLabelKey ? (
+												<LabelList
+													dataKey={innerBarLabelKey}
+													position="center"
+													className="hidden xl:block fill-white/75"
+													fontSize={12}
+												/>
+											) : null}
+											{showBarCountLabel ? (
+												<LabelList
+													position="top"
+													offset={4}
+													className="fill-foreground"
+													fontSize={12}
+												/>
+											) : null}
+										</Bar>
+										<Customized
+											component={() => {
+												return data.length === 0 ? (
+													<Text
+														style={{transform: `translate(50%, 50%)`}}
+														x={0}
+														textAnchor="middle"
+														verticalAnchor="middle"
+														fontSize={14}
+														suppressHydrationWarning
+													>
+														No data available
+													</Text>
+												) : null
+											}}
+										/>
+									</BarChart>
+								</ChartContainer>
+							</ResponsiveContainer>
+						</ScrollArea>
 					</>
 				) : (
 					<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
