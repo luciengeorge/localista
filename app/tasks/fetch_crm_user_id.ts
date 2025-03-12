@@ -1,6 +1,7 @@
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import {schemaTask, AbortTaskRunError, logger} from '@trigger.dev/sdk/v3'
+import {schemaTask, AbortTaskRunError} from '@trigger.dev/sdk/v3'
 import { z } from "zod";
+import {sendAppsignalError} from '~/utils/appsignal.server';
 import { prisma } from '~/utils/db.server';
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import { unified } from '~/utils/unified.server';
@@ -17,12 +18,12 @@ export const fetchCrmUserId = schemaTask({
 	retry: {
 		maxAttempts: 3,	
 	},
-	maxDuration: 10,
+	maxDuration: 20,
 	init: async ({clientId, userId}) => {
 		try {
 			const oauthState = oauthConnectionState ? await oauthConnectionState(clientId) : {status: 'error'};
 
-			if (oauthState.status === 'error')
+			if (oauthState.status === 'error' || !oauthState)
 				throw new Error('Oauth connection error');
 
 			const localistaUser = await prisma.user.findUniqueOrThrow({
@@ -31,13 +32,16 @@ export const fetchCrmUserId = schemaTask({
 				},
 				select: {
 					hubspotUserId: true,
+					firstName: true,
+					lastName: true,
+					email: true,
 				},
 			})
 
-			if (localistaUser[`${oauthState.connection?.providerName}UserId`])
+			if (localistaUser[`${oauthState.connection?.providerName.toLowerCase()}UserId`])
 				throw new Error('User CRM id already found')
 
-			return {status: 'success', connection: oauthState}
+			return {status: 'success', connection: oauthState.connection, localistaUser}
 		} catch (error: Error | unknown) {
 			if (error instanceof Error || error instanceof PrismaClientKnownRequestError) {
 				return {status: 'error', message: error.message}
@@ -47,12 +51,57 @@ export const fetchCrmUserId = schemaTask({
 		}
 	},
 	run: async ({}, {init}) => {
-		logger.log('init', init)
 		if (init?.status === 'error') throw new AbortTaskRunError(init?.message ? init.message : 'run abort error')	
+
+		const unifiedQueryParams = {
+			limit: 50,
+			offset: 0,
+			connectionId: init?.connection.providerId,
+			...(init?.localistaUser?.email && {query: init.localistaUser.email})
+		}; 
+		const employees = await unified.hris.listHrisEmployees(unifiedQueryParams);
+
+		let lastResultLength = employees.length;
+		let page = 1;
+
+		while (lastResultLength >= unifiedQueryParams.limit) {
+			const employeesBatch = await unified.hris.listHrisEmployees({
+				...unifiedQueryParams,
+				offset: unifiedQueryParams.limit * page,
+			})
+
+			employees.push(...employeesBatch)
+
+			lastResultLength = employeesBatch.length
+			page += 1;
+		}
+
+		const contact = employees.find(employee => {
+			if (employee.employmentStatus === 'INACTIVE') return false
+			if (!init?.localistaUser?.email) return false;
+			return employee.emails?.find(mail => mail.email.trim().toLowerCase() === init.localistaUser.email.trim().toLowerCase())
+		})
+
+		return {contact}
 	},
-	onSuccess: async () => {
-		logger.log('success');
-		// Here run when run fn is successfull
+	onSuccess: async ({clientId}, output, {init}) => {
+		try {
+			if (!output.contact) return;
+			
+			await prisma.user.update({
+				where: {
+					id: clientId
+				},
+				data: {
+					[`${init?.connection.providerName.toLowerCase()}UserId`]: output.contact.id
+				},
+			})
+		} catch(error) {
+			sendAppsignalError(error)
+		}
+	},
+	onFailure: async ({}, error) => {
+		sendAppsignalError(error)
 	}
 })
 
