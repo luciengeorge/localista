@@ -223,26 +223,26 @@ export function DropdownGuestCrmSub() {
 
 	const dropdownContent = useMemo(
 		() => [
-			{
-				value: 'Campaigns',
-				childs: Array.isArray(
-					fetcherCampaigns.data?.status === 'success' &&
-						fetcherCampaigns.data?.list,
-				)
-					? fetcherCampaigns.data?.status === 'success'
-						? (fetcherCampaigns.data?.list as MarketingList[])
-						: []
-					: [],
-				unifiedModule: 'member',
-			},
+			//{
+			//	value: 'Campaigns',
+			//	childs: Array.isArray(
+			//		fetcherCampaigns.data?.status === 'success' &&
+			//			fetcherCampaigns.data?.list,
+			//	)
+			//		? fetcherCampaigns.data?.status === 'success'
+			//			? (fetcherCampaigns.data?.list as MarketingList[])
+			//			: []
+			//		: [],
+			//	unifiedModule: 'member',
+			//},
 			{
 				value: 'Contacts',
 				unifiedModule: 'contact',
 			},
-			{
-				value: 'Leads',
-				unifiedModule: 'lead',
-			},
+			//{
+			//	value: 'Leads',
+			//	unifiedModule: 'lead',
+			//},
 		],
 		// eslint-disable-next-line
 		[fetcherCampaigns, connections],
