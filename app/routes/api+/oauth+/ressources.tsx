@@ -18,8 +18,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
 		invariantResponse(formData.get('payload'), 'Must defined payload')
 		invariantResponse(formData.get('schema'), 'Must define schema')
-		console.log(formData.get('schema'));
-		invariantResponse(formData.get('schema') !== 'contact', 'Schema must be contact value')
+		invariantResponse(formData.get('schema') === 'contact', 'Schema must be contact value')
 
 		const connectionState = oauthConnectionState ? await oauthConnectionState(client.id) : undefined
 
@@ -54,7 +53,6 @@ export async function action({ request }: ActionFunctionArgs) {
 					...(guest.contact.email && {emails: [{email: guest.contact.email, type: 'OTHER'}]}),
 					...(guest.contact.phone && {telephones: [{telephone: guest.contact.phone, type: 'OTHER'}]}),
 				}
-				console.log(guest);
 
 				if (!guest?.contact.crmId) {
 					const newCrmContact = await unified.crm.createCrmContact({connectionId: connectionState.connection.providerId, crmContact: payload})				
@@ -68,6 +66,14 @@ export async function action({ request }: ActionFunctionArgs) {
 						},
 					})
 					return;
+				}
+
+				const unifiedContact = await unified.crm.getCrmContact({connectionId: connectionState.connection.providerId, id: guest.contact.crmId})
+
+				if (unifiedContact) {
+					const emailIndex = unifiedContact.emails?.findIndex(
+						item => item.email?.toLowerCase() === guest.contact.email.trim().toLowerCase(),
+					)
 				}
 			}))
 
