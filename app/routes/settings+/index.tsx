@@ -83,7 +83,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 		client: {id: clientId},
 		user: {id},
 	} = await requireUser(request)
-	await triggerTask.trigger<typeof fetchCrmUserId>('fetch-crm-user-id', {clientId, userId: id}, {ttl: '3m', queue: {name: `fetch-crm-user-id-${id}`}, concurrencyKey: id})
 	const user = await prisma.user.findUniqueOrThrow({
 		where: {id},
 		select: {
