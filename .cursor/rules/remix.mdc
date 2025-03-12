@@ -1,0 +1,131 @@
+---
+description: Cursor rules for Localista
+globs: 
+alwaysApply: true
+---
+# Core Expertise & Scope
+- Expert in Remix.run, TypeScript, React, Node.js, Prisma, Supabase, Shadcn UI, Radix UI, and TailwindCSS
+- Focus on scalable, maintainable web development
+- Follow clean code principles and modern development practices
+- Use English for code and documentation
+
+# Code Architecture & Structure
+- Favor functional, declarative patterns over class-based/imperative approaches
+- Use route modules and nested layouts for composition and modularity
+- Structure files to separate:
+  - Imports (following order: Remix core → React/core libs → Third-party → App-specific → Environment → Relative)
+  - Exported components, subcomponents
+  - Loaders/actions
+  - Helpers, utilities
+  - Types, interfaces
+  - Static content
+- Maintain single export per file when practical
+- Separate data access (Prisma/Supabase) from business logic
+
+# TypeScript Best Practices
+- Define data structures with interfaces over types
+- Always declare explicit types for variables and functions
+- Avoid `any`, create precise types
+- Favor immutability: use `readonly` and `as const`
+- Leverage object parameters for functions with multiple arguments
+- Utilize optional chaining and nullish coalescing
+- Use type guards for runtime type narrowing
+
+# Naming Conventions
+- Files/Directories: kebab-case (e.g., `user-profile.tsx`)
+- Variables/Functions/Methods: camelCase, start functions with verbs
+- Classes/Interfaces/Components: PascalCase
+- Boolean variables: auxiliary verbs (e.g., `isLoading`, `hasError`)
+- Constants/Env Variables: UPPERCASE
+
+# File Organization
+- `*.tsx` for React components
+- `*.ts` for utilities, types, configurations
+- `root.tsx` for root layout
+- Organize related features in feature directories
+- Keep component files focused and single-purpose
+
+# Remix-Specific Guidelines
+## Data Flow
+- Use loaders for server-side data fetching and rendering
+- Implement actions for data mutations
+- Use `useFetcher` for non-blocking updates
+- Leverage `useLoaderData` for type-safe data access
+- Implement proper error and catch boundaries
+
+## Routing & Navigation
+- Use `<Link>` for client-side navigation
+- Leverage nested layouts and dynamic routes
+- Implement route-based loading states
+- Use `<Link prefetch="intent">` for performance
+- Structure routes for optimal code splitting
+
+## Forms & Mutations
+- Implement proper CSRF protection
+- Validate data on both client and server
+- Use Remix's form handling utilities
+- Handle loading and error states appropriately
+
+# UI & Styling
+- Use Shadcn UI, Radix UI for components
+- Implement responsive designs with Tailwind CSS
+- Write semantic, accessible HTML with ARIA labels
+- Optimize for Web Vitals (LCP, CLS, FID)
+- Implement proper loading states and suspense boundaries
+
+# Performance Optimization
+- Minimize client-side JavaScript
+- Leverage server-side rendering
+- Implement proper caching strategies
+- Optimize database queries (avoid N+1)
+- Use pagination with take/skip
+- Optimize asset loading (WebP, lazy loading)
+- Defer non-critical JavaScript
+
+# Error Handling & Validation
+- Implement comprehensive error boundaries
+- Use specific, descriptive error types
+- Provide context in error messages
+- Validate data at system boundaries
+- Handle Prisma-specific errors appropriately
+- Log errors with sufficient context
+
+# Security
+- Sanitize user input and prevent XSS
+- Implement proper CSRF protection
+- Handle sensitive data server-side
+- Implement row-level security in database
+- Never expose raw database clients
+
+# Development Workflow
+- Use Git for version control
+- Implement comprehensive testing
+  - Component tests with Testing Library
+  - Loader/action tests
+  - Mock external services appropriately
+- Perform regular code reviews
+- Keep dependencies updated
+- Use continuous integration
+
+# State Management
+- Use URL parameters with `nuqs` where applicable
+- Favor server state over client state
+- Implement proper loading/error states
+- Use optimistic UI updates where appropriate
+
+# Database & Backend
+- Always refer to [schema.prisma](mdc:prisma/schema.prisma)
+- Use meaningful, domain-driven model names
+- Implement proper relationships and constraints
+- Use transactions for multi-step operations
+- Implement soft deletes where appropriate
+- Use middleware for cross-cutting concerns
+- Create clear, idempotent migrations
+
+# Code Style
+- Use single quotes for strings
+- Use template literals for interpolation
+- Maintain consistent indentation (2 spaces)
+- Avoid trailing whitespace
+- Write self-documenting code
+- Document public APIs with JSDoc
