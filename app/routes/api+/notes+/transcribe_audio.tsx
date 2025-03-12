@@ -40,7 +40,7 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		const {audioBase64, service} = submission.value
-		const audioBuffer = Buffer.from(audioBase64.split(',')[0], 'base64')
+		const audioBuffer = Buffer.from(audioBase64.split(',')[1], 'base64')
 
 		let result: TranscriptionResult = {
 			transcription: null,

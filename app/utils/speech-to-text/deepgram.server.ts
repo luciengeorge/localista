@@ -21,6 +21,8 @@ export async function transcribeAudioBuffer(
 		)
 		if (error) throw error
 
+		console.log({result})
+
 		const transcription =
 			result?.results.utterances
 				?.map(utterance => utterance.transcript)
