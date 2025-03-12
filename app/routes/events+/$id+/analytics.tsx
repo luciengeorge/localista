@@ -687,6 +687,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 		: null
 
+	console.log({rsvpedGuests})
+
 	const totalGuestsAttended = guests.filter(
 		guest => guest.eventCheckIns.length > 0,
 	).length
