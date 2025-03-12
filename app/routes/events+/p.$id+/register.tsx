@@ -1101,6 +1101,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (!event.form || isAfter(new Date(), event.endDate)) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
+	}
+
 	const customFieldIds =
 		event.form?.steps
 			.flatMap(step => step.fields)

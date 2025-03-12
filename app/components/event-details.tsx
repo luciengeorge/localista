@@ -14,6 +14,7 @@ import {
 	type EventImageVariant,
 } from '@prisma/client'
 import {Link} from '@remix-run/react'
+import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
@@ -97,8 +98,7 @@ export function EventDetails({
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const [imageLoaded, setImageLoaded] = useState(false)
-
-	const eventEnded = new Date().getTime() > event.endDate.getTime()
+	const eventEnded = isAfter(new Date(), event.endDate)
 
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
