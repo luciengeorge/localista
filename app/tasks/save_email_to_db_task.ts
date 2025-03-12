@@ -25,7 +25,12 @@ export const saveEmailToDbTask = task({
 			const email = response.messages[0]
 
 			if (!email) {
-				throw new Error(`Failed retrieving email with id ${messageId}`)
+				throw new Error(
+					`Failed retrieving email with id ${messageId} from account ${accountId}`,
+					{
+						cause: response,
+					},
+				)
 			}
 
 			const emailAccount = await prisma.emailAccount.findUnique({
