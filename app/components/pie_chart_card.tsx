@@ -21,8 +21,11 @@ import {
 	ChartTooltipContent,
 } from '~/components/ui/chart'
 import {cn} from '~/utils/misc'
+import {TruncatedText} from './truncated_text'
+import {ScrollArea} from './ui/scroll-area'
 interface PieChartDataItem {
 	label?: string
+	fill?: string
 	[key: string]: string | number | undefined
 }
 
@@ -38,6 +41,8 @@ interface BasePieChartProps {
 	description?: string
 	className?: string
 	countName?: string
+	showLegend?: boolean
+	legendLimit?: number
 }
 
 type PieChartProps =
@@ -70,6 +75,8 @@ export default function PieChartCard({
 	countName,
 	className,
 	data,
+	showLegend,
+	legendLimit,
 }: PieChartProps) {
 	const chartConfig = data.reduce<Record<string, {label: string}>>(
 		(acc, curr) => {
@@ -93,17 +100,65 @@ export default function PieChartCard({
 				<CardTitle>{title}</CardTitle>
 				{description ? <CardDescription>{description}</CardDescription> : null}
 			</CardHeader>
-			<CardContent className="grow pb-0">
+			<CardContent className="flex flex-col lg:flex-row lg:items-start grow pb-0">
+				{showLegend ? (
+					<ScrollArea
+						className="self-center lg:self-end order-2 lg:order-first shrink-0 max-lg:my-4"
+						viewPortClassName="overflow-auto max-h-[200px] lg:max-h-[400px]"
+					>
+						<div className="flex flex-wrap lg:flex-nowrap lg:flex-col gap-2">
+							{data
+								.sort((a, b) => {
+									const aCount = (
+										countKey ? a[countKey as keyof typeof a] : a.count
+									) as number
+									const bCount = (
+										countKey ? b[countKey as keyof typeof b] : b.count
+									) as number
+									return bCount - aCount
+								})
+								.filter(item => {
+									const label = (item.label ??
+										item[nameKey as keyof typeof item] ??
+										item.name) as string | undefined
+									return (
+										label &&
+										label.toLowerCase().replaceAll(' ', '') !== 'nodata'
+									)
+								})
+								.slice(0, legendLimit)
+								.map((item, index) => {
+									const label = (item.label ??
+										item[nameKey as keyof typeof item] ??
+										item.name) as string
+									return (
+										<div key={index} className="flex items-center gap-1">
+											<div
+												className="flex-shrink-0 size-2 rounded-[2px]"
+												style={{backgroundColor: item.fill}}
+											/>
+											<TruncatedText
+												className="text-inherit !text-xs font-medium whitespace-nowrap"
+												text={label}
+												maxLength={15}
+											/>
+										</div>
+									)
+								})}
+						</div>
+					</ScrollArea>
+				) : null}
 				<ResponsiveContainer width="100%">
 					<ChartContainer
 						config={chartConfig}
 						className="mx-auto aspect-square min-h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
 					>
-						<PieChart>
+						<PieChart className="flex flex-row items-center">
 							<ChartTooltip
 								cursor={false}
 								content={<ChartTooltipContent hideLabel />}
 							/>
+
 							<Pie
 								data={data}
 								dataKey={countKey ?? 'count'}
