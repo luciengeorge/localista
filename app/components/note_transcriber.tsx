@@ -18,21 +18,20 @@ import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
 	buttonClassName?: string
-	dialogClassName?: string
 }
 
 export default function NoteTranscriber({
 	onResult,
 	buttonClassName,
-	dialogClassName,
 }: NoteTranscriberProps) {
-	const [open, setOpen] = useState(false)
-
-	const [isRecording, setIsRecording] = useState(false)
-	const [audioUrl, setAudioUrl] = useState<string | null>(null)
-	const recorderRef = useRef<RecordRTC | null>(null)
-	const [loading, setLoading] = useState(false)
 	const streamRef = useRef<MediaStream>()
+	const recorderRef = useRef<RecordRTC | null>(null)
+
+	const [open, setOpen] = useState(false)
+	const [isRecording, setIsRecording] = useState(false)
+	const [loading, setLoading] = useState(false)
+	const [audioUrl, setAudioUrl] = useState<string | null>(null)
+
 	const [errorMessage, setErrorMessage] = useState('')
 
 	const csrfToken = useAuthenticityToken()
@@ -43,7 +42,33 @@ export default function NoteTranscriber({
 			streamRef.current.getTracks().forEach(track => track.stop())
 	}
 
-	const startRecording = async () => {
+	const maxRecordingTime = 59
+	const [recordingTimerInterval, setRecordingTimerInterval] =
+		useState<NodeJS.Timeout | null>(null)
+	const [recordingTimeElapsed, setRecordingTimeElapsed] = useState(0)
+
+	function startTimer() {
+		setRecordingTimeElapsed(0)
+		const interval = setInterval(() => {
+			setRecordingTimeElapsed(prev => {
+				const timeElapsed = prev + 1
+				if (timeElapsed >= maxRecordingTime) {
+					stopRecording()
+				}
+				return timeElapsed
+			})
+		}, 1000)
+		setRecordingTimerInterval(interval)
+	}
+
+	function stopTimer() {
+		if (recordingTimerInterval) {
+			clearInterval(recordingTimerInterval)
+			setRecordingTimerInterval(null)
+		}
+	}
+
+	async function startRecording() {
 		setErrorMessage('')
 
 		const stream = await navigator.mediaDevices.getUserMedia({audio: true})
@@ -52,6 +77,7 @@ export default function NoteTranscriber({
 		const recorder = getAudioWavRecorder(stream)
 
 		recorder.startRecording()
+		startTimer()
 
 		recorderRef.current = recorder
 
@@ -60,10 +86,12 @@ export default function NoteTranscriber({
 
 	function stopRecording(reset?: boolean) {
 		if (recorderRef.current && isRecording) {
+			stopTimer()
 			const recorder = recorderRef.current
 			recorder.stopRecording(() => {
 				if (!reset) {
 					const wavBlob = recorder.getBlob()
+
 					const reader = new FileReader()
 
 					reader.onloadend = () => {
@@ -89,22 +117,26 @@ export default function NoteTranscriber({
 		setLoading(true)
 		if (audioUrl && fetcher.state === 'idle') {
 			const transcribePromise = new Promise<string>(async (res, rej) => {
-				const data = await fetcher.submit(
-					{csrf: csrfToken, base64WavString: audioUrl},
-					{action: '/api/notes/transcribe_audio', method: 'POST'},
-				)
+				const formData = new FormData()
+				formData.append('csrf', csrfToken)
+				formData.append('audioBase64', audioUrl)
+				formData.append('service', 'deepgram')
+
+				const data = await fetcher.submit(formData, {
+					action: '/api/notes/transcribe_audio',
+					method: 'POST',
+				})
 				setLoading(false)
 				resetRecording()
 
 				let reqErrorMessage = ''
 				if (data && data.status !== 'error') {
-					if (data.transcription && !data.badQuality) {
-						res('Audio transcribed successfully')
+					if (data.transcription) {
+						res(
+							`Audio transcribed successfully, audio quality: ${data.audioQuality}`,
+						)
 						onResult(data.transcription)
 						setOpen(false)
-					} else if (data.badQuality) {
-						reqErrorMessage =
-							'Audio transcription failed, audio quality insufficient'
 					} else {
 						reqErrorMessage =
 							'Audio transcription failed, no text could be extracted'
@@ -167,6 +199,11 @@ export default function NoteTranscriber({
 								'items-center': !audioUrl,
 							})}
 						>
+							{isRecording ? (
+								<span className="flex items-center gap-x-2 text-red-400 text-sm">
+									{recordingTimeElapsed}s
+								</span>
+							) : null}
 							{errorMessage ? (
 								<span className="text-destructive">{errorMessage}</span>
 							) : null}
