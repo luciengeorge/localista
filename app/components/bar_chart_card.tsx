@@ -87,7 +87,6 @@ export default function BarChartCard({
 			item[nameKey as keyof typeof item] ??
 			item.name) as string
 	}
-
 	const isMobile = useIsMobile()
 
 	return (
