@@ -14,7 +14,11 @@ import {Spinner} from '~/components/spinner'
 import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '~/components/ui/hybrid-tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
 import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
@@ -94,8 +98,8 @@ export function GuestCard({
 				<div className="flex items-end justify-between">
 					<div className="flex items-center gap-x-2 overflow-x-scroll scrollbar-none">
 						{guestContactLeadType ? (
-							<Tooltip>
-								<TooltipTrigger asChild>
+							<HybridTooltip>
+								<HybridTooltipTrigger asChild>
 									<div className="relative flex flex-col justify-end border bg-gray-200 rounded-md size-5">
 										{guestContactLeadType === ContactLeadType.HOT ? (
 											<FlameIcon className="absolute-center shrink-0 h-full" />
@@ -103,14 +107,14 @@ export function GuestCard({
 											<CloudIcon className="absolute-center shrink-0 h-full" />
 										)}
 									</div>
-								</TooltipTrigger>
-								<TooltipContent>
+								</HybridTooltipTrigger>
+								<HybridTooltipContent>
 									{guestContactLeadType === ContactLeadType.HOT
 										? 'Hot'
 										: 'Cold'}{' '}
 									Lead
-								</TooltipContent>
-							</Tooltip>
+								</HybridTooltipContent>
+							</HybridTooltip>
 						) : null}
 						{guest.reviewStatus === ReviewStatus.PENDING && waitlistEnabled ? (
 							<Badge>On Waitlist</Badge>

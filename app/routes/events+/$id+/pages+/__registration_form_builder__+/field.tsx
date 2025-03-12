@@ -20,6 +20,7 @@ import {type z} from 'zod'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
 import {Field} from '~/components/forms'
 import RsvpField from '~/components/rsvp_field'
+import {TruncatedText} from '~/components/truncated_text'
 import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {
@@ -28,6 +29,11 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '~/components/ui/hybrid-tooltip'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -195,27 +201,17 @@ export default function RegistrationFormField({
 						{!isDragging ? (
 							<>
 								<div className="flex items-center gap-x-2">
-									<Tooltip>
-										<TooltipTrigger>
+									<HybridTooltip>
+										<HybridTooltipTrigger>
 											<UserMultipleIcon className="size-4 text-primary-400" />
-										</TooltipTrigger>
-										<TooltipContent>
+										</HybridTooltipTrigger>
+										<HybridTooltipContent>
 											Saved to <strong>{field.name}</strong> field in your CRM
 											(Contacts)
-										</TooltipContent>
-									</Tooltip>
+										</HybridTooltipContent>
+									</HybridTooltip>
 									<p className="relative">
-										{field.label.length > 40
-											? field.label.slice(0, 40)
-											: field.label}
-										{field.label.length > 40 ? (
-											<Tooltip>
-												<TooltipTrigger>
-													<span className="text-primary"> ...</span>
-												</TooltipTrigger>
-												<TooltipContent>"{field.label}"</TooltipContent>
-											</Tooltip>
-										) : null}
+										<TruncatedText text={field.label} maxLength={40} />
 										{field.required ? (
 											<abbr
 												title="required"
@@ -226,8 +222,8 @@ export default function RegistrationFormField({
 										) : null}
 									</p>
 								</div>
-								<Tooltip>
-									<TooltipTrigger>
+								<HybridTooltip>
+									<HybridTooltipTrigger>
 										<div className="flex justify-end min-w-[60px]">
 											<Badge
 												size="sm"
@@ -239,9 +235,9 @@ export default function RegistrationFormField({
 												{typeBadgeDecoratorProps.label}
 											</Badge>
 										</div>
-									</TooltipTrigger>
-									<TooltipContent>Field type</TooltipContent>
-								</Tooltip>
+									</HybridTooltipTrigger>
+									<HybridTooltipContent>Field type</HybridTooltipContent>
+								</HybridTooltip>
 							</>
 						) : null}
 					</div>

@@ -39,7 +39,11 @@ import {
 	ChartTooltipContent,
 } from '~/components/ui/chart'
 import {H1} from '~/components/ui/heading'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '~/components/ui/hybrid-tooltip'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
@@ -453,25 +457,29 @@ export default function Dashboard() {
 									</div>
 
 									<div className="relative z-20 ml-auto flex items-center gap-x-3">
-										<Tooltip>
-											<TooltipTrigger asChild>
+										<HybridTooltip>
+											<HybridTooltipTrigger asChild>
 												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
 													{event._count.guests}{' '}
 													<UserGroupIcon className="size-4" />
 												</div>
-											</TooltipTrigger>
-											<TooltipContent>Guests Invited</TooltipContent>
-										</Tooltip>
+											</HybridTooltipTrigger>
+											<HybridTooltipContent>
+												Guests Invited
+											</HybridTooltipContent>
+										</HybridTooltip>
 
-										<Tooltip>
-											<TooltipTrigger asChild>
+										<HybridTooltip>
+											<HybridTooltipTrigger asChild>
 												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
 													{event.sessionsTotal}{' '}
 													<TeacherIcon className="size-4" />
 												</div>
-											</TooltipTrigger>
-											<TooltipContent>Workshop Sessions</TooltipContent>
-										</Tooltip>
+											</HybridTooltipTrigger>
+											<HybridTooltipContent>
+												Workshop Sessions
+											</HybridTooltipContent>
+										</HybridTooltip>
 									</div>
 								</div>
 							))}
@@ -519,25 +527,29 @@ export default function Dashboard() {
 									</div>
 
 									<div className="relative z-20 ml-auto flex items-center gap-x-3">
-										<Tooltip>
-											<TooltipTrigger asChild>
+										<HybridTooltip>
+											<HybridTooltipTrigger asChild>
 												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
 													{event._count.guests}{' '}
 													<UserGroupIcon className="size-4" />
 												</div>
-											</TooltipTrigger>
-											<TooltipContent>Guests Invited</TooltipContent>
-										</Tooltip>
+											</HybridTooltipTrigger>
+											<HybridTooltipContent>
+												Guests Invited
+											</HybridTooltipContent>
+										</HybridTooltip>
 
-										<Tooltip>
-											<TooltipTrigger asChild>
+										<HybridTooltip>
+											<HybridTooltipTrigger asChild>
 												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
 													{event.sessionsTotal}{' '}
 													<TeacherIcon className="size-4" />
 												</div>
-											</TooltipTrigger>
-											<TooltipContent>Workshop Sessions</TooltipContent>
-										</Tooltip>
+											</HybridTooltipTrigger>
+											<HybridTooltipContent>
+												Workshop Sessions
+											</HybridTooltipContent>
+										</HybridTooltip>
 									</div>
 								</div>
 							))}

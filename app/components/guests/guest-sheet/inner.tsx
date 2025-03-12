@@ -37,7 +37,6 @@ import {
 	ResponsiveSheetTitle,
 } from '~/components/ui/responsive-sheet'
 import {TabsLink} from '~/components/ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
@@ -48,12 +47,18 @@ import {ExternalLinkIcon} from 'lucide-react'
 import {EmptyState} from '~/components/empty-state'
 import {UserCrownIcon} from '~/components/icons/user_crown_icon'
 import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '~/components/ui/hybrid-tooltip'
+import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
+
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+/index'
 
 interface GuestSheetInnerProps {
@@ -145,8 +150,8 @@ export function GuestSheetInner({
 		<>
 			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
 				{guestContactLeadType ? (
-					<Tooltip>
-						<TooltipTrigger asChild>
+					<HybridTooltip>
+						<HybridTooltipTrigger asChild>
 							<div className="absolute top-4 left-1 flex flex-col justify-end border rounded-md size-8">
 								{guestContactLeadType === ContactLeadType.HOT ? (
 									<FlameIcon className="absolute-center shrink-0 h-full" />
@@ -154,12 +159,12 @@ export function GuestSheetInner({
 									<CloudIcon className="absolute-center shrink-0 h-full" />
 								)}
 							</div>
-						</TooltipTrigger>
-						<TooltipContent>
+						</HybridTooltipTrigger>
+						<HybridTooltipContent>
 							{guestContactLeadType === ContactLeadType.HOT ? 'Hot' : 'Cold'}{' '}
 							Lead
-						</TooltipContent>
-					</Tooltip>
+						</HybridTooltipContent>
+					</HybridTooltip>
 				) : null}
 				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
 					<div

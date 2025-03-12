@@ -164,7 +164,6 @@ export function MiniGuestForm({
 				variant="ghost"
 				size="sm"
 				onClick={() => setDetailsTab(title + '-edit')}
-				tooltipText="Edit your event form"
 				className="absolute z-10 top-1 right-1 text-muted-foreground hover:text-primary"
 			>
 				<span>Edit Form</span>

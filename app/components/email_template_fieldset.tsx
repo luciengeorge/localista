@@ -3,7 +3,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {Cancel01Icon, InformationCircleIcon, Link01Icon} from '@hugeicons/react'
+import {Cancel01Icon, Link01Icon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {
@@ -12,7 +12,7 @@ import {
 	TimeRelation,
 	type TemplateType,
 } from '@prisma/client'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {useFetcher, useLoaderData} from '@remix-run/react'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -51,8 +51,10 @@ import {
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
+import HintTooltip from './ui/hint-tooltip'
 import {Input} from './ui/input'
 import {Label} from './ui/label'
+import {Link} from './ui/link'
 import {
 	Select,
 	SelectContent,
@@ -429,16 +431,11 @@ export function EmailTemplateFieldset({
 						htmlFor: fields.previewText.id,
 					}}
 					suffix={
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<InformationCircleIcon className="size-4" />
-							</TooltipTrigger>
-							<TooltipContent className="max-w-64">
-								Preview text is a short summary that appears next to the subject
-								line in your inbox, giving you a quick glimpse of what the email
-								is about before opening it.
-							</TooltipContent>
-						</Tooltip>
+						<HintTooltip
+							text={
+								'Preview text is a short summary that appears next to the subject line in your inbox, giving you a quick glimpse of what the email is about before opening it.'
+							}
+						/>
 					}
 					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
 					labelWrapperClassName="flex items-baseline"
@@ -530,7 +527,7 @@ export function EmailTemplateFieldset({
 								<Link01Icon className="size-4" />
 							</Link>
 						</TooltipTrigger>
-						<TooltipContent className="max-w-40 text-center">
+						<TooltipContent>
 							{!emailAccount
 								? 'Connect an email account to send test emails'
 								: 'Reconnect your email account'}

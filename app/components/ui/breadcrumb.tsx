@@ -5,7 +5,11 @@ import * as React from 'react'
 
 import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc.ts'
-import {Tooltip, TooltipContent, TooltipTrigger} from './tooltip'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from './hybrid-tooltip'
 
 const Breadcrumb = React.forwardRef<
 	HTMLElement,
@@ -58,16 +62,16 @@ const BreadcrumbLink = React.forwardRef<
 			{...props}
 		>
 			{label.length > maxLength ? (
-				<Tooltip>
-					<TooltipTrigger>
+				<HybridTooltip>
+					<HybridTooltipTrigger>
 						{label.length > maxLength
 							? label.slice(0, maxLength) + '...'
 							: label}
-					</TooltipTrigger>
-					<TooltipContent hidden={label.length <= maxLength}>
+					</HybridTooltipTrigger>
+					<HybridTooltipContent hidden={label.length <= maxLength}>
 						{label}
-					</TooltipContent>
-				</Tooltip>
+					</HybridTooltipContent>
+				</HybridTooltip>
 			) : label.length > maxLength ? (
 				label.slice(0, maxLength) + '...'
 			) : (
@@ -96,16 +100,16 @@ const BreadcrumbPage = React.forwardRef<
 			{...props}
 		>
 			{label.length > maxLength ? (
-				<Tooltip>
-					<TooltipTrigger>
+				<HybridTooltip>
+					<HybridTooltipTrigger>
 						{label.length > maxLength
 							? label.slice(0, maxLength) + '...'
 							: label}
-					</TooltipTrigger>
-					<TooltipContent hidden={label.length <= maxLength}>
+					</HybridTooltipTrigger>
+					<HybridTooltipContent hidden={label.length <= maxLength}>
 						{label}
-					</TooltipContent>
-				</Tooltip>
+					</HybridTooltipContent>
+				</HybridTooltip>
 			) : label.length > maxLength ? (
 				label.slice(0, maxLength) + '...'
 			) : (

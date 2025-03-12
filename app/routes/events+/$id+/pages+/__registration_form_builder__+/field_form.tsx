@@ -1,11 +1,9 @@
-import {InformationCircleIcon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {Field, SwitchField} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as createStepAction} from '~/routes/api+/registration_forms+/$id.steps+/route.tsx'
 
 import {
@@ -21,6 +19,7 @@ import {
 	FieldType,
 } from '@prisma/client'
 import ComboBoxInput from '~/components/ui/combobox_input'
+import HintTooltip from '~/components/ui/hint-tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {FieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
@@ -361,17 +360,10 @@ export default function FieldForm({
 									disabled={!placeholderControl.value}
 								/>
 								{!placeholderControl.value ? (
-									<Tooltip>
-										<TooltipTrigger>
-											<InformationCircleIcon className="text-destructive size-4" />
-										</TooltipTrigger>
-										<TooltipContent>
-											Can't hide label if placeholder is empty
-										</TooltipContent>
-									</Tooltip>
-								) : (
-									''
-								)}
+									<HintTooltip
+										text={"Can't hide label if placeholder is empty"}
+									/>
+								) : null}
 							</div>
 						</div>
 					</div>

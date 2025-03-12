@@ -1,11 +1,11 @@
-import {Alert01Icon, ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
+import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
 import React, {useCallback, useEffect, useId, useState} from 'react'
 import {HexAlphaColorPicker} from 'react-colorful'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {HEX_COLOR_REGEXP, isHighLuminance} from '~/utils/colors'
 import {cn} from '~/utils/misc'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+import HintTooltip from './ui/hint-tooltip'
 
 interface Props {
 	value: string
@@ -97,12 +97,7 @@ export default function ColorInput({
 			/>
 			<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
 				{!colorValid ? (
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<Alert01Icon className="size-4 text-destructive" />
-						</TooltipTrigger>
-						<TooltipContent>Invalid color format</TooltipContent>
-					</Tooltip>
+					<HintTooltip text="Invalid color value" variant="destructive" />
 				) : null}
 				{colorSuggestions ? (
 					<button

@@ -185,15 +185,19 @@ export default function EventPDP() {
 								</H1>
 								<div className="flex items-center gap-x-2">
 									{event.type === EventType.OWNED ? (
-										<Link
-											to={`/events/p/${event.id}`}
-											size="icon"
-											className="p-0 focus:outline-none text-xs shrink-0"
-											tooltipText="Preview event page"
-										>
-											<span className="sr-only">Preview event page</span>
-											<EyeIcon className="size-5" />
-										</Link>
+										<Tooltip>
+											<TooltipTrigger asChild>
+												<Link
+													to={`/events/p/${event.id}`}
+													size="icon"
+													className="p-0 focus:outline-none text-xs shrink-0"
+												>
+													<span className="sr-only">Preview event page</span>
+													<EyeIcon className="size-5" />
+												</Link>
+											</TooltipTrigger>
+											<TooltipContent>Preview event page</TooltipContent>
+										</Tooltip>
 									) : null}
 									{event.cancelledAt ? null : (
 										<>

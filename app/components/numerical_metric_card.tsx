@@ -1,9 +1,9 @@
-import {InformationCircleIcon, type HugeiconsProps} from '@hugeicons/react'
+import {type HugeiconsProps} from '@hugeicons/react'
 import React from 'react'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {cn} from '~/utils/misc'
 import {Button} from './ui/button'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+import HintTooltip from './ui/hint-tooltip'
 
 interface NumericalMetricCardCardProps {
 	title: string
@@ -75,14 +75,7 @@ export default function NumericalMetricCard({
 							{viewMoreText ?? 'View more'}
 						</Button>
 					) : null}
-					{infoText ? (
-						<Tooltip>
-							<TooltipTrigger asChild className="p-0">
-								<InformationCircleIcon className="size-4" />
-							</TooltipTrigger>
-							<TooltipContent className="max-w-64">{infoText}</TooltipContent>
-						</Tooltip>
-					) : null}
+					{infoText ? <HintTooltip text={infoText} /> : null}
 				</div>
 			</CardContent>
 		</Card>

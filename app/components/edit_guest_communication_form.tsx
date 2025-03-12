@@ -5,7 +5,6 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {InformationCircleIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import DragHandle from '@tiptap-pro/extension-drag-handle'
@@ -29,10 +28,10 @@ import {sampleData} from '~/utils/templates/schemas'
 import {Field} from './forms'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
+import HintTooltip from './ui/hint-tooltip'
 import {Input} from './ui/input'
 import {Label} from './ui/label'
 import {Skeleton} from './ui/skeleton'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export function EditGuestCommunicationForm({
 	communication,
@@ -145,16 +144,11 @@ export function EditGuestCommunicationForm({
 						htmlFor: fields.previewText.id,
 					}}
 					suffix={
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<InformationCircleIcon className="size-4" />
-							</TooltipTrigger>
-							<TooltipContent className="max-w-64">
-								Preview text is a short summary that appears next to the subject
-								line in your inbox, giving you a quick glimpse of what the email
-								is about before opening it.
-							</TooltipContent>
-						</Tooltip>
+						<HintTooltip
+							text={
+								'Preview text is a short summary that appears next to the subject line in your inbox, giving you a quick glimpse of what the email is about before opening it.'
+							}
+						/>
 					}
 					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
 					labelWrapperClassName="flex items-baseline"

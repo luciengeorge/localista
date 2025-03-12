@@ -24,7 +24,6 @@ import {
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {FieldType, type CustomField} from '@prisma/client'
-import {Link} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {Fragment, useEffect, useRef, useState} from 'react'
 import {
@@ -41,6 +40,7 @@ import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
 import {H1} from '~/components/ui/heading'
+import {Link} from '~/components/ui/link'
 import {Tabs, TabsContent} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -426,7 +426,7 @@ export default function RegistrationFormBuilder({
 															<PencilEdit01Icon className="size-4" />
 														</Button>
 													</TooltipTrigger>
-													<TooltipContent>Change Title</TooltipContent>
+													<TooltipContent>Change title</TooltipContent>
 												</Tooltip>
 												<Tooltip>
 													<TooltipTrigger asChild>
@@ -452,7 +452,7 @@ export default function RegistrationFormBuilder({
 															<Cancel01Icon className="size-4" />
 														</Button>
 													</TooltipTrigger>
-													<TooltipContent>Remove Title</TooltipContent>
+													<TooltipContent>Remove title</TooltipContent>
 												</Tooltip>
 											</div>
 										</div>
@@ -468,7 +468,7 @@ export default function RegistrationFormBuilder({
 												Title
 											</H1>
 											<Tooltip>
-												<TooltipTrigger>
+												<TooltipTrigger asChild>
 													<Button
 														type="button"
 														variant="link"
@@ -489,7 +489,7 @@ export default function RegistrationFormBuilder({
 														<PlusSignIcon className="size-4" />
 													</Button>
 												</TooltipTrigger>
-												<TooltipContent>Add Title</TooltipContent>
+												<TooltipContent>Add title</TooltipContent>
 											</Tooltip>
 										</div>
 									)}
@@ -525,7 +525,7 @@ export default function RegistrationFormBuilder({
 														<PencilEdit01Icon className="size-4" />
 													</Button>
 												</TooltipTrigger>
-												<TooltipContent>Change Sub-Title</TooltipContent>
+												<TooltipContent>Change sub-title</TooltipContent>
 											</Tooltip>
 											<Tooltip>
 												<TooltipTrigger asChild>
@@ -555,7 +555,7 @@ export default function RegistrationFormBuilder({
 														<Cancel01Icon className="size-4" />
 													</Button>
 												</TooltipTrigger>
-												<TooltipContent>Remove Sub-Title</TooltipContent>
+												<TooltipContent>Remove sub-title</TooltipContent>
 											</Tooltip>
 										</div>
 									</div>
@@ -586,7 +586,7 @@ export default function RegistrationFormBuilder({
 													<PlusSignIcon className="size-4" />
 												</Button>
 											</TooltipTrigger>
-											<TooltipContent>Add Sub-Title</TooltipContent>
+											<TooltipContent>Add sub-title</TooltipContent>
 										</Tooltip>
 									</div>
 								)}
@@ -678,7 +678,7 @@ export default function RegistrationFormBuilder({
 																	</Link>
 																</TooltipTrigger>
 																<TooltipContent>
-																	View marketing consent Url
+																	View marketing consent URL
 																</TooltipContent>
 															</Tooltip>
 														) : null}
@@ -734,7 +734,7 @@ export default function RegistrationFormBuilder({
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>
-																Remove Marketing consent Url
+																Remove marketing consent URL
 															</TooltipContent>
 														</Tooltip>
 													</div>
@@ -773,7 +773,7 @@ export default function RegistrationFormBuilder({
 																	</Link>
 																</TooltipTrigger>
 																<TooltipContent>
-																	View T&C's consent Url
+																	View T&C's consent URL
 																</TooltipContent>
 															</Tooltip>
 														) : null}
@@ -836,10 +836,7 @@ export default function RegistrationFormBuilder({
 
 											<div className="w-full flex items-center gap-x-3">
 												<Tooltip>
-													<TooltipTrigger
-														className="cursor-default w-full"
-														asChild
-													>
+													<TooltipTrigger asChild>
 														<Button
 															type="button"
 															className={cn(
@@ -862,7 +859,9 @@ export default function RegistrationFormBuilder({
 															{form.submitButtonText ?? 'Submit'}
 														</Button>
 													</TooltipTrigger>
-													<TooltipContent>This a preview button</TooltipContent>
+													<TooltipContent>
+														This is a preview button
+													</TooltipContent>
 												</Tooltip>
 
 												<div className="flex items-center gap-x-2">
