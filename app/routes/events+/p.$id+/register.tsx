@@ -31,7 +31,9 @@ import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect} from 'react'
+import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
+import {useDebouncedCallback} from 'use-debounce'
 import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
@@ -515,7 +517,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				{
 					headers: await createToastHeaders({
 						status: 'error',
-						description: 'Please check your submission and try again',
+						description: 'Please fill in all required fields and try again',
 					}),
 				},
 			)
@@ -1129,14 +1131,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	)
 	const registered = registrationSession.get(event.id) === 'registered'
 
-	if (registered && !(user && user.client.id === event.client.id)) {
-		return await redirectWithToast(`/events/p/${event.id}`, {
-			status: 'info',
-			title: 'Already Registered',
-			description: 'You are already registered for this event',
-		})
-	}
-
 	if (
 		process.env.NODE_ENV === 'production' &&
 		subdomain !== event.client.slug
@@ -1186,12 +1180,18 @@ export default function Register() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [actionData])
 
+	const debouncedErrorToast = useDebouncedCallback(toast.error, 500)
+
 	const [conformForm, conformFields] = useForm({
 		id: `register-form-${event.id}`,
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		constraint: getZodConstraint(FormSchema),
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: FormSchema})
+			const submission = parseWithZod(formData, {schema: FormSchema})
+			if (submission.status !== 'success') {
+				debouncedErrorToast('Please fill in all required fields and try again')
+			}
+			return submission
 		},
 		defaultValue: {
 			rsvp: Rsvp.YES,
@@ -1211,8 +1211,6 @@ export default function Register() {
 				} as z.infer<typeof CustomFieldFormFieldSchema>
 			}),
 		},
-		shouldValidate: 'onBlur',
-		shouldRevalidate: 'onInput',
 	})
 
 	const customFieldsFieldList = conformFields.customFields.getFieldList()
@@ -1510,11 +1508,10 @@ export default function Register() {
 									<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 										<Button
 											type="submit"
-											disabled={registered || isPending}
+											disabled={isPending}
 											className={cn(
 												buttonEventConfigProps.className,
 												'flex-1 sm:order-2',
-												{'opacity-50': registered},
 											)}
 											{...{
 												...buttonEventConfigProps.props,
@@ -1527,8 +1524,8 @@ export default function Register() {
 											}}
 										>
 											{registered
-												? 'Already registered 😉'
-												: (form.submitButtonText ?? 'Register')}
+												? 'Update my RSVP'
+												: (form.submitButtonText ?? 'RSVP')}
 											<Spinner active={isLoading} />
 										</Button>
 										{form.steps.length > 1 ? (
