@@ -70,7 +70,7 @@ export function GuestSheetNotes({guest}: GuestNotesProps) {
 					<Textarea
 						ref={textAreaRef}
 						id={`${guestId}-note`}
-						className="py-4 relative !shadow-none bg-transparent !h-full !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent"
+						className="py-4 !shadow-none bg-transparent !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent"
 						name="body"
 						placeholder="Add some notes here..."
 						defaultValue={notes ?? ''}
