@@ -13,7 +13,7 @@ import pluralize from 'pluralize'
 import {useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Field, Form, TextareaField} from '~/components/forms'
+import {Field, Form, TextAreaField} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
@@ -188,7 +188,7 @@ export default function WorkshopForm() {
 						}}
 						errors={fields.title.errors}
 					/>
-					<TextareaField
+					<TextAreaField
 						textareaProps={{
 							...getInputProps(fields.description, {type: 'text'}),
 							placeholder: `Describe your ${pluralize.singular(type)}`,

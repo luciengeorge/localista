@@ -35,7 +35,7 @@ import {Label} from './ui/label.tsx'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover.tsx'
 import {Separator} from './ui/separator.tsx'
 import {Switch} from './ui/switch.tsx'
-import {Textarea} from './ui/textarea.tsx'
+import {TextArea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 
@@ -228,7 +228,7 @@ type TextAreaFieldProps = {
 	loading?: boolean
 }
 
-export const TextareaField = React.forwardRef<
+export const TextAreaField = React.forwardRef<
 	HTMLTextAreaElement,
 	TextAreaFieldProps
 >(
@@ -255,7 +255,7 @@ export const TextareaField = React.forwardRef<
 					) : null}
 				</div>
 				<div className={cn('mt-2 relative', wrapperClassName)}>
-					<Textarea
+					<TextArea
 						id={id}
 						aria-invalid={errorId ? true : undefined}
 						aria-describedby={errorId}
@@ -276,7 +276,7 @@ export const TextareaField = React.forwardRef<
 		)
 	},
 )
-TextareaField.displayName = 'TextareaField'
+TextAreaField.displayName = 'TextAreaField'
 
 export type InputControlFieldProps<T> = {
 	value: T | undefined

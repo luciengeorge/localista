@@ -13,7 +13,7 @@ import {useSupportedCss} from '~/hooks/use-supported-css'
 import {} from '~/routes/events+/$id+/communication+/$slug'
 import {Mustache} from '~/utils/mustache'
 import {sampleData, type TemplateFormSchema} from '~/utils/templates/schemas'
-import {TextareaField} from './forms'
+import {TextAreaField} from './forms'
 import {InstagramScreen} from './instagram_screen'
 import {Phone} from './phone'
 
@@ -70,7 +70,7 @@ export function InstagramTemplateFieldset({
 			<input {...channelProps} key={channelProps.key} />
 			<input {...eventIdProps} key={eventIdProps.key} />
 			<div className="grid grid-cols-1 md:grid-cols-2 gap-10 align-top">
-				<TextareaField
+				<TextAreaField
 					textareaProps={{
 						...getTextareaProps(fields.body),
 						onChange: event => body.change(event.target.value),

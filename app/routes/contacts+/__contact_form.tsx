@@ -37,7 +37,7 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAutofillScanner} from '~/components/contact_autofill_scanner'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
-import {ErrorList, Field, TextareaField} from '~/components/forms'
+import {ErrorList, Field, TextAreaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import RatingInput from '~/components/rating_input'
@@ -1075,7 +1075,7 @@ export function ContactForm({
 										guestListFieldInfos,
 										fields.description.name,
 									) ? null : (
-										<TextareaField
+										<TextAreaField
 											textareaProps={{
 												...getTextareaProps(fields.description),
 												className: 'resize-none',

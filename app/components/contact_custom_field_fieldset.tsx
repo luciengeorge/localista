@@ -25,7 +25,7 @@ import {
 	ErrorList,
 	Field,
 	SwitchField,
-	TextareaField,
+	TextAreaField,
 } from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import ComboBoxInput from './ui/combobox_input'
@@ -386,7 +386,7 @@ export function ContactCustomFieldFieldset({
 					</>
 				))
 				.with(CustomFieldDataType.TEXTLARGE, () => (
-					<TextareaField
+					<TextAreaField
 						textareaProps={{
 							...getInputProps(contactCustomField.value, {
 								type: customFieldInputType,
