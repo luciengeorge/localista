@@ -7,13 +7,7 @@ import {
 	PlusSignSquareIcon,
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {
-	Link,
-	Outlet,
-	redirect,
-	useFetcher,
-	useLoaderData,
-} from '@remix-run/react'
+import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {
 	Accordion,
@@ -26,11 +20,10 @@ import {H2} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
 
-import {ReviewStatus, WorkshopType} from '@prisma/client'
-import {parseAsString, useQueryState} from 'nuqs'
+import {ReviewStatus, type WorkshopType} from '@prisma/client'
+import {useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {
 	DropdownMenu,
@@ -41,6 +34,7 @@ import {
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
 import {cn} from '~/utils/misc'
+import {WorkshopTypeSchema} from './route'
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	const parentMeta = matches
@@ -76,14 +70,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
-	const url = new URL(request.url)
-	const tab =
-		url.searchParams.get('tab')?.toUpperCase() ?? WorkshopType.WORKSHOP
-	const parsedTab = z.nativeEnum(WorkshopType).safeParse(tab)
-	if (!parsedTab.success) {
-		return redirect(`/events/${eventId}/workshops`)
-	}
 
+	const workshopType = WorkshopTypeSchema.parse(params.workshopType)
 	const event = await prisma.event.findUnique({
 		where: {id: eventId, clientId},
 		select: {
@@ -128,7 +116,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const workshops = await prisma.workshop.findMany({
 		where: {
 			eventId,
-			type: parsedTab.data,
+			type: pluralize.singular(workshopType).toUpperCase() as WorkshopType,
 		},
 		select: {
 			id: true,
@@ -187,16 +175,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventId: event.id,
 		workshops,
 		clientUsers,
+		workshopType,
 	}
 }
 
 export default function Workshops() {
-	const {event, workshops} = useLoaderData<typeof loader>()
+	const {event, workshops, workshopType} = useLoaderData<typeof loader>()
 	const [focusedWorkshop, setFocusedWorkshop] = useQueryState('workshop')
-	const [currentTab] = useQueryState(
-		'tab',
-		parseAsString.withDefault(WorkshopType.WORKSHOP.toLowerCase()),
-	)
 
 	const csrfToken = useAuthenticityToken()
 	const deleteFetcher = useFetcher<typeof workshopDeleteAction>()
@@ -215,9 +200,9 @@ export default function Workshops() {
 	}
 
 	const tabs = [
-		{label: 'Workshops', value: 'workshop'},
-		{label: 'Visits', value: 'visit'},
-	]
+		{label: 'Workshops', value: 'workshops'},
+		{label: 'Visits', value: 'visits'},
+	] as const
 
 	return (
 		<>
@@ -234,10 +219,10 @@ export default function Workshops() {
 					{tabs.map(tab => (
 						<Link
 							key={tab.value}
-							to={`?tab=${tab.value}`}
+							to={`/events/${event.id}/${tab.value}`}
 							className={cn(
 								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10 gap-3',
-								tab.value === currentTab
+								tab.value === workshopType
 									? 'border-primary text-primary'
 									: 'border-transparent text-muted-foreground hover:text-primary',
 							)}
@@ -247,12 +232,14 @@ export default function Workshops() {
 					))}
 				</nav>
 				<Link
-					to={`/events/${event.id}/workshops/new`}
+					to={`/events/${event.id}/${workshopType}/new`}
 					className="flex items-center gap-x-2 justify-start px-0 hover:text-primary hover:bg-transparent"
 					onClick={() => false}
 				>
 					<PlusSignSquareIcon className="size-4" />
-					<span className="text-base">Add a workshop</span>
+					<span className="text-base">
+						Add a {pluralize.singular(workshopType)}
+					</span>
 				</Link>
 				<div className="flex flex-col">
 					<>
@@ -281,9 +268,9 @@ export default function Workshops() {
 												</span>
 											</div>
 
-											<DropdownMenu>
-												<Tooltip>
-													<TooltipTrigger asChild>
+											<Tooltip>
+												<TooltipTrigger>
+													<DropdownMenu>
 														<DropdownMenuTrigger asChild>
 															<Button
 																type="button"
@@ -295,40 +282,40 @@ export default function Workshops() {
 																<MoreVerticalCircle01Icon className="size-4" />
 															</Button>
 														</DropdownMenuTrigger>
-													</TooltipTrigger>
-													<TooltipContent>View more options</TooltipContent>
-												</Tooltip>
-												<DropdownMenuContent align="end">
-													<DropdownMenuItem asChild>
-														<Link
-															to={`/events/${event.id}/workshops/${workshop.id}/edit?workshop=${workshop.id}`}
-															className="w-full flex items-center gap-x-2"
-														>
-															<PencilEdit01Icon className="size-4" />
-															<span>Edit</span>
-														</Link>
-													</DropdownMenuItem>
-													<DropdownMenuItem asChild>
-														<ConfirmDialog
-															title="Delete Workshop?"
-															description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action is permanent and cannot be undone."
-															variant="destructive"
-															onConfirm={() =>
-																deleteWorkshopSubmit(workshop.id)
-															}
-														>
-															<Button
-																type="button"
-																variant="link-destructive"
-																className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
-															>
-																<Delete02Icon className="size-4" />
-																<span>Delete</span>
-															</Button>
-														</ConfirmDialog>
-													</DropdownMenuItem>
-												</DropdownMenuContent>
-											</DropdownMenu>
+														<DropdownMenuContent align="end">
+															<DropdownMenuItem asChild>
+																<Link
+																	to={`/events/${event.id}/${workshopType}/${workshop.id}/edit?workshop=${workshop.id}`}
+																	className="w-full flex items-center gap-x-2"
+																>
+																	<PencilEdit01Icon className="size-4" />
+																	<span>Edit</span>
+																</Link>
+															</DropdownMenuItem>
+															<DropdownMenuItem asChild>
+																<ConfirmDialog
+																	title="Delete Workshop?"
+																	description="Are you sure you want to delete this Workshop? All sessions will also be lost. This action is permanent and cannot be undone."
+																	variant="destructive"
+																	onConfirm={() =>
+																		deleteWorkshopSubmit(workshop.id)
+																	}
+																>
+																	<Button
+																		type="button"
+																		variant="link-destructive"
+																		className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
+																	>
+																		<Delete02Icon className="size-4" />
+																		<span>Delete</span>
+																	</Button>
+																</ConfirmDialog>
+															</DropdownMenuItem>
+														</DropdownMenuContent>
+													</DropdownMenu>
+												</TooltipTrigger>
+												<TooltipContent>View more options</TooltipContent>
+											</Tooltip>
 										</div>
 									</AccordionTrigger>
 									<AccordionContent className="bg-accent p-4 rounded-lg">
@@ -341,7 +328,7 @@ export default function Workshops() {
 											{workshop.sessions.map((session, index) => (
 												<Link
 													key={session.id}
-													to={`/events/${workshop.eventId}/workshops/${workshop.id}/sessions/${session.id}`}
+													to={`/events/${workshop.eventId}/${workshopType}/${workshop.id}/sessions/${session.id}`}
 													className="w-full flex items-center justify-start gap-x-2 font-medium font-heading text-gray-900 "
 												>
 													<Hexagon01Icon className="size-4 fill-primary" />
@@ -349,7 +336,7 @@ export default function Workshops() {
 												</Link>
 											))}
 											<Link
-												to={`/events/${workshop.eventId}/workshops/${workshop.id}/sessions/new${focusedWorkshop ? `?workshop=${focusedWorkshop}` : ''}`}
+												to={`/events/${workshop.eventId}/${workshopType}/${workshop.id}/sessions/new${focusedWorkshop ? `?workshop=${focusedWorkshop}` : ''}`}
 												className="flex items-center gap-x-2 justify-start hover:text-primary hover:bg-transparent"
 												onClick={() => false}
 											>

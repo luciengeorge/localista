@@ -1,6 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
+import pluralize from 'pluralize'
 import {z} from 'zod'
 
 import {requireUser} from '~/utils/auth.server'
@@ -42,6 +43,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			workshop: {
 				select: {
 					id: true,
+					type: true,
 					event: {
 						select: {
 							id: true,
@@ -181,7 +183,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 
 	return await redirectWithToast(
-		`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${sessionId}/guests/${guestId}`,
+		`/events/${session.workshop.event.id}/${pluralize(session.workshop.type).toLowerCase()}/${session.workshop.id}/sessions/${sessionId}/guests/${guestId}`,
 		toast,
 	)
 }

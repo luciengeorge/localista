@@ -22,6 +22,7 @@ import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
+import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
@@ -59,6 +60,7 @@ import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getGuests} from '~/utils/guests.server'
 import {cn, formatDateTime, formatTimeDuration} from '~/utils/misc'
+import {WorkshopTypeSchema} from '../../../route'
 
 export const GUEST_ATTENDANCE_FETCHER_KEY = 'guest-attendance'
 
@@ -93,7 +95,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const url = new URL(request.url)
 	const searchQuery = url.searchParams.get('q') ?? ''
 
-	const {workshopId, sessionId} = params
+	const {workshopId, sessionId, workshopType} = params
+	const type = WorkshopTypeSchema.parse(workshopType)
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 	invariantResponse(workshopId, 'Workshop ID is required', {status: 400})
 
@@ -236,6 +239,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventEnded,
 		sessionDuration,
 		eventCancelled,
+		type,
 	}
 }
 
@@ -244,7 +248,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 		client: {id: clientId},
 	} = await requireUser(request)
 	await validatePostRequest(request)
-	const {sessionId} = params
+	const {sessionId, workshopType} = params
+	const type = WorkshopTypeSchema.parse(workshopType)
 
 	const session = await prisma.workshopSession.findUnique({
 		where: {
@@ -286,7 +291,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const workshopId = session.workshop.id
 
 	return await redirectWithToast(
-		`/events/${eventId}/workshops?workshop=${workshopId}`,
+		`/events/${eventId}/${type}?workshop=${workshopId}`,
 		{
 			status: 'success',
 			description: `Session deleted`,
@@ -305,6 +310,7 @@ export default function SessionRoute() {
 		sessionEnded,
 		guests,
 		sessionDuration,
+		type,
 	} = useLoaderData<typeof loader>()
 
 	const filteredGuests = guests.filter(
@@ -425,7 +431,7 @@ export default function SessionRoute() {
 									</Button>
 								</DropdownMenuTrigger>
 							</TooltipTrigger>
-							<TooltipContent>View options</TooltipContent>
+							<TooltipContent align="start">View options</TooltipContent>
 						</Tooltip>
 						<DropdownMenuContent>
 							<DropdownMenuItem
@@ -433,7 +439,7 @@ export default function SessionRoute() {
 								className="w-full flex items-center justify-between"
 							>
 								<Link
-									to={`/events/${session.workshop.event.id}/workshops/${session.workshop.id}/sessions/${session.id}/edit?tab=${tab ?? 'guests'}`}
+									to={`/events/${session.workshop.event.id}/${type}/${session.workshop.id}/sessions/${session.id}/edit?tab=${tab ?? 'guests'}`}
 								>
 									<span>Edit</span>
 									<PencilEdit01Icon className="size-4" />
@@ -442,8 +448,8 @@ export default function SessionRoute() {
 							<DropdownMenuItem asChild>
 								<ConfirmDialog
 									title="Delete Session?"
-									description="Are you sure you want to delete this workshop session? This action
-                  is permanent and cannot be undone."
+									description={`Are you sure you want to delete this ${pluralize.singular(type)} session? This action
+                  is permanent and cannot be undone.`}
 									variant="destructive"
 									onConfirm={deleteSubmit}
 								>
@@ -606,6 +612,7 @@ export default function SessionRoute() {
 										)}
 										disabled={guestAttendanceFetcher.state !== 'idle'}
 										toggleGuestAttendance={toggleGuestAttendance}
+										workshopType={type}
 									/>
 								))}
 							</div>

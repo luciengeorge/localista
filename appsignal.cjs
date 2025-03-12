@@ -8,4 +8,11 @@ new Appsignal({
 	additionalInstrumentations: [new RemixInstrumentation()],
 	disableDefaultInstrumentations: ['@opentelemetry/instrumentation-express'],
 	revision: process.env.FLY_IMAGE_REF?.split(':')[1],
+	requestHeaders: [
+		'referer',
+		'referrer',
+		'x-forwarded-for',
+		'user-agent',
+		'forwarded',
+	],
 })
