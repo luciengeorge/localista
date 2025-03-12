@@ -697,6 +697,8 @@ function GuestsInner({
 export default function Guests() {
 	const loaderData = useLoaderData<typeof loader>()
 	const {
+		user,
+		connections,
 		event,
 		invitedCount,
 		waitlistCount,
@@ -860,6 +862,8 @@ export default function Guests() {
 
 					<div className="flex items-center justify-between gap-3 grow">
 						<GuestsBulkActions
+							user={user}
+							connection={connections}
 							event={event}
 							crmView={crmView}
 							currentTab={currentTab}
