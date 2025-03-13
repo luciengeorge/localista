@@ -38,7 +38,10 @@ const ScrollArea = React.forwardRef<
 			{...props}
 		>
 			<ScrollAreaPrimitive.Viewport
-				className={cn('h-full w-full rounded-[inherit]', viewPortClassName)}
+				className={cn(
+					'h-full w-full rounded-[inherit] [&>div]:!block [&>div]:!h-full',
+					viewPortClassName,
+				)}
 			>
 				{children}
 			</ScrollAreaPrimitive.Viewport>
