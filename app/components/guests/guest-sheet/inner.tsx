@@ -430,7 +430,7 @@ export function GuestSheetInner({
 								) : (
 									<Cancel01Icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								)}
-								<span className="text-xxs">Reg.</span>
+								<span className="text-xxs">Review</span>
 							</Button>
 						) : null}
 					</div>
