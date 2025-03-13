@@ -410,6 +410,29 @@ export function GuestSheetInner({
 								<span className="text-xxs">Meetings</span>
 							</Button>
 						) : null}
+						{event.waitlistEnabledAt ? (
+							<Button
+								type="button"
+								variant="default"
+								size="icon-lg"
+								onClick={() => setDetailsTab('registration-review')}
+								className={cn(
+									'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
+									detailsTab === 'registration-review'
+										? 'border-black'
+										: 'border-transparent hover:border-black',
+								)}
+							>
+								{guest.reviewStatus === ReviewStatus.PENDING ? (
+									<AlertCircleIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
+									<Tick02Icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+								) : (
+									<Cancel01Icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+								)}
+								<span className="text-xxs">Reg.</span>
+							</Button>
+						) : null}
 					</div>
 				) : null}
 			</ResponsiveSheetHeader>
@@ -419,9 +442,7 @@ export function GuestSheetInner({
 					initial={{opacity: 0}}
 					animate={{opacity: !detailsTab || detailsTab === 'about' ? 1 : 0}}
 					transition={{duration: 0.1, ease: 'easeInOut'}}
-					className={cn(
-						'flex flex-col justify-between outline-none mt-0 overflow-hidden',
-					)}
+					className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
 				>
 					<GuestSheetAbout
 						guest={guest}
@@ -441,9 +462,7 @@ export function GuestSheetInner({
 							initial={{opacity: 0}}
 							animate={{opacity: 1}}
 							transition={{duration: 0.1, ease: 'easeInOut'}}
-							className={cn(
-								'flex flex-col justify-between outline-none mt-0 grow overflow-hidden',
-							)}
+							className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
 						>
 							<GuestSheetNotes guest={guest} />
 						</motion.div>
@@ -455,9 +474,7 @@ export function GuestSheetInner({
 							initial={{opacity: 0}}
 							animate={{opacity: 1}}
 							transition={{duration: 0.1, ease: 'easeInOut'}}
-							className={cn(
-								'flex flex-col justify-between outline-none mt-0 grow',
-							)}
+							className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
 						>
 							<ReviewRegistrationForm
 								registrationForm={registrationForm}
