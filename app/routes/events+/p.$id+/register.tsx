@@ -495,6 +495,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 			return {
 				...data,
+				phone: data.phone_full,
 				description: data.description || '',
 				instagramHandle: data.instagramHandle?.startsWith('@')
 					? data.instagramHandle.substring(1)
@@ -1245,6 +1246,7 @@ export default function Register() {
 			email: guest?.contact?.email ?? '',
 			firstName: guest?.contact?.firstName ?? '',
 			lastName: guest?.contact?.lastName ?? '',
+			phone_full: guest?.contact?.phone ?? '',
 			rsvp: guest?.rsvp ?? Rsvp.YES,
 			birthdate: guest?.contact?.birthdate ?? '',
 			phone: guest?.contact?.phone ?? '',
