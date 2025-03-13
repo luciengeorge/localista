@@ -299,7 +299,7 @@ export const PeopleDataLabsEnrichCompanyResponseSchema = z
 		linkedin_id: z.string(),
 		linkedin_slug: z.string(),
 		profiles: z.array(z.string()),
-		website: z.string(),
+		website: z.string().nullable(),
 		alternative_names: z.array(z.string()),
 		alternative_domains: z.array(z.string()),
 		dataset_version: z.string(),
