@@ -773,16 +773,23 @@ export async function action({request, params}: ActionFunctionArgs) {
 			return await redirectWithToast(
 				redirectUrl,
 				{
-					status: 'success',
+					status:
+						guest.reviewStatus === ReviewStatus.REJECTED
+							? 'warning'
+							: 'success',
 					title: 'Thank you for registering',
 					description:
 						submissionData.rsvp === Rsvp.NO
 							? "We're you can't make it"
-							: event.waitlistEnabledAt
+							: event.waitlistEnabledAt &&
+								  guest.reviewStatus === ReviewStatus.PENDING
 								? 'You are on the waitlist for this event'
-								: submissionData.rsvp === Rsvp.YES
-									? "We can't wait to see you at the event!"
-									: 'We hope to see you at the event',
+								: event.waitlistEnabledAt &&
+									  guest.reviewStatus === ReviewStatus.REJECTED
+									? "We're sorry, but you were not approved for this event"
+									: submissionData.rsvp === Rsvp.YES
+										? "We can't wait to see you at the event!"
+										: 'We hope to see you at the event',
 				},
 				{
 					headers: {
@@ -900,16 +907,24 @@ export async function action({request, params}: ActionFunctionArgs) {
 		return await redirectWithToast(
 			redirectUrl,
 			{
-				status: 'success',
+				status:
+					event.waitlistEnabledAt &&
+					guest.reviewStatus === ReviewStatus.REJECTED
+						? 'warning'
+						: 'success',
 				title: 'Thank you for registering',
 				description:
 					submissionData.rsvp === Rsvp.NO
 						? "We're you can't make it"
-						: event.waitlistEnabledAt
+						: event.waitlistEnabledAt &&
+							  guest.reviewStatus === ReviewStatus.PENDING
 							? 'You are on the waitlist for this event'
-							: submissionData.rsvp === Rsvp.YES
-								? "We can't wait to see you at the event!"
-								: 'We hope to see you at the event',
+							: event.waitlistEnabledAt &&
+								  guest.reviewStatus === ReviewStatus.REJECTED
+								? "We're sorry, but you were not approved for this event"
+								: submissionData.rsvp === Rsvp.YES
+									? "We can't wait to see you at the event!"
+									: 'We hope to see you at the event',
 			},
 			{
 				headers: {
