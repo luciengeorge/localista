@@ -153,7 +153,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const registrationSession = await registrationStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const registered = registrationSession.get(id) === 'registered'
+	const registered = Boolean(registrationSession.get(id))
 
 	const event = await prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false, cancelledAt: null})},

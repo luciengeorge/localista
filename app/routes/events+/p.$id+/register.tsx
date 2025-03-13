@@ -740,7 +740,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})),
 				)
 			}
-			registrationSession.set(event.id, 'registered')
+			registrationSession.set(event.id, guest.id)
 			cio
 				?.identify(initialGuest.id, {
 					email: submissionData.email,
@@ -810,6 +810,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				},
 			)
 		}
+
 		const guest = await prisma.guest.create({
 			data: {
 				eventId: event.id,
@@ -865,7 +866,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		}
 
-		registrationSession.set(event.id, 'registered')
+		registrationSession.set(event.id, guest.id)
 
 		if (template && !!event.waitlistEnabledAt) {
 			const {
@@ -1129,7 +1130,41 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const registrationSession = await registrationStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const registered = registrationSession.get(event.id) === 'registered'
+	const guestId = registrationSession.get(event.id)
+	const registered = !!guestId
+	const guest = guestId
+		? await prisma.guest.findUnique({
+				where: {
+					id: guestId,
+				},
+				select: {
+					contact: {
+						omit: {createdAt: true, updatedAt: true, clientId: true},
+						include: {
+							contactCustomFields: {
+								select: {
+									id: true,
+									data: true,
+									customFieldId: true,
+									customField: {
+										select: {
+											id: true,
+											label: true,
+											name: true,
+											datatype: true,
+											defaultData: true,
+										},
+									},
+								},
+							},
+						},
+					},
+					rsvp: true,
+					consentedToMarketingAt: true,
+					consentedToTermsAt: true,
+				},
+			})
+		: null
 
 	if (
 		process.env.NODE_ENV === 'production' &&
@@ -1151,11 +1186,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event,
 		locale,
 		customFields,
+		guest,
 	}
 }
 
 export default function Register() {
-	const {event, customFields, registered} = useLoaderData<typeof loader>()
+	const {event, customFields, registered, guest} =
+		useLoaderData<typeof loader>()
 	const eventConfig = event.eventConfig
 	const form = event.form
 	const FormSchema = generateDynamicSchema(form?.steps ?? [], customFields)
@@ -1194,18 +1231,33 @@ export default function Register() {
 			return submission
 		},
 		defaultValue: {
-			rsvp: Rsvp.YES,
+			email: guest?.contact?.email ?? '',
+			firstName: guest?.contact?.firstName ?? '',
+			lastName: guest?.contact?.lastName ?? '',
+			rsvp: guest?.rsvp ?? Rsvp.YES,
+			birthdate: guest?.contact?.birthdate ?? '',
+			phone: guest?.contact?.phone ?? '',
+			instagramHandle: guest?.contact?.instagramHandle ?? '',
+			companyName: guest?.contact?.companyName ?? '',
+			companyPosition: guest?.contact?.companyPosition ?? '',
+			linkedinProfileUrl: guest?.contact?.linkedinProfileUrl ?? '',
+			description: guest?.contact?.description ?? '',
 			customFields: formCustomFields.map(field => {
 				const matchedCustomField = customFields.find(
 					({id}) => id === field.customFieldId,
 				)!
+				const contactCustomField = guest?.contact?.contactCustomFields.find(
+					contactCustomField =>
+						contactCustomField.customFieldId === field.customFieldId,
+				)
 				return {
 					id: field.customFieldId as string,
 					name: field.name,
 					customFieldId: field.customFieldId as string,
 					customFieldData: parseCustomFieldData({
 						id: matchedCustomField.id,
-						defaultData: matchedCustomField.defaultData,
+						defaultData:
+							contactCustomField?.data ?? matchedCustomField.defaultData,
 						datatype: matchedCustomField.datatype,
 					}),
 				} as z.infer<typeof CustomFieldFormFieldSchema>
