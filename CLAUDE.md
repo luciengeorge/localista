@@ -1,6 +1,7 @@
 # Localista Development Commands
 
 ## Build/Test/Lint
+
 - Build: `npm run build`
 - Development: `npm run dev`
 - Test with Vitest: `npx vitest run [test-file-path]`
@@ -11,8 +12,10 @@
 - Format code: `npm run format`
 
 ## Code Style Guidelines
+
 - TypeScript: Define with interfaces, explicit types, avoid `any`
-- Imports order: Remix core → React/core libs → Third-party → App-specific → Environment → Relative
+- Imports order: Remix core → React/core libs → Third-party → App-specific →
+  Environment → Relative
 - File naming: kebab-case.tsx for components, .ts for utilities
 - Variables: camelCase, Components: PascalCase, Constants: UPPERCASE
 - Error handling: Use error boundaries and descriptive error types
