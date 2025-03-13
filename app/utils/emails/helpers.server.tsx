@@ -11,6 +11,7 @@ import {
 	type Event,
 	type EventCheckIn,
 	type Guest,
+	ReviewStatus,
 	Rsvp,
 	type Template,
 	TemplateType,
@@ -37,8 +38,8 @@ export async function shouldSkipEmail({
 	guest,
 	accountId,
 }: {
-	event: Pick<Event, 'id' | 'cancelledAt' | 'draft'>
-	guest: Pick<Guest, 'id' | 'rsvp'> & {
+	event: Pick<Event, 'id' | 'cancelledAt' | 'draft' | 'waitlistEnabledAt'>
+	guest: Pick<Guest, 'id' | 'rsvp' | 'reviewStatus'> & {
 		eventCheckIns: Pick<EventCheckIn, 'id'>[]
 	}
 	communication: Pick<Communication, 'messageId'> & {
@@ -70,6 +71,10 @@ export async function shouldSkipEmail({
 
 	if (event.draft) {
 		console.log('Event is draft, skipping email')
+		return true
+	}
+
+	if (event.waitlistEnabledAt && guest.reviewStatus !== ReviewStatus.APPROVED) {
 		return true
 	}
 
