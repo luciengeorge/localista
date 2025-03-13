@@ -250,7 +250,7 @@ const mapFieldToZod = ({name, required}: FieldInfoPrimitive) => {
 type NotNever<T> = T extends TypedResponse<never> ? never : T
 type LoaderReturnType = NotNever<Awaited<ReturnType<typeof loader>>>
 type EventFormStepsType = NonNullable<
-	LoaderReturnType['event']['form']
+	LoaderReturnType['data']['event']['form']
 >['steps']
 
 function generateDynamicSchema(
@@ -1110,6 +1110,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
+	}
+
 	if (!event.form || isAfter(new Date(), event.endDate)) {
 		throw redirect(
 			getEventPublicUrl({
@@ -1137,7 +1150,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		request.headers.get('cookie'),
 	)
 	const guestId = registrationSession.get(event.id) as string | null
-	const registered = !!guestId || !!token
 
 	const guest =
 		guestId || token
@@ -1174,28 +1186,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				})
 			: null
 
-	if (
-		process.env.NODE_ENV === 'production' &&
-		subdomain !== event.client.slug
-	) {
-		throw redirect(
-			getEventPublicUrl({
-				eventId: event.id,
-				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			}),
-		)
+	const registered = Boolean((!!guestId || !!token) && guest)
+
+	if (guestId && !guest) {
+		registrationSession.unset(event.id)
 	}
 
-	return {
-		id,
-		user,
-		registered,
-		event,
-		locale,
-		customFields,
-		guest,
-	}
+	return data(
+		{
+			id,
+			user,
+			registered,
+			event,
+			locale,
+			customFields,
+			guest,
+		},
+		{
+			headers: {
+				'Set-cookie':
+					await registrationStorage.commitSession(registrationSession),
+			},
+		},
+	)
 }
 
 export default function Register() {
