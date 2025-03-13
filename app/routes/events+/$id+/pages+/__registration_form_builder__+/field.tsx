@@ -168,6 +168,7 @@ export default function RegistrationFormField({
 										{field.label}
 									</Label>
 									<IntlTelInput
+										initialValue={inputProps?.defaultValue as string}
 										inputProps={{
 											name: inputProps?.name,
 											className: cn(INPUT_CLASSNAMES, 'w-full'),
