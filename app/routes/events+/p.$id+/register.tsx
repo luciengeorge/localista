@@ -16,9 +16,12 @@ import {
 	Rsvp,
 	TemplateType,
 } from '@prisma/client'
+
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {
 	type ActionFunctionArgs,
 	data,
+	LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 	redirect,
@@ -74,6 +77,16 @@ import {
 	useIsPending,
 } from '~/utils/misc'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
+
+export const links: LinksFunction = () => {
+  return [
+    {
+      rel: 'stylesheet',
+      href: intelTelInputStylesheet,
+    },
+  ]
+}
+
 
 interface RelativeFontSizeValue {
 	toTailwindCn: string

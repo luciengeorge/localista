@@ -9,6 +9,7 @@ import {
 	UserMultipleIcon,
 } from '@hugeicons/react'
 import {FieldType, type Rsvp} from '@prisma/client'
+import IntlTelInput from 'intl-tel-input/react'
 import {
 	useState,
 	type HTMLAttributes,
@@ -34,15 +35,17 @@ import {
 	HybridTooltipContent,
 	HybridTooltipTrigger,
 } from '~/components/ui/hybrid-tooltip'
+import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
 import {shiftHexColor} from '~/utils/colors'
 import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
 import {getCustomFieldTypeDecoratorProps} from '~/utils/custom_field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
-import {cn} from '~/utils/misc'
+import {cn, getParsedPhoneNumber} from '~/utils/misc'
 import {type loader} from '../route'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
@@ -96,9 +99,14 @@ export default function RegistrationFormField({
 	formBgColor,
 	...props
 }: RegistrationFormFieldProps) {
-	const fieldType = field.type
-	const isRSVP = fieldType === FieldType.RSVP
+	const isHydrated = useHydrated()
+	const isRSVP = field.type === FieldType.RSVP
+	const isPhone = field.name === 'phone'
+
 	const [rsvpValue, setRsvpValue] = useState<Rsvp | undefined>(undefined)
+	const [phoneValue, setPhoneValue] = useState<string | undefined>(undefined)
+	const phone = getParsedPhoneNumber(phoneValue)
+
 	const csrf = useAuthenticityToken()
 	const deleteFieldFetcher = useAsyncFetcher<typeof deleteFieldAction>()
 
@@ -148,6 +156,65 @@ export default function RegistrationFormField({
 							buttonStyle={buttonStyle}
 							errors={errors}
 						/>
+					) : isPhone ? (
+						<>
+							{isHydrated ? (
+								<div className="w-full [&>div]:!w-full [&>div]:mt-2 mb-4">
+									<Label
+										{...labelProps}
+										hidden={field.labelHidden}
+										required={field.required}
+									>
+										{field.label}
+									</Label>
+									<IntlTelInput
+										inputProps={{
+											name: inputProps?.name,
+											className: cn(INPUT_CLASSNAMES, 'w-full'),
+											style: inputStyle,
+										}}
+										onChangeNumber={setPhoneValue}
+										initOptions={{
+											nationalMode: true,
+											initialCountry: phone?.country || 'auto',
+											formatOnDisplay: true,
+											formatAsYouType: true,
+											hiddenInput: _telInputName => ({
+												phone: `${inputProps?.name}_full`,
+											}),
+											loadUtils: () =>
+												// @ts-expect-error
+												import('intl-tel-input/build/js/utils.js'),
+											geoIpLookup: (success, failure) => {
+												fetch('https://ipapi.co/json')
+													.then(resp => resp.json())
+													.then(json => {
+														success(json.country_code)
+													})
+													.catch(failure)
+											},
+										}}
+									/>
+								</div>
+							) : (
+								<Field
+									className="grow"
+									labelProps={{
+										hidden: field.labelHidden,
+										children: field.label,
+										...labelProps,
+									}}
+									inputProps={{
+										name: field.name,
+										placeholder: field.placeholder ?? undefined,
+										required: field.required,
+										...inputProps,
+										style: inputStyle,
+									}}
+									errors={errors}
+								/>
+							)}
+						</>
 					) : customFieldMetaData ? (
 						<div className="flex flex-col w-full">
 							<Label
