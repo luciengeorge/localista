@@ -16,7 +16,7 @@ import {
 	Rsvp,
 	TemplateType,
 } from '@prisma/client'
-
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -250,7 +250,7 @@ const mapFieldToZod = ({name, required}: FieldInfoPrimitive) => {
 type NotNever<T> = T extends TypedResponse<never> ? never : T
 type LoaderReturnType = NotNever<Awaited<ReturnType<typeof loader>>>
 type EventFormStepsType = NonNullable<
-	LoaderReturnType['event']['form']
+	LoaderReturnType['data']['event']['form']
 >['steps']
 
 function generateDynamicSchema(
@@ -536,44 +536,29 @@ export async function action({request, params}: ActionFunctionArgs) {
 		}
 
 		const submissionData = submission.value
-
+		const registrationSession = await registrationStorage.getSession(
+			request.headers.get('cookie'),
+		)
+		const guestId = registrationSession.get(id) as string | null
+		const token = submissionData.token
 		const email = submissionData.email.trim().toLowerCase()
-		const initialGuest = submissionData.token
-			? await prisma.guest.findFirst({
-					where: {token: submissionData.token, eventId: id},
-					select: {
-						id: true,
-						token: true,
-						contact: {
-							select: {
-								firstName: true,
-								lastName: true,
-								email: true,
-								contactCustomFields: {
-									select: {
-										data: true,
-										customField: {
-											select: {
-												id: true,
-												name: true,
-												defaultData: true,
-												datatype: true,
-											},
-										},
-									},
-								},
-							},
-						},
-					},
-				})
-			: email
+		const existingGuest =
+			token || guestId || email
 				? await prisma.guest.findFirst({
-						where: {contact: {email}, eventId: id},
+						where: {
+							...(token
+								? {token}
+								: guestId
+									? {id: guestId}
+									: {contact: {clientId: event.client.id, email}}),
+							eventId: id,
+						},
 						select: {
 							id: true,
 							token: true,
 							contact: {
 								select: {
+									id: true,
 									firstName: true,
 									lastName: true,
 									email: true,
@@ -599,7 +584,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		invariantResponse(event, 'Event not found', {status: 404})
 
 		const soldOut =
-			!initialGuest &&
+			!existingGuest &&
 			event.capacity !== null &&
 			event._count.guests >= event.capacity
 		if (soldOut)
@@ -634,10 +619,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		}
 
-		const registrationSession = await registrationStorage.getSession(
-			request.headers.get('cookie'),
-		)
-
 		const {client} = event
 		const cio =
 			client.customerIoApiKey &&
@@ -651,16 +632,33 @@ export async function action({request, params}: ActionFunctionArgs) {
 								: RegionUS,
 					})
 				: null
-
+		const existingContact =
+			existingGuest?.contact?.email !== email
+				? await prisma.contact.findUnique({
+						where: {
+							clientId_email: {
+								clientId: event?.client.id,
+								email,
+							},
+						},
+						select: {
+							id: true,
+						},
+					})
+				: null
 		const contact = await prisma.contact.upsert({
 			where: {
-				clientId_email: {
-					clientId: event?.client.id,
-					email: submissionData.email,
-				},
+				...(existingContact?.id
+					? {id: existingContact.id}
+					: {
+							clientId_email: {
+								clientId: event?.client.id,
+								email: existingGuest?.contact.email ?? email,
+							},
+						}),
 			},
 			create: {
-				email: submissionData.email,
+				email,
 				firstName: submissionData.firstName,
 				lastName: submissionData.lastName,
 				birthdate: submissionData.birthdate,
@@ -670,6 +668,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				clientId: event?.client.id,
 			},
 			update: {
+				email,
 				firstName: submissionData.firstName,
 				lastName: submissionData.lastName,
 				birthdate: submissionData.birthdate,
@@ -720,10 +719,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		})
 
-		if (initialGuest?.id) {
+		if (existingGuest?.id) {
 			const guest = await prisma.guest.update({
-				where: {id: initialGuest.id, eventId: event.id},
+				where: {id: existingGuest.id, eventId: event.id},
 				data: {
+					...(existingContact?.id ? {contactId: contact.id} : {}),
 					rsvp: submissionData.rsvp,
 					rsvpedAt: new Date(),
 					consentedToTermsAt: submissionData.consent ? new Date() : null,
@@ -754,13 +754,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 			}
 			registrationSession.set(event.id, guest.id)
 			cio
-				?.identify(initialGuest.id, {
+				?.identify(existingGuest.id, {
 					email: submissionData.email,
 					first_name: submissionData.firstName,
 					last_name: submissionData.lastName,
 				})
 				.then(() => {
-					cio?.track(initialGuest.id, {
+					cio?.track(existingGuest.id, {
 						name: 'rsvp',
 						data: {
 							event_id: event.id,
@@ -770,49 +770,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 					})
 				})
 
-			if (template && !!event.waitlistEnabledAt) {
-				const {
-					response,
-					rawBody,
-					renderedHtml,
-					subject,
-					previewText,
-					communicationId,
-				} = await sendWaitlistAutomatedEmail({
-					template,
-					event,
-					guest: initialGuest,
-				})
-
-				if (response && 'error' in response) {
-					console.error('Error sending email', response.error)
-				} else if (response && 'messageId' in response) {
-					await prisma.communication.update({
-						where: {id: communicationId},
-						data: {
-							messageId: response.messageId,
-							body: renderedHtml,
-							rawBody,
-							subject,
-							previewText,
-						},
-					})
-				}
-			}
-
 			return await redirectWithToast(
 				redirectUrl,
 				{
-					status: 'success',
+					status:
+						guest.reviewStatus === ReviewStatus.REJECTED
+							? 'warning'
+							: 'success',
 					title: 'Thank you for registering',
 					description:
 						submissionData.rsvp === Rsvp.NO
 							? "We're you can't make it"
-							: event.waitlistEnabledAt
+							: event.waitlistEnabledAt &&
+								  guest.reviewStatus === ReviewStatus.PENDING
 								? 'You are on the waitlist for this event'
-								: submissionData.rsvp === Rsvp.YES
-									? "We can't wait to see you at the event!"
-									: 'We hope to see you at the event',
+								: event.waitlistEnabledAt &&
+									  guest.reviewStatus === ReviewStatus.REJECTED
+									? "We're sorry, but you were not approved for this event"
+									: submissionData.rsvp === Rsvp.YES
+										? "We can't wait to see you at the event!"
+										: 'We hope to see you at the event',
 				},
 				{
 					headers: {
@@ -930,16 +907,24 @@ export async function action({request, params}: ActionFunctionArgs) {
 		return await redirectWithToast(
 			redirectUrl,
 			{
-				status: 'success',
+				status:
+					event.waitlistEnabledAt &&
+					guest.reviewStatus === ReviewStatus.REJECTED
+						? 'warning'
+						: 'success',
 				title: 'Thank you for registering',
 				description:
 					submissionData.rsvp === Rsvp.NO
 						? "We're you can't make it"
-						: event.waitlistEnabledAt
+						: event.waitlistEnabledAt &&
+							  guest.reviewStatus === ReviewStatus.PENDING
 							? 'You are on the waitlist for this event'
-							: submissionData.rsvp === Rsvp.YES
-								? "We can't wait to see you at the event!"
-								: 'We hope to see you at the event',
+							: event.waitlistEnabledAt &&
+								  guest.reviewStatus === ReviewStatus.REJECTED
+								? "We're sorry, but you were not approved for this event"
+								: submissionData.rsvp === Rsvp.YES
+									? "We can't wait to see you at the event!"
+									: 'We hope to see you at the event',
 			},
 			{
 				headers: {
@@ -949,13 +934,36 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		)
 	} catch (error) {
-		console.error(error)
-
 		if (error instanceof Response) throw error
 		setAppsignalError(error, {
 			message: 'registration form action error',
 			category: 'registration',
 		})
+		if (
+			error instanceof PrismaClientKnownRequestError &&
+			error.code === 'P2002' &&
+			error.meta?.modelName === 'Guest' &&
+			Array.isArray(error.meta?.target) &&
+			error.meta.target.includes('eventId') &&
+			error.meta.target.includes('contactId')
+		) {
+			return data(
+				{
+					status: 'error',
+					result: submission.reply({
+						formErrors: ['Email already registered'],
+					}),
+				} as const,
+				{
+					headers: await createToastHeaders({
+						status: 'error',
+						title: 'Email already registered',
+						description:
+							'Someone has already registered with this email address',
+					}),
+				},
+			)
+		}
 		return data(
 			{
 				status: 'error',
@@ -1117,6 +1125,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
+	}
+
 	if (!event.form || isAfter(new Date(), event.endDate)) {
 		throw redirect(
 			getEventPublicUrl({
@@ -1144,7 +1165,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		request.headers.get('cookie'),
 	)
 	const guestId = registrationSession.get(event.id) as string | null
-	const registered = !!guestId || !!token
+
 	const guest =
 		guestId || token
 			? await prisma.guest.findUnique({
@@ -1180,28 +1201,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				})
 			: null
 
-	if (
-		process.env.NODE_ENV === 'production' &&
-		subdomain !== event.client.slug
-	) {
-		throw redirect(
-			getEventPublicUrl({
-				eventId: event.id,
-				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			}),
-		)
+	const registered = Boolean((!!guestId || !!token) && guest)
+
+	if (guestId && !guest) {
+		registrationSession.unset(event.id)
 	}
 
-	return {
-		id,
-		user,
-		registered,
-		event,
-		locale,
-		customFields,
-		guest,
-	}
+	return data(
+		{
+			id,
+			user,
+			registered,
+			event,
+			locale,
+			customFields,
+			guest,
+		},
+		{
+			headers: {
+				'Set-cookie':
+					await registrationStorage.commitSession(registrationSession),
+			},
+		},
+	)
 }
 
 export default function Register() {

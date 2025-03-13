@@ -716,7 +716,11 @@ export default function Guests() {
 	function changeCurrentTab(tab: string | null, navigateTab?: boolean) {
 		setCurrentTab(tab)
 		if (navigateTab)
-			navigate(`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}`)
+			navigate(
+				`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}${
+					query ? `&q=${query}` : ''
+				}`,
+			)
 	}
 
 	const searchParams = new URLSearchParams({
@@ -959,7 +963,7 @@ export default function Guests() {
 									{tabs.map(tab => (
 										<TabsLink
 											key={tab.value}
-											to={`?tab=${tab.value}`}
+											to={`?tab=${tab.value}${query ? `&q=${query}` : ''}`}
 											prefetch="intent"
 											active={tab.value === currentTab}
 										>
