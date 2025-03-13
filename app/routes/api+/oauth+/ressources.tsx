@@ -3,6 +3,9 @@ import {
 	type ActionFunctionArgs,
 	data,
 } from '@remix-run/node'
+import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import { HUBSPOT_PROVIDER_NAME } from '~/components/provider_connection_form'
+import { sendAppsignalError } from '~/utils/appsignal.server'
 import { requireUser } from '~/utils/auth.server'
 import { redirectWithToast } from '~/utils/cookies/toast.server'
 import { prisma } from '~/utils/db.server'
@@ -14,9 +17,10 @@ export async function action({ request }: ActionFunctionArgs) {
 	try {
 		const { client, user } = await requireUser(request)
 		const formData = await validatePostRequest(request)
-		const url = new URL(request.headers.get('referer'))
+		const url = new URL(request.headers.get('referer') as string)
 
 		invariantResponse(formData.get('payload'), 'Must defined payload')
+		invariantResponse(Array.isArray(JSON.parse(formData.get('payload') as string)), 'Payload must be an array')
 		invariantResponse(formData.get('schema'), 'Must define schema')
 		invariantResponse(formData.get('schema') === 'contact', 'Schema must be contact value')
 
@@ -27,7 +31,7 @@ export async function action({ request }: ActionFunctionArgs) {
 
 
 		await Promise.all(
-			JSON.parse(formData.get('payload')).map(async guestId => {
+			JSON.parse(formData.get('payload') as string).map(async (guestId: string) => {
 				const guest = await prisma.guest.findUniqueOrThrow({
 					where: {
 						id: guestId
@@ -48,7 +52,7 @@ export async function action({ request }: ActionFunctionArgs) {
 				})
 				const payload = {
 					name: `${guest.contact.firstName} ${guest.contact.lastName}`,
-					...(user[`${connectionState.connection.providerName.toUpperCase()}UserId`] && {user_id: user[`${connectionState.connection.providerName.toUpperCase()}UserId`]}),
+					...(connectionState.connection.providerName.toLowerCase() === HUBSPOT_PROVIDER_NAME && {user_id: user.hubspotUserId}),
 					...(guest.contact.companyName && {company: guest.contact.companyName}),
 					...(guest.contact.email && {emails: [{email: guest.contact.email, type: 'OTHER'}]}),
 					...(guest.contact.phone && {telephones: [{telephone: guest.contact.phone, type: 'OTHER'}]}),
@@ -62,7 +66,7 @@ export async function action({ request }: ActionFunctionArgs) {
 						},
 						data: {
 							crmId: newCrmContact.id,
-							crmModule: formData.get('schema')
+							crmModule: formData.get('schema') as string
 						},
 					})
 					return;
@@ -71,9 +75,25 @@ export async function action({ request }: ActionFunctionArgs) {
 				const unifiedContact = await unified.crm.getCrmContact({connectionId: connectionState.connection.providerId, id: guest.contact.crmId})
 
 				if (unifiedContact) {
+					const mail = guest.contact.email.trim().toLowerCase() 
+					const contactPhone = guest.contact.phone?.trim().toLowerCase()
+
 					const emailIndex = unifiedContact.emails?.findIndex(
-						item => item.email?.toLowerCase() === guest.contact.email.trim().toLowerCase(),
+						item => item.email?.toLowerCase() === mail,
 					)
+					const phoneIndex = unifiedContact.telephones?.findIndex(
+						phone => phone.telephone.toLowerCase() === contactPhone
+					)
+
+					await unified.crm.updateCrmContact({
+						connectionId: connectionState.connection.providerId,
+						id: unifiedContact.id || '',
+						crmContact: {
+							...payload,
+							emails: unifiedContact.emails === undefined ? [{email: mail, type: 'OTHER'}] : emailIndex === -1 ? [...unifiedContact.emails, {email: mail, type: 'OTHER'}] : unifiedContact.emails, 
+							telephones: unifiedContact.telephones === undefined ? [{telephone: contactPhone, type: 'OTHER'}] : phoneIndex === -1 ? [...unifiedContact.telephones, {telephone: contactPhone, type: 'OTHER'}] : unifiedContact.telephones,
+						},
+					})
 				}
 			}))
 
@@ -81,7 +101,21 @@ export async function action({ request }: ActionFunctionArgs) {
 			status: 'success',
 			description: 'Data pushed to your CRM',
 		})
-	} catch (error: Error | Response | unknown) {
+	} catch (error: Error | Response | SDKError | unknown) {
+		if (error instanceof SDKError) {
+			const unifiedErrorObject = JSON.parse(error.body)
+
+			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			return data(
+				{
+					code: unifiedErrorObject.statusCode,
+					message: unifiedErrorObject.message,
+					status: 'error',
+				} as const,
+				{status: unifiedErrorObject.statusCode},
+			)
+		}
+
 		if (error instanceof Response) {
 			return data(
 				{ status: 'error', message: error.statusText },
@@ -89,6 +123,7 @@ export async function action({ request }: ActionFunctionArgs) {
 			)
 		}
 
+		sendAppsignalError(error)
 		return data({ status: 'error', message: error instanceof Error ? error.message : '' } as const, { status: 500 })
 	}
 }
