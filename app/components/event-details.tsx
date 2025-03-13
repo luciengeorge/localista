@@ -16,6 +16,7 @@ import {Link} from '@remix-run/react'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import {useQueryState} from 'nuqs'
 import {useState} from 'react'
 import {
 	type PreviewEventConfig,
@@ -98,6 +99,7 @@ export function EventDetails({
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const eventEnded = isAfter(new Date(), event.endDate)
+	const [token] = useQueryState('token')
 
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
@@ -322,7 +324,7 @@ export function EventDetails({
 							to={
 								eventEnded || !event.form
 									? ''
-									: `/events/p/${event.id}/register`
+									: `/events/p/${event.id}/register${token ? `?token=${token}` : ''}`
 							}
 							prefetch="intent"
 							className={cn(

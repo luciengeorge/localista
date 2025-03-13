@@ -967,6 +967,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
 	const url = new URL(request.url)
+	const token = url.searchParams.get('token')
 	const subdomain = url.hostname.split('.')[0]
 	invariantResponse(id, 'Event ID required', {status: 400})
 
@@ -1130,41 +1131,42 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const registrationSession = await registrationStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const guestId = registrationSession.get(event.id)
-	const registered = !!guestId
-	const guest = guestId
-		? await prisma.guest.findUnique({
-				where: {
-					id: guestId,
-				},
-				select: {
-					contact: {
-						omit: {createdAt: true, updatedAt: true, clientId: true},
-						include: {
-							contactCustomFields: {
-								select: {
-									id: true,
-									data: true,
-									customFieldId: true,
-									customField: {
-										select: {
-											id: true,
-											label: true,
-											name: true,
-											datatype: true,
-											defaultData: true,
+	const guestId = registrationSession.get(event.id) as string | null
+	const registered = !!guestId || !!token
+	const guest =
+		guestId || token
+			? await prisma.guest.findUnique({
+					where: {
+						...(token ? {token} : {id: guestId!}),
+					},
+					select: {
+						contact: {
+							omit: {createdAt: true, updatedAt: true, clientId: true},
+							include: {
+								contactCustomFields: {
+									select: {
+										id: true,
+										data: true,
+										customFieldId: true,
+										customField: {
+											select: {
+												id: true,
+												label: true,
+												name: true,
+												datatype: true,
+												defaultData: true,
+											},
 										},
 									},
 								},
 							},
 						},
+						rsvp: true,
+						consentedToMarketingAt: true,
+						consentedToTermsAt: true,
 					},
-					rsvp: true,
-					consentedToMarketingAt: true,
-					consentedToTermsAt: true,
-				},
-			})
-		: null
+				})
+			: null
 
 	if (
 		process.env.NODE_ENV === 'production' &&
