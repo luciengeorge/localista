@@ -1,12 +1,38 @@
 import {createClient} from '@deepgram/sdk'
+import {z} from 'zod'
 import type {
 	TranscriptionAudioQuality,
 	TranscriptionResult,
 } from '~/routes/api+/notes+/transcribe_audio'
 import {setAppsignalError} from '../appsignal.server'
 
+const DeepgramSTTResponseSchema = z.object({
+	results: z.object({
+		channels: z.array(
+			z.object({
+				alternatives: z.array(
+					z.object({
+						transcript: z.string(),
+						confidence: z.number().min(0).max(1),
+						words: z.array(
+							z.object({
+								word: z.string(),
+								start: z.number(),
+								end: z.number(),
+								confidence: z.number().min(0).max(1),
+								punctuated_word: z.string(),
+							}),
+						),
+					}),
+				),
+			}),
+		),
+	}),
+})
+
 export async function transcribeAudioBuffer(
 	audioBuffer: Buffer,
+	language: 'fr' | 'en' = 'fr',
 ): Promise<TranscriptionResult> {
 	try {
 		const deepgram = createClient(process.env.DEEPGRAM_API_KEY)
@@ -14,29 +40,22 @@ export async function transcribeAudioBuffer(
 		const {result, error} = await deepgram.listen.prerecorded.transcribeFile(
 			audioBuffer,
 			{
-				model: 'nova-3',
-				smart_format: true,
+				model: 'nova-2',
+				language,
 				punctuate: true,
 			},
 		)
 		if (error) throw error
 
-		console.log({result})
+		console.log({result: JSON.stringify(result)})
+		const resultData = DeepgramSTTResponseSchema.parse(result)
 
-		const transcription =
-			result?.results.utterances
-				?.map(utterance => utterance.transcript)
-				.join(' ') ?? null
-		const words = result?.results?.utterances?.flatMap(
-			utterance => utterance.words,
-		)
-		const wordCount = words?.length ?? 0
-		const qualityWordCount =
-			words?.filter(word => word.confidence > 0.3).length ?? 0
+		const alternative = resultData.results.channels[0].alternatives[0]
+		const transcript = alternative.transcript
+		const words = alternative.words
+		const wordCount = words.length
 		const qualityPercentage =
-			wordCount > 0
-				? Math.round((qualityWordCount / wordCount) * 100)
-				: undefined
+			wordCount > 0 ? Math.round(alternative.confidence * 100) : undefined
 		let audioQuality: TranscriptionAudioQuality = 'unknown'
 		if (qualityPercentage) {
 			audioQuality =
@@ -47,7 +66,7 @@ export async function transcribeAudioBuffer(
 						: 'poor'
 		}
 
-		return {transcription, audioQuality}
+		return {transcript, audioQuality}
 	} catch (error) {
 		console.error('Error during deepgram transcription:', error)
 		setAppsignalError(error)

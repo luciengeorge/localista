@@ -9,7 +9,7 @@ import {transcribeAudioBuffer as deepgramTranscribeAudioBuffer} from '~/utils/sp
 
 export type TranscriptionAudioQuality = 'good' | 'average' | 'poor' | 'unknown'
 export interface TranscriptionResult {
-	transcription: string | null
+	transcript: string | null
 	audioQuality: TranscriptionAudioQuality
 }
 
@@ -43,7 +43,7 @@ export async function action({request}: ActionFunctionArgs) {
 		const audioBuffer = Buffer.from(audioBase64.split(',')[1], 'base64')
 
 		let result: TranscriptionResult = {
-			transcription: null,
+			transcript: null,
 			audioQuality: 'unknown',
 		}
 		switch (service) {
@@ -51,21 +51,18 @@ export async function action({request}: ActionFunctionArgs) {
 				result = await deepgramTranscribeAudioBuffer(audioBuffer)
 				break
 			// TODO
-			// case 'mistral':
-			//   result = await deepgramTranscribeAudioBuffer(cloudflareAudioUrl)
-			//   break;
 			// case 'openai':
 			//   result = await deepgramTranscribeAudioBuffer(cloudflareAudioUrl)
 			//   break;
 		}
 
-		const {transcription, audioQuality} = result
-		if (!transcription) throw new Error('Generated transcription is empty')
+		const {transcript, audioQuality} = result
+		if (!transcript) throw new Error('Generated transcription is empty')
 
 		return await getData({
 			status: 'success',
 			result: submission.reply(),
-			transcription,
+			transcript,
 			audioQuality,
 		})
 	} catch (error) {
@@ -75,7 +72,7 @@ export async function action({request}: ActionFunctionArgs) {
 		return await getData({
 			status: 'error',
 			statusCode: 400,
-			transcription: '',
+			transcript: '',
 		})
 	}
 }

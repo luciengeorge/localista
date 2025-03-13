@@ -131,11 +131,11 @@ export default function NoteTranscriber({
 
 				let reqErrorMessage = ''
 				if (data && data.status !== 'error') {
-					if (data.transcription) {
+					if (data.transcript) {
 						res(
 							`Audio transcribed successfully, audio quality: ${data.audioQuality}`,
 						)
-						onResult(data.transcription)
+						onResult(data.transcript)
 						setOpen(false)
 					} else {
 						reqErrorMessage =
