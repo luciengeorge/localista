@@ -1,6 +1,7 @@
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import {schemaTask, AbortTaskRunError} from '@trigger.dev/sdk/v3'
 import { z } from "zod";
+import { HUBSPOT_PROVIDER_NAME } from '~/components/provider_connection_form';
 import {sendAppsignalError} from '~/utils/appsignal.server';
 import { prisma } from '~/utils/db.server';
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
@@ -21,9 +22,9 @@ export const fetchCrmUserId = schemaTask({
 	maxDuration: 20,
 	init: async ({clientId, userId}) => {
 		try {
-			const oauthState = oauthConnectionState ? await oauthConnectionState(clientId) : {status: 'error'};
+			const oauthState = await oauthConnectionState(clientId);
 
-			if (oauthState.status === 'error' || !oauthState)
+			if (oauthState.status === 'error')
 				throw new Error('Oauth connection error');
 
 			const localistaUser = await prisma.user.findUniqueOrThrow({
@@ -37,9 +38,12 @@ export const fetchCrmUserId = schemaTask({
 					email: true,
 				},
 			})
+			
 
-			if (localistaUser[`${oauthState.connection?.providerName.toLowerCase()}UserId`])
-				throw new Error('User CRM id already found')
+			if (oauthState.connection.providerName === HUBSPOT_PROVIDER_NAME) {
+				if (localistaUser.hubspotUserId)
+					throw new Error('User CRM id already found')
+			}
 
 			return {status: 'success', connection: oauthState.connection, localistaUser}
 		} catch (error: Error | unknown) {
@@ -52,11 +56,12 @@ export const fetchCrmUserId = schemaTask({
 	},
 	run: async ({}, {init}) => {
 		if (init?.status === 'error') throw new AbortTaskRunError(init?.message ? init.message : 'run abort error')	
+		if (!init?.connection) throw new AbortTaskRunError('No connection found on run hook')
 
 		const unifiedQueryParams = {
 			limit: 50,
 			offset: 0,
-			connectionId: init?.connection.providerId,
+			connectionId: init?.connection?.providerId,
 			...(init?.localistaUser?.email && {query: init.localistaUser.email})
 		}; 
 		const employees = await unified.hris.listHrisEmployees(unifiedQueryParams);
@@ -93,7 +98,7 @@ export const fetchCrmUserId = schemaTask({
 					id: clientId
 				},
 				data: {
-					[`${init?.connection.providerName.toLowerCase()}UserId`]: output.contact.id
+					[`${init?.connection?.providerName.toLowerCase()}UserId`]: output.contact.id
 				},
 			})
 		} catch(error) {
