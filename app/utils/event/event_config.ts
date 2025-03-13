@@ -109,7 +109,13 @@ export function getEventConfigComponentProps({
 	const backgroundColor = type === 'button' ? eventConfig.btnColor : ''
 
 	const className = [fontSizeTailwind].join(' ')
-	const props = {style: {color, backgroundColor, fontFamily}}
+	const props = {
+		style: {
+			color,
+			...(backgroundColor ? {backgroundColor} : {}),
+			fontFamily,
+		},
+	}
 
 	return {className, props}
 }
