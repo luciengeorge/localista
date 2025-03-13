@@ -1,7 +1,11 @@
 import {useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
+import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
-import {type loader as guestsLoader} from '~/routes/events+/$id+/guests'
+import {
+	TabsSchema,
+	type loader as guestsLoader,
+} from '~/routes/events+/$id+/guests'
 import {computeNewIds} from '~/utils/misc'
 import {
 	Table,
@@ -35,6 +39,7 @@ export function GuestsTable({
 		setChecked(!checked && !indeterminate)
 		setIndeterminate(false)
 	}
+	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 
 	useEffect(() => {
 		if (!checkbox.current) return
@@ -82,9 +87,11 @@ export function GuestsTable({
 							<TableHead className="th" scope="col">
 								<span className="sr-only">Avatar</span>
 							</TableHead>
-							<TableHead className="th" scope="col">
-								RSVP
-							</TableHead>
+							{tab === TabsSchema.Values.rejected ? null : (
+								<TableHead className="th" scope="col">
+									RSVP
+								</TableHead>
+							)}
 							<TableHead className="th" scope="col">
 								Channel
 							</TableHead>
