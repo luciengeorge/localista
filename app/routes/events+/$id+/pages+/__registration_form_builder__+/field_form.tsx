@@ -235,6 +235,10 @@ export default function FieldForm({
 					<HoneypotInputs />
 					<div className={cn({hidden: field})}>
 						<input
+							value={nameControl.value}
+							{...getInputProps(fieldFormFields.name, {type: 'hidden'})}
+						/>
+						<input
 							value={typeControl.value}
 							{...getInputProps(fieldFormFields.type, {type: 'hidden'})}
 						/>
@@ -286,7 +290,6 @@ export default function FieldForm({
 									existingCustomFieldIds.includes(f.customFieldId ?? ''),
 							}))}
 							optionNoun="field"
-							inputProps={getInputProps(fieldFormFields.name, {type: 'hidden'})}
 						/>
 						{openNewcustomFieldForm ? (
 							<p className="mb-4 -mt-4">
