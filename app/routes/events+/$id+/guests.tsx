@@ -716,7 +716,11 @@ export default function Guests() {
 	function changeCurrentTab(tab: string | null, navigateTab?: boolean) {
 		setCurrentTab(tab)
 		if (navigateTab)
-			navigate(`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}`)
+			navigate(
+				`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}${
+					query ? `&q=${query}` : ''
+				}`,
+			)
 	}
 
 	const searchParams = new URLSearchParams({
