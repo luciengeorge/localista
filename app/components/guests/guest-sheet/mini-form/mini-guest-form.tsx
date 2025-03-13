@@ -156,7 +156,7 @@ export function MiniGuestForm({
 			animate={{opacity: 1}}
 			transition={{duration: 0.1, ease: 'easeInOut'}}
 			className={cn(
-				'relative flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 overflow-hidden',
+				'relative flex flex-col outline-none h-1/2 flex-grow bg-accent border rounded-md px-2 mt-0',
 			)}
 		>
 			<Button

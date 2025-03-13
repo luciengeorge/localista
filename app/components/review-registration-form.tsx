@@ -86,12 +86,12 @@ export function ReviewRegistrationForm({
 
 	return (
 		<>
-			<div className="flex flex-col grow overflow-hidden">
-				<div className="flex items-center gap-x-2">
-					<p className="text-sm text-gray-500">Status:</p>
+			<ScrollArea className="relative w-full h-1/2 flex-grow p-2 border rounded-md bg-accent">
+				<div className="absolute top-2 right-4 flex items-center gap-x-2 z-10 bg-white/30 backdrop-blur rounded border p-1">
+					<p className="text-xs text-muted-foreground">Status:</p>
 					<p
 						className={cn(
-							'text-sm font-medium',
+							'text-xs',
 							guest.reviewStatus === ReviewStatus.APPROVED
 								? 'text-success'
 								: guest.reviewStatus === ReviewStatus.REJECTED
@@ -102,61 +102,59 @@ export function ReviewRegistrationForm({
 						{getSemanticReviewStatusLabel(guest.reviewStatus)}
 					</p>
 				</div>
-				<ScrollArea className="w-full flex-grow border border-muted rounded-md p-2 mt-2">
-					{registrationForm.steps.map((step, index) => (
-						<Fragment key={step.id}>
-							<div className="p-1">
-								{step.title ? <h3>{step.title}</h3> : null}
-								{step.subTitle ? <p>{step.subTitle}</p> : null}
-								<div className="flex flex-col gap-y-2">
-									{rsvpField ? (
-										<div>
-											<Label>{rsvpField.label}</Label>
-											<Badge
-												size="large"
-												className={cn(
-													'block w-fit mt-1',
-													guest.rsvp === Rsvp.YES
-														? 'bg-emerald-100 text-success'
-														: guest.rsvp === Rsvp.NO
-															? 'bg-destructive/10 text-destructive'
-															: 'bg-gray-600/10 text-gray-600',
-												)}
-											>
-												{getSemanticRSVPLabel(guest.rsvp)}
-											</Badge>
-										</div>
-									) : null}
-									{step.fields.map(field => (
-										<>
-											{field.name !== 'rsvp' ? (
-												<div key={field.id}>
-													<Label>{field.label}</Label>
-													<Input
-														value={
-															isKeyOfContact(field.name, contact)
-																? (contact[field.name]?.toString() ?? '')
-																: field.customFieldId
-																	? customFieldFormValues[field.customFieldId]
-																	: ''
-														}
-														readOnly
-														type="text"
-														className="!text-foreground mt-2"
-													/>
-												</div>
-											) : null}
-										</>
-									))}
-								</div>
+				{registrationForm.steps.map((step, index) => (
+					<Fragment key={step.id}>
+						<div className="p-1">
+							{step.title ? <h3>{step.title}</h3> : null}
+							{step.subTitle ? <p>{step.subTitle}</p> : null}
+							<div className="flex flex-col gap-y-2">
+								{rsvpField ? (
+									<div>
+										<Label>{rsvpField.label}</Label>
+										<Badge
+											size="large"
+											className={cn(
+												'block w-fit mt-1',
+												guest.rsvp === Rsvp.YES
+													? 'bg-emerald-100 text-success'
+													: guest.rsvp === Rsvp.NO
+														? 'bg-destructive/10 text-destructive'
+														: 'bg-gray-600/10 text-gray-600',
+											)}
+										>
+											{getSemanticRSVPLabel(guest.rsvp)}
+										</Badge>
+									</div>
+								) : null}
+								{step.fields.map(field => (
+									<>
+										{field.name !== 'rsvp' ? (
+											<div key={field.id}>
+												<Label>{field.label}</Label>
+												<Input
+													value={
+														isKeyOfContact(field.name, contact)
+															? (contact[field.name]?.toString() ?? '')
+															: field.customFieldId
+																? customFieldFormValues[field.customFieldId]
+																: ''
+													}
+													readOnly
+													type="text"
+													className="!text-foreground mt-2"
+												/>
+											</div>
+										) : null}
+									</>
+								))}
 							</div>
-							{index < registrationForm.steps.length - 1 ? (
-								<Separator className="my-4" />
-							) : null}
-						</Fragment>
-					))}
-				</ScrollArea>
-			</div>
+						</div>
+						{index < registrationForm.steps.length - 1 ? (
+							<Separator className="my-4" />
+						) : null}
+					</Fragment>
+				))}
+			</ScrollArea>
 			{guest.reviewStatus === ReviewStatus.PENDING ? (
 				<ResponsiveSheetFooter className="pt-3">
 					<fetcher.Form

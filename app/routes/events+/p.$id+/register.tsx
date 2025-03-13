@@ -16,9 +16,11 @@ import {
 	Rsvp,
 	TemplateType,
 } from '@prisma/client'
+
 import {
 	type ActionFunctionArgs,
 	data,
+	type LinksFunction,
 	type LoaderFunctionArgs,
 	type MetaFunction,
 	redirect,
@@ -29,6 +31,7 @@ import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect} from 'react'
 import {toast} from 'sonner'
@@ -75,6 +78,14 @@ import {
 } from '~/utils/misc'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
 
+export const links: LinksFunction = () => {
+	return [
+		{
+			rel: 'stylesheet',
+			href: intelTelInputStylesheet,
+		},
+	]
+}
 interface RelativeFontSizeValue {
 	toTailwindCn: string
 	toPX: number
@@ -484,6 +495,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 			return {
 				...data,
+				phone: data.phone_full,
 				description: data.description || '',
 				instagramHandle: data.instagramHandle?.startsWith('@')
 					? data.instagramHandle.substring(1)
@@ -1236,6 +1248,7 @@ export default function Register() {
 			email: guest?.contact?.email ?? '',
 			firstName: guest?.contact?.firstName ?? '',
 			lastName: guest?.contact?.lastName ?? '',
+			phone_full: guest?.contact?.phone ?? '',
 			rsvp: guest?.rsvp ?? Rsvp.YES,
 			birthdate: guest?.contact?.birthdate ?? '',
 			phone: guest?.contact?.phone ?? '',
