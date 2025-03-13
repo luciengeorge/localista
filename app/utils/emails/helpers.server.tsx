@@ -57,6 +57,7 @@ export async function shouldSkipEmail({
 		: null
 	const template = communication.template
 	if (!template.type || !CAMPAIGN_TEMPLATES.includes(template.type)) {
+		console.log('Template is not a campaign template, skipping email')
 		return true
 	}
 	if (communication.messageId && email) {
@@ -75,6 +76,9 @@ export async function shouldSkipEmail({
 	}
 
 	if (event.waitlistEnabledAt && guest.reviewStatus !== ReviewStatus.APPROVED) {
+		console.log(
+			'Event is a waitlist event and guest is not approved, skipping email',
+		)
 		return true
 	}
 
@@ -86,14 +90,16 @@ export async function shouldSkipEmail({
 		return true
 	}
 
+	if (guest.rsvp === Rsvp.NO) {
+		console.log('Guest Rsvped NO, skipping email')
+		return true
+	}
+
 	if (template.type === TemplateType.FOLLOW_UP && guest.rsvp !== Rsvp.PENDING) {
 		console.log('Guest already RSVPed, skipping follow-up email')
 		return true
 	}
-	if (
-		template.type === TemplateType.REMINDER &&
-		(guest.rsvp === Rsvp.NO || guest.rsvp === Rsvp.PENDING)
-	) {
+	if (template.type === TemplateType.REMINDER && guest.rsvp === Rsvp.PENDING) {
 		console.log(
 			'Guest is not attending or has not RSVPed, skipping reminder email',
 		)
