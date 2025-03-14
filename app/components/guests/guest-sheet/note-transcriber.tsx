@@ -67,11 +67,13 @@ export function ServiceSelectDropdown({
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
 	buttonClassName?: string
+	isAdmin?: boolean
 }
 
 export default function NoteTranscriber({
 	onResult,
 	buttonClassName,
+	isAdmin,
 }: NoteTranscriberProps) {
 	const streamRef = useRef<MediaStream>()
 	const recorderRef = useRef<RecordRTC | null>(null)
@@ -257,34 +259,28 @@ export default function NoteTranscriber({
 							})}
 						>
 							<div className="absolute top-2 left-2 flex items-center gap-x-2">
-								<ServiceSelectDropdown
-									services={[...TranscribeAudioServices]}
-									service={service}
-									onServiceChange={newService => {
-										setService(newService)
-										if (newService === 'openai') {
-											setLanguageCode('en')
-										}
-									}}
-								/>
-								<Tooltip>
-									<TooltipTrigger asChild>
-										<LanguageSelectDropdown
-											countryCodes={
-												service === 'deepgram'
-													? DeepgramSupportedLanguageCodes
-													: ['en']
+								{isAdmin ? (
+									<ServiceSelectDropdown
+										services={[...TranscribeAudioServices]}
+										service={service}
+										onServiceChange={newService => {
+											setService(newService)
+											if (newService === 'openai') {
+												setLanguageCode('en')
 											}
-											code={languageCode}
-											onCodeChange={setLanguageCode}
-										/>
-									</TooltipTrigger>
-									<TooltipContent>
-										{service === 'openai'
-											? 'OpenAI Whisper only supports English'
-											: 'Select language for transcription'}
-									</TooltipContent>
-								</Tooltip>
+										}}
+									/>
+								) : null}
+								<LanguageSelectDropdown
+									countryCodes={
+										service === 'deepgram'
+											? DeepgramSupportedLanguageCodes
+											: ['en']
+									}
+									code={languageCode}
+									onCodeChange={setLanguageCode}
+									tooltipText={'Select language for transcription'}
+								/>
 							</div>
 
 							{isRecording ? (

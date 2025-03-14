@@ -71,6 +71,7 @@ interface GuestSheetInnerProps {
 		| 'eventId'
 		| 'guestListFieldInfos'
 		| 'customFields'
+		| 'user'
 	> & {
 		registrationForm?: LoaderReturnType['registrationForm']
 		contactRegFormCustomFields?: LoaderReturnType['contactRegFormCustomFields']
@@ -86,6 +87,7 @@ export function GuestSheetInner({
 }: GuestSheetInnerProps) {
 	const {
 		guest,
+		user,
 		event,
 		contact,
 		registrationForm,
@@ -464,7 +466,7 @@ export function GuestSheetInner({
 							transition={{duration: 0.1, ease: 'easeInOut'}}
 							className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
 						>
-							<GuestSheetNotes guest={guest} />
+							<GuestSheetNotes guest={guest} isAdmin={user.admin} />
 						</motion.div>
 					) : detailsTab === 'registration-review' &&
 					  event.waitlistEnabledAt &&

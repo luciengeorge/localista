@@ -13,9 +13,10 @@ import {ScrollArea} from '../../ui/scroll-area'
 
 interface GuestNotesProps {
 	guest: Extract<LoaderReturnType['data'], {status: 'success'}>['guest']
+	isAdmin?: boolean
 }
 
-export function GuestSheetNotes({guest}: GuestNotesProps) {
+export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 	const {id: guestId, notes} = guest
 	const textAreaRef = useRef<HTMLTextAreaElement | null>(null)
 	const [focused, setFocused] = useState(false)
@@ -96,7 +97,10 @@ export function GuestSheetNotes({guest}: GuestNotesProps) {
 						) : null}
 					</div>
 					<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
-						<NoteTranscriber onResult={onTranscriptionResult} />
+						<NoteTranscriber
+							onResult={onTranscriptionResult}
+							isAdmin={isAdmin}
+						/>
 					</div>
 				</ScrollArea>
 			</Form>
