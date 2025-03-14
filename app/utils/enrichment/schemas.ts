@@ -1,5 +1,4 @@
 import {z} from 'zod'
-import {EmailSchema} from '../auth/auth-schemas'
 
 export type FindPersonEmailInput = z.infer<typeof FindPersonEmailInputSchema>
 export type PeopleDataLabsEnrichCompanyInput = z.infer<
@@ -13,7 +12,10 @@ export const ApolloResponseSchema = z
 				id: z.string(),
 				first_name: z.string(),
 				last_name: z.string(),
-				email: EmailSchema.nullable(),
+				email: z
+					.string()
+					.transform(value => value.trim().toLowerCase())
+					.nullable(),
 				email_status: z.string().nullable(),
 				extrapolated_email_confidence: z.number().nullable(),
 				title: z.string().nullable(),
@@ -42,9 +44,13 @@ export const ApolloResponseSchema = z
 
 const ContactOutProfileSchema = z.object({
 	url: z.string(),
-	email: z.array(EmailSchema),
-	work_email: z.array(EmailSchema),
-	personal_email: z.array(EmailSchema),
+	email: z.array(z.string().transform(value => value.trim().toLowerCase())),
+	work_email: z.array(
+		z.string().transform(value => value.trim().toLowerCase()),
+	),
+	personal_email: z.array(
+		z.string().transform(value => value.trim().toLowerCase()),
+	),
 	phone: z.array(z.string()),
 	github: z.array(z.string()),
 	twitter: z.array(z.string()),
@@ -94,12 +100,18 @@ export const ContactOutResponseSchema = z.object({
 					.passthrough(),
 				profile_picture_url: z.string().nullable(),
 				contact_info: z.object({
-					emails: z.array(EmailSchema),
-					work_emails: z.array(EmailSchema),
+					emails: z.array(
+						z.string().transform(value => value.trim().toLowerCase()),
+					),
+					work_emails: z.array(
+						z.string().transform(value => value.trim().toLowerCase()),
+					),
 					work_email_status: z
 						.record(z.string(), z.string())
 						.or(z.array(z.any())),
-					personal_emails: z.array(EmailSchema),
+					personal_emails: z.array(
+						z.string().transform(value => value.trim().toLowerCase()),
+					),
 					phones: z.array(z.string()),
 				}),
 			}),
@@ -119,15 +131,20 @@ export const PeopleDataLabsResponseSchema = z
 				linkedin_url: z.string().nullable(),
 				facebook_url: z.string().nullable(),
 				twitter_url: z.string().nullable(),
-				work_email: EmailSchema.nullable(),
-				personal_emails: z.array(EmailSchema),
+				work_email: z
+					.string()
+					.transform(value => value.trim().toLowerCase())
+					.nullable(),
+				personal_emails: z.array(
+					z.string().transform(value => value.trim().toLowerCase()),
+				),
 				mobile_phone: z.string().nullable(),
 				job_title: z.string().nullable(),
 				job_company_name: z.string().nullable(),
 				phone_numbers: z.array(z.string()),
 				emails: z.array(
 					z.object({
-						address: EmailSchema,
+						address: z.string().transform(value => value.trim().toLowerCase()),
 						type: z
 							.enum(['professional', 'personal', 'current_professional'])
 							.nullable(),
@@ -200,7 +217,7 @@ export const FindPersonEmailResponseSchema = z.discriminatedUnion('success', [
 		input: FindPersonEmailInputSchema,
 		results: z.object({
 			alternatives: z.array(z.any()),
-			email: EmailSchema,
+			email: z.string().transform(value => value.trim().toLowerCase()),
 			validation: z.string(),
 		}),
 	}),
@@ -229,7 +246,7 @@ export const FindEmailByLinkedinUrlResponseSchema = z.discriminatedUnion(
 			results: z.object({
 				alternatives: z.array(z.any()),
 				companyName: z.string(),
-				email: EmailSchema,
+				email: z.string().transform(value => value.trim().toLowerCase()),
 				fullName: z.string(),
 				title: z.string(),
 				validation: z.string(),
@@ -256,14 +273,14 @@ export const ValidateEmailResponseSchema = z.discriminatedUnion('success', [
 	z.object({
 		success: z.literal(true),
 		input: z.object({
-			email: EmailSchema,
+			email: z.string().transform(value => value.trim().toLowerCase()),
 		}),
 		validation: z.string(),
 	}),
 	z.object({
 		success: z.literal(false),
 		input: z.object({
-			email: EmailSchema,
+			email: z.string().transform(value => value.trim().toLowerCase()),
 		}),
 		error: z.string(),
 		error_explained: z.string(),
@@ -362,7 +379,7 @@ export const RocketSearchResponseSchema = z
 		current_employer_linkedin_url: z.string().nullable(),
 		emails: z.array(
 			z.object({
-				email: EmailSchema,
+				email: z.string().transform(value => value.trim().toLowerCase()),
 				smtp_valid: z.string(),
 				type: z.string(),
 				last_validation_check: z.string().date(),
