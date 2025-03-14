@@ -9,16 +9,23 @@ import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram'
 import {transcribeAudioBuffer as deepgramTranscribeAudioBuffer} from '~/utils/speech-to-text/deepgram.server'
 import {transcribeAudioBuffer as openaiTranscribeAudioBuffer} from '~/utils/speech-to-text/openai-whisper.server'
 
+export const TranscribeAudioServices = ['deepgram', 'openai'] as const
 export type TranscriptionAudioQuality = 'good' | 'average' | 'poor' | 'unknown'
 export interface TranscriptionResult {
 	transcript: string | null
 	audioQuality: TranscriptionAudioQuality
 }
 
-const TranscribeAudioActionSchema = z.object({
+export const TranscribeAudioActionSchema = z.object({
 	audioBase64: z.string(),
 	service: z
-		.union([z.literal('deepgram'), z.literal('openai')])
+		.union(
+			TranscribeAudioServices.map(service => z.literal(service)) as [
+				ZodLiteral<string>,
+				ZodLiteral<string>,
+				...ZodLiteral<string>[],
+			],
+		)
 		.optional()
 		.default('deepgram'),
 	language: z

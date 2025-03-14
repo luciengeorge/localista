@@ -1,20 +1,21 @@
 export const DeepgramSupportedLanguageCodes: string[] = [
-	'bg', // Bulgarian
-	'ca', // Catalan
+	'fr', // French
+	'en', // English,
+	'es', // Spanish
+	'de', // German,
+	'it', // Italian
 	'zh', // Chinese (Mandarin)
+	'bg', // Bulgarian
+	'ca', // Catalan,
 	'cs', // Czech
 	'da', // Danish
 	'nl', // Dutch
-	'en', // English
 	'et', // Estonian
 	'fi', // Finnish
-	'fr', // French
-	'de', // German
 	'el', // Greek
 	'hi', // Hindi
 	'hu', // Hungarian
 	'id', // Indonesian
-	'it', // Italian
 	'ja', // Japanese
 	'ko', // Korean
 	'lv', // Latvian
@@ -26,7 +27,6 @@ export const DeepgramSupportedLanguageCodes: string[] = [
 	'ro', // Romanian
 	'ru', // Russian
 	'sk', // Slovak
-	'es', // Spanish
 	'sv', // Swedish
 	'th', // Thai
 	'tr', // Turkish

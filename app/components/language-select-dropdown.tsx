@@ -1,4 +1,5 @@
-import {cn} from '~/utils/misc'
+import ReactCountryFlag from 'react-country-flag'
+import {convertLangToCountryCode} from '~/utils/language'
 import {
 	Select,
 	SelectContent,
@@ -20,36 +21,36 @@ export function LanguageSelectDropdown({
 	onCodeChange,
 	className,
 }: LanguageSelectDropdownProps) {
+	const countryCode = convertLangToCountryCode(code)
+
 	return (
 		<Select value={code} onValueChange={onCodeChange}>
-			<SelectTrigger className={cn('w-[50px]', className)}>
-				<SelectValue placeholder="Select">
-					{code ? (
-						<img
-							src={`https://flagcdn.com/w20/${code.toLowerCase()}.png`}
-							width="20"
-							height="15"
-							alt={`${code} flag`}
-							className="mr-2"
-						/>
-					) : null}
+			<SelectTrigger className={className}>
+				<SelectValue className="w-fit">
+					{countryCode ? (
+						<ReactCountryFlag countryCode={countryCode} svg />
+					) : (
+						code
+					)}
 				</SelectValue>
 			</SelectTrigger>
-			<SelectContent>
-				{countryCodes.map(codeOption => (
-					<SelectItem key={codeOption} value={codeOption}>
-						<div className="flex items-center">
-							<img
-								src={`https://flagcdn.com/w20/${codeOption.toLowerCase()}.png`}
-								width="20"
-								height="15"
-								alt={`${codeOption} flag`}
-								className="mr-2"
-							/>
-							{codeOption}
-						</div>
-					</SelectItem>
-				))}
+			<SelectContent className="!w-[60px] !min-w-0 !p-0">
+				{countryCodes.map(codeOption => {
+					const optionCountryCode = convertLangToCountryCode(codeOption)
+					return (
+						<SelectItem
+							key={codeOption}
+							value={codeOption}
+							className="!w-[60px]"
+						>
+							{optionCountryCode ? (
+								<ReactCountryFlag countryCode={optionCountryCode} svg />
+							) : (
+								codeOption
+							)}
+						</SelectItem>
+					)
+				})}
 			</SelectContent>
 		</Select>
 	)

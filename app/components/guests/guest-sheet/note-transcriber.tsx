@@ -3,8 +3,20 @@ import {useRef, useState} from 'react'
 import type RecordRTC from 'recordrtc'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
+import {z} from 'zod'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '~/components/ui/select'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
+import {
+	TranscribeAudioActionSchema,
+	TranscribeAudioServices,
+	type action as transcribeAudioAction,
+} from '~/routes/api+/notes+/transcribe_audio'
 import {cn} from '~/utils/misc'
 import {getAudioWavRecorder} from '~/utils/recordrtc.client'
 import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram'
@@ -17,6 +29,40 @@ import {
 	ResponsiveDialogTitle,
 } from '../../ui/responsive-dialog'
 import {Tooltip, TooltipContent, TooltipTrigger} from '../../ui/tooltip'
+
+interface ServiceSelectDropdownProps {
+	services: string[]
+	service: string
+	onServiceChange?: (value: string) => void
+	className?: string
+}
+
+export function ServiceSelectDropdown({
+	services,
+	service,
+	onServiceChange,
+	className,
+}: ServiceSelectDropdownProps) {
+	return (
+		<Select value={service} onValueChange={onServiceChange}>
+			<Tooltip>
+				<TooltipTrigger asChild>
+					<SelectTrigger className={className}>
+						<SelectValue placeholder="Select">{service}</SelectValue>
+					</SelectTrigger>
+				</TooltipTrigger>
+				<TooltipContent>Select service for transcription</TooltipContent>
+			</Tooltip>
+			<SelectContent>
+				{services.map(serviceOption => (
+					<SelectItem key={serviceOption} value={serviceOption}>
+						{serviceOption}
+					</SelectItem>
+				))}
+			</SelectContent>
+		</Select>
+	)
+}
 
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
@@ -35,6 +81,8 @@ export default function NoteTranscriber({
 	const [loading, setLoading] = useState(false)
 	const [audioUrl, setAudioUrl] = useState<string | null>(null)
 
+	const [service, setService] =
+		useState<z.infer<typeof TranscribeAudioActionSchema>['service']>('deepgram')
 	const [languageCode, setLanguageCode] = useState('fr')
 
 	const [errorMessage, setErrorMessage] = useState('')
@@ -199,7 +247,7 @@ export default function NoteTranscriber({
 						<ResponsiveDialogTitle className="text-sm text-center mt-8">
 							{audioUrl ? 'Review Note Audio' : 'Record Note'}
 						</ResponsiveDialogTitle>
-						<ResponsiveDialogDescription>
+						<ResponsiveDialogDescription className="text-xs mb-4">
 							For best results, minimize noise and speak clearly into the
 							microphone.
 						</ResponsiveDialogDescription>
@@ -208,12 +256,37 @@ export default function NoteTranscriber({
 								'items-center': !audioUrl,
 							})}
 						>
-							<LanguageSelectDropdown
-								countryCodes={DeepgramSupportedLanguageCodes}
-								code={languageCode}
-								onCodeChange={setLanguageCode}
-								className="absolute top-2 right-2"
-							/>
+							<div className="absolute top-2 left-2 flex items-center gap-x-2">
+								<ServiceSelectDropdown
+									services={[...TranscribeAudioServices]}
+									service={service}
+									onServiceChange={newService => {
+										setService(newService)
+										if (newService === 'openai') {
+											setLanguageCode('en')
+										}
+									}}
+								/>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<LanguageSelectDropdown
+											countryCodes={
+												service === 'deepgram'
+													? DeepgramSupportedLanguageCodes
+													: ['en']
+											}
+											code={languageCode}
+											onCodeChange={setLanguageCode}
+										/>
+									</TooltipTrigger>
+									<TooltipContent>
+										{service === 'openai'
+											? 'OpenAI Whisper only supports English'
+											: 'Select language for transcription'}
+									</TooltipContent>
+								</Tooltip>
+							</div>
+
 							{isRecording ? (
 								<span className="flex items-center gap-x-2 text-red-400 text-sm">
 									{recordingTimeElapsed}s
