@@ -15,7 +15,7 @@
 		"prefix": "/asyncRouteTryCatch",
 		"scope": "typescriptreact,javascriptreact,typescript,javascript",
 		"body": [
-			"import { setAppsignalError } from \"~/utils/appsignal.server\"",
+			"import { setAppsignalError } from \"~/utils/analytics/appsignal.server\"",
 			"import { getData } from \"~/utils/response.server\"",
 			"",
 			"try {",

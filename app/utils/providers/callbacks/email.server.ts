@@ -1,12 +1,12 @@
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {type CurrentUser} from '~/utils/auth.server'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {type CurrentUser} from '~/utils/auth/auth.server'
+import {fetchAccount} from '~/utils/communication/email-engine/helpers.server'
 import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
 } from '~/utils/cookies/redirect-cookie.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {fetchAccount} from '~/utils/email-engine/helpers.server'
+import {prisma} from '~/utils/data/db.server'
 
 export async function handleEmailCallback({
 	request,

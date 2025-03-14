@@ -24,7 +24,7 @@ import React, {useCallback, useState} from 'react'
 import {toast} from 'sonner'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {useNonce} from '~/providers/nonce_provider'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,

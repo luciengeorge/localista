@@ -16,7 +16,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
 import {serialize} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {
 	Menubar,
 	MenubarContent,

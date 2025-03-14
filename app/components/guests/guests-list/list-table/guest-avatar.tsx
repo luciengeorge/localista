@@ -5,7 +5,7 @@ import {
 	HybridTooltipTrigger,
 } from '~/components/ui/hybrid-tooltip'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {ContactAvatar} from '../../../contact_avatar'
 
 type GuestAvatarType = {

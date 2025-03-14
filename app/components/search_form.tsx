@@ -6,7 +6,7 @@ import {useQueryState} from 'nuqs'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Field} from './forms'
 import {Spinner} from './spinner'
 

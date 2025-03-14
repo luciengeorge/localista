@@ -17,8 +17,8 @@ import {
 } from '~/components/ui/accordion'
 import {Button} from '~/components/ui/button'
 import {H2} from '~/components/ui/heading'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 import {ReviewStatus, type WorkshopType} from '@prisma/client'
 import {useQueryState} from 'nuqs'
@@ -33,7 +33,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {WorkshopTypeSchema} from './route'
 
 export const meta: MetaFunction<typeof loader> = ({data, matches}) => {

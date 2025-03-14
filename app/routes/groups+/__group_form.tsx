@@ -17,9 +17,9 @@ import {Field} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export const NewGroupFormSchema = z.object({

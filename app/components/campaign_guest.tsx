@@ -3,7 +3,7 @@ import {Link, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Badge} from './ui/badge'
 
 export function CampaignGuest({

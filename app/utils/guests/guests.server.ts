@@ -10,8 +10,8 @@ import {type z} from 'zod'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {ContactSchema} from '~/routes/import'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {prisma} from './db.server'
-import {CAMPAIGN_TEMPLATES} from './emails/schemas'
+import {CAMPAIGN_TEMPLATES} from '../communication/emails/schemas'
+import {prisma} from '../data/db.server'
 
 export async function getGuests({
 	eventId,

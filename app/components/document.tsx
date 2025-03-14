@@ -2,8 +2,8 @@ import {Links, Meta, Scripts, ScrollRestoration} from '@remix-run/react'
 import {Toaster} from 'sonner'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {useNonce} from '~/providers/nonce_provider'
-import {ClientHintCheck} from '~/utils/client-hints'
-import {cn} from '~/utils/misc'
+import {ClientHintCheck} from '~/utils/client/client-hints'
+import {cn} from '~/utils/misc/misc'
 import {GlobalLoading} from './global_loading'
 
 interface DocumentProps {

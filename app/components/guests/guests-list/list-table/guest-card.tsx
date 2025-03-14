@@ -24,7 +24,7 @@ import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/revie
 import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {formatTimeDuration} from '~/utils/date-time/date-time'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 export function GuestCard({
 	guest,

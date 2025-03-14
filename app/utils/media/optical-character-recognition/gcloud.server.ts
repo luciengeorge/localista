@@ -1,5 +1,5 @@
 import {DocumentProcessorServiceClient} from '@google-cloud/documentai'
-import {setAppsignalError} from '../appsignal.server'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 
 const BASE64_DATA_STRING_REGEX = /^data:image\/\w+;base64,/
 

@@ -22,13 +22,13 @@ import {
 	NumberOfEventsSchema,
 	OnboardingFormSchema,
 	TeamSizeSchema,
-} from '~/utils/auth-schemas.ts'
+} from '~/utils/auth/auth-schemas.ts'
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
 	sessionKey,
 	signup,
-} from '~/utils/auth.server.ts'
+} from '~/utils/auth/auth.server.ts'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {
@@ -36,7 +36,7 @@ import {
 	onboardingEmailSessionKey,
 	verifySessionStorage,
 } from '~/utils/cookies/verify.server.ts'
-import {prisma} from '~/utils/db.server.ts'
+import {prisma} from '~/utils/data/db.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Usage} from '@prisma/client'

@@ -1,7 +1,7 @@
 import chalk from 'chalk'
 import ky from 'ky'
 import {z} from 'zod'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 const args = process.argv
 
 const FamiliesResponseSchema = z.record(z.string(), z.string())

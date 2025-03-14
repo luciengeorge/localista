@@ -23,7 +23,7 @@ import {useIsPending} from '~/hooks/use-is-pending'
 import {type action as contactsAction} from '~/routes/api+/contacts+/route'
 import {serialize} from '~/routes/contacts'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {type Action} from './contacts_table'
 import {EventMenuBarItem} from './event_menu_bar_item'
 import {

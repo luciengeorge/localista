@@ -1,4 +1,4 @@
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 interface SpinnerProps extends React.SVGProps<SVGSVGElement> {
 	active?: boolean

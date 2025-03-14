@@ -8,9 +8,9 @@ import {Badge} from '~/components/ui/badge'
 import {H1} from '~/components/ui/heading'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {action} from '~/routes/events+/$id+/index'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
-import {getSemanticEventTypeName} from '~/utils/event/event'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {getSemanticEventTypeName} from '~/utils/events/events'
 
 export {action}
 

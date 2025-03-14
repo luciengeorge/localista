@@ -2,7 +2,7 @@ import {Cross2Icon} from '@radix-ui/react-icons'
 import * as React from 'react'
 import {Drawer as DrawerPrimitive} from 'vaul'
 
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 const Drawer = ({
 	shouldScaleBackground = true,

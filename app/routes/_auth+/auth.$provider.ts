@@ -2,7 +2,7 @@ import {
 	EMAIL_PROVIDER_NAME,
 	ProviderNameSchema,
 } from '~/components/provider_connection_form.tsx'
-import {authenticator, requireUser} from '~/utils/auth.server.ts'
+import {authenticator, requireUser} from '~/utils/auth/auth.server'
 import {getRedirectCookieHeader} from '~/utils/cookies/redirect-cookie.server.ts'
 
 import {
@@ -10,9 +10,9 @@ import {
 	type LoaderFunctionArgs,
 	redirect,
 } from '@remix-run/node'
+import {generateAuthenticationLink} from '~/utils/communication/email-engine/helpers.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {generateAuthenticationLink} from '~/utils/email-engine/helpers.server'
+import {prisma} from '~/utils/data/db.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
 
 export async function loader({request}: LoaderFunctionArgs) {

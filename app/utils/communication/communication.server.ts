@@ -5,9 +5,12 @@ import {
 	SCHEDULE_EMAIL_TASK_ID,
 	scheduleEmailTask,
 } from '~/tasks/schedule_email_task'
-import {sendAppsignalError, setAppsignalError} from './appsignal.server'
-import {computeSendAt} from './campaign.server'
-import {prisma} from './db.server'
+import {
+	sendAppsignalError,
+	setAppsignalError,
+} from '../analytics/appsignal.server'
+import {prisma} from '../data/db.server'
+import {computeSendAt} from '../events/campaigns/campaigns.server'
 
 export async function computeTaskDelay(templateId: string) {
 	const template = await prisma.template.findUnique({

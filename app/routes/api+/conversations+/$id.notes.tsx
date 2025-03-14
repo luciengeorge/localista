@@ -2,7 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {z} from 'zod'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
 const GuestConversationNoteSchema = z.object({

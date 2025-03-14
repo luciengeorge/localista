@@ -7,10 +7,10 @@ import {
 } from '@remix-run/node'
 import DomPurify from 'isomorphic-dompurify'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth.server'
-import {computeSendAt} from '~/utils/campaign.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
+import {computeSendAt} from '~/utils/events/campaigns/campaigns.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export const CommunicationSchema = z.object({

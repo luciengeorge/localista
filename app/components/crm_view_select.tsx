@@ -9,7 +9,7 @@ import {
 	CRM_VIEW_COOKIE_MAX_AGE,
 	ViewSchema,
 } from '~/utils/cookies/crmView'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 type ViewOption = z.infer<typeof ViewSchema>
 interface ViewSelectProps {

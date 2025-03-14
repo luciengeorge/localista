@@ -13,17 +13,17 @@ import {differenceInSeconds, format} from 'date-fns'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {PROD_DOMAIN} from '~/root'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
-import {toSentence} from '~/utils/array'
-import {requireUser} from '~/utils/auth.server'
-import {getSymbol} from '~/utils/currencies'
+import {requireUser} from '~/utils/auth/auth.server'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
+import {prisma} from '~/utils/data/db.server'
 import {
 	parseDate,
 	secondsToDhm,
 	secondsToDhms,
 } from '~/utils/date-time/date-time'
-import {prisma} from '~/utils/db.server'
-import {getGuestlistFieldInfos} from '~/utils/guests.server'
+import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
+import {toSentence} from '~/utils/misc/array'
+import {getSymbol} from '~/utils/misc/currencies'
 
 type ContactSelect = Prisma.ContactSelect
 

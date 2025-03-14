@@ -3,9 +3,9 @@ import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {motion} from 'motion/react'
 import {ContactEdit} from '~/components/contact_edit'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
-import {getGuestlistFieldInfos} from '~/utils/guests.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 export const handle = {
 	breadcrumb: 'edit',
 }

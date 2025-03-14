@@ -4,15 +4,15 @@ import {add} from 'date-fns'
 import ky, {type KyInstance} from 'ky'
 import {z} from 'zod'
 import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {authenticator} from '../auth.server'
-import {prisma} from '../db.server'
+import {authenticator} from '../auth/auth.server'
+import {type InstagramFields} from '../auth/strategies/instagram.server'
+import {prisma} from '../data/db.server'
 import {
 	type InstagramAppUserSchema,
 	type InstagramUserSchema,
 	type LongLivedAccessTokenSchema,
 } from '../providers/instagram.server'
 import {type Api} from '../providers/provider'
-import {type InstagramFields} from '../strategies/instagram.server'
 
 export const INSTAGRAM_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'

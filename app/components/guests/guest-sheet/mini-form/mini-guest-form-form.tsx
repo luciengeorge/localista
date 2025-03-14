@@ -14,7 +14,7 @@ import {
 	type action as miniGuestFormAction,
 	type loader as miniGuestFormLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {ErrorList, Field, SwitchField} from '../../../forms'
 import {InputErrorWrapper} from '../../../input_error_wrapper'
 import {Spinner} from '../../../spinner'

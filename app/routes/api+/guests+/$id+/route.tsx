@@ -4,9 +4,9 @@ import {
 	data,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

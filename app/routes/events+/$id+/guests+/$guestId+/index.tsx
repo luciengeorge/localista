@@ -7,9 +7,9 @@ import {Error} from '~/components/error'
 import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
-import {getGuestlistFieldInfos} from '~/utils/guests.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 
 export const CONVERSATION_CREATE_KEY = 'conversationCreate'
 

@@ -1,7 +1,7 @@
 import {ArrowExpandIcon, Delete02Icon} from '@hugeicons/react'
 import {useState} from 'react'
 import {type Member} from '~/routes/groups+/$id'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contact_avatar'
 

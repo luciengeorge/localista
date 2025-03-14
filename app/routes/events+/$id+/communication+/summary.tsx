@@ -31,13 +31,13 @@ import {ScrollArea} from '~/components/ui/scroll-area'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {launchCampaignTask} from '~/tasks/launch_campaign_task'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {isAccountValid} from '~/utils/email-engine/helpers.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 

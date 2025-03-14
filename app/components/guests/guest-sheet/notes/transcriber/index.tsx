@@ -11,9 +11,9 @@ import {
 	TranscribeAudioServices,
 	type action as transcribeAudioAction,
 } from '~/routes/api+/notes+/transcribe_audio'
-import {getAudioWavRecorder} from '~/utils/media'
-import {cn} from '~/utils/misc'
-import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram'
+import {getAudioWavRecorder} from '~/utils/media/media'
+import {DeepgramSupportedLanguageCodes} from '~/utils/media/speech-to-text/deepgram'
+import {cn} from '~/utils/misc/misc'
 import {LanguageSelectDropdown} from '../../../../language-select-dropdown'
 import {Button} from '../../../../ui/button'
 import {

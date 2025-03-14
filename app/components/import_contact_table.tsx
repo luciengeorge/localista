@@ -22,7 +22,7 @@ import {useCallback, useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
 import {ContactSchema, type RowSchema, type RowsSchema} from '~/routes/import'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {type MatchesControl} from './contact_import_form'
 import {Button} from './ui/button'
 import {

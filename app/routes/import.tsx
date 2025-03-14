@@ -53,16 +53,16 @@ import {
 	type UpsertContactTagsTaskProps,
 } from '~/tasks/upsert_contact_tags_task'
 import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {getDuplicates, toSentence} from '~/utils/array'
-import {requireUser} from '~/utils/auth.server'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getSelectCustomFieldValues} from '~/utils/custom-field/custom_field'
 import {type UpsertCustomFieldArgs} from '~/utils/custom-field/custom_field.server'
 import {CustomFieldDataSchema} from '~/utils/custom-field/schema'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn, isEmpty, isNotEmpty} from '~/utils/misc'
+import {getDuplicates, toSentence} from '~/utils/misc/array'
+import {cn, isEmpty, isNotEmpty} from '~/utils/misc/misc'
 
 export const MatchesSchema = z.record(z.string(), z.string().optional())
 export const RowSchema = z.record(z.string(), z.any().optional())

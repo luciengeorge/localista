@@ -1,6 +1,6 @@
 import {EmailAccountState} from '@prisma/client'
 import {type z} from 'zod'
-import {sendAppsignalError} from '../appsignal.server'
+import {sendAppsignalError} from '../../analytics/appsignal.server'
 import {
 	AuthenticationFormLinkSchema,
 	DeleteAccountSchema,

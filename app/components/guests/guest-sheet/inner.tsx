@@ -41,7 +41,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 import {ExternalLinkIcon} from 'lucide-react'
 import {EmptyState} from '~/components/empty-state'

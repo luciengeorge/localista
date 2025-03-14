@@ -2,9 +2,9 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {capitalCase} from 'change-case'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export async function action({request, params}: ActionFunctionArgs) {

@@ -7,7 +7,7 @@ import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {WorkshopTypeSchema} from '../../../../route'
 
 export async function loader({params}: LoaderFunctionArgs) {

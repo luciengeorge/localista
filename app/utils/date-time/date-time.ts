@@ -2,7 +2,7 @@ import * as chrono from 'chrono-node'
 import {isValid, parse} from 'date-fns'
 import moment from 'moment-timezone'
 import pluralize from 'pluralize'
-import {toSentence} from '../array'
+import {toSentence} from '../misc/array'
 
 export const formats = [
 	'MM/dd/yyyy',

@@ -3,7 +3,7 @@ import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
 import {H1} from '~/components/ui/heading'
 import {channels} from '~/routes/events+/$id+/communication'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 export async function loader() {
 	return {}

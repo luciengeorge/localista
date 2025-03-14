@@ -51,13 +51,13 @@ import {
 	TYPE_QUERY_PARAM,
 	VerifySchema,
 	type VerificationTypes,
-} from '~/utils/auth-schemas.ts'
-import {requireAnonymous} from '~/utils/auth.server.ts'
+} from '~/utils/auth/auth-schemas.ts'
+import {requireAnonymous} from '~/utils/auth/auth.server.ts'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/db.server.ts'
+import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 import {getDomainUrl} from '~/utils/web-http/web.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'

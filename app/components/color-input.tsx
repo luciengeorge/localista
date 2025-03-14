@@ -3,8 +3,8 @@ import React, {useCallback, useEffect, useId, useState} from 'react'
 import {HexAlphaColorPicker} from 'react-colorful'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {HEX_COLOR_REGEXP, isHighLuminance} from '~/utils/colors'
-import {cn} from '~/utils/misc'
+import {HEX_COLOR_REGEXP, isHighLuminance} from '~/utils/misc/colors'
+import {cn} from '~/utils/misc/misc'
 import HintTooltip from './ui/hint-tooltip'
 
 interface Props {

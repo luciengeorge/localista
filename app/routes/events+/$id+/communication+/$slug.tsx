@@ -19,9 +19,10 @@ import {TemplateNav} from '~/components/template-nav'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {chunk} from '~/utils/array'
-import {requireUser} from '~/utils/auth.server'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {
 	channelKey,
 	eventIdKey,
@@ -30,14 +31,16 @@ import {
 	typeKey,
 } from '~/utils/cookies/template.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {isAccountValid} from '~/utils/email-engine/helpers.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
+import {prisma} from '~/utils/data/db.server'
+import {parseFormSubmission} from '~/utils/events/campaigns/templates/helpers.server'
+import {
+	SlugSchema,
+	TemplateTypeSchema,
+} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn} from '~/utils/misc'
-import {parseFormSubmission} from '~/utils/templates/helpers.server'
-import {SlugSchema, TemplateTypeSchema} from '~/utils/templates/schemas'
-import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'
+import {chunk} from '~/utils/misc/array'
+import {cn} from '~/utils/misc/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 
 export const CommTypeSchema = z.enum(['automated', 'campaign'])
 

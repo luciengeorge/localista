@@ -11,8 +11,8 @@ import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {} from '~/components/main-layout'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 

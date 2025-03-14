@@ -11,8 +11,8 @@ import {
 	INSTAGRAM_AUTHORIZATION_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,
 	INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT,
-} from '../instagram/api.server'
-import {type InstagramUserSchema} from '../providers/instagram.server'
+} from '../../instagram/api.server'
+import {type InstagramUserSchema} from '../../providers/instagram.server'
 
 export const InstagramStrategyDefaultScope = 'business_basic'
 export const InstagramStrategyScopeSeparator = ','

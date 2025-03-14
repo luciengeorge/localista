@@ -19,11 +19,11 @@ import {GroupMemberCard} from '~/components/group_member_card'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {H1} from '~/components/ui/heading'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 export type Member = Pick<GroupMember, 'id'> & {
 	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {

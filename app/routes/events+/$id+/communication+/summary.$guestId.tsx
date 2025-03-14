@@ -6,11 +6,11 @@ import * as QrCode from 'qrcode'
 import {Error} from '~/components/error'
 import {GeneralErrorBoundary} from '~/components/general_error_boundary'
 import {GuestTemplatePreview} from '~/components/guests/guests-list/guest-template-preview'
-import {captureError} from '~/utils/appsignal.client'
-import {requireUser} from '~/utils/auth.server'
-import {upsertCommunication} from '~/utils/communication.server'
-import {prisma} from '~/utils/db.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
+import {captureError} from '~/utils/analytics/appsignal.client'
+import {requireUser} from '~/utils/auth/auth.server'
+import {upsertCommunication} from '~/utils/communication/communication.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
+import {prisma} from '~/utils/data/db.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export async function loader({request, params}: LoaderFunctionArgs) {

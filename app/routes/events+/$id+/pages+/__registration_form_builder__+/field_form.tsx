@@ -24,7 +24,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {FieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
 import {getCustomFieldTypeDecoratorProps} from '~/utils/custom-field/custom_field'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {type loader} from '../route'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>

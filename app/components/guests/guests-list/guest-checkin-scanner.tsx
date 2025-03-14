@@ -2,7 +2,7 @@ import {useFetcher} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef, useState} from 'react'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
-import {getDeviceMediaStream} from '~/utils/media'
+import {getDeviceMediaStream} from '~/utils/media/media'
 import {
 	Drawer,
 	DrawerContent,

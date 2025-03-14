@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {EmailSchema} from '../auth-schemas'
+import {EmailSchema} from '../auth/auth-schemas'
 
 export type FindPersonEmailInput = z.infer<typeof FindPersonEmailInputSchema>
 export type PeopleDataLabsEnrichCompanyInput = z.infer<

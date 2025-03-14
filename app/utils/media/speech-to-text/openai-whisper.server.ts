@@ -5,7 +5,7 @@ import type {
 	TranscriptionAudioQuality,
 	TranscriptionResult,
 } from '~/routes/api+/notes+/transcribe_audio'
-import {setAppsignalError} from '../appsignal.server'
+import {setAppsignalError} from '../../analytics/appsignal.server'
 
 const OpenAISTTResponseSchema = z.object({
 	text: z.string(),

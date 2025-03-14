@@ -10,8 +10,8 @@ import {
 	DialogTitle,
 } from '~/components/ui/dialog'
 import {GroupForm, action} from '~/routes/groups+/__group_form'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 export {action}
 

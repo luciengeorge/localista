@@ -1,5 +1,5 @@
 import ReactCountryFlag from 'react-country-flag'
-import {convertLangToCountryCode} from '~/utils/language'
+import {convertLangToCountryCode} from '~/utils/misc/language'
 import {
 	Select,
 	SelectContent,

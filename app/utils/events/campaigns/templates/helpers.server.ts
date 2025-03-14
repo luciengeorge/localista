@@ -11,7 +11,7 @@ import {
 import {add, isBefore, sub} from 'date-fns'
 import DomPurify from 'isomorphic-dompurify'
 import {z} from 'zod'
-import {prisma} from '../db.server'
+import {prisma} from '../../../data/db.server'
 import {TemplateFormSchema} from './schemas'
 
 export function calculateTemplateSendAt({

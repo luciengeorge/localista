@@ -5,7 +5,7 @@ import {
 	TimeRelation,
 } from '@prisma/client'
 import {add, sub} from 'date-fns'
-import {prisma} from './db.server'
+import {prisma} from '../../data/db.server'
 
 type ComputeSendAtPayload = {
 	communicationId: string

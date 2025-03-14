@@ -11,9 +11,9 @@ import {RocketIcon} from '~/components/icons/rocket_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
 import {H1} from '~/components/ui/heading'
-import {requireUser} from '~/utils/auth.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {cn, isEmpty} from '~/utils/misc'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {cn, isEmpty} from '~/utils/misc/misc'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

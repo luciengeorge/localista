@@ -6,7 +6,7 @@ import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Button, buttonVariants} from './ui/button'
 import {
 	ResponsiveSheetHeader,

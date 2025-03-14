@@ -9,11 +9,11 @@ import {
 import {camelCase, capitalCase} from 'change-case'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {mapCustomFieldData} from '~/utils/custom-field/custom_field'
 import {NewCustomFieldSchema} from '~/utils/custom-field/schema'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export async function loader({request}: LoaderFunctionArgs) {

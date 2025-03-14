@@ -1,12 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z, type ZodLiteral} from 'zod'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram'
-import {transcribeAudioBuffer as deepgramTranscribeAudioBuffer} from '~/utils/speech-to-text/deepgram.server'
-import {transcribeAudioBuffer as openaiTranscribeAudioBuffer} from '~/utils/speech-to-text/openai-whisper.server'
+import {DeepgramSupportedLanguageCodes} from '~/utils/media/speech-to-text/deepgram'
+import {transcribeAudioBuffer as deepgramTranscribeAudioBuffer} from '~/utils/media/speech-to-text/deepgram.server'
+import {transcribeAudioBuffer as openaiTranscribeAudioBuffer} from '~/utils/media/speech-to-text/openai-whisper.server'
 import {getData} from '~/utils/web-http/response.server'
 
 export const TranscribeAudioServices = ['deepgram', 'openai'] as const

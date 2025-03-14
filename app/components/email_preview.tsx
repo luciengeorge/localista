@@ -1,6 +1,6 @@
 import {ViewIcon} from '@hugeicons/react'
 import {type ReactElement} from 'react'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {TemplateVariables} from './template_variables'
 import {buttonVariants} from './ui/button'
 import {

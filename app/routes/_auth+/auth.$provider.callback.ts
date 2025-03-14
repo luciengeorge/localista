@@ -7,7 +7,7 @@ import {
 	SALESFORCE_PROVIDER_NAME,
 	providerLabels,
 } from '~/components/provider_connection_form.tsx'
-import {requireUser} from '~/utils/auth.server.ts'
+import {requireUser} from '~/utils/auth/auth.server'
 import {handleConnectionsCallback} from '~/utils/providers/callbacks.server'
 import {handleEmailCallback} from '~/utils/providers/callbacks/email.server'
 

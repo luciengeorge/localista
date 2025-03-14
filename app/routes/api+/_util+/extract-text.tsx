@@ -1,9 +1,9 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {extractTextFromBase64Image} from '~/utils/optical-character-recognition/gcloud.server'
+import {extractTextFromBase64Image} from '~/utils/media/optical-character-recognition/gcloud.server'
 import {getData} from '~/utils/web-http/response.server'
 
 const ExtractTextSchema = z.object({

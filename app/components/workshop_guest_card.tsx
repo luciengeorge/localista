@@ -4,7 +4,7 @@ import {type z} from 'zod'
 import {ContactAvatar} from '~/components/contact_avatar'
 import {type loader as sessionLoader} from '~/routes/events+/$id+/$workshopType+/$workshopId+/sessions+/$sessionId+/route'
 import {type WorkshopTypeSchema} from '~/routes/events+/$id+/$workshopType+/route'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 

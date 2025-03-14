@@ -1,4 +1,4 @@
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {
 	HybridTooltip,
 	HybridTooltipContent,

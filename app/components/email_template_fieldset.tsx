@@ -34,12 +34,18 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {type loader as templateLoader} from '~/routes/events+/$id+/communication+/$slug'
+import {
+	AUTOMATED_TEMPLATES,
+	CAMPAIGN_TEMPLATES,
+} from '~/utils/communication/emails/schemas'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {preserveTime} from '~/utils/date-time/timepicker'
-import {AUTOMATED_TEMPLATES, CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {formatAddress, getEventPublicUrl} from '~/utils/event/event.ts'
-import {cn, QR_CODE_URL} from '~/utils/misc'
-import {sampleData, type TemplateFormSchema} from '~/utils/templates/schemas'
+import {
+	sampleData,
+	type TemplateFormSchema,
+} from '~/utils/events/campaigns/templates/schemas'
+import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
+import {cn, QR_CODE_URL} from '~/utils/misc/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EmailPreview} from './email_preview'
 import {QrCode} from './emails/qr_code'

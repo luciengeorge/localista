@@ -5,7 +5,7 @@ import {
 	type CustomFieldDataSchema,
 	type CustomFieldPossibleValueSchema,
 } from '~/utils/custom-field/schema'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {prepareCustomFieldData, processFieldValue} from './custom_field'
 
 export const IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID =

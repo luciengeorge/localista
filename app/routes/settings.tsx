@@ -4,7 +4,7 @@ import {
 	UserMultipleIcon,
 } from '@hugeicons/react'
 import {NavLink, Outlet, useLocation} from '@remix-run/react'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 import type {MetaFunction} from '@remix-run/node'
 

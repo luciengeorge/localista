@@ -23,9 +23,9 @@ import {
 	type RelativeFontSizeValues,
 } from '~/routes/events+/p.$id+'
 import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
-import {getContrastingColor, shiftHexColor} from '~/utils/colors'
-import {getEventConfigComponentProps} from '~/utils/event/event_config'
-import {cn} from '~/utils/misc'
+import {getEventConfigComponentProps} from '~/utils/events/event-config'
+import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
+import {cn} from '~/utils/misc/misc'
 import {CalendarDropdown} from './calendar-dropdown'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EventAddress} from './event-address'

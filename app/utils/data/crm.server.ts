@@ -12,7 +12,7 @@ import type {
 	CrmLead,
 	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
-import {unified} from '~/utils/unified.server'
+import {unified} from '~/utils/providers/unified.server'
 
 export async function pushNewDataToCrm(
 	contact: Pick<Contact, 'crmProvider' | 'crmId' | 'crmModule'>,

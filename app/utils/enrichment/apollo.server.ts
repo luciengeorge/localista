@@ -1,5 +1,5 @@
 import {APOLLO_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {sendAppsignalError} from '../appsignal.server'
+import {sendAppsignalError} from '../analytics/appsignal.server'
 import {ApolloResponseSchema} from './schemas'
 
 export class ApolloClient {

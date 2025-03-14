@@ -14,7 +14,7 @@ import {
 	verifyEmailSignature,
 	verifyHubspotSignature,
 	verifyInstagramSignature,
-} from '~/utils/signatures.server'
+} from '~/utils/providers/signatures.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const searchParams = new URLSearchParams(request.url.split('?')[1])

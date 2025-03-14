@@ -13,8 +13,8 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {type action as fontAction} from '~/routes/api+/fonts+/searchMany'
-import {updateTemporaryFontStyleTags} from '~/utils/fonts'
-import {cn} from '~/utils/misc'
+import {updateTemporaryFontStyleTags} from '~/utils/misc/fonts'
+import {cn} from '~/utils/misc/misc'
 
 export default function FontSelect({
 	fontSelection,

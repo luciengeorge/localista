@@ -14,7 +14,7 @@ import {
 	getSemanticRSVPLabel,
 } from '~/utils/guests/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-import {cn, isObjectEmpty} from '~/utils/misc'
+import {cn, isObjectEmpty} from '~/utils/misc/misc'
 import {Spinner} from './spinner'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'

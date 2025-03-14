@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
-import {NameSchema} from '~/utils/auth-schemas'
+import {NameSchema} from '~/utils/auth/auth-schemas'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {
@@ -24,10 +24,10 @@ import {Label} from '~/components/ui/label'
 import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {NOT_ALLOWED_COMPANY_NAMES} from '../_auth+/onboarding'
 

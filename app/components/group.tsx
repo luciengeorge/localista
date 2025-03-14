@@ -2,7 +2,7 @@ import {type Group, type User} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {type Member} from '~/routes/groups+/$id'
 import {formatDateTime} from '~/utils/date-time/date-time'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {GroupMember} from './group_member'
 
 export function Group({

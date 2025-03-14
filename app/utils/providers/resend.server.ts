@@ -1,7 +1,7 @@
 import {renderAsync} from '@react-email/components'
 import {type ReactElement} from 'react'
 import {z} from 'zod'
-import {setAppsignalError} from './appsignal.server'
+import {setAppsignalError} from '../analytics/appsignal.server'
 
 const resendErrorSchema = z.union([
 	z.object({

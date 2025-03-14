@@ -19,7 +19,12 @@ import {type action as removePossibleValueAction} from '~/routes/api+/customFiel
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {getCustomFieldInputType} from '~/utils/custom-field/custom_field'
 import {type CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
-import {cn, currencies, getParsedPhoneNumber, isFieldHidden} from '~/utils/misc'
+import {
+	cn,
+	currencies,
+	getParsedPhoneNumber,
+	isFieldHidden,
+} from '~/utils/misc/misc'
 import {
 	ComboboxField,
 	ErrorList,

@@ -54,31 +54,31 @@ import {PROD_DOMAIN} from '~/root'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {type JsonSchema as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {EmailSchema, NameSchema} from '~/utils/auth-schemas'
-import {requireUser} from '~/utils/auth.server'
-import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
+import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {pushNewDataToCrm} from '~/utils/crm.server'
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
 } from '~/utils/custom-field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
+import {pushNewDataToCrm} from '~/utils/data/crm.server'
+import {prisma} from '~/utils/data/db.server'
 import {formatDateString} from '~/utils/date-time/date-time'
-import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {upsertGuest} from '~/utils/guests.server'
+import {upsertGuest} from '~/utils/guests/guests.server'
 import {
 	cn,
 	getParsedPhoneNumber,
 	isFieldHidden,
 	isObjectEmpty,
-} from '~/utils/misc'
+} from '~/utils/misc/misc'
+import {uploadFromUrlToCloudflare} from '~/utils/providers/cloudflare.server'
 import {getData} from '~/utils/web-http/response.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
 import {serialize} from '../contacts'

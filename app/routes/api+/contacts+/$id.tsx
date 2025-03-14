@@ -3,9 +3,9 @@ import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import type {ShouldRevalidateFunction} from '@remix-run/react'
 import {Outlet} from '@remix-run/react'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true

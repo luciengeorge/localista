@@ -2,7 +2,7 @@ import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import parsecurrency from 'parsecurrency'
 import {z, type ZodTypeAny} from 'zod'
 import {type ContactsSchema} from '~/routes/import'
-import {getCode} from '../currencies'
+import {getCode} from '../misc/currencies'
 import {
 	CustomFieldBooleanSchema,
 	CustomFieldDataSchema,

@@ -40,10 +40,10 @@ import {
 import {Skeleton} from '~/components/ui/skeleton'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
+import {sampleData} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn} from '~/utils/misc'
-import {sampleData} from '~/utils/templates/schemas'
+import {cn} from '~/utils/misc/misc'
 
 const TemplateSchema = z.object({
 	name: z.string(),

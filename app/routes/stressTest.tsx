@@ -4,7 +4,7 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {stressTestTask} from '~/tasks/stress_test_task'
-import {requireAdmin} from '~/utils/auth.server'
+import {requireAdmin} from '~/utils/auth/auth.server'
 
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'

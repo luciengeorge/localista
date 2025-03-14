@@ -4,7 +4,7 @@ import type {
 	TranscriptionAudioQuality,
 	TranscriptionResult,
 } from '~/routes/api+/notes+/transcribe_audio'
-import {setAppsignalError} from '../appsignal.server'
+import {setAppsignalError} from '../../analytics/appsignal.server'
 import {DeepgramSupportedLanguageCodes} from './deepgram'
 
 const DeepgramSTTResponseSchema = z.object({

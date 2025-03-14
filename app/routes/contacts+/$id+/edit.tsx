@@ -14,9 +14,9 @@ import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from '~/components/ui/responsive-sheet'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
-import {cn} from '~/utils/misc'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {cn} from '~/utils/misc/misc'
 import {ContactForm} from '../__contact_form'
 import {ROUTE_ID, type LoaderReturnType} from './route'
 

@@ -6,7 +6,7 @@ import * as chrono from 'chrono-node'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {twMerge} from 'tailwind-merge'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
-import {captureError} from './appsignal.client'
+import {captureError} from '../analytics/appsignal.client'
 
 export const QR_CODE_URL =
 	'https://res.cloudinary.com/dkslekzyh/image/upload/v1736874152/Screenshot_2025-01-14_at_5.01.38_pm_dgealw.png'

@@ -18,7 +18,7 @@ import {match} from 'ts-pattern'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as customFieldAction} from '~/routes/customFields+/index'
 import {NewCustomFieldSchema} from '~/utils/custom-field/schema'
-import {cn, currencies, getParsedPhoneNumber} from '~/utils/misc'
+import {cn, currencies, getParsedPhoneNumber} from '~/utils/misc/misc'
 import {
 	getCustomFieldInputType,
 	getCustomFieldTypeDecoratorProps,

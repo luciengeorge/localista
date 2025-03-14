@@ -1,9 +1,12 @@
 import {EmailStatus} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {sendAppsignalError} from '~/utils/appsignal.server'
-import {prisma} from '~/utils/db.server'
-import {getEmailInfo, searchMessages} from '~/utils/email-engine/helpers.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {
+	getEmailInfo,
+	searchMessages,
+} from '~/utils/communication/email-engine/helpers.server'
+import {prisma} from '~/utils/data/db.server'
 
 export const saveEmailToDbTask = task({
 	id: 'save-email-to-db',

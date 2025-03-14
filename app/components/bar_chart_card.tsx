@@ -23,7 +23,7 @@ import {
 	ChartTooltipContent,
 } from '~/components/ui/chart'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {TruncatedText} from './truncated_text'
 import {ScrollArea} from './ui/scroll-area'
 interface BarChartDataItem {

@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {getUser} from './auth.server.ts'
-import {CLIENT_STORAGE_KEY, clientStorage} from './cookies/client.server.ts'
-import {prisma} from './db.server.ts'
+import {getUser} from '../auth/auth.server.ts'
+import {CLIENT_STORAGE_KEY, clientStorage} from '../cookies/client.server.ts'
+import {prisma} from '../data/db.server.ts'
 
 export const CLIENT_NOT_FOUND = 'client_not_found'
 export const IPAG_BUSINESS_SCHOOL_CLIENT_SLUG = 'ipag-business-school'

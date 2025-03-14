@@ -12,7 +12,7 @@ import {EventCancelledEmail} from '~/components/emails/event_cancelled_email'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email'
 import {RsvpEmail} from '~/components/emails/rsvp_email'
 import {VerificationEmail} from '~/components/emails/verification_email'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 
 const SlugSchema = z.enum([
 	'forgot_password',

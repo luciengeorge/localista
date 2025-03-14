@@ -1,7 +1,7 @@
 import {Alert01Icon, HelpSquareIcon} from '@hugeicons/react'
 import {AnimatePresence, motion, useAnimation} from 'motion/react'
 import {type ReactNode, useRef, useState} from 'react'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
