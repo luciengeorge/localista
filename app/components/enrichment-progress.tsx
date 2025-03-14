@@ -34,11 +34,12 @@ export function EnrichmentProgress({
 	const [activeIndex, setActiveIndex] = useState(0)
 
 	const inProgress =
-		run?.status === 'EXECUTING' ||
-		run?.status === 'WAITING_FOR_DEPLOY' ||
-		run?.status === 'QUEUED' ||
-		run?.status === 'REATTEMPTING' ||
-		run?.status === 'DELAYED'
+		!run ||
+		run.status === 'EXECUTING' ||
+		run.status === 'WAITING_FOR_DEPLOY' ||
+		run.status === 'QUEUED' ||
+		run.status === 'REATTEMPTING' ||
+		run.status === 'DELAYED'
 
 	useEffect(() => {
 		if (!inProgress) {
