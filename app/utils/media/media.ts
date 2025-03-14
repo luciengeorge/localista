@@ -1,5 +1,3 @@
-import RecordRTC from 'recordrtc'
-
 export async function imageValid(url: string) {
 	try {
 		const response = await fetch(url, {method: 'HEAD'})
@@ -34,16 +32,5 @@ export async function getDeviceMediaStream({
 				}
 			: false,
 		audio,
-	})
-}
-
-export function getAudioWavRecorder(stream: MediaStream) {
-	return new RecordRTC(stream, {
-		type: 'audio',
-		mimeType: 'audio/wav',
-		recorderType: RecordRTC.StereoAudioRecorder,
-		numberOfAudioChannels: 1,
-		desiredSampRate: 16000,
-		disableLogs: true,
 	})
 }

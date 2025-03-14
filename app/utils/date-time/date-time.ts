@@ -37,6 +37,13 @@ export const formats = [
 	'M/d/yyyy hh:mm a',
 ]
 
+export function formatSecondsToTimer(seconds: number): string {
+	const minutes = Math.floor(seconds / 60)
+	const remainingSeconds = seconds % 60
+
+	return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`
+}
+
 export function formatDate(date: string | Date, locale = 'en-US') {
 	return new Date(date).toLocaleString(locale, {
 		year: 'numeric',

@@ -11,7 +11,8 @@ import {
 	TranscribeAudioServices,
 	type action as transcribeAudioAction,
 } from '~/routes/api+/notes+/transcribe_audio'
-import {getAudioWavRecorder} from '~/utils/media/media'
+import {formatSecondsToTimer} from '~/utils/date-time/date-time'
+import {getAudioWavRecorder} from '~/utils/media/media.client'
 import {DeepgramSupportedLanguageCodes} from '~/utils/media/speech-to-text/deepgram'
 import {cn} from '~/utils/misc/misc'
 import {LanguageSelectDropdown} from '../../../../language-select-dropdown'
@@ -61,12 +62,12 @@ export default function NoteTranscriber({
 	const maxRecordingTime = 59
 	const [recordingTimerInterval, setRecordingTimerInterval] =
 		useState<NodeJS.Timeout | null>(null)
-	const [recordingTimeElapsed, setRecordingTimeElapsed] = useState(0)
+	const [recordingSecondsElapsed, setRecordingSecondsElapsed] = useState(0)
 
 	function startTimer() {
-		setRecordingTimeElapsed(0)
+		setRecordingSecondsElapsed(0)
 		const interval = setInterval(() => {
-			setRecordingTimeElapsed(prev => {
+			setRecordingSecondsElapsed(prev => {
 				const timeElapsed = prev + 1
 				if (timeElapsed >= maxRecordingTime) {
 					stopRecording()
@@ -248,7 +249,7 @@ export default function NoteTranscriber({
 
 							{isRecording ? (
 								<span className="flex items-center gap-x-2 text-red-400 uppercase text-lg font-semibold">
-									{recordingTimeElapsed}s
+									{formatSecondsToTimer(recordingSecondsElapsed)}
 								</span>
 							) : null}
 							{errorMessage ? (
