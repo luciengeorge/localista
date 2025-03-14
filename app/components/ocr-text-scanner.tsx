@@ -72,8 +72,9 @@ export function OCRTextScanner({
 					} else {
 						reject('Insufficient image quality for text scan, please try again')
 					}
+				} else {
+					reject('Something went wrong, please try again')
 				}
-				reject('Something went wrong, please try again')
 			})
 			try {
 				toast.promise(parsePromise, {
