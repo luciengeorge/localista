@@ -11,7 +11,7 @@ import {
 	Tick01Icon,
 	UserIcon,
 } from '@hugeicons/react'
-import {ReviewStatus} from '@prisma/client'
+import {EventType, ReviewStatus} from '@prisma/client'
 import {
 	data,
 	type ActionFunctionArgs,
@@ -91,6 +91,7 @@ export const links: LinksFunction = () => {
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
 		client: {id: clientId},
+		user: {id: userId},
 	} = await requireUser(request)
 
 	const url = new URL(request.url)
@@ -217,6 +218,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventId: session.workshop.event.id,
 		searchQuery,
 		waitlistEnabledAt: session.workshop.event.waitlistEnabledAt,
+		userId,
+		isThirdPartyEvent: session.workshop.event.type === EventType.THIRD_PARTY,
 	})
 
 	const mappedGuests: ((typeof guests)[number] & {attending: boolean})[] =
