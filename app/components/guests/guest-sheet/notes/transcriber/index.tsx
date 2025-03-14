@@ -59,7 +59,6 @@ export default function NoteTranscriber({
 			streamRef.current.getTracks().forEach(track => track.stop())
 	}
 
-	const maxRecordingTime = 59
 	const [recordingTimerInterval, setRecordingTimerInterval] =
 		useState<NodeJS.Timeout | null>(null)
 	const [recordingSecondsElapsed, setRecordingSecondsElapsed] = useState(0)
@@ -67,13 +66,7 @@ export default function NoteTranscriber({
 	function startTimer() {
 		setRecordingSecondsElapsed(0)
 		const interval = setInterval(() => {
-			setRecordingSecondsElapsed(prev => {
-				const timeElapsed = prev + 1
-				if (timeElapsed >= maxRecordingTime) {
-					stopRecording()
-				}
-				return timeElapsed
-			})
+			setRecordingSecondsElapsed(prev => prev + 1)
 		}, 1000)
 		setRecordingTimerInterval(interval)
 	}
