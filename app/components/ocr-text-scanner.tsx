@@ -58,38 +58,39 @@ export function OCRTextScanner({
 	const csrfToken = useAuthenticityToken()
 
 	async function parseText() {
-		setScanning(true)
 		if (extractTextFetcher.state === 'idle') {
-			const parsePromise = new Promise<string>(async (res, rej) => {
+			setScanning(true)
+			const parsePromise = new Promise<string>(async (resolve, reject) => {
 				const data = await extractTextFetcher.submit(
 					{base64ImageString: imageUrl, csrf: csrfToken},
 					{method: 'POST', action: '/api/extract-text'},
 				)
 
-				if (data && data.status === 'success') {
+				if (data?.status === 'success') {
 					if (data.text) {
-						onResult(data.text)
-						setImageUrl('')
-						setOpen(false)
-						res('Text scanned successfully')
+						resolve(data.text)
 					} else {
-						setImageUrl('')
-						rej('Insufficient image quality for text scan, please try again')
+						reject('Insufficient image quality for text scan, please try again')
 					}
 				}
-				setImageUrl('')
-				rej('Something went wrong, please try again')
+				reject('Something went wrong, please try again')
 			})
 			try {
 				toast.promise(parsePromise, {
 					dismissible: true,
 					loading: 'Scanning image...',
-					success: 'Image scanned successfully',
+					success: (text: string) => {
+						setOpen(false)
+						onResult(text)
+						return 'Image scanned successfully'
+					},
 					error: 'Something went wrong, please try again',
-					finally: () => setScanning(false),
+					finally: () => {
+						setImageUrl('')
+						setScanning(false)
+					},
 				})
 			} catch (error) {
-				console.error(error)
 				if (typeof error === 'string') {
 					toast.error(error)
 				} else {
