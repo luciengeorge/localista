@@ -89,13 +89,13 @@ export const fetchCrmUserId = schemaTask({
 
 		return {contact}
 	},
-	onSuccess: async ({clientId}, output, {init}) => {
+	onSuccess: async ({userId}, output, {init}) => {
 		try {
 			if (!output.contact) return;
 			
 			await prisma.user.update({
 				where: {
-					id: clientId
+					id: userId 
 				},
 				data: {
 					[`${init?.connection?.providerName.toLowerCase()}UserId`]: output.contact.id
