@@ -1,11 +1,15 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {z} from 'zod'
+import {z, type ZodLiteral} from 'zod'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
-import {transcribeAudioBuffer as deepgramTranscribeAudioBuffer} from '~/utils/speech-to-text/deepgram.server'
+import {
+	DeepgramSupportedLanguageCodes,
+	transcribeAudioBuffer as deepgramTranscribeAudioBuffer,
+} from '~/utils/speech-to-text/deepgram.server'
+import {transcribeAudioBuffer as openaiTranscribeAudioBuffer} from '~/utils/speech-to-text/openai-whisper.server'
 
 export type TranscriptionAudioQuality = 'good' | 'average' | 'poor' | 'unknown'
 export interface TranscriptionResult {
@@ -16,9 +20,19 @@ export interface TranscriptionResult {
 const TranscribeAudioActionSchema = z.object({
 	audioBase64: z.string(),
 	service: z
-		.union([z.literal('deepgram'), z.literal('mistral'), z.literal('openai')])
+		.union([z.literal('deepgram'), z.literal('openai')])
 		.optional()
 		.default('deepgram'),
+	language: z
+		.union(
+			DeepgramSupportedLanguageCodes.map(lang => z.literal(lang)) as [
+				ZodLiteral<string>,
+				ZodLiteral<string>,
+				...ZodLiteral<string>[],
+			],
+		)
+		.optional()
+		.default('fr'),
 })
 
 export async function action({request}: ActionFunctionArgs) {
@@ -39,7 +53,7 @@ export async function action({request}: ActionFunctionArgs) {
 			})
 		}
 
-		const {audioBase64, service} = submission.value
+		const {audioBase64, service, language} = submission.value
 		const audioBuffer = Buffer.from(audioBase64.split(',')[1], 'base64')
 
 		let result: TranscriptionResult = {
@@ -48,12 +62,11 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 		switch (service) {
 			case 'deepgram':
-				result = await deepgramTranscribeAudioBuffer(audioBuffer)
+				result = await deepgramTranscribeAudioBuffer(audioBuffer, language)
 				break
-			// TODO
-			// case 'openai':
-			//   result = await deepgramTranscribeAudioBuffer(cloudflareAudioUrl)
-			//   break;
+			case 'openai':
+				result = await openaiTranscribeAudioBuffer(audioBuffer)
+				break
 		}
 
 		const {transcript, audioQuality} = result

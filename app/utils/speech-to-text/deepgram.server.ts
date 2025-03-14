@@ -6,6 +6,42 @@ import type {
 } from '~/routes/api+/notes+/transcribe_audio'
 import {setAppsignalError} from '../appsignal.server'
 
+export const DeepgramSupportedLanguageCodes: string[] = [
+	'bg', // Bulgarian
+	'ca', // Catalan
+	'zh', // Chinese (Mandarin)
+	'cs', // Czech
+	'da', // Danish
+	'nl', // Dutch
+	'en', // English
+	'et', // Estonian
+	'fi', // Finnish
+	'fr', // French
+	'de', // German
+	'el', // Greek
+	'hi', // Hindi
+	'hu', // Hungarian
+	'id', // Indonesian
+	'it', // Italian
+	'ja', // Japanese
+	'ko', // Korean
+	'lv', // Latvian
+	'lt', // Lithuanian
+	'ms', // Malay
+	'no', // Norwegian
+	'pl', // Polish
+	'pt', // Portuguese
+	'ro', // Romanian
+	'ru', // Russian
+	'sk', // Slovak
+	'es', // Spanish
+	'sv', // Swedish
+	'th', // Thai
+	'tr', // Turkish
+	'uk', // Ukrainian
+	'vi', // Vietnamese
+] as const
+
 const DeepgramSTTResponseSchema = z.object({
 	results: z.object({
 		channels: z.array(
@@ -32,9 +68,12 @@ const DeepgramSTTResponseSchema = z.object({
 
 export async function transcribeAudioBuffer(
 	audioBuffer: Buffer,
-	language: 'fr' | 'en' = 'fr',
+	language: string,
 ): Promise<TranscriptionResult> {
 	try {
+		if (!DeepgramSupportedLanguageCodes.includes(language))
+			throw new Error('Unsupported language code provided')
+
 		const deepgram = createClient(process.env.DEEPGRAM_API_KEY)
 
 		const {result, error} = await deepgram.listen.prerecorded.transcribeFile(
