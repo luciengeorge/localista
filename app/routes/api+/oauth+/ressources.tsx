@@ -141,7 +141,7 @@ export async function action({request}: ActionFunctionArgs) {
 						if (
 							connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME
 						) {
-							await unified.passthrough.updatePassthroughJson({
+							await unified.passthrough.patchPassthroughJson({
 								connectionId: connectionState.connection.providerId,
 								path: `crm/v3/objects/contacts/${unifiedContact.id}`,
 								requestBody: {
