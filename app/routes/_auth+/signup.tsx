@@ -18,6 +18,7 @@ import {validatePostRequest} from '~/utils/forms.server'
 import {useIsPending} from '~/utils/misc'
 import {sendEmail} from '~/utils/resend.server.ts'
 import {OnboardingTypeSchema} from '../emails+/$slug.preview'
+import {FIFTEEN_MINUTES} from './forgot-password'
 import {prepareVerification} from './verify'
 
 const SignupSchema = z.object({
@@ -73,7 +74,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {email, redirectTo: postVerificationRedirectTo} = submission.value
 	const {verifyUrl, redirectTo, otp} = await prepareVerification!({
-		period: 10 * 60,
+		period: FIFTEEN_MINUTES,
 		request,
 		type: 'onboarding',
 		target: email,

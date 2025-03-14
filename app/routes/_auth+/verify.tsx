@@ -145,6 +145,7 @@ export const prepareVerification = serverOnly$(
 			clientId,
 			...verificationConfig,
 			expiresAt: add(new Date(), {seconds: verificationConfig.period}),
+			lastUsedAt: null,
 		}
 		await prisma.verification.upsert({
 			where: {target_type: {target, type}},
@@ -178,6 +179,7 @@ export const isCodeValid = serverOnly$(
 		const verification = await prisma.verification.findUnique({
 			where: {
 				target_type: {target, type},
+				lastUsedAt: null,
 				OR: [{expiresAt: {gt: new Date()}}, {expiresAt: null}],
 			},
 			select: {algorithm: true, secret: true, period: true, charSet: true},
@@ -208,6 +210,8 @@ const validateRequest = serverOnly$(
 					type: data[TYPE_QUERY_PARAM],
 					target: data[TARGET_QUERY_PARAM],
 				})
+				console.log('data', data)
+				console.log('codeIsValid', codeIsValid)
 				if (!codeIsValid) {
 					ctx.addIssue({
 						path: ['code'],
@@ -223,6 +227,7 @@ const validateRequest = serverOnly$(
 		console.log('submission', JSON.stringify(submission, null, 2))
 		if (submission.status !== 'success') {
 			const result = submission.reply()
+			console.log('submission not successful')
 			return data(
 				{
 					status: 'error',
@@ -247,12 +252,15 @@ const validateRequest = serverOnly$(
 
 		const {value: submissionValue} = submission
 
-		const verification = await prisma.verification.delete({
+		const verification = await prisma.verification.update({
 			where: {
 				target_type: {
 					target: submissionValue[TARGET_QUERY_PARAM],
 					type: submissionValue[TYPE_QUERY_PARAM],
 				},
+			},
+			data: {
+				lastUsedAt: new Date(),
 			},
 			select: {
 				clientId: true,
