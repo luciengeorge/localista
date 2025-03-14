@@ -138,8 +138,12 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
+	console.log('onboarding loader')
 	const {email, clientId, verificationId} =
 		await requireOnboardingInfo!(request)
+	console.log('email', email)
+	console.log('clientId', clientId)
+	console.log('verificationId', verificationId)
 	const client = clientId
 		? await prisma.client.findUnique({
 				where: {id: clientId},
@@ -158,6 +162,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		where: {id: verificationId},
 		select: {id: true},
 	})
+	console.log('verification', verification)
 	if (!verification) {
 		throw await redirectWithToast('/signup', {
 			description: 'Please signup to continue',
