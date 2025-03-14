@@ -74,6 +74,34 @@ export async function action({request}: ActionFunctionArgs) {
 					} as CrmContact
 
 					if (!guest?.contact.crmId) {
+						if (connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME) {
+							const result = await unified.passthrough.createPassthroughJson({
+								connectionId: connectionState.connection.providerId,
+								path: '/crm/v3/objects/contacts',
+								requestBody: {
+									properties: {
+										email: guest.contact.email.trim().toLowerCase(),
+										firstname: guest.contact.firstName,
+										lastname: guest.contact.lastName,
+										hubspot_owner_id: user.hubspotUserId,
+										...(guest.contact.phone && {phone: guest.contact.phone}),
+										...(guest.contact.companyName && {company: guest.contact.companyName}),
+									},
+								},
+							})
+
+							await prisma.contact.update({
+								where: {
+									id: guest.contact.id,
+								},
+								data: {
+									crmId: result?.result.id,
+									crmModule: formData.get('schema') as string,
+								},
+							})
+							return;
+						}
+
 						const newCrmContact = await unified.crm.createCrmContact({
 							connectionId: connectionState.connection.providerId,
 							crmContact: payload,
@@ -105,6 +133,25 @@ export async function action({request}: ActionFunctionArgs) {
 						const phoneIndex = unifiedContact.telephones?.findIndex(
 							phone => phone.telephone.toLowerCase() === contactPhone,
 						)
+
+						if (connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME) {
+							await unified.passthrough.updatePassthroughJson({
+								connectionId: connectionState.connection.providerId,
+								path: `crm/v3/objects/contacts/${unifiedContact.id}`,
+								requestBody: {
+									properties: {
+									email: guest.contact.email.trim().toLowerCase(),
+									firstname: guest.contact.firstName,
+									lastname: guest.contact.lastName,
+									hubspot_owner_id: user.hubspotUserId,
+									...(guest.contact.phone && {phone: guest.contact.phone}),
+									...(guest.contact.companyName && {company: guest.contact.companyName}),
+								},
+								},
+							})
+						
+							return;
+						}
 
 						await unified.crm.updateCrmContact({
 							connectionId: connectionState.connection.providerId,
