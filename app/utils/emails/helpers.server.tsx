@@ -11,6 +11,7 @@ import {
 	type Event,
 	type EventCheckIn,
 	type Guest,
+	ReviewStatus,
 	Rsvp,
 	type Template,
 	TemplateType,
@@ -37,8 +38,8 @@ export async function shouldSkipEmail({
 	guest,
 	accountId,
 }: {
-	event: Pick<Event, 'id' | 'cancelledAt' | 'draft'>
-	guest: Pick<Guest, 'id' | 'rsvp'> & {
+	event: Pick<Event, 'id' | 'cancelledAt' | 'draft' | 'waitlistEnabledAt'>
+	guest: Pick<Guest, 'id' | 'rsvp' | 'reviewStatus'> & {
 		eventCheckIns: Pick<EventCheckIn, 'id'>[]
 	}
 	communication: Pick<Communication, 'messageId'> & {
@@ -56,6 +57,7 @@ export async function shouldSkipEmail({
 		: null
 	const template = communication.template
 	if (!template.type || !CAMPAIGN_TEMPLATES.includes(template.type)) {
+		console.log('Template is not a campaign template, skipping email')
 		return true
 	}
 	if (communication.messageId && email) {
@@ -73,6 +75,13 @@ export async function shouldSkipEmail({
 		return true
 	}
 
+	if (event.waitlistEnabledAt && guest.reviewStatus !== ReviewStatus.APPROVED) {
+		console.log(
+			'Event is a waitlist event and guest is not approved, skipping email',
+		)
+		return true
+	}
+
 	if (
 		template.type === TemplateType.INVITATION &&
 		guest.rsvp !== Rsvp.PENDING
@@ -81,14 +90,16 @@ export async function shouldSkipEmail({
 		return true
 	}
 
+	if (guest.rsvp === Rsvp.NO) {
+		console.log('Guest Rsvped NO, skipping email')
+		return true
+	}
+
 	if (template.type === TemplateType.FOLLOW_UP && guest.rsvp !== Rsvp.PENDING) {
 		console.log('Guest already RSVPed, skipping follow-up email')
 		return true
 	}
-	if (
-		template.type === TemplateType.REMINDER &&
-		(guest.rsvp === Rsvp.NO || guest.rsvp === Rsvp.PENDING)
-	) {
+	if (template.type === TemplateType.REMINDER && guest.rsvp === Rsvp.PENDING) {
 		console.log(
 			'Guest is not attending or has not RSVPed, skipping reminder email',
 		)

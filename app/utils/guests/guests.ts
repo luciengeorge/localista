@@ -18,6 +18,6 @@ export function getSemanticReviewStatusLabel(status: ReviewStatus): string {
 	} else if (status === ReviewStatus.REJECTED) {
 		return 'Rejected'
 	} else {
-		return 'Pending Review'
+		return 'Pending'
 	}
 }

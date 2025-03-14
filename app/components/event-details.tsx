@@ -3,7 +3,6 @@ import {
 	Cancel01Icon,
 	File01Icon,
 	Settings02Icon,
-	Tick02Icon,
 } from '@hugeicons/react'
 import {
 	EventType,
@@ -17,6 +16,7 @@ import {Link} from '@remix-run/react'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import {useQueryState} from 'nuqs'
 import {useState} from 'react'
 import {
 	type PreviewEventConfig,
@@ -99,6 +99,7 @@ export function EventDetails({
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const eventEnded = isAfter(new Date(), event.endDate)
+	const [token] = useQueryState('token')
 
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
@@ -307,15 +308,13 @@ export function EventDetails({
 									'flex-1',
 								)}
 								{...buttonEventConfigProps.props}
-								{...{
-									...buttonEventConfigProps.props,
-									style: {
-										...buttonEventConfigProps.props.style,
-										color: eventConfig?.btnColor
-											? getContrastingColor(eventConfig.btnColor, 'very high')
-											: '',
-									},
+								style={{
+									...buttonEventConfigProps.props.style,
+									color: eventConfig?.btnColor
+										? getContrastingColor(eventConfig.btnColor, 'very high')
+										: '',
 								}}
+								suppressHydrationWarning
 							>
 								Share event
 							</Link>
@@ -323,9 +322,9 @@ export function EventDetails({
 					) : (
 						<Link
 							to={
-								(registered === true && !userInOrg) || eventEnded || !event.form
+								eventEnded || !event.form
 									? ''
-									: `/events/p/${event.id}/register`
+									: `/events/p/${event.id}/register${token ? `?token=${token}` : ''}`
 							}
 							prefetch="intent"
 							className={cn(
@@ -333,22 +332,20 @@ export function EventDetails({
 								buttonEventConfigProps.className,
 								'flex-1',
 							)}
-							{...{
-								...buttonEventConfigProps.props,
-								style: {
-									...buttonEventConfigProps.props.style,
-									color: eventConfig?.btnColor
-										? getContrastingColor(eventConfig.btnColor, 'very high')
-										: '',
-								},
+							{...buttonEventConfigProps.props}
+							suppressHydrationWarning
+							style={{
+								...buttonEventConfigProps.props.style,
+								color: eventConfig?.btnColor
+									? getContrastingColor(eventConfig.btnColor, 'very high')
+									: '',
 							}}
 						>
 							{registered
-								? 'Registered'
+								? 'Update my RSVP'
 								: eventEnded || !event.form
 									? 'Registration Closed'
 									: 'Register'}
-							{registered ? <Tick02Icon className="size-4" /> : null}
 						</Link>
 					)}
 				</div>

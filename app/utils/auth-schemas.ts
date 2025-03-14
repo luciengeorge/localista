@@ -1,4 +1,5 @@
 import {Usage} from '@prisma/client'
+import {capitalCase} from 'change-case'
 import {z} from 'zod'
 
 export const CODE_QUERY_PARAM = 'code'
@@ -15,7 +16,7 @@ export const NameSchema = z
 	.string({required_error: 'Name is required'})
 	.min(2, {message: 'Name is too short'})
 	.max(40, {message: 'Name is too long'})
-	.transform(value => value.trim())
+	.transform(value => capitalCase(value.trim()))
 
 export const UserSchema = z.object({
 	email: EmailSchema,

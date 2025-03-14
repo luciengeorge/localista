@@ -8,10 +8,17 @@ import {
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
 import {prepareVerification} from '~/routes/_auth+/verify'
-import {ONE_DAY} from '~/routes/settings+/members'
-import {VerificationTypeSchema} from '~/utils/auth-schemas'
+import {THREE_DAYS} from '~/routes/settings+/members'
+import {
+	TARGET_QUERY_PARAM,
+	TYPE_QUERY_PARAM,
+	VerificationTypeSchema,
+} from '~/utils/auth-schemas'
 import {requireAnonymous} from '~/utils/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {sendEmail} from '~/utils/resend.server.ts'
@@ -55,7 +62,7 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 
-			return {verification}
+			return {verification, ...data}
 		}),
 		async: true,
 	})
@@ -71,9 +78,9 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const {verification} = submission.value
+	const {verification, target, type} = submission.value
 	const {verifyUrl, otp} = await prepareVerification!({
-		period: ONE_DAY,
+		period: THREE_DAYS,
 		request,
 		type: 'onboarding',
 		target: verification.target,
@@ -93,19 +100,15 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (response.status === 'success') {
-		return data(
-			{
-				status: 'success',
-				result: submission.reply({resetForm: true}),
-			} as const,
-			{
-				headers: await createToastHeaders({
-					status: 'success',
-					title: 'Verification email sent',
-					description: `We've sent a verification email to ${verification.target}`,
-				}),
-			},
-		)
+		const searchParams = new URLSearchParams()
+		searchParams.set(TARGET_QUERY_PARAM, target)
+		searchParams.set(TYPE_QUERY_PARAM, type)
+
+		return await redirectWithToast(`/verify?${searchParams.toString()}`, {
+			status: 'success',
+			title: 'Verification email sent',
+			description: `We've sent a verification email to ${verification.target}`,
+		})
 	} else {
 		return data(
 			{

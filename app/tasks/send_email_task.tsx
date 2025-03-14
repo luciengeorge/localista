@@ -39,6 +39,7 @@ export const sendEmailTask = task({
 						id: true,
 						rsvp: true,
 						token: true,
+						reviewStatus: true,
 						contact: {
 							select: {
 								id: true,
@@ -84,6 +85,7 @@ export const sendEmailTask = task({
 						cancelledAt: true,
 						draft: true,
 						timezone: true,
+						waitlistEnabledAt: true,
 						image: {
 							select: {
 								variants: {

@@ -98,7 +98,6 @@ export const handleVerification = serverOnly$(
 		)
 		verifySession.set(onboardingEmailSessionKey, submission.value.target)
 		verifySession.set(onboardingClientIdSessionKey, clientId)
-
 		return redirect('/onboarding', {
 			headers: {
 				'set-cookie': await verifySessionStorage.commitSession(verifySession),
@@ -109,7 +108,6 @@ export const handleVerification = serverOnly$(
 
 const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 	await requireAnonymous(request)
-
 	const verifySession = await verifySessionStorage.getSession(
 		request.headers.get('cookie'),
 	)
@@ -139,7 +137,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			})
 		: null
-
 	return {email, client}
 }
 

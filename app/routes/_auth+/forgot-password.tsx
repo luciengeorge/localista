@@ -18,7 +18,7 @@ import {useIsPending} from '~/utils/misc'
 import {sendEmail} from '~/utils/resend.server.ts'
 import {prepareVerification} from './verify.tsx'
 
-export const tenMinutes = 10 * 60 // 10 minutes in seconds
+export const FIFTEEN_MINUTES = 15 * 60 // 15 minutes in seconds
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -90,7 +90,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const {email, user} = submission.value
 
 	const {verifyUrl, redirectTo, otp} = await prepareVerification!({
-		period: tenMinutes,
+		period: FIFTEEN_MINUTES,
 		request,
 		type: 'reset_password',
 		target: email,

@@ -148,12 +148,25 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const locale = getLocaleFromRequest(request)
 	const url = new URL(request.url)
 	const subdomain = url.hostname.split('.')[0]
+	const token = url.searchParams.get('token')
 	invariantResponse(id, 'Invalid event ID', {status: 400})
 
 	const registrationSession = await registrationStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const registered = registrationSession.get(id) === 'registered'
+	const guestId = registrationSession.get(id)
+	const guest =
+		guestId || token
+			? await prisma.guest.findUnique({
+					where: {
+						...(guestId ? {id: guestId} : {token: token!}),
+					},
+					select: {
+						id: true,
+					},
+				})
+			: null
+	const registered = Boolean(guest?.id)
 
 	const event = await prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false, cancelledAt: null})},

@@ -118,12 +118,14 @@ export function GuestRow({
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>
-			<TableCell className="td !text-center" data-label="RSVP" scope="row">
-				<Badge variant={badgeVariant} className="gap-2">
-					<Icon className="size-3" />
-					{guest.rsvp}
-				</Badge>
-			</TableCell>
+			{tab === TabsSchema.Values.rejected ? null : (
+				<TableCell className="td !text-center" data-label="RSVP" scope="row">
+					<Badge variant={badgeVariant} className="gap-2">
+						<Icon className="size-3" />
+						{guest.rsvp}
+					</Badge>
+				</TableCell>
+			)}
 			<TableCell className="td font-heading" data-label="Channel">
 				{guest.channel}
 			</TableCell>

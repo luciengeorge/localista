@@ -19,7 +19,7 @@ import {
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
-import {add} from 'date-fns'
+import {add, isAfter} from 'date-fns'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -145,6 +145,7 @@ export const prepareVerification = serverOnly$(
 			clientId,
 			...verificationConfig,
 			expiresAt: add(new Date(), {seconds: verificationConfig.period}),
+			lastUsedAt: null,
 		}
 		await prisma.verification.upsert({
 			where: {target_type: {target, type}},
@@ -178,9 +179,29 @@ export const isCodeValid = serverOnly$(
 		const verification = await prisma.verification.findUnique({
 			where: {
 				target_type: {target, type},
+				lastUsedAt: null,
 				OR: [{expiresAt: {gt: new Date()}}, {expiresAt: null}],
 			},
-			select: {algorithm: true, secret: true, period: true, charSet: true},
+			select: {
+				algorithm: true,
+				secret: true,
+				period: true,
+				charSet: true,
+				expiresAt: true,
+			},
+		})
+		const now = new Date()
+		console.log('Verification attempt:', {
+			timestamp: now.toISOString(),
+			code,
+			type,
+			target,
+			verification: verification
+				? {
+						...verification,
+						secret: '[REDACTED]',
+					}
+				: null,
 		})
 		if (!verification) return false
 
@@ -190,6 +211,15 @@ export const isCodeValid = serverOnly$(
 			algorithm: verification.algorithm,
 			period: verification.period,
 			charSet: verification.charSet,
+		})
+		console.log('TOTP verification result:', {
+			timestamp: now.toISOString(),
+			result,
+			period: verification.period,
+			expiresAt: verification.expiresAt,
+			isTimestampExpired: verification.expiresAt
+				? isAfter(now, verification.expiresAt)
+				: false,
 		})
 		if (!result) return false
 
@@ -206,6 +236,8 @@ const validateRequest = serverOnly$(
 					type: data[TYPE_QUERY_PARAM],
 					target: data[TARGET_QUERY_PARAM],
 				})
+				console.log('data', data)
+				console.log('codeIsValid', codeIsValid)
 				if (!codeIsValid) {
 					ctx.addIssue({
 						path: ['code'],
@@ -218,8 +250,10 @@ const validateRequest = serverOnly$(
 			async: true,
 		})
 
+		console.log('submission', JSON.stringify(submission, null, 2))
 		if (submission.status !== 'success') {
 			const result = submission.reply()
+			console.log('submission not successful')
 			return data(
 				{
 					status: 'error',
@@ -244,12 +278,15 @@ const validateRequest = serverOnly$(
 
 		const {value: submissionValue} = submission
 
-		const verification = await prisma.verification.delete({
+		const verification = await prisma.verification.update({
 			where: {
 				target_type: {
 					target: submissionValue[TARGET_QUERY_PARAM],
 					type: submissionValue[TYPE_QUERY_PARAM],
 				},
+			},
+			data: {
+				lastUsedAt: new Date(),
 			},
 			select: {
 				clientId: true,
@@ -258,6 +295,7 @@ const validateRequest = serverOnly$(
 
 		switch (submissionValue[TYPE_QUERY_PARAM]) {
 			case 'onboarding': {
+				console.log('handleOnboardingVerification')
 				return handleOnboardingVerification!({
 					request,
 					body,
@@ -278,9 +316,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 		return data({status: 'idle', result: {}} as const)
 	}
 
+	console.log('entering verify loader')
+
 	const params = new URL(request.url).searchParams
 	const type = params.get('type')
 	const target = params.get('target')
+	console.log('type', type)
+	console.log('target', target)
 
 	if (
 		typeof type !== 'string' ||
@@ -294,6 +336,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		})
 	}
 
+	console.log('CODE_QUERY_PARAM', params.get(CODE_QUERY_PARAM))
 	if (!params.has(CODE_QUERY_PARAM)) {
 		return {
 			status: 'idle',
@@ -303,6 +346,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 			},
 		}
 	}
+	console.log('validating request')
 	return validateRequest!(request, params)
 }
 

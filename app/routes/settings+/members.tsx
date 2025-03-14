@@ -36,7 +36,7 @@ import {
 } from '~/components/ui/table.tsx'
 import {VerificationRow} from '~/components/verification_row.tsx'
 
-export const ONE_DAY = 60 * 60 * 24 // 1 day in seconds
+export const THREE_DAYS = 60 * 60 * 24 * 3 // 3 days in seconds
 
 export const handle = {
 	breadcrumb: 'Member Access',
@@ -128,13 +128,15 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {email, redirectTo: postVerificationRedirectTo} = submission.value
 	const {verifyUrl, otp} = await prepareVerification!({
-		period: ONE_DAY,
+		period: THREE_DAYS,
 		request,
 		type: 'onboarding',
 		target: email,
 		redirectTo: postVerificationRedirectTo,
 		clientId: client.id,
 	})
+	console.log('verifyUrl', verifyUrl)
+	console.log('otp', otp)
 
 	const response = await sendEmail({
 		to: email,
@@ -147,7 +149,7 @@ export async function action({request}: ActionFunctionArgs) {
 			/>
 		),
 	})
-
+	console.log('sendEmailResponse', JSON.stringify(response, null, 2))
 	if (response.status === 'success') {
 		return data(
 			{
