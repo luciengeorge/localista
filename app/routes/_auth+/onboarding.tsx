@@ -32,8 +32,9 @@ import {
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {
-	onboardingClientIdSessionKey,
-	onboardingEmailSessionKey,
+	ONBOARDING_CLIENT_ID_SESSION_KEY,
+	ONBOARDING_EMAIL_SESSION_KEY,
+	ONBOARDING_VERIFICATION_ID_SESSION_KEY,
 	verifySessionStorage,
 } from '~/utils/cookies/verify.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
@@ -87,7 +88,12 @@ export const meta: MetaFunction = ({matches}) => {
 }
 
 export const handleVerification = serverOnly$(
-	async ({request, submission, clientId}: VerifyFunctionArgs) => {
+	async ({
+		request,
+		submission,
+		clientId,
+		verificationId,
+	}: VerifyFunctionArgs) => {
 		invariantResponse(
 			submission.status === 'success',
 			'submission should be successful by now',
@@ -96,8 +102,9 @@ export const handleVerification = serverOnly$(
 		const verifySession = await verifySessionStorage.getSession(
 			request.headers.get('cookie'),
 		)
-		verifySession.set(onboardingEmailSessionKey, submission.value.target)
-		verifySession.set(onboardingClientIdSessionKey, clientId)
+		verifySession.set(ONBOARDING_EMAIL_SESSION_KEY, submission.value.target)
+		verifySession.set(ONBOARDING_CLIENT_ID_SESSION_KEY, clientId)
+		verifySession.set(ONBOARDING_VERIFICATION_ID_SESSION_KEY, verificationId)
 		return redirect('/onboarding', {
 			headers: {
 				'set-cookie': await verifySessionStorage.commitSession(verifySession),
@@ -111,19 +118,32 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 	const verifySession = await verifySessionStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const email = verifySession.get(onboardingEmailSessionKey)
-	if (typeof email !== 'string' || !email) {
+	const email = verifySession.get(ONBOARDING_EMAIL_SESSION_KEY)
+	const verificationId = verifySession.get(
+		ONBOARDING_VERIFICATION_ID_SESSION_KEY,
+	)
+	if (
+		typeof email !== 'string' ||
+		!email ||
+		typeof verificationId !== 'string' ||
+		!verificationId
+	) {
 		throw await redirectWithToast('/signup', {
 			description: 'Please signup to continue',
 			status: 'error',
 		})
 	}
-	const clientId = verifySession.get(onboardingClientIdSessionKey)
-	return {email, clientId}
+	const clientId = verifySession.get(ONBOARDING_CLIENT_ID_SESSION_KEY)
+	return {email, clientId, verificationId}
 })
 
 export async function loader({request}: LoaderFunctionArgs) {
-	const {email, clientId} = await requireOnboardingInfo!(request)
+	console.log('onboarding loader')
+	const {email, clientId, verificationId} =
+		await requireOnboardingInfo!(request)
+	console.log('email', email)
+	console.log('clientId', clientId)
+	console.log('verificationId', verificationId)
 	const client = clientId
 		? await prisma.client.findUnique({
 				where: {id: clientId},
@@ -137,7 +157,20 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			})
 		: null
-	return {email, client}
+
+	const verification = await prisma.verification.findUnique({
+		where: {id: verificationId},
+		select: {id: true},
+	})
+	console.log('verification', verification)
+	if (!verification) {
+		throw await redirectWithToast('/signup', {
+			description: 'Please signup to continue',
+			status: 'error',
+		})
+	}
+
+	return {email, client, verification}
 }
 
 export async function action({request}: ActionFunctionArgs) {
@@ -184,8 +217,29 @@ export async function action({request}: ActionFunctionArgs) {
 				})
 				return z.NEVER
 			}
+			const verification = await prisma.verification.findUnique({
+				where: {
+					id: data.verificationId,
+				},
+				select: {
+					id: true,
+				},
+			})
+			if (!verification) {
+				ctx.addIssue({
+					path: [''],
+					message: 'The link you used is invalid',
+					code: z.ZodIssueCode.custom,
+				})
+				return z.NEVER
+			}
 		}).transform(async data => {
-			const session = await signup({data, email, clientId})
+			const session = await signup({
+				data,
+				email,
+				clientId,
+				verificationId: data.verificationId,
+			})
 			return {...data, session}
 		}),
 		async: true,
@@ -238,7 +292,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 export default function Onboarding() {
 	const actionData = useActionData<typeof action>()
-	const {email, client} = useLoaderData<typeof loader>()
+	const {email, client, verification} = useLoaderData<typeof loader>()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({
@@ -253,6 +307,7 @@ export default function Onboarding() {
 				client?.numberOfEvents || NumberOfEventsSchema.Values['1-5'],
 			companyName: client?.name,
 			clientId: client?.id,
+			verificationId: verification?.id,
 		},
 		lastResult: actionData?.result,
 		onValidate({formData}) {
@@ -273,6 +328,11 @@ export default function Onboarding() {
 					<input {...getInputProps(fields.email, {type: 'hidden'})} />
 					{fields.redirectTo.initialValue ? (
 						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
+					) : null}
+					{fields.verificationId.initialValue ? (
+						<input
+							{...getInputProps(fields.verificationId, {type: 'hidden'})}
+						/>
 					) : null}
 					{fields.clientId.initialValue ? (
 						<>

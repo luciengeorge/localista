@@ -27,7 +27,7 @@ import {Logo} from '~/components/icons/logo.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 
-const resetPasswordUsernameSessionKey = 'resetPasswordUsername'
+const RESET_PASSWORD_USERNAME_SESSION_KEY = 'resetPasswordUsername'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches
@@ -58,7 +58,7 @@ export const meta: MetaFunction = ({matches}) => {
 }
 
 export const handleVerification = serverOnly$(
-	async ({request, submission}: VerifyFunctionArgs) => {
+	async ({request, submission, verificationId}: VerifyFunctionArgs) => {
 		invariantResponse(
 			submission.status === 'success',
 			'submission should be successful by now',
@@ -67,7 +67,7 @@ export const handleVerification = serverOnly$(
 		const target = submission.value.target
 		const user = await prisma.user.findFirst({
 			where: {email: target},
-			select: {email: true},
+			select: {email: true, id: true},
 		})
 
 		if (!user) {
@@ -84,10 +84,14 @@ export const handleVerification = serverOnly$(
 			)
 		}
 
+		await prisma.verification.delete({
+			where: {id: verificationId},
+		})
+
 		const verifySession = await verifySessionStorage.getSession(
 			request.headers.get('cookie'),
 		)
-		verifySession.set(resetPasswordUsernameSessionKey, user.email)
+		verifySession.set(RESET_PASSWORD_USERNAME_SESSION_KEY, user.email)
 		return redirect('/reset-password', {
 			headers: {
 				'set-cookie': await verifySessionStorage.commitSession(verifySession),
@@ -104,7 +108,7 @@ export const requireResetPasswordEmail = serverOnly$(
 			request.headers.get('cookie'),
 		)
 		const resetPasswordEmail = verifySession.get(
-			resetPasswordUsernameSessionKey,
+			RESET_PASSWORD_USERNAME_SESSION_KEY,
 		)
 		if (typeof resetPasswordEmail !== 'string' || !resetPasswordEmail) {
 			throw redirect('/forgot-password')
