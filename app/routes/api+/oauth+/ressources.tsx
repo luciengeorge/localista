@@ -74,7 +74,9 @@ export async function action({request}: ActionFunctionArgs) {
 					} as CrmContact
 
 					if (!guest?.contact.crmId) {
-						if (connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME) {
+						if (
+							connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME
+						) {
 							const result = await unified.passthrough.createPassthroughJson({
 								connectionId: connectionState.connection.providerId,
 								path: '/crm/v3/objects/contacts',
@@ -85,7 +87,9 @@ export async function action({request}: ActionFunctionArgs) {
 										lastname: guest.contact.lastName,
 										hubspot_owner_id: user.hubspotUserId,
 										...(guest.contact.phone && {phone: guest.contact.phone}),
-										...(guest.contact.companyName && {company: guest.contact.companyName}),
+										...(guest.contact.companyName && {
+											company: guest.contact.companyName,
+										}),
 									},
 								},
 							})
@@ -99,7 +103,7 @@ export async function action({request}: ActionFunctionArgs) {
 									crmModule: formData.get('schema') as string,
 								},
 							})
-							return;
+							return
 						}
 
 						const newCrmContact = await unified.crm.createCrmContact({
@@ -134,23 +138,27 @@ export async function action({request}: ActionFunctionArgs) {
 							phone => phone.telephone.toLowerCase() === contactPhone,
 						)
 
-						if (connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME) {
+						if (
+							connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME
+						) {
 							await unified.passthrough.updatePassthroughJson({
 								connectionId: connectionState.connection.providerId,
 								path: `crm/v3/objects/contacts/${unifiedContact.id}`,
 								requestBody: {
 									properties: {
-									email: guest.contact.email.trim().toLowerCase(),
-									firstname: guest.contact.firstName,
-									lastname: guest.contact.lastName,
-									hubspot_owner_id: user.hubspotUserId,
-									...(guest.contact.phone && {phone: guest.contact.phone}),
-									...(guest.contact.companyName && {company: guest.contact.companyName}),
-								},
+										email: guest.contact.email.trim().toLowerCase(),
+										firstname: guest.contact.firstName,
+										lastname: guest.contact.lastName,
+										hubspot_owner_id: user.hubspotUserId,
+										...(guest.contact.phone && {phone: guest.contact.phone}),
+										...(guest.contact.companyName && {
+											company: guest.contact.companyName,
+										}),
+									},
 								},
 							})
-						
-							return;
+
+							return
 						}
 
 						await unified.crm.updateCrmContact({
