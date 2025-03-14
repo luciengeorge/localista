@@ -30,7 +30,7 @@ export async function transcribeAudioBuffer(
 		const audioQuality: TranscriptionAudioQuality = 'unknown'
 		return {transcript, audioQuality}
 	} catch (error) {
-		console.error('Error during deepgram transcription:', error)
+		console.error('Error during openai whisper transcription:', error)
 		setAppsignalError(error)
 		throw error
 	}

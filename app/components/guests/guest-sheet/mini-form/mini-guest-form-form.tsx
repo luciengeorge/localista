@@ -119,7 +119,7 @@ export function MiniGuestFormForm({
 				animate={{opacity: 1}}
 				transition={{duration: 0.1, ease: 'easeInOut'}}
 				className={cn(
-					'flex flex-col justify-between outline-none bg-accent border rounded-md px-2 mt-0 mb-4 overflow-hidden',
+					'relative flex flex-col outline-none h-1/2 flex-grow bg-accent border rounded-md px-2 mt-0',
 				)}
 			>
 				<ScrollArea>
@@ -188,7 +188,7 @@ export function MiniGuestFormForm({
 			</motion.div>
 
 			{open ? (
-				<SheetFooter className="flex flex-row gap-3 items-center">
+				<SheetFooter className="flex flex-row gap-3 items-center pt-3">
 					<Button
 						type="button"
 						variant="default"

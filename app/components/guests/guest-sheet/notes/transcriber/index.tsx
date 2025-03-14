@@ -205,7 +205,7 @@ export default function NoteTranscriber({
 							{audioUrl ? 'Review Note Audio' : 'Record Note'}
 						</ResponsiveDialogTitle>
 						{!audioUrl && !isRecording ? (
-							<ResponsiveDialogDescription className="text-xs mb-4">
+							<ResponsiveDialogDescription className="text-xs mb-4 text-center">
 								For best results, minimize noise and speak clearly into the
 								microphone.
 							</ResponsiveDialogDescription>
