@@ -316,7 +316,11 @@ export const action = serverOnly$(async function ({
 				id === '__new_contact__'
 					? {clientId_email: {clientId: client.id, email: rest.email}}
 					: {id},
-			select: {id: true, image: {select: {id: true, cloudflareId: true}}},
+			select: {
+				id: true,
+				image: {select: {id: true, cloudflareId: true}},
+				ownerId: true,
+			},
 		})
 		const existingContactImage = existingContact?.image
 
@@ -367,6 +371,7 @@ export const action = serverOnly$(async function ({
 					},
 					update: {
 						...rest,
+						ownerId: existingContact?.ownerId || user.id,
 						image: {
 							...(existingContactImage?.id
 								? {delete: {id: existingContactImage.id}}

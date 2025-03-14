@@ -18,11 +18,15 @@ export async function getGuests({
 	waitlistEnabledAt,
 	searchQuery,
 	tab,
+	userId,
+	isThirdPartyEvent,
 }: {
 	eventId: string
 	waitlistEnabledAt: Date | null
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
+	userId: string
+	isThirdPartyEvent: boolean
 }) {
 	const query = searchQuery
 		?.trim()
@@ -54,6 +58,11 @@ export async function getGuests({
 							{instagramHandle: {search: query}},
 						],
 					},
+				}
+			: {}),
+		...(isThirdPartyEvent
+			? {
+					capturedById: userId,
 				}
 			: {}),
 		...(tab === TabsSchema.Values.invited

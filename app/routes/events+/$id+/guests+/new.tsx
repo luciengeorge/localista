@@ -2,7 +2,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {auth} from '@trigger.dev/sdk/v3'
-import {TriggerAuthContext} from 'node_modules/@trigger.dev/react-hooks/dist/esm/contexts'
 import {ContactNew} from '~/components/contact_new'
 import {enrichTask} from '~/tasks/enrich-task'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -72,21 +71,13 @@ export default function NewGuest() {
 	const {customFields, client, guestListFieldInfos, accessToken, runId} =
 		useLoaderData<typeof loader>()
 
-	return accessToken && runId ? (
-		<TriggerAuthContext.Provider value={{accessToken}}>
-			<ContactNew
-				client={client}
-				customFields={customFields}
-				guestListFieldInfos={guestListFieldInfos}
-				runId={runId}
-				accessToken={accessToken}
-			/>
-		</TriggerAuthContext.Provider>
-	) : (
+	return (
 		<ContactNew
 			client={client}
 			customFields={customFields}
 			guestListFieldInfos={guestListFieldInfos}
+			runId={runId ?? undefined}
+			accessToken={accessToken ?? undefined}
 		/>
 	)
 }

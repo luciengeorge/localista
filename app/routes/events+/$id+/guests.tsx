@@ -2,6 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ArrowDown01Icon,
+	Calendar01Icon,
 	Contact01Icon,
 	CursorInWindowIcon,
 	File02Icon,
@@ -43,6 +44,7 @@ import {AddContactsSchema} from '~/components/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {CreateEnrichedGuestScanner} from '~/components/create_enriched_guest_scanner'
 import {CRMViewSelect} from '~/components/crm_view_select'
+import {EmptyState} from '~/components/empty-state'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
 import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
 import {GuestsBulkActions} from '~/components/guests/guests-list/guests-bulk-actions'
@@ -304,6 +306,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		waitlistEnabledAt: event.waitlistEnabledAt,
 		searchQuery,
 		tab: currentTab.data,
+		userId: user.id,
+		isThirdPartyEvent: !ownedEvent,
 	})
 
 	const crmView = getCrmViewCookieValue?.(request)
@@ -570,13 +574,22 @@ function GuestsInner({
 					>
 						<Await resolve={meetings}>
 							{meetings =>
-								meetings?.map(meeting => (
-									<Meeting
-										key={meeting.id}
-										meeting={meeting}
-										eventId={event.id}
+								meetings?.length > 0 ? (
+									meetings?.map(meeting => (
+										<Meeting
+											key={meeting.id}
+											meeting={meeting}
+											eventId={event.id}
+										/>
+									))
+								) : (
+									<EmptyState
+										className="mx-auto"
+										title="No meetings booked"
+										description="You haven't booked any meetings for this event yet."
+										icons={[Calendar01Icon]}
 									/>
-								))
+								)
 							}
 						</Await>
 					</Suspense>
