@@ -280,5 +280,9 @@
   },
   "prisma": {
     "seed": "npx tsx prisma/seed.ts"
+  },
+  "overrides": {
+    "whatwg-url": "^14.1.1",
+    "tough-cookie": "^v5.1.2"
   }
 }

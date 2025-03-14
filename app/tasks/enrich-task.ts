@@ -1,51 +1,28 @@
-import {parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {extractEnrichmentFromTextWithOpenai} from '~/utils/ai-sdk/openai.server'
-import {
-	sendAppsignalError,
-	setAppsignalError,
-} from '~/utils/analytics/appsignal.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {
 	request as extractEnrichementPreReqsFromText,
 	type JsonSchema,
 } from '~/utils/anthropic/requests/extract-enrichment-prereqs-from-text.server'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {imageValid} from '~/utils/media/media.ts'
+import {imageValid} from '~/utils/media/media'
 import {uploadFromUrlToCloudflare} from '~/utils/providers/cloudflare.server'
-import {getData} from '~/utils/web-http/response.server'
+import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
 
-export const EnrichCreateSchema = z.object({
-	text: z.string(),
-	eventId: z.string(),
-})
-
-export async function action({request}: ActionFunctionArgs) {
-	try {
-		const {
-			user: {id: userId},
-			client: {id: clientId},
-		} = await requireUser(request)
-		const formData = await validatePostRequest(request)
-		const submission = parseWithZod(formData, {schema: EnrichCreateSchema})
-
-		if (submission.status !== 'success') {
-			return await getData({
-				status: 'error',
-				result: submission.reply(),
-				toast: {
-					description: `Error enriching guest profile`,
-				},
-			})
-		}
-
-		const {text, eventId} = submission.value
+export const enrichTask = schemaTask({
+	id: 'enrich-task',
+	schema: z.object({
+		text: z.string(),
+		clientId: z.string(),
+		userId: z.string(),
+		eventId: z.string(),
+	}),
+	run: async input => {
+		const {text, clientId, userId, eventId} = input
 		let enrichmentData: z.infer<typeof JsonSchema> | null = null
 		try {
 			enrichmentData = await extractEnrichementPreReqsFromText(text)
@@ -59,42 +36,29 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 		const enoughData = isEnoughData(enrichmentData)
 		if (!enoughData || !enrichmentData) {
-			const searchParams = new URLSearchParams({
-				firstName: enrichmentData?.firstName || '',
-				lastName: enrichmentData?.lastName || '',
-				companyName: enrichmentData?.companyName || '',
-			})
-			throw await redirectWithToast(
-				`/events/${eventId}/guests/new?${searchParams.toString()}`,
-				{
-					title: 'Not enough data',
-					description:
-						"We couldn't find enough data to enrich the guest profile. Please add the missing data manually.",
-					status: 'error',
+			return {
+				status: 'error',
+				message: 'Not enough data',
+				result: {
+					firstName: enrichmentData?.firstName,
+					lastName: enrichmentData?.lastName,
+					companyName: enrichmentData?.companyName,
 				},
-			)
+			} as const
 		}
 
 		const enrichedData = await enrich(enrichmentData)
 
 		if (!enrichedData?.primaryEmail) {
-			const searchParams = new URLSearchParams({
-				firstName: enrichedData?.firstName || '',
-				lastName: enrichedData?.lastName || '',
-				companyName: enrichedData?.companyName || '',
-				companyPosition: enrichedData?.role || '',
-				linkedinUrl: enrichedData?.primaryLinkedinUrl || '',
-				imageUrl: enrichedData?.photoUrl || '',
-			})
-
-			return await getData({
+			return {
 				status: 'error',
-				statusCode: 404,
-				toast: {
-					description: `No email found for this person. Please add manually.`,
+				message: 'No email found',
+				result: {
+					firstName: enrichedData?.firstName || enrichmentData?.firstName,
+					lastName: enrichedData?.lastName || enrichmentData?.lastName,
+					companyName: enrichedData?.companyName || enrichmentData?.companyName,
 				},
-				redirectTo: `/events/${eventId}/guests/new?${searchParams.toString()}`,
-			})
+			} as const
 		}
 
 		const existingContact = await prisma.contact.findUnique({
@@ -159,7 +123,7 @@ export async function action({request}: ActionFunctionArgs) {
 			select: {id: true},
 		})
 
-		const guest = await prisma.guest.upsert({
+		await prisma.guest.upsert({
 			where: {eventId_contactId: {eventId, contactId: contact.id}},
 			create: {
 				eventId,
@@ -171,20 +135,9 @@ export async function action({request}: ActionFunctionArgs) {
 			select: {id: true},
 		})
 
-		return await getData({
+		return {
 			status: 'success',
-			result: submission.reply(),
-			guestId: guest.id,
-		})
-	} catch (error) {
-		console.error(error)
-		if (error instanceof Response) throw error
-		setAppsignalError(error)
-		return await getData({
-			status: 'error',
-			toast: {
-				description: `Error enriching guest profile`,
-			},
-		})
-	}
-}
+			result: enrichedData,
+		} as const
+	},
+})
