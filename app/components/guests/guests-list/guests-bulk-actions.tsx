@@ -4,6 +4,7 @@ import {
 	UserEdit01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
+import { useNavigation } from "@remix-run/react";
 import {EventType, type Event, type User, type Connection} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import {useCallback, useMemo, useState} from 'react'
@@ -31,6 +32,7 @@ import {
 } from '../../ui/menubar'
 import { TooltipProvider } from '@radix-ui/react-tooltip'
 import { Spinner } from '~/components/spinner'
+import { HUBSPOT_PROVIDER_NAME } from '~/components/provider_connection_form';
 
 export function GuestsBulkActions({
 	user,
@@ -54,6 +56,7 @@ export function GuestsBulkActions({
 	const csrfToken = useAuthenticityToken()
 	const [tab] = useQueryState('tab')
 	const [q] = useQueryState('q')
+	const navigation = useNavigation();
 
 	const [confirmBulkRemoveOpen, setConfirmBulkRemoveOpen] = useState(false)
 
@@ -84,7 +87,7 @@ export function GuestsBulkActions({
 	const btnPushCrmContent = useMemo(() => {
 		if (!selectedGuestIds.length) return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
 		if (!connection) return 'Sign in to one of CRM provider on settings page'
-		//if (!user.hubspotUserId) return 'Sorry, we couldn\'t find you on your CRM provider in order to push new contact'
+		if (connection.providerName.toLowerCase() === HUBSPOT_PROVIDER_NAME && !user.hubspotUserId) return 'Sorry, we couldn\'t find you on your CRM provider in order to push new contact'
 
 		return null
 	}, [selectedGuestIds, crmView, user, connection])
@@ -232,9 +235,9 @@ export function GuestsBulkActions({
 									<Form action="/api/oauth/ressources" method="POST" navigate={false}>
 										<input type="hidden" name="payload" value={selectedGuestIds.length ? JSON.stringify(selectedGuestIds) : undefined}/>
 										<input type="hidden" name="schema" value="contact"/>
-										<Button variant="ghost" disabled={btnPushCrmContent === null ? false : true} type="submit">
+										<Button variant="ghost" disabled={btnPushCrmContent !== null || navigation.state !== 'idle' ? true : false} type="submit">
 											Push to CRM
-											<Spinner className='text-foreground'/>
+											<Spinner className='text-foreground' active={navigation.state !== 'idle'}/>
 										</Button>
 									</Form>
 								</span>
