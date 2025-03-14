@@ -3,7 +3,7 @@ import {Rsvp} from '@prisma/client'
 import {type LabelHTMLAttributes, useState} from 'react'
 import {Button} from '~/components/ui/button'
 import {Label} from '~/components/ui/label'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {ErrorList} from './forms'
 
 export default function RsvpField({

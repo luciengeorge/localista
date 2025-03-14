@@ -13,7 +13,7 @@ import pluralize from 'pluralize'
 import {useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Field, Form, TextareaField} from '~/components/forms'
+import {Field, Form, TextAreaField} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
@@ -23,14 +23,14 @@ import {
 	ResponsiveDialogHeader,
 	ResponsiveDialogTitle,
 } from '~/components/ui/responsive-dialog'
-import {requireUser} from '~/utils/auth.server'
+import {useIsPending} from '~/hooks/use-is-pending'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {useIsPending} from '~/utils/misc'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {WorkshopTypeSchema} from './route'
 
 export const EventWorkshopCreateSchema = z.object({
@@ -188,7 +188,7 @@ export default function WorkshopForm() {
 						}}
 						errors={fields.title.errors}
 					/>
-					<TextareaField
+					<TextAreaField
 						textareaProps={{
 							...getInputProps(fields.description, {type: 'text'}),
 							placeholder: `Describe your ${pluralize.singular(type)}`,

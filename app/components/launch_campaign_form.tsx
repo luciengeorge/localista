@@ -1,7 +1,7 @@
 import {SentIcon, UnavailableIcon} from '@hugeicons/react'
 import {useSpinDelay} from 'spin-delay'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary'
-import {useIsPending} from '~/utils/misc'
 import {Form} from './forms'
 import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'

@@ -15,13 +15,13 @@ import {
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
-import {sendAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {connectionSessionStorage} from '~/utils/cookies/connections.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {validatePostRequest} from '~/utils/forms.server'
-import {unified} from '~/utils/unified.server'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {unified} from '~/utils/providers/unified.server'
 
 async function redirectWithErrorToast(
 	error: Error | PrismaClientKnownRequestError | SDKError,

@@ -4,7 +4,7 @@ import {Channel, TemplateType} from '@prisma/client'
 import {data, redirect, type ActionFunctionArgs} from '@remix-run/node'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	channelKey,
 	eventIdKey,
@@ -13,9 +13,9 @@ import {
 	typeKey,
 } from '~/utils/cookies/template.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getReferrerRoute} from '~/utils/misc'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getReferrerRoute} from '~/utils/web-http/web'
 
 export const TemplateSelectionFormSchema = z.object({
 	templateId: z.string(),

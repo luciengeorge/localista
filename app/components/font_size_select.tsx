@@ -8,7 +8,7 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {type RelativeFontSizeValues} from '~/routes/events+/p.$id+'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 interface Props {
 	value: string

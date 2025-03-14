@@ -1,4 +1,4 @@
-import {imageValid} from '~/utils/image.server'
+import {imageValid} from '~/utils/media/media.ts'
 import {AnyMailFinderClient} from './any-mail-finder.server'
 import {ApolloClient} from './apollo.server'
 import {ContactOutClient} from './contactout.server'

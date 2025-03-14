@@ -17,15 +17,20 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
 import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
-import {getCustomFieldInputType} from '~/utils/custom_field/custom_field'
-import {type CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
-import {cn, currencies, getParsedPhoneNumber, isFieldHidden} from '~/utils/misc'
+import {getCustomFieldInputType} from '~/utils/custom-field/custom_field'
+import {type CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
+import {
+	cn,
+	currencies,
+	getParsedPhoneNumber,
+	isFieldHidden,
+} from '~/utils/misc/misc'
 import {
 	ComboboxField,
 	ErrorList,
 	Field,
 	SwitchField,
-	TextareaField,
+	TextAreaField,
 } from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import ComboBoxInput from './ui/combobox_input'
@@ -386,7 +391,7 @@ export function ContactCustomFieldFieldset({
 					</>
 				))
 				.with(CustomFieldDataType.TEXTLARGE, () => (
-					<TextareaField
+					<TextAreaField
 						textareaProps={{
 							...getInputProps(contactCustomField.value, {
 								type: customFieldInputType,

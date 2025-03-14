@@ -10,7 +10,7 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id+/communication+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
-import {TemplateFormSchema} from '~/utils/templates/schemas'
+import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Form} from './forms'
 import {TemplateSelectionForm} from './template_selection_form'

@@ -4,7 +4,7 @@ import {
 	INSTAGRAM_PROVIDER_NAME,
 	type ProviderNameSchema,
 } from '~/components/provider_connection_form'
-import {authenticator, type CurrentUser} from '../auth.server'
+import {authenticator, type CurrentUser} from '../auth/auth.server'
 import {
 	connectionSessionStorage,
 	type providers,
@@ -14,8 +14,8 @@ import {
 	getRedirectCookieValue,
 } from '../cookies/redirect-cookie.server'
 import {redirectWithToast} from '../cookies/toast.server'
-import {prisma} from '../db.server'
-import {combineHeaders} from '../misc'
+import {prisma} from '../data/db.server'
+import {combineHeaders} from '../web-http/web'
 import {getInstagramProfile} from './callbacks/instagram.server'
 
 export async function handleConnectionsCallback({

@@ -11,7 +11,7 @@ import {
 	CommandList,
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 type Option = {
 	value: string

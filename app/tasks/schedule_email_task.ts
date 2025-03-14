@@ -1,9 +1,9 @@
 import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds, isAfter, isBefore} from 'date-fns'
-import {computeSendAt} from '~/utils/campaign.server'
-import {upsertCommunication} from '~/utils/communication.server'
-import {prisma} from '~/utils/db.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
+import {upsertCommunication} from '~/utils/communication/communication.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
+import {prisma} from '~/utils/data/db.server'
+import {computeSendAt} from '~/utils/events/campaigns/campaigns.server'
 import {SEND_EMAIL_TASK_ID, sendEmailTask} from './send_email_task'
 
 export type ScheduleEmailTaskPayload = {

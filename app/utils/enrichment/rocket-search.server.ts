@@ -1,4 +1,4 @@
-import {sendAppsignalError} from '../appsignal.server'
+import {sendAppsignalError} from '../analytics/appsignal.server'
 import {RocketSearchResponseSchema} from './schemas'
 
 export class RocketSearchClient {

@@ -11,7 +11,7 @@ import type {
 } from '@radix-ui/react-tooltip'
 import * as React from 'react'
 import {useTouch} from '~/providers/touch-provider'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {
 	Tooltip,
 	TooltipContent,

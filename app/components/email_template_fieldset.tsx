@@ -31,14 +31,21 @@ import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use-hydrated'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {type loader as templateLoader} from '~/routes/events+/$id+/communication+/$slug'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
-import {AUTOMATED_TEMPLATES, CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {formatAddress} from '~/utils/event/event.ts'
-import {cn, getEventPublicUrl, QR_CODE_URL, useIsPending} from '~/utils/misc'
-import {sampleData, type TemplateFormSchema} from '~/utils/templates/schemas'
-import {preserveTime} from '~/utils/timepicker'
+import {
+	AUTOMATED_TEMPLATES,
+	CAMPAIGN_TEMPLATES,
+} from '~/utils/communication/emails/schemas'
+import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
+import {preserveTime} from '~/utils/date-time/timepicker'
+import {
+	sampleData,
+	type TemplateFormSchema,
+} from '~/utils/events/campaigns/templates/schemas'
+import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
+import {cn, QR_CODE_URL} from '~/utils/misc/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EmailPreview} from './email_preview'
 import {QrCode} from './emails/qr_code'

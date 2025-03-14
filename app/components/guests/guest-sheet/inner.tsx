@@ -41,7 +41,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 import {ExternalLinkIcon} from 'lucide-react'
 import {EmptyState} from '~/components/empty-state'
@@ -71,6 +71,7 @@ interface GuestSheetInnerProps {
 		| 'eventId'
 		| 'guestListFieldInfos'
 		| 'customFields'
+		| 'user'
 	> & {
 		registrationForm?: LoaderReturnType['registrationForm']
 		contactRegFormCustomFields?: LoaderReturnType['contactRegFormCustomFields']
@@ -86,6 +87,7 @@ export function GuestSheetInner({
 }: GuestSheetInnerProps) {
 	const {
 		guest,
+		user,
 		event,
 		contact,
 		registrationForm,
@@ -464,7 +466,7 @@ export function GuestSheetInner({
 							transition={{duration: 0.1, ease: 'easeInOut'}}
 							className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
 						>
-							<GuestSheetNotes guest={guest} />
+							<GuestSheetNotes guest={guest} isAdmin={user.admin} />
 						</motion.div>
 					) : detailsTab === 'registration-review' &&
 					  event.waitlistEnabledAt &&

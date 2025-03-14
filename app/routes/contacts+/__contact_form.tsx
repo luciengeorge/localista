@@ -37,7 +37,7 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAutofillScanner} from '~/components/contact_autofill_scanner'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
-import {ErrorList, Field, TextareaField} from '~/components/forms'
+import {ErrorList, Field, TextAreaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import RatingInput from '~/components/rating_input'
@@ -54,33 +54,33 @@ import {PROD_DOMAIN} from '~/root'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {type JsonSchema as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {EmailSchema, NameSchema} from '~/utils/auth-schemas'
-import {requireUser} from '~/utils/auth.server'
-import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
+import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {pushNewDataToCrm} from '~/utils/crm.server'
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
-} from '~/utils/custom_field/custom_field'
-import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {upsertGuest} from '~/utils/guests.server'
+} from '~/utils/custom-field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
+import {pushNewDataToCrm} from '~/utils/data/crm.server'
+import {prisma} from '~/utils/data/db.server'
+import {formatDateString} from '~/utils/date-time/date-time'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {upsertGuest} from '~/utils/guests/guests.server'
 import {
 	cn,
-	formatDateString,
 	getParsedPhoneNumber,
-	getReferrerRoute,
 	isFieldHidden,
 	isObjectEmpty,
-} from '~/utils/misc'
-import {getData} from '~/utils/response.server'
+} from '~/utils/misc/misc'
+import {uploadFromUrlToCloudflare} from '~/utils/providers/cloudflare.server'
+import {getData} from '~/utils/web-http/response.server'
+import {getReferrerRoute} from '~/utils/web-http/web'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 
@@ -1075,7 +1075,7 @@ export function ContactForm({
 										guestListFieldInfos,
 										fields.description.name,
 									) ? null : (
-										<TextareaField
+										<TextAreaField
 											textareaProps={{
 												...getTextareaProps(fields.description),
 												className: 'resize-none',

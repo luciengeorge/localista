@@ -4,19 +4,22 @@ import {z} from 'zod'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {extractEnrichmentFromTextWithOpenai} from '~/utils/ai-sdk/openai.server'
 import {
+	sendAppsignalError,
+	setAppsignalError,
+} from '~/utils/analytics/appsignal.server'
+import {
 	request as extractEnrichementPreReqsFromText,
 	type JsonSchema,
 } from '~/utils/anthropic/requests/extract-enrichment-prereqs-from-text.server'
-import {sendAppsignalError, setAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
-import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {imageValid} from '~/utils/image.server'
-import {getData} from '~/utils/response.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {imageValid} from '~/utils/media/media.ts'
+import {uploadFromUrlToCloudflare} from '~/utils/providers/cloudflare.server'
+import {getData} from '~/utils/web-http/response.server'
 
 export const EnrichCreateSchema = z.object({
 	text: z.string(),

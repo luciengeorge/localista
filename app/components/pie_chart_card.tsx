@@ -20,7 +20,7 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {TruncatedText} from './truncated_text'
 import {ScrollArea} from './ui/scroll-area'
 interface PieChartDataItem {

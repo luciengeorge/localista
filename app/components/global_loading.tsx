@@ -1,7 +1,7 @@
 import {useNavigation} from '@remix-run/react'
 import {useEffect, useRef, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Spinner} from './spinner'
 
 export function GlobalLoading() {

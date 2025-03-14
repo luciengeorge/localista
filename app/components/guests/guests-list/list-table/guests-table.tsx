@@ -6,7 +6,7 @@ import {
 	TabsSchema,
 	type loader as guestsLoader,
 } from '~/routes/events+/$id+/guests'
-import {computeNewIds} from '~/utils/misc'
+import {computeNewIds} from '~/utils/misc/misc'
 import {
 	Table,
 	TableBody,

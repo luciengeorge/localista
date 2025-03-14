@@ -2,7 +2,7 @@ import {Channel} from '@prisma/client'
 import {type Options, parse} from 'csv-parse'
 import {type z} from 'zod'
 import {type JsonSchema as MapColumnsSchema} from '../anthropic/requests/map-csv-columns.server'
-import {castValue, isChannel} from '../misc'
+import {castValue, isChannel} from '../misc/misc'
 import {type CsvParserResult} from './schemas'
 
 export async function parseCSV(

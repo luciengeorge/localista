@@ -3,16 +3,16 @@ import {invariantResponse} from '@epic-web/invariant'
 import {CustomFieldDataType} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	upsertCustomField,
 	type UpsertCustomFieldArgs,
-} from '~/utils/custom_field/custom_field.server'
-import {CustomFieldDataSchema} from '~/utils/custom_field/schema'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getData} from '~/utils/response.server'
+} from '~/utils/custom-field/custom_field.server'
+import {CustomFieldDataSchema} from '~/utils/custom-field/schema'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getData} from '~/utils/web-http/response.server'
 
 const MiniGuestFormSubmitSchema = z.object({
 	name: z.string(),

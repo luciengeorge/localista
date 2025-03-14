@@ -1,11 +1,11 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getData} from '~/utils/response.server'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getData} from '~/utils/web-http/response.server'
 import {FieldSchema} from './$stepId.fields'
 
 const EditFieldSchema = FieldSchema.omit({name: true})

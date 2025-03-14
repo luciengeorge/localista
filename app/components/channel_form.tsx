@@ -14,7 +14,7 @@ import {
 	ChannelFormSchema,
 	type action as channelAction,
 } from '~/routes/api+/contacts+/$id.channel'
-import {cn, getEnumValues} from '~/utils/misc'
+import {cn, getEnumValues} from '~/utils/misc/misc'
 import {
 	Select,
 	SelectContent,

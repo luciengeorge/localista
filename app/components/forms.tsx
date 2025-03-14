@@ -20,8 +20,8 @@ import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {booleanToString} from '~/utils/forms.ts'
-import {cn} from '~/utils/misc'
+import {booleanToString} from '~/utils/forms/forms.ts'
+import {cn} from '~/utils/misc/misc.ts'
 import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {Spinner} from './spinner.tsx'
@@ -35,7 +35,7 @@ import {Label} from './ui/label.tsx'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover.tsx'
 import {Separator} from './ui/separator.tsx'
 import {Switch} from './ui/switch.tsx'
-import {Textarea} from './ui/textarea.tsx'
+import {TextArea} from './ui/textarea.tsx'
 
 export type ListOfErrors = Array<string | null | undefined> | null | undefined
 
@@ -228,7 +228,7 @@ type TextAreaFieldProps = {
 	loading?: boolean
 }
 
-export const TextareaField = React.forwardRef<
+export const TextAreaField = React.forwardRef<
 	HTMLTextAreaElement,
 	TextAreaFieldProps
 >(
@@ -255,7 +255,7 @@ export const TextareaField = React.forwardRef<
 					) : null}
 				</div>
 				<div className={cn('mt-2 relative', wrapperClassName)}>
-					<Textarea
+					<TextArea
 						id={id}
 						aria-invalid={errorId ? true : undefined}
 						aria-describedby={errorId}
@@ -276,7 +276,7 @@ export const TextareaField = React.forwardRef<
 		)
 	},
 )
-TextareaField.displayName = 'TextareaField'
+TextAreaField.displayName = 'TextAreaField'
 
 export type InputControlFieldProps<T> = {
 	value: T | undefined

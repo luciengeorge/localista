@@ -27,7 +27,7 @@ import {toast} from 'sonner'
 import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Checkbox} from '../../checkbox'
 import {
 	CellHeaderSortable,

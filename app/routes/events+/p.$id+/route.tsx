@@ -3,7 +3,7 @@ import {EventType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {Logo} from '~/components/icons/logo'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/
 

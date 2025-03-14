@@ -16,7 +16,7 @@ import {
 	type loader as hubspotMeetingLinksLoader,
 } from '~/routes/api+/hubspot+/meeting-links'
 import {HubspotCreateMeetingLinkSchema} from '~/utils/hubspot/schemas'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {ErrorList} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Spinner} from './spinner'

@@ -5,9 +5,9 @@ import {Group} from '~/components/group'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {H1} from '~/components/ui/heading'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
-import {cn} from '~/utils/misc'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {cn} from '~/utils/misc/misc'
 
 export const meta: MetaFunction = ({matches}) => {
 	const parentMeta = matches

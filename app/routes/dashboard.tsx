@@ -44,8 +44,8 @@ import {
 	HybridTooltipContent,
 	HybridTooltipTrigger,
 } from '~/components/ui/hybrid-tooltip'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 export const handle = {
 	breadcrumb: 'Dashboard',

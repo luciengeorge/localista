@@ -9,9 +9,10 @@ import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
-import {getSymbol} from '~/utils/currencies'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
-import {cn, formatDateTime, isObjectEmpty} from '~/utils/misc'
+import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
+import {formatDateTime} from '~/utils/date-time/date-time'
+import {getSymbol} from '~/utils/misc/currencies'
+import {cn, isObjectEmpty} from '~/utils/misc/misc'
 import {buttonVariants} from './ui/button'
 
 export function CustomField({

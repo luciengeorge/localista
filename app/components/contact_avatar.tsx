@@ -1,6 +1,6 @@
 import {capitalCase} from 'change-case'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Avatar, AvatarFallback, AvatarImage} from './ui/avatar'
 
 export function ContactAvatar({

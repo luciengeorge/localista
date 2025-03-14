@@ -13,15 +13,15 @@ import {
 	TARGET_QUERY_PARAM,
 	TYPE_QUERY_PARAM,
 	VerificationTypeSchema,
-} from '~/utils/auth-schemas'
-import {requireAnonymous} from '~/utils/auth.server'
+} from '~/utils/auth/auth-schemas'
+import {requireAnonymous} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {sendEmail} from '~/utils/resend.server.ts'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {sendEmail} from '~/utils/providers/resend.server'
 
 export const NewCodeSchema = z.object({
 	target: z.string(),

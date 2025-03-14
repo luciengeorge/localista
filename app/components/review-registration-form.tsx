@@ -8,13 +8,13 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+/index'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {
 	getSemanticReviewStatusLabel,
 	getSemanticRSVPLabel,
 } from '~/utils/guests/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-import {cn, isObjectEmpty} from '~/utils/misc'
+import {cn, isObjectEmpty} from '~/utils/misc/misc'
 import {Spinner} from './spinner'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'

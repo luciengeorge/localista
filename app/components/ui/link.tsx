@@ -1,7 +1,7 @@
 import {Link as RemixLink} from '@remix-run/react'
 import {type RemixLinkProps} from '@remix-run/react/dist/components'
 import {forwardRef, type ComponentProps} from 'react'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {buttonVariants, type Button} from './button'
 
 type ButtonProps = Pick<

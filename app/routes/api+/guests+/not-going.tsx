@@ -3,8 +3,8 @@ import {Rsvp} from '@prisma/client'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export const CheckInRequestSchema = z.object({
 	guestId: z.string(),

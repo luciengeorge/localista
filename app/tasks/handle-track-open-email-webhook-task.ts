@@ -1,8 +1,8 @@
 import {EmailStatus} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
-import {prisma} from '~/utils/db.server'
-import {type TrackOpenWebhookSchema} from '~/utils/email_engine/schemas'
+import {type TrackOpenWebhookSchema} from '~/utils/communication/email-engine/schemas'
+import {prisma} from '~/utils/data/db.server'
 
 export const handleTrackOpenEmailWebhookTask = task({
 	id: 'handle-track-open-email-webhook',

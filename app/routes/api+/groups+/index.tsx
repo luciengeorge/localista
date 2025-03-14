@@ -1,6 +1,6 @@
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 export const GROUP_PATH_REGEX = /\/groups\/(?<groupId>\w+)/
 

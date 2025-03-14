@@ -20,9 +20,9 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {H1} from '~/components/ui/heading'
-import {requireUser} from '~/utils/auth.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {isAccountValid} from '~/utils/email_engine/helpers.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
+import {prisma} from '~/utils/data/db.server'
 
 export const icons = {
 	instagram: InstagramIcon,

@@ -10,7 +10,7 @@ import {
 	CommandList,
 } from '~/components/ui/command'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {Badge} from './badge'
 import {
 	ResponsiveDialog,

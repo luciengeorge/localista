@@ -51,15 +51,16 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {WorkshopGuestCard} from '~/components/workshop_guest_card'
 import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getGuests} from '~/utils/guests.server'
-import {cn, formatDateTime, formatTimeDuration} from '~/utils/misc'
+import {prisma} from '~/utils/data/db.server'
+import {formatDateTime, formatTimeDuration} from '~/utils/date-time/date-time'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getGuests} from '~/utils/guests/guests.server'
+import {cn} from '~/utils/misc/misc'
 import {WorkshopTypeSchema} from '../../../route'
 
 export const GUEST_ATTENDANCE_FETCHER_KEY = 'guest-attendance'

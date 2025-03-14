@@ -1,6 +1,6 @@
 import {type z} from 'zod'
-import {sendAppsignalError} from '../appsignal.server'
-import {unified} from '../unified.server'
+import {sendAppsignalError} from '../analytics/appsignal.server'
+import {unified} from '../providers/unified.server'
 import {
 	HUBSPOT_CONTACT_OBJECT_TYPE_ID,
 	HubspotReadContactResponseSchema,

@@ -2,9 +2,9 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {ContactNew} from '~/components/contact_new'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
-import {getGuestlistFieldInfos} from '~/utils/guests.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 

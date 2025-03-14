@@ -7,15 +7,15 @@ import {
 } from '@remix-run/node'
 import {z} from 'zod'
 import {serialize} from '~/routes/events+/$id+/guests'
-import {toSentence} from '~/utils/array'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getReferrerUrl} from '~/utils/request.server'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {toSentence} from '~/utils/misc/array'
+import {getReferrerUrl} from '~/utils/web-http/request.server'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 

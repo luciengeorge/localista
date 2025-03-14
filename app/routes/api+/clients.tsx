@@ -1,13 +1,13 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
-import {ClientOverrideSchema} from '~/utils/auth-schemas'
-import {requireAdmin} from '~/utils/auth.server'
+import {ClientOverrideSchema} from '~/utils/auth/auth-schemas'
+import {requireAdmin} from '~/utils/auth/auth.server'
 import {CLIENT_STORAGE_KEY, clientStorage} from '~/utils/cookies/client.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getReferrerRoute} from '~/utils/misc'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getReferrerRoute} from '~/utils/web-http/web'
 
 export async function action({request}: ActionFunctionArgs) {
 	const {user} = await requireAdmin(request)

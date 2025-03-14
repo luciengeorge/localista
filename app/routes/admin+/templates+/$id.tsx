@@ -3,7 +3,7 @@ import {redirect} from '@remix-run/node'
 
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 
 export async function loader() {
 	return redirect('/admin/templates')

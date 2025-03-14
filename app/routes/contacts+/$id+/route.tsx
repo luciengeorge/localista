@@ -4,8 +4,8 @@ import {Outlet} from '@remix-run/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {Error} from '~/components/error'
 import {serialize} from '~/routes/contacts'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 export const ROUTE_ID = 'routes/contacts+/$id+/route'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

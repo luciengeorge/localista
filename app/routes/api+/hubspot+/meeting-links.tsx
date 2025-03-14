@@ -4,14 +4,14 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 import {HubspotClient} from '~/utils/hubspot/api-client.server'
 
 import {parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {HubspotCreateMeetingLinkSchema} from '~/utils/hubspot/schemas'
 
 export async function loader({request}: LoaderFunctionArgs) {

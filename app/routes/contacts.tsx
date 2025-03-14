@@ -43,9 +43,10 @@ import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {ContactSchema} from '~/routes/import'
-import {requireUser} from '~/utils/auth.server.ts'
-import {fetchContacts} from '~/utils/contacts.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {fetchContacts} from '~/utils/contacts/contacts.server'
 import {ColumnVisibilityFormSchema} from '~/utils/contacts/schemas'
 import {
 	CRM_COOKIE_KEY,
@@ -53,9 +54,9 @@ import {
 	getCrmExpirationDate,
 } from '~/utils/cookies/crm.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server.ts'
-import {validatePostRequest} from '~/utils/forms.server'
-import {cn, useIsPending} from '~/utils/misc'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {cn} from '~/utils/misc/misc'
 
 export const PAGE_SIZE = 25
 export const BASE = 10

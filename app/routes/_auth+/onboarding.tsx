@@ -22,13 +22,13 @@ import {
 	NumberOfEventsSchema,
 	OnboardingFormSchema,
 	TeamSizeSchema,
-} from '~/utils/auth-schemas.ts'
+} from '~/utils/auth/auth-schemas.ts'
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
 	sessionKey,
 	signup,
-} from '~/utils/auth.server.ts'
+} from '~/utils/auth/auth.server.ts'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {
@@ -37,7 +37,7 @@ import {
 	ONBOARDING_VERIFICATION_ID_SESSION_KEY,
 	verifySessionStorage,
 } from '~/utils/cookies/verify.server.ts'
-import {prisma} from '~/utils/db.server.ts'
+import {prisma} from '~/utils/data/db.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Usage} from '@prisma/client'
@@ -48,8 +48,8 @@ import {OnboardingCarouselContent} from '~/components/onboarding_carousel_conten
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
-import {validatePostRequest} from '~/utils/forms.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {useIsPending} from '~/hooks/use-is-pending.ts'
+import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*localista.*/i,

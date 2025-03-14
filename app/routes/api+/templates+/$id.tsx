@@ -2,10 +2,10 @@ import {invariantResponse} from '@epic-web/invariant'
 import {Reference, TemplateType} from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {getReferrerRoute} from '~/utils/misc'
+import {prisma} from '~/utils/data/db.server'
+import {getReferrerRoute} from '~/utils/web-http/web'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)

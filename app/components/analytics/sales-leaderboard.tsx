@@ -10,7 +10,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import {Input} from '~/components/ui/input'
 import {useBreakpoint} from '~/hooks/use-breakpoint'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {CoinIcon} from '../icons/coin-icon'
 import {MagnifyingGlassIcon} from '../icons/magnifying-glass-icon'
 import {RocketIcon} from '../icons/rocket_icon'

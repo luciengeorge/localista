@@ -1,5 +1,5 @@
 import * as React from 'react'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 import {Cancel01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {Badge} from '~/components/ui/badge'

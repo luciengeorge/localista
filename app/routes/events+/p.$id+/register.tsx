@@ -48,12 +48,14 @@ import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {EmailSchema, NameSchema} from '~/utils/auth-schemas'
-import {getUser} from '~/utils/auth.server'
-import {getContrastingColor, shiftHexColor} from '~/utils/colors'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
+import {getUser} from '~/utils/auth/auth.server'
+import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
+import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {
 	createToastHeaders,
@@ -62,20 +64,15 @@ import {
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
-} from '~/utils/custom_field/custom_field'
-import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
-import {prisma} from '~/utils/db.server'
-import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
-import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {getEventConfigComponentProps} from '~/utils/event/event_config'
-import {validatePostRequest} from '~/utils/forms.server'
-import {
-	cn,
-	getEventPublicUrl,
-	getLocaleFromRequest,
-	isObjectEmpty,
-	useIsPending,
-} from '~/utils/misc'
+} from '~/utils/custom-field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
+import {prisma} from '~/utils/data/db.server'
+import {getEventConfigComponentProps} from '~/utils/events/event-config'
+import {getEventPublicUrl} from '~/utils/events/events'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
+import {cn, isObjectEmpty} from '~/utils/misc/misc'
+import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
 
 export const links: LinksFunction = () => {

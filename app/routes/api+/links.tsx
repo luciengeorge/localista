@@ -1,7 +1,7 @@
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import ogs from 'open-graph-scraper'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 
 const LinkSchema = z
 	.string()

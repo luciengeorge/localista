@@ -2,7 +2,7 @@ import {type HugeiconsProps} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import * as React from 'react'
 import {buttonVariants} from '~/components/ui/button'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 type ArrayOfLength<
 	N extends number,
 	T,

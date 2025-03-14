@@ -31,8 +31,12 @@ import {
 import {Switch} from '~/components/ui/switch'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {EventConfigSchema} from '~/routes/api+/events+/$id+/eventConfig'
-import {getContrastingColor, isLowContrast, shiftHexColor} from '~/utils/colors'
-import {cn} from '~/utils/misc'
+import {
+	getContrastingColor,
+	isLowContrast,
+	shiftHexColor,
+} from '~/utils/misc/colors'
+import {cn} from '~/utils/misc/misc'
 import {RelativeFontSizeValuesByType, type PreviewEventConfig} from '.'
 
 const presetColors = [

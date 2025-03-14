@@ -1,8 +1,8 @@
 import {EmailStatus} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
-import {prisma} from '~/utils/db.server'
-import {type MessageDeliveryErrorWebhookSchema} from '~/utils/email_engine/schemas'
+import {type MessageDeliveryErrorWebhookSchema} from '~/utils/communication/email-engine/schemas'
+import {prisma} from '~/utils/data/db.server'
 
 export const handleMessageDeliveryErrorWebhookTask = task({
 	id: 'handle-message-delivery-error-webhook',

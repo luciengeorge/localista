@@ -19,9 +19,9 @@ import {PassThrough} from 'node:stream'
 import {renderToPipeableStream} from 'react-dom/server'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
-import {setAppsignalError} from './utils/appsignal.server.ts'
-import {getUser} from './utils/auth.server.ts'
-import {getClient} from './utils/client.server.ts'
+import {setAppsignalError} from './utils/analytics/appsignal.server.ts'
+import {getUser} from './utils/auth/auth.server.ts'
+import {getClient} from './utils/client/client.server.ts'
 import {getEnv, init} from './utils/env.server.ts'
 
 export async function handleError(

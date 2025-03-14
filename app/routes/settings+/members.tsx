@@ -14,14 +14,13 @@ import {ErrorList, Field, Form} from '~/components/forms.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {TeamMember} from '~/components/team_member.tsx'
 import {Button} from '~/components/ui/button.tsx'
-import {REDIRECT_TO_QUERY_PARAM, UserSchema} from '~/utils/auth-schemas.ts'
-import {requireUser} from '~/utils/auth.server.ts'
-import {requireClient} from '~/utils/client.server.ts'
+import {REDIRECT_TO_QUERY_PARAM, UserSchema} from '~/utils/auth/auth-schemas.ts'
+import {requireUser} from '~/utils/auth/auth.server.ts'
+import {requireClient} from '~/utils/client/client.server.ts'
 import {createToastHeaders} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {validatePostRequest} from '~/utils/forms.server.ts'
-import {useIsPending} from '~/utils/misc'
-import {sendEmail} from '~/utils/resend.server.ts'
+import {prisma} from '~/utils/data/db.server.ts'
+import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import {sendEmail} from '~/utils/providers/resend.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
 import {SentIcon} from '@hugeicons/react'
@@ -35,6 +34,7 @@ import {
 	TableRow,
 } from '~/components/ui/table.tsx'
 import {VerificationRow} from '~/components/verification_row.tsx'
+import {useIsPending} from '~/hooks/use-is-pending.ts'
 
 export const THREE_DAYS = 60 * 60 * 24 * 3 // 3 days in seconds
 

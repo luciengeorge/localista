@@ -2,14 +2,14 @@ import {OAuth2Strategy} from 'remix-auth-oauth2'
 import {z} from 'zod'
 import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {
+	type InstagramExtraParams,
+	type InstagramProfile,
+} from '../auth/strategies/instagram.server'
+import {
 	INSTAGRAM_AUTHORIZATION_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,
 	INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT,
 } from '../instagram/api.server'
-import {
-	type InstagramExtraParams,
-	type InstagramProfile,
-} from '../strategies/instagram.server'
 import {type AuthProvider, type ProviderUser} from './provider'
 
 export const ShortLivedResponseSchema = z

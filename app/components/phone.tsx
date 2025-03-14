@@ -3,7 +3,7 @@ import deviceAssetUrl from '~/assets/images/device.webp'
 import dynamicIslandAssetUrl from '~/assets/images/dynamic-island.webp'
 import statusBarBlackAssetUrl from '~/assets/images/status-bar-black.webp'
 import statusBarWhiteAssetUrl from '~/assets/images/status-bar-white.webp'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 
 type DeviceType = 'iPhone 15 Pro'
 type StatusBarColor = 'black' | 'white'

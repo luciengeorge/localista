@@ -1,5 +1,5 @@
-import {isHighLuminance, shiftHexColor} from '~/utils/colors'
-import {cn} from '~/utils/misc'
+import {isHighLuminance, shiftHexColor} from '~/utils/misc/colors'
+import {cn} from '~/utils/misc/misc'
 
 export function Logo({
 	bgColor,

@@ -4,10 +4,10 @@ import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
-import {sendAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/db.server.ts'
+import {prisma} from '~/utils/data/db.server'
 
 export const ContactZodSchema = z.array(
 	z.object({

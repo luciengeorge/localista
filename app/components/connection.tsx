@@ -3,12 +3,12 @@ import {Await, useLoaderData} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {Suspense, useMemo, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {
 	icons,
 	type LoaderReturnType,
 	type loader as integrationsLoader,
 } from '~/routes/settings+/integrations'
-import {useIsPending} from '~/utils/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ConnectHubspotMeetingForm} from './connect-hubspot-meeting-form'
 import {MeetingLink} from './meeting-link'

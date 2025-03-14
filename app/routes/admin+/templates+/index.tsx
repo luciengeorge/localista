@@ -5,7 +5,7 @@ import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {buttonVariants} from '~/components/ui/button'
 import {useRouteData} from '~/hooks/use-route-data'
 import {type LoaderReturnType} from '~/routes/admin'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 
 export async function loader() {
 	const templates = await prisma.template.findMany({

@@ -2,9 +2,9 @@ import {parseWithZod} from '@conform-to/zod'
 import {type FontInfo} from '@prisma/client'
 import {type ActionFunctionArgs, data, redirect} from '@remix-run/node'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 
 const QuerySchema = z.object({
 	query: z.string().optional(),

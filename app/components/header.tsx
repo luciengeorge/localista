@@ -4,7 +4,7 @@ import React from 'react'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {
 	Breadcrumb,
 	BreadcrumbItem,

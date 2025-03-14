@@ -6,8 +6,8 @@ import {
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {camelCase} from 'change-case'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 import {parseWithZod} from '@conform-to/zod'
 import {type ShouldRevalidateFunction} from '@remix-run/react'
@@ -16,7 +16,7 @@ import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 const miniGuestFormFormSchema = z.object({
 	guestId: z.string(),

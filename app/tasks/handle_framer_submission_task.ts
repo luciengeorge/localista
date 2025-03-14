@@ -10,10 +10,10 @@ import {camelCase, capitalCase} from 'change-case'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import stringSimilarity from 'string-similarity'
 import {z} from 'zod'
-import {setAppsignalError} from '~/utils/appsignal.server'
-import {EmailSchema} from '~/utils/auth-schemas'
-import {prisma} from '~/utils/db.server'
-import {castDate} from '~/utils/misc'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {EmailSchema} from '~/utils/auth/auth-schemas'
+import {prisma} from '~/utils/data/db.server'
+import {castDate} from '~/utils/date-time/date-time'
 
 const CONTACT_PREDEFINED_FIELDS = [
 	{

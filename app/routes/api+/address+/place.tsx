@@ -7,7 +7,7 @@ import {
 } from '@remix-run/node'
 import ky from 'ky'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 
 const BodySchema = z.object({
 	placeId: z.string(),

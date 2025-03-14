@@ -3,7 +3,7 @@ import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Outlet, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {Error} from '~/components/error'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {serialize} from '../../guests'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>

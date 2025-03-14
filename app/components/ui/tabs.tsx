@@ -2,7 +2,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs'
 import {type LinkProps} from '@remix-run/react'
 import * as React from 'react'
 import {Link} from 'react-router-dom'
-import {cn} from '~/utils/misc'
+import {cn} from '~/utils/misc/misc'
 import {ScrollArea} from './scroll-area'
 
 const Tabs = TabsPrimitive.Root

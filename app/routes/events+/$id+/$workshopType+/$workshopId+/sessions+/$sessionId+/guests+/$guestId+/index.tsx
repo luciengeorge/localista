@@ -3,13 +3,14 @@ import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import * as QrCode from 'qrcode'
 import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
-import {getGuestlistFieldInfos} from '~/utils/guests.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
+import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
 		client: {id: clientId},
+		user,
 	} = await requireUser(request)
 	const {guestId, workshopId, sessionId} = params
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
@@ -151,6 +152,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			qrCodeUrl,
 		},
 		event: guest.event,
+		user,
 		customFields,
 		contact: guest.contact,
 		guestListFieldInfos,
