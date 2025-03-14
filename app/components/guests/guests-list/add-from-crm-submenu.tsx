@@ -441,7 +441,7 @@ export function DropdownGuestCrmSub() {
 				)}
 				<MenubarSubContent>
 					{dropdownContent.map((item, i) => {
-						if (item.disabled) return null;
+						if (item.disabled) return null
 						if (item.childs) {
 							return (
 								<MenubarSub key={i}>

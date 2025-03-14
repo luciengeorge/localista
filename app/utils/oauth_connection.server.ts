@@ -9,7 +9,7 @@ import {prisma} from '~/utils/db.server'
 import {unified} from '~/utils/unified.server'
 
 export const oauthConnectionState = async (clientId: string) => {
-	let connection;
+	let connection
 
 	try {
 		connection = await prisma.connection.findFirst({
