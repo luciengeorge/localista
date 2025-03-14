@@ -1,0 +1,35 @@
+export const DeepgramSupportedLanguageCodes: string[] = [
+	'bg', // Bulgarian
+	'ca', // Catalan
+	'zh', // Chinese (Mandarin)
+	'cs', // Czech
+	'da', // Danish
+	'nl', // Dutch
+	'en', // English
+	'et', // Estonian
+	'fi', // Finnish
+	'fr', // French
+	'de', // German
+	'el', // Greek
+	'hi', // Hindi
+	'hu', // Hungarian
+	'id', // Indonesian
+	'it', // Italian
+	'ja', // Japanese
+	'ko', // Korean
+	'lv', // Latvian
+	'lt', // Lithuanian
+	'ms', // Malay
+	'no', // Norwegian
+	'pl', // Polish
+	'pt', // Portuguese
+	'ro', // Romanian
+	'ru', // Russian
+	'sk', // Slovak
+	'es', // Spanish
+	'sv', // Swedish
+	'th', // Thai
+	'tr', // Turkish
+	'uk', // Ukrainian
+	'vi', // Vietnamese
+] as const

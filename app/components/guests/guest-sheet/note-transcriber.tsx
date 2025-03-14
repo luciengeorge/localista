@@ -7,7 +7,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
 import {cn} from '~/utils/misc'
 import {getAudioWavRecorder} from '~/utils/recordrtc.client'
-import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram.server'
+import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram'
 import {LanguageSelectDropdown} from '../../language-select-dropdown'
 import {Button} from '../../ui/button'
 import {

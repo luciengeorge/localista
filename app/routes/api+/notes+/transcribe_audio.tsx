@@ -5,10 +5,8 @@ import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {validatePostRequest} from '~/utils/forms.server'
 import {getData} from '~/utils/response.server'
-import {
-	DeepgramSupportedLanguageCodes,
-	transcribeAudioBuffer as deepgramTranscribeAudioBuffer,
-} from '~/utils/speech-to-text/deepgram.server'
+import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram'
+import {transcribeAudioBuffer as deepgramTranscribeAudioBuffer} from '~/utils/speech-to-text/deepgram.server'
 import {transcribeAudioBuffer as openaiTranscribeAudioBuffer} from '~/utils/speech-to-text/openai-whisper.server'
 
 export type TranscriptionAudioQuality = 'good' | 'average' | 'poor' | 'unknown'
