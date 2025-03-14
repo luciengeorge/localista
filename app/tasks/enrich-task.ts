@@ -1,16 +1,16 @@
 import {schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {extractEnrichmentFromTextWithOpenai} from '~/utils/ai-sdk/openai.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {
 	request as extractEnrichementPreReqsFromText,
 	type JsonSchema,
 } from '~/utils/anthropic/requests/extract-enrichment-prereqs-from-text.server'
-import {sendAppsignalError} from '~/utils/appsignal.server'
-import {uploadFromUrlToCloudflare} from '~/utils/cloudflare.server'
-import {prisma} from '~/utils/db.server'
+import {prisma} from '~/utils/data/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
-import {imageValid} from '~/utils/image.server'
+import {imageValid} from '~/utils/media/media'
+import {uploadFromUrlToCloudflare} from '~/utils/providers/cloudflare.server'
 import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
 
 export const enrichTask = schemaTask({

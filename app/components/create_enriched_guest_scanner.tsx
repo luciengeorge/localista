@@ -19,9 +19,6 @@ export function CreateEnrichedGuestScanner({
 	open,
 	setOpen,
 }: CreateEnrichedGuestScannerProps) {
-	// const createEnrichedGuestFetcher =
-	// useAsyncFetcher<typeof createEnrichedGuestAction>()
-	// const csrfToken = useAuthenticityToken()
 	const navigate = useNavigate()
 	const onResult = useCallback(
 		(text: string) => {
@@ -32,35 +29,6 @@ export function CreateEnrichedGuestScanner({
 		},
 		[eventId, navigate],
 	)
-
-	// async function createEnrichedGuest(text: string) {
-	// 	if (createEnrichedGuestFetcher.state === 'idle') {
-	// 		const extractPromise = new Promise<string | null>(async (res, rej) => {
-	// 			const data = await createEnrichedGuestFetcher.submit(
-	// 				{text, eventId, csrf: csrfToken},
-	// 				{method: 'POST', action: '/api/guests/enrich'},
-	// 			)
-	// 			if (data && data.status === 'success') {
-	// 				res(data.guestId)
-	// 			}
-	// 			rej(null)
-	// 		})
-	// 		try {
-	// 			toast.promise(extractPromise, {
-	// 				dismissible: true,
-	// 				loading: 'Enriching contact...',
-	// 				success: guestId => {
-	// 					if (guestId) navigate(`/events/${eventId}/guests/${guestId}`)
-	// 					return 'Enriched guest profile created'
-	// 				},
-	// 				error: 'Something went wrong, please try again',
-	// 				finally: () => setOpen(false),
-	// 			})
-	// 		} catch {
-	// 			toast.error('Something went wrong, please try again')
-	// 		}
-	// 	}
-	// }
 
 	return (
 		<OCRTextScanner
