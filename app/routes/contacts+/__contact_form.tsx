@@ -29,6 +29,7 @@ import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
+import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import IntlTelInput from 'intl-tel-input/react'
 import pluralize from 'pluralize'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -37,6 +38,7 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactAutofillScanner} from '~/components/contact_autofill_scanner'
 import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
+import {EnrichmentProgress} from '~/components/enrichment-progress'
 import {ErrorList, Field, TextAreaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
@@ -54,6 +56,7 @@ import {PROD_DOMAIN} from '~/root'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
+import {type enrichTask} from '~/tasks/enrich-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {type JsonSchema as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
@@ -483,7 +486,8 @@ export function ContactForm({
 	minimal = false,
 	guestListFieldInfos = [],
 	client,
-	enrichmentPrefilledData,
+	runId,
+	accessToken,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: Pick<
@@ -494,13 +498,8 @@ export function ContactForm({
 	guest?: Pick<Guest, 'rating'>
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
-	enrichmentPrefilledData?: {
-		firstName: string
-		lastName: string
-		companyName: string
-		companyPosition: string
-		imageUrl: string
-	}
+	runId?: string
+	accessToken?: string
 }) {
 	const fetcherConnection = useFetcher<typeof loaderConnection>()
 	const fetcher = useFetcher<typeof action>()
@@ -514,6 +513,10 @@ export function ContactForm({
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
+	const {run} = useRealtimeRun<typeof enrichTask>(runId, {
+		accessToken,
+		enabled: !!runId,
+	})
 
 	const [form, fields] = useForm({
 		id: contact?.id
@@ -529,8 +532,8 @@ export function ContactForm({
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email,
-			firstName: contact?.firstName || enrichmentPrefilledData?.firstName,
-			lastName: contact?.lastName || enrichmentPrefilledData?.lastName,
+			firstName: contact?.firstName,
+			lastName: contact?.lastName,
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
 			rating: guest?.rating,
@@ -538,10 +541,8 @@ export function ContactForm({
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
-			imageUrl: enrichmentPrefilledData?.imageUrl,
-			companyName: contact?.companyName || enrichmentPrefilledData?.companyName,
-			companyPosition:
-				contact?.companyPosition || enrichmentPrefilledData?.companyPosition,
+			companyName: contact?.companyName,
+			companyPosition: contact?.companyPosition,
 			customFields:
 				clientCustomFields?.map(customField => {
 					const contactCustomField = contact?.contactCustomFields?.find(
@@ -588,6 +589,12 @@ export function ContactForm({
 	const isLoading = useSpinDelay(isPending)
 	// const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
+	const firstNameField = useInputControl(fields.firstName)
+	const lastNameField = useInputControl(fields.lastName)
+	const emailField = useInputControl(fields.email)
+	const companyNameField = useInputControl(fields.companyName)
+	const companyPositionField = useInputControl(fields.companyPosition)
+	const imageUrlField = useInputControl(fields.imageUrl)
 	// const preferredCommunicationChannelField = useInputControl(
 	// 	fields.preferredCommunicationChannel,
 	// )
@@ -686,8 +693,43 @@ export function ContactForm({
 		}
 	}, [fetcherConnection])
 
+	useEffect(() => {
+		if (run?.output?.status === 'success') {
+			const result = run.output.result
+			if (result.firstName && !firstNameField.value) {
+				firstNameField.change(result.firstName)
+			}
+			if (result.lastName && !lastNameField.value) {
+				lastNameField.change(result.lastName)
+			}
+			if (result.primaryEmail && !emailField.value) {
+				emailField.change(result.primaryEmail)
+			}
+			if (result.companyName && !companyNameField.value) {
+				companyNameField.change(result.companyName)
+			}
+			if (result.role && !companyPositionField.value) {
+				companyPositionField.change(result.role)
+			}
+			if (result.photoUrl && !imageUrlField.value) {
+				imageUrlField.change(result.photoUrl)
+			}
+		}
+	}, [
+		companyNameField,
+		companyPositionField,
+		emailField,
+		firstNameField,
+		imageUrlField,
+		lastNameField,
+		run?.output,
+	])
+
 	return (
 		<>
+			{runId && accessToken ? (
+				<EnrichmentProgress runId={runId} accessToken={accessToken} />
+			) : null}
 			<div
 				className={cn(
 					'flex w-full items-center mb-3',
@@ -767,9 +809,7 @@ export function ContactForm({
 					</div>
 				)} */}
 				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
-				{!enrichmentPrefilledData ? (
-					<ContactAutofillScanner onMatches={populateFormFromMatches} />
-				) : null}
+				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
 						<span className="text-success">
@@ -795,11 +835,12 @@ export function ContactForm({
 					<>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						{enrichmentPrefilledData?.imageUrl ? (
+						{run?.output?.status === 'success' &&
+						run?.output?.result?.photoUrl ? (
 							<img
-								src={enrichmentPrefilledData.imageUrl}
+								src={run.output.result.photoUrl}
 								alt={'Contact'}
-								className="size-[140px] sm:size-[160px] border rounded-r-2xl sm:rounded-r-3xl mb-4"
+								className="size-[50px] sm:size-[100px] border rounded-2xl sm:rounded-3xl mb-4"
 							/>
 						) : null}
 						<div

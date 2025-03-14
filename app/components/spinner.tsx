@@ -18,19 +18,19 @@ export function Spinner({active, className, ...props}: SpinnerProps) {
 				className={cn('size-5 text-white', className)}
 				data-testid="oval-svg"
 			>
-				<g fill="none" fill-rule="evenodd">
+				<g fill="none" fillRule="evenodd">
 					<g
 						transform="translate(1 1)"
-						stroke-width="2"
+						strokeWidth="2"
 						data-testid="oval-secondary-group"
 					>
 						<circle
-							stroke-opacity=".5"
+							strokeOpacity=".5"
 							cx="0"
 							cy="0"
 							r="20"
 							stroke="currentColor"
-							stroke-width="2"
+							strokeWidth="2"
 						></circle>
 						<path d="M20 0c0-9.94-8.06-20-20-20" className="opacity-75">
 							<animateTransform

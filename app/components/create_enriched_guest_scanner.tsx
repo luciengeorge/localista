@@ -25,7 +25,10 @@ export function CreateEnrichedGuestScanner({
 	const navigate = useNavigate()
 	const onResult = useCallback(
 		(text: string) => {
-			navigate(`/events/${eventId}/guests/new?text=${text}`)
+			const searchParams = new URLSearchParams({
+				text: encodeURIComponent(text),
+			})
+			navigate(`/events/${eventId}/guests/new?${searchParams.toString()}`)
 		},
 		[eventId, navigate],
 	)

@@ -1,5 +1,5 @@
 import {UserAdd01Icon} from '@hugeicons/react'
-import {useLocation, useSearchParams} from '@remix-run/react'
+import {useLocation} from '@remix-run/react'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType as ContactLoaderReturnType} from '~/routes/contacts+/new'
 import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/new'
@@ -12,25 +12,16 @@ export function ContactNew({
 	customFields,
 	client,
 	guestListFieldInfos,
+	runId,
+	accessToken,
 }: {
 	customFields: ContactLoaderReturnType['customFields']
 	client: ContactLoaderReturnType['client']
 	guestListFieldInfos?: GuestLoaderReturnType['guestListFieldInfos']
+	runId?: string
+	accessToken?: string
 }) {
 	const {pathname} = useLocation()
-	const [searchParams] = useSearchParams()
-
-	const enrichmentPrefilledData = {
-		firstName: searchParams.get('firstName') || '',
-		lastName: searchParams.get('lastName') || '',
-		companyName: searchParams.get('companyName') || '',
-		companyPosition: searchParams.get('companyPosition') || '',
-		imageUrl: searchParams.get('imageUrl') || '',
-	}
-
-	const prefilledDataAvailable = Object.values(enrichmentPrefilledData).some(
-		value => value,
-	)
 
 	return (
 		<>
@@ -39,9 +30,7 @@ export function ContactNew({
 					<UserAdd01Icon className="size-6 text-primary" aria-hidden="true" />
 				</div>
 				<ResponsiveSheetTitle>
-					{prefilledDataAvailable
-						? 'Complete guest profile'
-						: `Add a ${pathname.includes('guests') ? 'guest' : 'contact'}`}
+					Add a {pathname.includes('guests') ? 'guest' : 'contact'}
 				</ResponsiveSheetTitle>
 			</ResponsiveSheetHeader>
 
@@ -49,9 +38,8 @@ export function ContactNew({
 				client={client}
 				clientCustomFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}
-				enrichmentPrefilledData={
-					prefilledDataAvailable ? enrichmentPrefilledData : undefined
-				}
+				runId={runId}
+				accessToken={accessToken}
 			/>
 		</>
 	)
