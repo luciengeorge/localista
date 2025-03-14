@@ -196,7 +196,7 @@ export function GuestSheetInner({
 								</ResponsiveSheetTitle>
 								{!collapseHeader ? (
 									<Link
-										to={`/events/${eventId}/guests/${guest.id}/edit${serialize({
+										to={`./edit${serialize({
 											detailsTab: detailsTab,
 											tab,
 											q: query,

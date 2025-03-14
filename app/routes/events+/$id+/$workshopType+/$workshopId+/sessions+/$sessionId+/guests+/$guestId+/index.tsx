@@ -167,5 +167,5 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 export default function GuestPane() {
 	const loaderData = useLoaderData<typeof loader>()
 
-	return <GuestSheetInner loaderData={loaderData} workshopsMode />
+	return <GuestSheetInner loaderData={loaderData} />
 }
