@@ -10,6 +10,7 @@ import {getGuestlistFieldInfos} from '~/utils/guests.server'
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {
 		client: {id: clientId},
+		user,
 	} = await requireUser(request)
 	const {guestId, workshopId, sessionId} = params
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
@@ -151,6 +152,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			qrCodeUrl,
 		},
 		event: guest.event,
+		user,
 		customFields,
 		contact: guest.contact,
 		guestListFieldInfos,
