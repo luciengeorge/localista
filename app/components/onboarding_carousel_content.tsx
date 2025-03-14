@@ -74,6 +74,7 @@ export function OnboardingCarouselContent({
 					type={submitStep ? 'submit' : 'button'}
 					{...(submitStep ? {} : {onClick: scrollNext})}
 					className="flex-1 flex items-center gap-3"
+					disabled={isPending}
 					variant={
 						Boolean(fields.email.errors?.length) ||
 						Boolean(fields.firstName.errors?.length) ||

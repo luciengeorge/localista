@@ -163,6 +163,7 @@ export type VerifyFunctionArgs = {
 	request: Request
 	submission: Submission<z.infer<typeof VerifySchema>>
 	body: FormData | URLSearchParams
+	verificationId: string
 	clientId?: string | null
 }
 
@@ -289,6 +290,7 @@ const validateRequest = serverOnly$(
 				lastUsedAt: new Date(),
 			},
 			select: {
+				id: true,
 				clientId: true,
 			},
 		})
@@ -301,10 +303,16 @@ const validateRequest = serverOnly$(
 					body,
 					submission,
 					clientId: verification.clientId,
+					verificationId: verification.id,
 				})
 			}
 			case 'reset_password': {
-				return handleResetPasswordVerification!({request, body, submission})
+				return handleResetPasswordVerification!({
+					request,
+					body,
+					submission,
+					verificationId: verification.id,
+				})
 			}
 		}
 	},

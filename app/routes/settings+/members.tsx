@@ -85,8 +85,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 	const verifications = await prisma.verification.findMany({
 		where: {
 			clientId: client.id,
+			lastUsedAt: null,
 		},
-		select: {id: true, target: true},
+		select: {id: true, target: true, expiresAt: true},
 	})
 
 	return {users, verifications, currentUser}

@@ -47,6 +47,7 @@ export const OnboardingFormSchema = z
 		lastName: NameSchema,
 		role: z.string(),
 		clientId: z.string().optional(),
+		verificationId: z.string(),
 		companyName: z.string(),
 		usage: z.nativeEnum(Usage),
 		teamSize: TeamSizeSchema,
