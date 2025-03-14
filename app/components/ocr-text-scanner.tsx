@@ -247,6 +247,7 @@ export function OCRTextScanner({
 						className="absolute w-[100vw] h-auto opacity-0 pointer-events-none touch-none z-[-1]"
 						style={{aspectRatio: '3/4'}}
 					/>
+
 					<DrawerFooter className="max-w-md mx-auto grid grid-cols-2 gap-2 mt-6">
 						{imageUrl ? (
 							<>
