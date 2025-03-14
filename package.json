@@ -15,6 +15,7 @@
     "dev:server": "node ./server/dev-server.js",
     "dev:worker": "npx trigger.dev@latest dev",
     "emailengine": "emailengine --dbs.redis='redis://127.0.0.1:6379/0' --api.port=3001",
+    "sort-env": "chmod +rwx ./other/sort-env.sh && ./other/sort-env.sh",
     "prisma:studio": "prisma studio",
     "prisma:generate-formatted-schema": "chmod +rwx ./other/generate-formatted-prisma-schema.sh && ./other/generate-formatted-prisma-schema.sh",
     "format": "prettier --write .",
