@@ -43,7 +43,7 @@ export function GuestsBulkActions({
 	selectedGuestIds,
 	clearSelectedGuestIds,
 }: {
-	user: User
+	user: Partial<User>
 	event: Pick<Event, 'id' | 'waitlistEnabledAt' | 'type'>
 	currentTab: string | null
 	crmView: 'list' | 'grid'

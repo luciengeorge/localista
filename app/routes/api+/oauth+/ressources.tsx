@@ -4,6 +4,7 @@ import {
 	data,
 } from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import { CrmContact } from '@unified-api/typescript-sdk/sdk/models/shared'
 import { HUBSPOT_PROVIDER_NAME } from '~/components/provider_connection_form'
 import { sendAppsignalError } from '~/utils/appsignal.server'
 import { requireUser } from '~/utils/auth.server'
@@ -58,7 +59,7 @@ export async function action({ request }: ActionFunctionArgs) {
 					...(guest.contact.companyName && {company: guest.contact.companyName}),
 					...(guest.contact.email && {emails: [{email: guest.contact.email, type: 'OTHER'}]}),
 					...(guest.contact.phone && {telephones: [{telephone: guest.contact.phone, type: 'OTHER'}]}),
-				}
+				} as CrmContact
 
 				if (!guest?.contact.crmId) {
 					const newCrmContact = await unified.crm.createCrmContact({connectionId: connectionState.connection.providerId, crmContact: payload})				

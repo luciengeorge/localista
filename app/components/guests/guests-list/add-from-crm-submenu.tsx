@@ -223,26 +223,29 @@ export function DropdownGuestCrmSub() {
 
 	const dropdownContent = useMemo(
 		() => [
-			//{
-			//	value: 'Campaigns',
-			//	childs: Array.isArray(
-			//		fetcherCampaigns.data?.status === 'success' &&
-			//			fetcherCampaigns.data?.list,
-			//	)
-			//		? fetcherCampaigns.data?.status === 'success'
-			//			? (fetcherCampaigns.data?.list as MarketingList[])
-			//			: []
-			//		: [],
-			//	unifiedModule: 'member',
-			//},
+			{
+				value: 'Campaigns',
+				childs: Array.isArray(
+					fetcherCampaigns.data?.status === 'success' &&
+						fetcherCampaigns.data?.list,
+				)
+					? fetcherCampaigns.data?.status === 'success'
+						? (fetcherCampaigns.data?.list as MarketingList[])
+						: []
+					: [],
+				unifiedModule: 'member',
+				disabled: true,
+			},
 			{
 				value: 'Contacts',
 				unifiedModule: 'contact',
+				disabled: false,
 			},
-			//{
-			//	value: 'Leads',
-			//	unifiedModule: 'lead',
-			//},
+			{
+				value: 'Leads',
+				unifiedModule: 'lead',
+				disabled: true,
+			},
 		],
 		// eslint-disable-next-line
 		[fetcherCampaigns, connections],
@@ -438,6 +441,7 @@ export function DropdownGuestCrmSub() {
 				)}
 				<MenubarSubContent>
 					{dropdownContent.map((item, i) => {
+						if (item.disabled) return null;
 						if (item.childs) {
 							return (
 								<MenubarSub key={i}>

@@ -11,7 +11,7 @@ import {
 	ViewIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
-import {Channel, EventType, ReviewStatus} from '@prisma/client'
+import {Channel, EventType, ReviewStatus, User} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
@@ -185,9 +185,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
-	const connectionState = oauthConnectionState
-		? await oauthConnectionState(client.id)
-		: {status: 'error', code: 500, message: 'Undefined'}
+	const connectionState = await oauthConnectionState(client.id)	
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
