@@ -1,3 +1,5 @@
+import {tasks} from '@trigger.dev/sdk/v3'
+import type {fetchCrmUserId } from '~/tasks/fetch_crm_user_id'
 import {AlertCircleIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
@@ -71,6 +73,13 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
+	const url = new URL(request.url)
+	const oauthSigninQueryParams = url.searchParams.get('oauth_status')
+	
+	if (oauthSigninQueryParams && oauthSigninQueryParams === 'signin') {
+		await tasks.trigger<typeof fetchCrmUserId>('fetch-crm-user-id', {clientId: client.id, userId: user.id}, {ttl: '3m', queue: {name: `fetch-crm-user-id-${user.id}`}, concurrencyKey: user.id})
+	}
+	
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: {id: client.id},
 		select: {
