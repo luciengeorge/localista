@@ -163,6 +163,7 @@ export type VerifyFunctionArgs = {
 	request: Request
 	submission: Submission<z.infer<typeof VerifySchema>>
 	body: FormData | URLSearchParams
+	verificationId: string
 	clientId?: string | null
 }
 
@@ -289,6 +290,7 @@ const validateRequest = serverOnly$(
 				lastUsedAt: new Date(),
 			},
 			select: {
+				id: true,
 				clientId: true,
 			},
 		})
@@ -301,10 +303,16 @@ const validateRequest = serverOnly$(
 					body,
 					submission,
 					clientId: verification.clientId,
+					verificationId: verification.id,
 				})
 			}
 			case 'reset_password': {
-				return handleResetPasswordVerification!({request, body, submission})
+				return handleResetPasswordVerification!({
+					request,
+					body,
+					submission,
+					verificationId: verification.id,
+				})
 			}
 		}
 	},
@@ -312,11 +320,12 @@ const validateRequest = serverOnly$(
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
+	console.log('entering verify loader')
+	console.log('request method', request.method)
+	console.log('request url', request.url)
 	if (!request.method.match(/^GET$/i)) {
 		return data({status: 'idle', result: {}} as const)
 	}
-
-	console.log('entering verify loader')
 
 	const params = new URL(request.url).searchParams
 	const type = params.get('type')

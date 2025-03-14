@@ -1,4 +1,9 @@
-import {type Client, type Password, type User} from '@prisma/client'
+import {
+	type Client,
+	type Password,
+	type User,
+	type Verification,
+} from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import {kebabCase} from 'change-case'
 import {Authenticator} from 'remix-auth'
@@ -100,10 +105,12 @@ export async function signup({
 	email,
 	clientId,
 	data,
+	verificationId,
 }: {
 	data: z.infer<typeof OnboardingFormSchema>
 	email: User['email']
 	clientId: Client['id'] | null
+	verificationId: Verification['id']
 }) {
 	const hashedPassword = await getPasswordHash(data.password)
 	const companyName = data.companyName.trim()
@@ -156,6 +163,9 @@ export async function signup({
 				},
 			},
 		},
+	})
+	await prisma.verification.delete({
+		where: {id: verificationId},
 	})
 	return session
 }
