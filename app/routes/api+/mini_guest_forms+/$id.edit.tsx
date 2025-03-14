@@ -11,9 +11,9 @@ import {toSentence} from '~/utils/array'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getReferrerUrl} from '~/utils/request.server'
-import {getData} from '~/utils/response.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getReferrerUrl} from '~/utils/web-http/request.server'
+import {getData} from '~/utils/web-http/response.server'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 

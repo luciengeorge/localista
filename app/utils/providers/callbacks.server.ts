@@ -15,7 +15,7 @@ import {
 } from '../cookies/redirect-cookie.server'
 import {redirectWithToast} from '../cookies/toast.server'
 import {prisma} from '../db.server'
-import {combineHeaders} from '../misc'
+import {combineHeaders} from '../web-http/web'
 import {getInstagramProfile} from './callbacks/instagram.server'
 
 export async function handleConnectionsCallback({

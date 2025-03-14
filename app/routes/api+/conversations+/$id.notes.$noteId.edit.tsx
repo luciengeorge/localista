@@ -5,7 +5,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 const GuestConversationNoteSchema = z.object({
 	noteId: z.string().min(1, 'Note ID is required'),

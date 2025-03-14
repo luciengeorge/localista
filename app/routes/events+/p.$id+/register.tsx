@@ -48,6 +48,7 @@ import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/appsignal.server'
@@ -62,20 +63,16 @@ import {
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
-} from '~/utils/custom_field/custom_field'
-import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
+} from '~/utils/custom-field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
 import {prisma} from '~/utils/db.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
+import {getEventPublicUrl} from '~/utils/event/event'
 import {getEventConfigComponentProps} from '~/utils/event/event_config'
-import {validatePostRequest} from '~/utils/forms.server'
-import {
-	cn,
-	getEventPublicUrl,
-	getLocaleFromRequest,
-	isObjectEmpty,
-	useIsPending,
-} from '~/utils/misc'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {cn, isObjectEmpty} from '~/utils/misc'
+import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
 
 export const links: LinksFunction = () => {

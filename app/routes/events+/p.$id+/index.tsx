@@ -14,7 +14,8 @@ import ArticleContainer from '~/components/ui/article-container'
 import {getUser} from '~/utils/auth.server'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {prisma} from '~/utils/db.server'
-import {getEventPublicUrl, getLocaleFromRequest} from '~/utils/misc'
+import {getEventPublicUrl} from '~/utils/event/event'
+import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import EventConfigForm from './__event_config_form'
 
 interface RelativeFontSizeValue {

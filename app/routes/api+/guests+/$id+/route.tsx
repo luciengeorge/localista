@@ -7,7 +7,7 @@ import {
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {getReferrerRoute} from '~/utils/misc'
+import {getReferrerRoute} from '~/utils/web-http/web'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 

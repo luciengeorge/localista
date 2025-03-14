@@ -22,7 +22,7 @@ import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {H1} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {isAccountValid} from '~/utils/email_engine/helpers.server'
+import {isAccountValid} from '~/utils/email-engine/helpers.server'
 
 export const icons = {
 	instagram: InstagramIcon,

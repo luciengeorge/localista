@@ -5,7 +5,7 @@ import {safeRedirect} from 'remix-utils/safe-redirect'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {getReferrerRoute} from '~/utils/misc'
+import {getReferrerRoute} from '~/utils/web-http/web'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)

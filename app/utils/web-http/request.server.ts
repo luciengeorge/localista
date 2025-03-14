@@ -1,5 +1,31 @@
+import {parseAcceptLanguage} from 'intl-parse-accept-language'
 import ky from 'ky'
 import {z} from 'zod'
+
+export function getLocaleFromRequest(req: Request) {
+	const acceptLanguage = req.headers.get('accept-language')
+	const locales = parseAcceptLanguage(acceptLanguage)
+	const locale = locales[0] || 'en-US'
+
+	return locale
+}
+
+export function getReferrerUrl(request: Request) {
+	const referer = request.headers.get('Referer')
+
+	if (!referer) {
+		throw new Error('No referrer found')
+	}
+
+	const url = new URL(referer)
+	const pathName = url.pathname
+	const searchParams = url.searchParams
+	return {
+		url: `${pathName}?${searchParams.toString()}`,
+		pathName,
+		searchParams,
+	}
+}
 
 const ResponseSchema = z.object({
 	time_zone: z.object({

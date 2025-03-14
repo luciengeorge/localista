@@ -100,7 +100,7 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests.server'
 import {cn} from '~/utils/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/trigger.server'

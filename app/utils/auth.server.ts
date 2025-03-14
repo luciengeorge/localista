@@ -10,8 +10,8 @@ import {connectionSessionStorage} from './cookies/connections.server.ts'
 import {sessionStorage} from './cookies/session.server.ts'
 import {redirectWithToast, type ToastInput} from './cookies/toast.server.ts'
 import {prisma} from './db.server.ts'
-import {combineHeaders, combineResponseInits} from './misc'
 import {type ProviderUser} from './providers/provider.ts'
+import {combineHeaders, combineResponseInits} from './web-http/web.ts'
 
 const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30 // 30 days
 export const getSessionExpirationDate = () =>

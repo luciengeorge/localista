@@ -1,5 +1,5 @@
-import {validateCSRF} from './cookies/csrf.server'
-import {checkHoneypot} from './honeypot.server'
+import {validateCSRF} from '../cookies/csrf.server'
+import {checkHoneypot} from '../web-http/honeypot.server'
 
 export async function validatePostRequest(request: Request) {
 	const formData = await request.formData()

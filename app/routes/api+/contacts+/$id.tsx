@@ -6,7 +6,7 @@ import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 

@@ -8,13 +8,13 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {type z} from 'zod'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {
 	getCommunicationChannel,
 	type LoaderReturnType,
 	type action as templatesAction,
 } from '~/routes/events+/$id+/communication+/$slug'
 import {DATE_FORMAT} from '~/routes/events+/__event_form'
-import {useIsPending} from '~/utils/misc'
 import {type SlugSchema, TemplateFormSchema} from '~/utils/templates/schemas'
 import {InstagramTemplateFieldset} from './instagram_template_fieldset'
 import {Spinner} from './spinner'

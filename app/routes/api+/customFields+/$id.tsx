@@ -3,9 +3,9 @@ import {invariantResponse} from '@epic-web/invariant'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {camelCase, capitalCase} from 'change-case'
 import {requireUser} from '~/utils/auth.server'
-import {CustomFieldEditSchema} from '~/utils/custom_field/schema'
+import {CustomFieldEditSchema} from '~/utils/custom-field/schema'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export async function action({request, params}: ActionFunctionArgs) {
 	await requireUser(request)

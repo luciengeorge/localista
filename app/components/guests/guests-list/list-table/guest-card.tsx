@@ -22,8 +22,9 @@ import {
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
 import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
+import {formatTimeDuration} from '~/utils/date-time/date-time'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-import {cn, formatTimeDuration} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 
 export function GuestCard({
 	guest,

@@ -15,7 +15,7 @@ import {requireUser} from '~/utils/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {parseCSV} from '~/utils/csv/helpers.server'
 import {prisma} from '~/utils/db.server'
-import {checkHoneypot} from '~/utils/honeypot.server'
+import {checkHoneypot} from '~/utils/web-http/honeypot.server'
 
 export const UPLOAD_FILE_INTENT = 'UPLOAD_FILE'
 

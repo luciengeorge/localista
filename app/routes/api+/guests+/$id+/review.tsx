@@ -8,7 +8,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/emails/helpers.server.tsx'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
 export async function action({request, params}: ActionFunctionArgs) {
 	const {id: guestId} = params

@@ -24,8 +24,9 @@ import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '~/routes/api+/guests+/not-going'
 import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
+import {formatDate} from '~/utils/date-time/date-time'
 import {type getGuestlistFieldInfos} from '~/utils/guests.server'
-import {cn, formatDate} from '~/utils/misc'
+import {cn} from '~/utils/misc'
 import {ResponsiveSheetFooter} from '../../ui/responsive-sheet'
 
 interface GuestAboutProps {

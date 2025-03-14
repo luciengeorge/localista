@@ -8,11 +8,11 @@ import {requireUser} from '~/utils/auth.server'
 import {
 	upsertCustomField,
 	type UpsertCustomFieldArgs,
-} from '~/utils/custom_field/custom_field.server'
-import {CustomFieldDataSchema} from '~/utils/custom_field/schema'
+} from '~/utils/custom-field/custom_field.server'
+import {CustomFieldDataSchema} from '~/utils/custom-field/schema'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getData} from '~/utils/response.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getData} from '~/utils/web-http/response.server'
 
 const MiniGuestFormSubmitSchema = z.object({
 	name: z.string(),

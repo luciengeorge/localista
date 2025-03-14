@@ -5,7 +5,7 @@ import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export async function loader() {
 	return redirect('/contacts')

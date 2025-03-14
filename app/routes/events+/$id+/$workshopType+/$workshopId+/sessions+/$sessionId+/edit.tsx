@@ -33,14 +33,14 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {useIsPending} from '~/utils/misc'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {WorkshopTypeSchema} from '../../../route'
 
 export const WorkshopSessionEditSchema = z.object({

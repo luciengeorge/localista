@@ -19,8 +19,7 @@ import {requireUser} from '~/utils/auth.server.ts'
 import {requireClient} from '~/utils/client.server.ts'
 import {createToastHeaders} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {validatePostRequest} from '~/utils/forms.server.ts'
-import {useIsPending} from '~/utils/misc'
+import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 import {sendEmail} from '~/utils/resend.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 
@@ -35,6 +34,7 @@ import {
 	TableRow,
 } from '~/components/ui/table.tsx'
 import {VerificationRow} from '~/components/verification_row.tsx'
+import {useIsPending} from '~/hooks/use-is-pending.ts'
 
 export const THREE_DAYS = 60 * 60 * 24 * 3 // 3 days in seconds
 

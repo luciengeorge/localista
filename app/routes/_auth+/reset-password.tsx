@@ -21,11 +21,11 @@ import {requireAnonymous, resetUserPassword} from '~/utils/auth.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {verifySessionStorage} from '~/utils/cookies/verify.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {useIsPending} from '~/utils/misc'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
 import {Logo} from '~/components/icons/logo.tsx'
-import {validatePostRequest} from '~/utils/forms.server.ts'
+import {useIsPending} from '~/hooks/use-is-pending.ts'
+import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 
 const resetPasswordUsernameSessionKey = 'resetPasswordUsername'
 

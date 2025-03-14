@@ -5,8 +5,8 @@ import {z} from 'zod'
 import {setAppsignalError} from '~/utils/appsignal.server'
 import {requireUser} from '~/utils/auth.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getData} from '~/utils/response.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getData} from '~/utils/web-http/response.server'
 
 const GuestRatingSchema = z.object({
 	rating: z.coerce

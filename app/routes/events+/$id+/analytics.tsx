@@ -24,17 +24,21 @@ import SearchableListDialog from '~/components/ui/searchable_list_dialog'
 import {requireUser} from '~/utils/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client.server'
 import {darkenHexColor, lightenHexColor} from '~/utils/colors'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {
 	IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
 	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
 	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
 	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
-} from '~/utils/custom_field/custom_field.server'
+} from '~/utils/custom-field/custom_field.server'
+import {
+	calculateMedianTimeSpent,
+	secondsToDhm,
+} from '~/utils/date-time/date-time'
 import {prisma} from '~/utils/db.server'
 import {calculateMedianTimeSpentAtEvent} from '~/utils/event/event.server'
-import {calculateMedianTimeSpent, cn, secondsToDhm} from '~/utils/misc'
-import {handleNaN} from '~/utils/numbers.server'
+import {cn} from '~/utils/misc'
+import {handleNaN} from '~/utils/numbers'
 
 export const handle = {
 	breadcrumb: 'analytics',

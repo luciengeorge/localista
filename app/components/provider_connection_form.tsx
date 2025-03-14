@@ -3,7 +3,7 @@ import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
-import {useIsPending} from '../utils/misc'
+import {useIsPending} from '~/hooks/use-is-pending'
 
 export const INSTAGRAM_PROVIDER_NAME = 'instagram'
 export const EMAIL_PROVIDER_NAME = 'email'

@@ -23,14 +23,14 @@ import {
 	ResponsiveDialogHeader,
 	ResponsiveDialogTitle,
 } from '~/components/ui/responsive-dialog'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {requireUser} from '~/utils/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {useIsPending} from '~/utils/misc'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {WorkshopTypeSchema} from './route'
 
 export const EventWorkshopCreateSchema = z.object({

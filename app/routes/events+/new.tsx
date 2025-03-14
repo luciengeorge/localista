@@ -8,12 +8,11 @@ import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
-import {requireUser} from '~/utils/auth.server.ts'
-import {getReferrerRoute} from '~/utils/misc.ts'
-import {EventForm, action} from './__event_form.tsx'
-
 import {H1} from '~/components/ui/heading.tsx'
-import {getClientTimezone} from '~/utils/ip.server.ts'
+import {requireUser} from '~/utils/auth.server.ts'
+import {getClientTimezone} from '~/utils/web-http/request.server.ts'
+import {getReferrerRoute} from '~/utils/web-http/web.ts'
+import {EventForm, action} from './__event_form.tsx'
 
 export {action}
 

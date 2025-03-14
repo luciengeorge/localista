@@ -11,8 +11,8 @@ import {
 	TranscribeAudioServices,
 	type action as transcribeAudioAction,
 } from '~/routes/api+/notes+/transcribe_audio'
+import {getAudioWavRecorder} from '~/utils/media'
 import {cn} from '~/utils/misc'
-import {getAudioWavRecorder} from '~/utils/recordrtc.client'
 import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram'
 import {LanguageSelectDropdown} from '../../../../language-select-dropdown'
 import {Button} from '../../../../ui/button'
@@ -210,10 +210,12 @@ export default function NoteTranscriber({
 						<ResponsiveDialogTitle className="text-sm text-center mt-8">
 							{audioUrl ? 'Review Note Audio' : 'Record Note'}
 						</ResponsiveDialogTitle>
-						<ResponsiveDialogDescription className="text-xs mb-4">
-							For best results, minimize noise and speak clearly into the
-							microphone.
-						</ResponsiveDialogDescription>
+						{!audioUrl && !isRecording ? (
+							<ResponsiveDialogDescription className="text-xs mb-4">
+								For best results, minimize noise and speak clearly into the
+								microphone.
+							</ResponsiveDialogDescription>
+						) : null}
 						<div
 							className={cn('flex flex-col gap-y-2', {
 								'items-center': !audioUrl,
@@ -245,7 +247,7 @@ export default function NoteTranscriber({
 							</div>
 
 							{isRecording ? (
-								<span className="flex items-center gap-x-2 text-red-400 text-sm">
+								<span className="flex items-center gap-x-2 text-red-400 uppercase text-lg font-semibold">
 									{recordingTimeElapsed}s
 								</span>
 							) : null}

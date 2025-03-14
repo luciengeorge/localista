@@ -22,7 +22,7 @@ import {H1} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {cn} from '~/utils/misc'
 
 export type Member = Pick<GroupMember, 'id'> & {

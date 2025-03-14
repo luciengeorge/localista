@@ -67,20 +67,20 @@ import {pushNewDataToCrm} from '~/utils/crm.server'
 import {
 	mapCustomFieldData,
 	parseCustomFieldData,
-} from '~/utils/custom_field/custom_field'
-import {CustomFieldFormFieldSchema} from '~/utils/custom_field/schema'
+} from '~/utils/custom-field/custom_field'
+import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
+import {formatDateString} from '~/utils/date-time/date-time'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {upsertGuest} from '~/utils/guests.server'
 import {
 	cn,
-	formatDateString,
 	getParsedPhoneNumber,
-	getReferrerRoute,
 	isFieldHidden,
 	isObjectEmpty,
 } from '~/utils/misc'
-import {getData} from '~/utils/response.server'
+import {getData} from '~/utils/web-http/response.server'
+import {getReferrerRoute} from '~/utils/web-http/web'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 

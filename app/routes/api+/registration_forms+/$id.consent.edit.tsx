@@ -5,8 +5,8 @@ import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {formatLink} from '~/utils/link'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {formatLink} from '~/utils/web-http/web'
 
 const TermsConsentBoxEditSchema = z.object({
 	termsConsentUrl: z

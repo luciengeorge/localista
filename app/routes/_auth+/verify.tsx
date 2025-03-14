@@ -39,6 +39,7 @@ import {
 	InputOTPSlot,
 } from '~/components/ui/input-otp.tsx'
 import {Label} from '~/components/ui/label.tsx'
+import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {
 	NewCodeSchema,
 	type action as newCodeAction,
@@ -57,8 +58,8 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {validatePostRequest} from '~/utils/forms.server.ts'
-import {getDomainUrl, useIsPending} from '~/utils/misc'
+import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import {getDomainUrl} from '~/utils/web-http/web.ts'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 

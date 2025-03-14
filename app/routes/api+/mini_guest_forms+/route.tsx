@@ -14,8 +14,8 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {getReferrerUrl} from '~/utils/request.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {getReferrerUrl} from '~/utils/web-http/request.server'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 

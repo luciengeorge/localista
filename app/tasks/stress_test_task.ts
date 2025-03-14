@@ -1,6 +1,6 @@
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {prisma} from '~/utils/db.server'
-import {sendEmail} from '~/utils/email_engine/helpers.server'
+import {sendEmail} from '~/utils/email-engine/helpers.server'
 
 export const stressTestTask = task({
 	id: 'stress-test',

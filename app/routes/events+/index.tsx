@@ -13,7 +13,8 @@ import {Card} from '~/components/ui/card'
 import {H1} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {cn, getLocaleFromRequest, isEmpty} from '~/utils/misc'
+import {cn, isEmpty} from '~/utils/misc'
+import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 

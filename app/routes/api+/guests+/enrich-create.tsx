@@ -14,9 +14,9 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
-import {validatePostRequest} from '~/utils/forms.server'
-import {imageValid} from '~/utils/image.server'
-import {getData} from '~/utils/response.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+import {imageValid} from '~/utils/media.ts'
+import {getData} from '~/utils/web-http/response.server'
 
 export const EnrichCreateSchema = z.object({
 	text: z.string(),

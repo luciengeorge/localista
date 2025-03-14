@@ -7,16 +7,15 @@ import {
 } from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
+import {convert} from 'html-to-text'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
+import {H2} from '~/components/ui/heading'
 import {EventForm, action} from '~/routes/events+/__event_form'
 import {requireUser} from '~/utils/auth.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {getReferrerRoute} from '~/utils/misc.ts'
-
-import {convert} from 'html-to-text'
-import {H2} from '~/components/ui/heading'
-import {getClientTimezone} from '~/utils/ip.server'
+import {getClientTimezone} from '~/utils/web-http/request.server'
+import {getReferrerRoute} from '~/utils/web-http/web'
 
 export {action}
 

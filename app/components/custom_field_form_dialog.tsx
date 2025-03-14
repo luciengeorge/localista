@@ -17,12 +17,12 @@ import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as customFieldAction} from '~/routes/customFields+/index'
-import {NewCustomFieldSchema} from '~/utils/custom_field/schema'
+import {NewCustomFieldSchema} from '~/utils/custom-field/schema'
 import {cn, currencies, getParsedPhoneNumber} from '~/utils/misc'
 import {
 	getCustomFieldInputType,
 	getCustomFieldTypeDecoratorProps,
-} from '../utils/custom_field/custom_field'
+} from '../utils/custom-field/custom_field'
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {PossibleValuesFieldset} from './possible_values_fieldset'

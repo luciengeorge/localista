@@ -7,8 +7,8 @@ import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/db.server.ts'
-import {deleteAccount} from '~/utils/email_engine/helpers.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {deleteAccount} from '~/utils/email-engine/helpers.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireUser(request)

@@ -12,7 +12,7 @@ import {
 import {render} from '@react-email/render'
 import {task} from '@trigger.dev/sdk/v3'
 import {EventCancelledEmail} from '~/components/emails/event_cancelled_email'
-import {sendEmail as sendEmailEngine} from '~/utils/email_engine/helpers.server'
+import {sendEmail as sendEmailEngine} from '~/utils/email-engine/helpers.server'
 import {createCalendarEvent} from '~/utils/event/event.server'
 import {formatAddress} from '~/utils/event/event.ts'
 import {sendEmail} from '~/utils/resend.server.ts'

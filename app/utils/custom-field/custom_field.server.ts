@@ -4,7 +4,7 @@ import {type z} from 'zod'
 import {
 	type CustomFieldDataSchema,
 	type CustomFieldPossibleValueSchema,
-} from '~/utils/custom_field/schema'
+} from '~/utils/custom-field/schema'
 import {prisma} from '~/utils/db.server'
 import {prepareCustomFieldData, processFieldValue} from './custom_field'
 

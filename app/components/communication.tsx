@@ -32,10 +32,10 @@ import {
 	type loader as campaignSummaryGuestLoader,
 	type LoaderReturnType,
 } from '~/routes/events+/$id+/communication+/summary.$guestId'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {CAMPAIGN_TEMPLATES} from '~/utils/emails/schemas'
-import {formatAddress} from '~/utils/event/event.ts'
-import {cn, getEventPublicUrl} from '~/utils/misc'
+import {formatAddress, getEventPublicUrl} from '~/utils/event/event.ts'
+import {cn} from '~/utils/misc'
 import {EditGuestCommunicationForm} from './edit_guest_communication_form'
 import {QrCode} from './emails/qr_code'
 import {Badge} from './ui/badge'

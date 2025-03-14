@@ -10,7 +10,7 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
 export const WorkshopSessionGuestToggleSchema = z.object({
 	guestId: z.string(),

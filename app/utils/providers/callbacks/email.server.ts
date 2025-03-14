@@ -6,7 +6,7 @@ import {
 } from '~/utils/cookies/redirect-cookie.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {fetchAccount} from '~/utils/email_engine/helpers.server'
+import {fetchAccount} from '~/utils/email-engine/helpers.server'
 
 export async function handleEmailCallback({
 	request,

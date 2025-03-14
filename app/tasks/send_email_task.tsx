@@ -9,12 +9,11 @@ import * as QrCode from 'qrcode'
 import {type ReactElement} from 'react'
 import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
 import {sendAppsignalError} from '~/utils/appsignal.server'
-import {parseCustomFieldData} from '~/utils/custom_field/custom_field'
+import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {prisma} from '~/utils/db.server'
-import {sendEmail} from '~/utils/email_engine/helpers.server'
+import {sendEmail} from '~/utils/email-engine/helpers.server'
 import {shouldSkipEmail} from '~/utils/emails/helpers.server.tsx'
-import {formatAddress} from '~/utils/event/event.ts'
-import {getEventPublicUrl} from '~/utils/misc'
+import {formatAddress, getEventPublicUrl} from '~/utils/event/event.ts'
 
 type SendEmailTaskPayload = {
 	guestId: string

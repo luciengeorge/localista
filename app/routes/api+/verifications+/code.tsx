@@ -20,7 +20,7 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {sendEmail} from '~/utils/resend.server.ts'
 
 export const NewCodeSchema = z.object({

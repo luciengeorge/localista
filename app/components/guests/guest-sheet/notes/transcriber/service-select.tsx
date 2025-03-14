@@ -33,7 +33,7 @@ export function ServiceSelectDropdown({
 			<SelectContent>
 				{services.map(serviceOption => (
 					<SelectItem key={serviceOption} value={serviceOption}>
-						{serviceOption}
+						{serviceOption.toUpperCase()}
 					</SelectItem>
 				))}
 			</SelectContent>

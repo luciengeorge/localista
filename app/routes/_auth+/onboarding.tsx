@@ -47,8 +47,8 @@ import {OnboardingCarouselContent} from '~/components/onboarding_carousel_conten
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
-import {validatePostRequest} from '~/utils/forms.server.ts'
-import {useIsPending} from '~/utils/misc.ts'
+import {useIsPending} from '~/hooks/use-is-pending.ts'
+import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*localista.*/i,
