@@ -135,6 +135,8 @@ export async function action({request}: ActionFunctionArgs) {
 		redirectTo: postVerificationRedirectTo,
 		clientId: client.id,
 	})
+	console.log('verifyUrl', verifyUrl)
+	console.log('otp', otp)
 
 	const response = await sendEmail({
 		to: email,
@@ -147,7 +149,7 @@ export async function action({request}: ActionFunctionArgs) {
 			/>
 		),
 	})
-
+	console.log('sendEmailResponse', JSON.stringify(response, null, 2))
 	if (response.status === 'success') {
 		return data(
 			{
