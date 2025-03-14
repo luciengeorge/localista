@@ -91,6 +91,9 @@ export async function action({request}: ActionFunctionArgs) {
 			status: 'error',
 			statusCode: 400,
 			transcript: '',
+			toast: {
+				hidden: true,
+			},
 		})
 	}
 }
