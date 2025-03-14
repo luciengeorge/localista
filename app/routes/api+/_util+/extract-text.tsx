@@ -3,7 +3,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth.server'
 import {validatePostRequest} from '~/utils/forms.server'
-import {extractTextFromBase64Image} from '~/utils/google_document_ai.server'
+import {extractTextFromBase64Image} from '~/utils/optical-character-recognition/gcloud.server'
 import {getData} from '~/utils/response.server'
 
 const ExtractTextSchema = z.object({

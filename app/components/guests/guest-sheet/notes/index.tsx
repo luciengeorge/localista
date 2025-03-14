@@ -1,15 +1,15 @@
 import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
-import NoteTranscriber from '~/components/guests/guest-sheet/note-transcriber'
 import {TextArea} from '~/components/ui/textarea'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as EditNotesAction} from '~/routes/api+/guests+/$id+/notes'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id+/route'
 import {cn} from '~/utils/misc'
-import {Form} from '../../forms'
-import {Spinner} from '../../spinner'
-import {ScrollArea} from '../../ui/scroll-area'
+import {Form} from '../../../forms'
+import {Spinner} from '../../../spinner'
+import {ScrollArea} from '../../../ui/scroll-area'
+import NoteTranscriber from './transcriber/index'
 
 interface GuestNotesProps {
 	guest: Extract<LoaderReturnType['data'], {status: 'success'}>['guest']
