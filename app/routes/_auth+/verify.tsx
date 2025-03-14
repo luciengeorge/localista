@@ -19,7 +19,7 @@ import {
 	useLoaderData,
 	useSearchParams,
 } from '@remix-run/react'
-import {add} from 'date-fns'
+import {add, isAfter} from 'date-fns'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -182,9 +182,27 @@ export const isCodeValid = serverOnly$(
 				lastUsedAt: null,
 				OR: [{expiresAt: {gt: new Date()}}, {expiresAt: null}],
 			},
-			select: {algorithm: true, secret: true, period: true, charSet: true},
+			select: {
+				algorithm: true,
+				secret: true,
+				period: true,
+				charSet: true,
+				expiresAt: true,
+			},
 		})
-		console.log('verification', JSON.stringify(verification, null, 2))
+		const now = new Date()
+		console.log('Verification attempt:', {
+			timestamp: now.toISOString(),
+			code,
+			type,
+			target,
+			verification: verification
+				? {
+						...verification,
+						secret: '[REDACTED]',
+					}
+				: null,
+		})
 		if (!verification) return false
 
 		const result = verifyTOTP({
@@ -194,7 +212,15 @@ export const isCodeValid = serverOnly$(
 			period: verification.period,
 			charSet: verification.charSet,
 		})
-		console.log('result', result)
+		console.log('TOTP verification result:', {
+			timestamp: now.toISOString(),
+			result,
+			period: verification.period,
+			expiresAt: verification.expiresAt,
+			isTimestampExpired: verification.expiresAt
+				? isAfter(now, verification.expiresAt)
+				: false,
+		})
 		if (!result) return false
 
 		return true
