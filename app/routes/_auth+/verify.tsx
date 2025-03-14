@@ -320,11 +320,12 @@ const validateRequest = serverOnly$(
 
 export async function loader({request}: LoaderFunctionArgs) {
 	await requireAnonymous(request)
+	console.log('entering verify loader')
+	console.log('request method', request.method)
+	console.log('request url', request.url)
 	if (!request.method.match(/^GET$/i)) {
 		return data({status: 'idle', result: {}} as const)
 	}
-
-	console.log('entering verify loader')
 
 	const params = new URL(request.url).searchParams
 	const type = params.get('type')
