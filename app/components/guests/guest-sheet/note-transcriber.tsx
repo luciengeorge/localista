@@ -7,13 +7,16 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
 import {cn} from '~/utils/misc'
 import {getAudioWavRecorder} from '~/utils/recordrtc.client'
-import {Button} from './ui/button'
+import {DeepgramSupportedLanguageCodes} from '~/utils/speech-to-text/deepgram.server'
+import {LanguageSelectDropdown} from '../../language-select-dropdown'
+import {Button} from '../../ui/button'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
+	ResponsiveDialogDescription,
 	ResponsiveDialogTitle,
-} from './ui/responsive-dialog'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+} from '../../ui/responsive-dialog'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../../ui/tooltip'
 
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
@@ -31,6 +34,8 @@ export default function NoteTranscriber({
 	const [isRecording, setIsRecording] = useState(false)
 	const [loading, setLoading] = useState(false)
 	const [audioUrl, setAudioUrl] = useState<string | null>(null)
+
+	const [languageCode, setLanguageCode] = useState('fr')
 
 	const [errorMessage, setErrorMessage] = useState('')
 
@@ -121,6 +126,7 @@ export default function NoteTranscriber({
 				formData.append('csrf', csrfToken)
 				formData.append('audioBase64', audioUrl)
 				formData.append('service', 'deepgram')
+				formData.append('language', languageCode)
 
 				const data = await fetcher.submit(formData, {
 					action: '/api/notes/transcribe_audio',
@@ -138,14 +144,13 @@ export default function NoteTranscriber({
 						onResult(data.transcript)
 						setOpen(false)
 					} else {
-						reqErrorMessage =
-							'Audio transcription failed, no text could be extracted'
+						reqErrorMessage = `Audio transcription failed, transcription empty, audio quality ${data.audioQuality}`
+						setErrorMessage(reqErrorMessage)
+						rej(reqErrorMessage)
 					}
-					rej(reqErrorMessage)
-					setErrorMessage(reqErrorMessage)
 				}
 
-				rej('Something went wrong, please try again')
+				rej('Audio transcription failed, please try again')
 			})
 
 			toast.promise(transcribePromise, {
@@ -194,11 +199,21 @@ export default function NoteTranscriber({
 						<ResponsiveDialogTitle className="text-sm text-center mt-8">
 							{audioUrl ? 'Review Note Audio' : 'Record Note'}
 						</ResponsiveDialogTitle>
+						<ResponsiveDialogDescription>
+							For best results, minimize noise and speak clearly into the
+							microphone.
+						</ResponsiveDialogDescription>
 						<div
 							className={cn('flex flex-col gap-y-2', {
 								'items-center': !audioUrl,
 							})}
 						>
+							<LanguageSelectDropdown
+								countryCodes={DeepgramSupportedLanguageCodes}
+								code={languageCode}
+								onCodeChange={setLanguageCode}
+								className="absolute top-2 right-2"
+							/>
 							{isRecording ? (
 								<span className="flex items-center gap-x-2 text-red-400 text-sm">
 									{recordingTimeElapsed}s
