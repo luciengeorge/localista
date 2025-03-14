@@ -4,7 +4,7 @@ import {
 	data,
 } from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
-import { CrmContact } from '@unified-api/typescript-sdk/sdk/models/shared'
+import type { CrmContact } from '@unified-api/typescript-sdk/sdk/models/shared'
 import { HUBSPOT_PROVIDER_NAME } from '~/components/provider_connection_form'
 import { sendAppsignalError } from '~/utils/appsignal.server'
 import { requireUser } from '~/utils/auth.server'

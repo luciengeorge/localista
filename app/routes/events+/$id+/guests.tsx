@@ -11,7 +11,7 @@ import {
 	ViewIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
-import {Channel, EventType, ReviewStatus, User} from '@prisma/client'
+import {Channel, EventType, ReviewStatus} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
