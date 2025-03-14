@@ -106,6 +106,7 @@ export const fetchCrmUserId = schemaTask({
 		}
 	},
 	onFailure: async ({}, error) => {
+		if (error instanceof AbortTaskRunError) return
 		sendAppsignalError(error)
 	}
 })
