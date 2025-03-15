@@ -8,8 +8,6 @@ import {
 	File02Icon,
 	type HugeiconsProps,
 	QrCodeIcon,
-	ViewIcon,
-	ViewOffIcon,
 } from '@hugeicons/react'
 import {Channel, EventType, ReviewStatus} from '@prisma/client'
 import {
@@ -62,14 +60,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
 import {Link} from '~/components/ui/link'
 import {
 	ResponsiveSheet,
@@ -85,9 +75,7 @@ import {
 import {Skeleton} from '~/components/ui/skeleton'
 import {TabsLink} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {oauthConnectionState} from '~/routes/api+/oauth+/connection'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
@@ -513,25 +501,25 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return await redirectWithToast('/contacts', toast)
 }
 
-function useGuestListFieldInfos() {
-	const {guestListFieldInfos} = useLoaderData<typeof loader>()
-	const fetcher = useFetcher<typeof columnsAction>({
-		key: 'guests-field-toggle',
-	})
-	const intent = fetcher.formData?.get('intent')
-	const field = fetcher.formData?.get('field')
-	const localGuestListFieldInfos = [...guestListFieldInfos]
-	const fieldIndex = localGuestListFieldInfos.findIndex(f => f.name === field)
-	if (intent === 'hide' && fieldIndex !== -1) {
-		localGuestListFieldInfos[fieldIndex].hidden = true
-		return localGuestListFieldInfos
-	}
-	if (intent === 'show' && fieldIndex !== -1) {
-		localGuestListFieldInfos[fieldIndex].hidden = false
-		return localGuestListFieldInfos
-	}
-	return guestListFieldInfos
-}
+// function useGuestListFieldInfos() {
+// 	const {guestListFieldInfos} = useLoaderData<typeof loader>()
+// 	const fetcher = useFetcher<typeof columnsAction>({
+// 		key: 'guests-field-toggle',
+// 	})
+// 	const intent = fetcher.formData?.get('intent')
+// 	const field = fetcher.formData?.get('field')
+// 	const localGuestListFieldInfos = [...guestListFieldInfos]
+// 	const fieldIndex = localGuestListFieldInfos.findIndex(f => f.name === field)
+// 	if (intent === 'hide' && fieldIndex !== -1) {
+// 		localGuestListFieldInfos[fieldIndex].hidden = true
+// 		return localGuestListFieldInfos
+// 	}
+// 	if (intent === 'show' && fieldIndex !== -1) {
+// 		localGuestListFieldInfos[fieldIndex].hidden = false
+// 		return localGuestListFieldInfos
+// 	}
+// 	return guestListFieldInfos
+// }
 
 function GuestsInner({
 	loaderData,
@@ -800,22 +788,22 @@ export default function Guests() {
 		[checkInFetcher, csrfToken, event.id],
 	)
 
-	const aboutTabAvailableFields = useGuestListFieldInfos().filter(
-		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
-	)
-	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>({
-		key: 'guests-field-toggle',
-	})
-	async function handleFieldToggle(field: string) {
-		const show = aboutTabAvailableFields.find(f => f.name === field)?.hidden
-		fieldToggleFetcher.submit(
-			{field, intent: show ? 'show' : 'hide', csrf: csrfToken},
-			{
-				action: `/api/events/${event.id}/guests/guestlistFields`,
-				method: 'POST',
-			},
-		)
-	}
+	// const aboutTabAvailableFields = useGuestListFieldInfos().filter(
+	// 	f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
+	// )
+	// const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>({
+	// 	key: 'guests-field-toggle',
+	// })
+	// async function handleFieldToggle(field: string) {
+	// 	const show = aboutTabAvailableFields.find(f => f.name === field)?.hidden
+	// 	fieldToggleFetcher.submit(
+	// 		{field, intent: show ? 'show' : 'hide', csrf: csrfToken},
+	// 		{
+	// 			action: `/api/events/${event.id}/guests/guestlistFields`,
+	// 			method: 'POST',
+	// 		},
+	// 	)
+	// }
 
 	function getTabCountPromise(tab: {value: string; label: string}) {
 		switch (tab.value) {
@@ -986,7 +974,7 @@ export default function Guests() {
 									))}
 								</nav>
 								<div className="flex items-center justify-end gap-3 shrink-0">
-									<DropdownMenu>
+									{/* <DropdownMenu>
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<DropdownMenuTrigger asChild>
@@ -1035,7 +1023,7 @@ export default function Guests() {
 												</DropdownMenuItem>
 											))}
 										</DropdownMenuContent>
-									</DropdownMenu>
+									</DropdownMenu> */}
 
 									<CRMViewSelect view={crmView} onViewChange={setCrmView} />
 								</div>
