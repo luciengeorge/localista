@@ -81,7 +81,7 @@ export function GuestsBulkActions({
 	return isMobile ? null : (
 		<>
 			<div className="flex items-center sm:justify-center h-9">
-				<Menubar className="overflow-x-scroll">
+				<Menubar className="overflow-x-auto">
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
