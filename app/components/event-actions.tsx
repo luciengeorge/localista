@@ -158,7 +158,7 @@ export function EventActions() {
 																<div className="flex flex-col justify-center items-start">
 																	<h6
 																		className={cn(
-																			'mb-0 !leading-4 !text-base font-semibold',
+																			'mb-0 !leading-4 !text-base font-semibold text-left',
 																			{
 																				'group-hover:text-primary':
 																					guestCount > 0 && !event.cancelledAt,

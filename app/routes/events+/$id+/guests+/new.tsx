@@ -1,7 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
+import {auth} from '@trigger.dev/sdk/v3'
 import {ContactNew} from '~/components/contact_new'
+import {enrichTask} from '~/tasks/enrich-task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
@@ -9,7 +11,7 @@ import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 
@@ -20,6 +22,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	const searchParams = new URL(request.url).searchParams
+	const text = searchParams.get('text')
+	const result = text
+		? await enrichTask.trigger({
+				text,
+				clientId: client.id,
+				userId: user.id,
+				eventId,
+			})
+		: null
+	const accessToken = result
+		? await auth.createPublicToken({
+				scopes: {read: {runs: [result.id]}},
+			})
+		: null
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId: client.id},
@@ -40,17 +58,26 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
-	return {customFields, guestListFieldInfos, client}
+	return {
+		customFields,
+		guestListFieldInfos,
+		client,
+		accessToken,
+		runId: result?.id,
+	}
 }
 
 export default function NewGuest() {
-	const {customFields, client, guestListFieldInfos} =
+	const {customFields, client, guestListFieldInfos, accessToken, runId} =
 		useLoaderData<typeof loader>()
+
 	return (
 		<ContactNew
 			client={client}
 			customFields={customFields}
 			guestListFieldInfos={guestListFieldInfos}
+			runId={runId ?? undefined}
+			accessToken={accessToken ?? undefined}
 		/>
 	)
 }

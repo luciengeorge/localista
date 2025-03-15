@@ -96,25 +96,24 @@ export function GuestRow({
 
 	return (
 		<TableRow key={guest.id}>
-			{event.campaignSentAt ? null : (
-				<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
-					{selectedGuestIds.includes(guest.id) ? (
-						<div className="absolute inset-y-0 left-0 w-0.5 bg-primary" />
-					) : null}
-					<label htmlFor="select" className="sr-only">
-						select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
-					</label>
-					<input
-						id={`select-${guest.id}`}
-						type="checkbox"
-						className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-						value={guest.id}
-						checked={selectedGuestIds.includes(guest.id)}
-						onChange={onChange}
-						placeholder={`select guest`}
-					/>
-				</TableCell>
-			)}
+			<TableCell className="td relative px-7 sm:w-12 sm:px-6" scope="row">
+				{selectedGuestIds.includes(guest.id) ? (
+					<div className="absolute inset-y-0 left-0 w-0.5 bg-primary" />
+				) : null}
+				<label htmlFor="select" className="sr-only">
+					select {capitalCase(`${contact.firstName} ${contact.lastName}`)}
+				</label>
+				<input
+					id={`select-${guest.id}`}
+					type="checkbox"
+					className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+					value={guest.id}
+					checked={selectedGuestIds.includes(guest.id)}
+					onChange={onChange}
+					placeholder={`select guest`}
+				/>
+			</TableCell>
+
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>
