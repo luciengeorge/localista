@@ -220,25 +220,25 @@ export const action = serverOnly$(async function ({
 							}
 							break
 						}
-						case CustomFieldDataType.SELECT: {
-							if (
-								customFieldData.possibleValues &&
-								customFieldData.possibleValues.length < 1
-							) {
-								ctx.addIssue({
-									path: [
-										'customFields',
-										index,
-										'customField',
-										'possibleValues',
-									],
-									message: 'Select fields require at least one possible value.',
-									code: z.ZodIssueCode.custom,
-								})
-								return z.NEVER
-							}
-							break
-						}
+						// case CustomFieldDataType.SELECT: {
+						// 	if (
+						// 		customFieldData.possibleValues &&
+						// 		customFieldData.possibleValues.length < 1
+						// 	) {
+						// 		ctx.addIssue({
+						// 			path: [
+						// 				'customFields',
+						// 				index,
+						// 				'customField',
+						// 				'possibleValues',
+						// 			],
+						// 			message: 'Select fields require at least one possible value.',
+						// 			code: z.ZodIssueCode.custom,
+						// 		})
+						// 		return z.NEVER
+						// 	}
+						// 	break
+						// }
 						case CustomFieldDataType.PHONE: {
 							if (
 								customFieldData.value &&
