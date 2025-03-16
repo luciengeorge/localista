@@ -19,10 +19,10 @@ export function PossibleValuesFieldset({
 	fields,
 	index,
 }: {
-	config: FieldMetadata<z.infer<typeof CustomFieldPossibleValueSchema>>
-	form: FormMetadata<z.infer<typeof NewCustomFieldSchema>>
+	config: FieldMetadata<z.input<typeof CustomFieldPossibleValueSchema>>
+	form: FormMetadata<z.input<typeof NewCustomFieldSchema>>
 	fields: ReturnType<
-		FormMetadata<z.infer<typeof NewCustomFieldSchema>, string[]>['getFieldset']
+		FormMetadata<z.input<typeof NewCustomFieldSchema>, string[]>['getFieldset']
 	>
 	index: number
 }) {

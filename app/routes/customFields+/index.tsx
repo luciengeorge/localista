@@ -40,7 +40,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 			if (existingCustomField) {
 				ctx.addIssue({
-					path: ['label'],
+					path: ['name'],
 					message: 'A column with this name already exists.',
 					code: z.ZodIssueCode.custom,
 				})
@@ -71,18 +71,8 @@ export async function action({request}: ActionFunctionArgs) {
 					}
 					break
 				}
-				case CustomFieldDataType.SELECT: {
-					if (
-						!customFieldData.possibleValues ||
-						customFieldData.possibleValues.filter(v => Boolean(v)).length < 1
-					) {
-						ctx.addIssue({
-							path: ['customFieldData', 'possibleValues'],
-							message: 'Select fields require at least one possible value.',
-							code: z.ZodIssueCode.custom,
-						})
-						return z.NEVER
-					}
+				case CustomFieldDataType.SELECT:
+				case CustomFieldDataType.MULTICHOICE: {
 					if (
 						customFieldData.value &&
 						!customFieldData.possibleValues?.find(
@@ -128,6 +118,7 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 
 	if (submission.status !== 'success') {
+		console.log(submission.reply())
 		return data(
 			{
 				status: 'error',

@@ -5,9 +5,8 @@ export const CustomFieldPossibleValueSchema = z.object({
 	value: z
 		.string()
 		.optional()
-		.refine(val => val && val.trim() !== '', {
-			message: 'Option cannot be empty',
-		}),
+		.refine(v => v && v.trim() !== '', {message: 'Option cannot be empty'})
+		.transform(v => v as string),
 })
 
 export const CustomFieldFormDataSchema = z.union(
@@ -29,7 +28,7 @@ export const CustomFieldFormDataSchema = z.union(
 			value: z.string().optional(),
 			possibleValues: z
 				.array(CustomFieldPossibleValueSchema)
-				.min(1, {message: 'Multi choice fields require at least one option.'}),
+				.min(1, {message: 'Multichoice fields require at least one option.'}),
 		}),
 		z.object({
 			datatype: z.literal(CustomFieldDataType.DATETIME),

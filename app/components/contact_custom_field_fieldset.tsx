@@ -39,7 +39,7 @@ import {Label} from './ui/label'
 import MultiChoiceInput from './ui/multichoice_input'
 
 interface ContactCustomFieldProps {
-	fieldMetaData: FieldMetadata<z.infer<typeof CustomFieldFormFieldSchema>>
+	fieldMetaData: FieldMetadata<z.input<typeof CustomFieldFormFieldSchema>>
 	guestListFieldInfos?: LoaderReturnType['guestListFieldInfos']
 	customFields?: Pick<
 		CustomField,
