@@ -178,7 +178,7 @@ export function CustomFieldFormDialog({
 										/>
 										<div className="flex justify-end">
 											<Button
-												variant="default"
+												variant="link"
 												size="xs"
 												className="mb-3"
 												{...form.insert.getButtonProps({
@@ -186,8 +186,8 @@ export function CustomFieldFormDialog({
 												})}
 											>
 												Add {possibleValuesField.length > 0 ? 'another' : ''}{' '}
-												value
-												<PlusSignCircleIcon className="size-4" />
+												option
+												<PlusSignCircleIcon className="size-4 text-primary" />
 											</Button>
 										</div>
 										<Field
@@ -262,7 +262,7 @@ export function CustomFieldFormDialog({
 							})
 							.with(CustomFieldDataType.MONEY, () => (
 								<>
-									<div className="grid grid-cols-2 gap-3">
+									<div className="grid grid-cols-2 gap-3 mb-2">
 										<Field
 											inputProps={{
 												...getInputProps(customFieldFieldset.value, {
@@ -274,6 +274,7 @@ export function CustomFieldFormDialog({
 												children: 'Default Value',
 												required: true,
 											}}
+											errors={customFieldFieldset.value.errors}
 											errorWrapperClassName="!min-h-0 !p-0"
 										/>
 										<ComboboxField
@@ -293,9 +294,6 @@ export function CustomFieldFormDialog({
 											comboBoxProps={{immediate: true}}
 										/>
 									</div>
-									<InputErrorWrapper>
-										<ErrorList errors={customFieldFieldset.value.errors} />
-									</InputErrorWrapper>
 								</>
 							))
 							.otherwise(() => {
