@@ -2,7 +2,12 @@ import {CustomFieldDataType} from '@prisma/client'
 import {z} from 'zod'
 
 export const CustomFieldPossibleValueSchema = z.object({
-	value: z.string(),
+	value: z
+		.string()
+		.optional()
+		.refine(val => val && val.trim() !== '', {
+			message: 'Option cannot be empty',
+		}),
 })
 
 export const CustomFieldFormDataSchema = z.union(
@@ -15,12 +20,16 @@ export const CustomFieldFormDataSchema = z.union(
 		z.object({
 			datatype: z.literal(CustomFieldDataType.SELECT),
 			value: z.string().optional(),
-			possibleValues: z.array(CustomFieldPossibleValueSchema),
+			possibleValues: z
+				.array(CustomFieldPossibleValueSchema)
+				.min(1, {message: 'Select fields require at least one option.'}),
 		}),
 		z.object({
 			datatype: z.literal(CustomFieldDataType.MULTICHOICE),
 			value: z.string().optional(),
-			possibleValues: z.array(CustomFieldPossibleValueSchema),
+			possibleValues: z
+				.array(CustomFieldPossibleValueSchema)
+				.min(1, {message: 'Multi choice fields require at least one option.'}),
 		}),
 		z.object({
 			datatype: z.literal(CustomFieldDataType.DATETIME),

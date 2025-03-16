@@ -17,7 +17,14 @@ import {Form as RemixForm} from '@remix-run/react'
 import {type RemixFormProps} from '@remix-run/react/dist/components'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
-import React, {forwardRef, useEffect, useId, useMemo, useState} from 'react'
+import React, {
+	ComponentProps,
+	forwardRef,
+	useEffect,
+	useId,
+	useMemo,
+	useState,
+} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {booleanToString} from '~/utils/forms/forms.ts'
@@ -84,7 +91,7 @@ export function WarningList({
 }
 
 interface FieldProps {
-	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
+	labelProps: ComponentProps<typeof Label>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {key?: string}
 	errors?: ListOfErrors
 	className?: string

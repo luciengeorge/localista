@@ -50,7 +50,6 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 
 		if (submission.status !== 'success') {
-			console.log(submission.reply())
 			return getData({
 				status: 'error',
 				matches: [],

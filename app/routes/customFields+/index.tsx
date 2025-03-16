@@ -74,7 +74,7 @@ export async function action({request}: ActionFunctionArgs) {
 				case CustomFieldDataType.SELECT: {
 					if (
 						!customFieldData.possibleValues ||
-						customFieldData.possibleValues.length < 1
+						customFieldData.possibleValues.filter(v => Boolean(v)).length < 1
 					) {
 						ctx.addIssue({
 							path: ['customFieldData', 'possibleValues'],

@@ -39,7 +39,7 @@ export function PossibleValuesFieldset({
 					htmlFor: possibleValueFields.value.id,
 					children: (
 						<div className="flex items-center justify-between">
-							<span>{converter.toOrdinal(index + 1)} value</span>
+							<span>{converter.toOrdinal(index + 1)} option</span>
 							<button
 								{...form.remove.getButtonProps({
 									name: customFieldFieldset.possibleValues.name,
