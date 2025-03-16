@@ -55,12 +55,9 @@ export function CustomFieldFormDialog({
 		constraint: getZodConstraint(NewCustomFieldSchema),
 		lastResult: fetcher?.data?.result,
 		onValidate({formData}) {
-			console.log(Object.fromEntries(formData))
-			const parse = parseWithZod(formData, {
+			return parseWithZod(formData, {
 				schema: NewCustomFieldSchema,
 			})
-			console.log(parse)
-			return parse
 		},
 		defaultValue: {
 			customFieldData: {
