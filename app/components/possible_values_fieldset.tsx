@@ -19,10 +19,10 @@ export function PossibleValuesFieldset({
 	fields,
 	index,
 }: {
-	config: FieldMetadata<z.infer<typeof CustomFieldPossibleValueSchema>>
-	form: FormMetadata<z.infer<typeof NewCustomFieldSchema>>
+	config: FieldMetadata<z.input<typeof CustomFieldPossibleValueSchema>>
+	form: FormMetadata<z.input<typeof NewCustomFieldSchema>>
 	fields: ReturnType<
-		FormMetadata<z.infer<typeof NewCustomFieldSchema>, string[]>['getFieldset']
+		FormMetadata<z.input<typeof NewCustomFieldSchema>, string[]>['getFieldset']
 	>
 	index: number
 }) {
@@ -39,7 +39,7 @@ export function PossibleValuesFieldset({
 					htmlFor: possibleValueFields.value.id,
 					children: (
 						<div className="flex items-center justify-between">
-							<span>{converter.toOrdinal(index + 1)} value</span>
+							<span>{converter.toOrdinal(index + 1)} option</span>
 							<button
 								{...form.remove.getButtonProps({
 									name: customFieldFieldset.possibleValues.name,

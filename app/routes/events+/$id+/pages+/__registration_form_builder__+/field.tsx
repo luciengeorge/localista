@@ -57,7 +57,7 @@ type BaseProps = HTMLAttributes<HTMLDivElement> & {
 	inputProps?: InputHTMLAttributes<HTMLInputElement>
 	labelProps?: LabelHTMLAttributes<HTMLLabelElement>
 	customFieldMetaData?: FieldMetadata<
-		z.infer<typeof CustomFieldFormFieldSchema>
+		z.input<typeof CustomFieldFormFieldSchema>
 	>
 	color?: string
 	formBgColor?: string

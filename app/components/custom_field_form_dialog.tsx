@@ -55,7 +55,9 @@ export function CustomFieldFormDialog({
 		constraint: getZodConstraint(NewCustomFieldSchema),
 		lastResult: fetcher?.data?.result,
 		onValidate({formData}) {
-			return parseWithZod(formData, {schema: NewCustomFieldSchema})
+			return parseWithZod(formData, {
+				schema: NewCustomFieldSchema,
+			})
 		},
 		defaultValue: {
 			customFieldData: {
@@ -136,6 +138,10 @@ export function CustomFieldFormDialog({
 						errors={fields.name.errors}
 					/>
 					<Label required>Field Type</Label>
+					<input
+						{...getInputProps(fields.datatype, {type: 'hidden'})}
+						value={datatypeField.value}
+					/>
 					<ComboBoxInput
 						label="Field Type"
 						value={datatypeField.value}
@@ -167,16 +173,21 @@ export function CustomFieldFormDialog({
 												key={config.key}
 											/>
 										))}
+										<ErrorList
+											errors={customFieldFieldset.possibleValues.errors}
+										/>
 										<div className="flex justify-end">
 											<Button
 												variant="link"
+												size="xs"
 												className="mb-3"
 												{...form.insert.getButtonProps({
 													name: customFieldFieldset.possibleValues.name,
 												})}
 											>
-												Add another value
-												<PlusSignCircleIcon className="size-4" />
+												Add {possibleValuesField.length > 0 ? 'another' : ''}{' '}
+												option
+												<PlusSignCircleIcon className="size-4 text-primary" />
 											</Button>
 										</div>
 										<Field
@@ -187,7 +198,8 @@ export function CustomFieldFormDialog({
 												}),
 											}}
 											labelProps={{
-												children: 'Default Value (optional)',
+												children: 'Default Value',
+												optional: true,
 												htmlFor: customFieldFieldset.value.id,
 											}}
 											errors={customFieldFieldset.value.errors}
@@ -202,8 +214,8 @@ export function CustomFieldFormDialog({
 								})
 								return (
 									<div className="w-full">
-										<Label htmlFor={customFieldFieldset.value.id}>
-											Default Value (optional)
+										<Label htmlFor={customFieldFieldset.value.id} optional>
+											Default Value
 										</Label>
 										<div className="mt-2 [&>.iti]:w-full">
 											{isHydrated ? (
@@ -250,7 +262,7 @@ export function CustomFieldFormDialog({
 							})
 							.with(CustomFieldDataType.MONEY, () => (
 								<>
-									<div className="grid grid-cols-2 gap-3">
+									<div className="grid grid-cols-2 gap-3 mb-2">
 										<Field
 											inputProps={{
 												...getInputProps(customFieldFieldset.value, {
@@ -259,8 +271,10 @@ export function CustomFieldFormDialog({
 											}}
 											labelProps={{
 												htmlFor: customFieldFieldset.value.id,
-												children: 'Default Value (optional)',
+												children: 'Default Value',
+												required: true,
 											}}
+											errors={customFieldFieldset.value.errors}
 											errorWrapperClassName="!min-h-0 !p-0"
 										/>
 										<ComboboxField
@@ -273,15 +287,13 @@ export function CustomFieldFormDialog({
 											labelProps={{
 												htmlFor: customFieldFieldset.currency.id,
 												children: 'Currency',
+												required: true,
 											}}
 											errors={customFieldFieldset.currency.errors}
 											errorsClassNameWrapper="!min-h-0 !p-0"
 											comboBoxProps={{immediate: true}}
 										/>
 									</div>
-									<InputErrorWrapper>
-										<ErrorList errors={customFieldFieldset.value.errors} />
-									</InputErrorWrapper>
 								</>
 							))
 							.otherwise(() => {
@@ -294,7 +306,8 @@ export function CustomFieldFormDialog({
 											}),
 										}}
 										labelProps={{
-											children: 'Default Value (optional)',
+											children: 'Default Value',
+											optional: true,
 											htmlFor: customFieldFieldset.value.id,
 										}}
 										errors={customFieldFieldset.value.errors}

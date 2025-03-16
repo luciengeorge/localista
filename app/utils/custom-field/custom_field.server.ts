@@ -49,7 +49,7 @@ export async function upsertCustomField(args: UpsertCustomFieldArgs) {
 		const existingField = existingFieldsMap.get(name)
 
 		const currentPossibleValues = ((existingField?.defaultData as any)
-			?.possibleValues || []) as z.infer<
+			?.possibleValues || []) as z.output<
 			typeof CustomFieldPossibleValueSchema
 		>[]
 
