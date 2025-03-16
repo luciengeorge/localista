@@ -1,4 +1,5 @@
 import {CustomFieldDataType} from '@prisma/client'
+import {isValidPhoneNumber} from 'react-phone-number-input'
 import {z} from 'zod'
 
 export const CustomFieldPossibleValueSchema = z.object({
@@ -13,23 +14,67 @@ export const CustomFieldFormDataSchema = z.union(
 	[
 		z.object({
 			datatype: z.literal(CustomFieldDataType.MONEY),
-			value: z.number().optional(),
-			currency: z.string().optional(),
+			value: z
+				.number()
+				.optional()
+				.refine(v => v !== undefined, {
+					message: 'Default value is required for money fields.',
+				})
+				.transform(v => v as number),
+			currency: z
+				.string()
+				.optional()
+				.refine(v => v !== undefined, {
+					message: 'Currency is required for money fields.',
+				})
+				.transform(v => v as string),
 		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.SELECT),
-			value: z.string().optional(),
-			possibleValues: z
-				.array(CustomFieldPossibleValueSchema)
-				.min(1, {message: 'Select fields require at least one option.'}),
-		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.MULTICHOICE),
-			value: z.string().optional(),
-			possibleValues: z
-				.array(CustomFieldPossibleValueSchema)
-				.min(1, {message: 'Multichoice fields require at least one option.'}),
-		}),
+		z
+			.object({
+				datatype: z.literal(CustomFieldDataType.SELECT),
+				value: z.string().optional(),
+				possibleValues: z
+					.array(CustomFieldPossibleValueSchema)
+					.min(1, {message: 'Select fields require at least one option.'}),
+			})
+			.transform((data, ctx) => {
+				if (data.possibleValues) {
+					if (
+						data.value &&
+						!data.possibleValues?.find(pv => pv.value === data.value)
+					) {
+						ctx.addIssue({
+							path: ['value'],
+							message: 'The default value must be one of the possible options.',
+							code: z.ZodIssueCode.custom,
+						})
+					}
+				}
+				return data
+			}),
+		z
+			.object({
+				datatype: z.literal(CustomFieldDataType.MULTICHOICE),
+				value: z.string().optional(),
+				possibleValues: z
+					.array(CustomFieldPossibleValueSchema)
+					.min(1, {message: 'Multichoice fields require at least one option.'}),
+			})
+			.transform((data, ctx) => {
+				if (data.possibleValues) {
+					if (
+						data.value &&
+						!data.possibleValues?.find(pv => pv.value === data.value)
+					) {
+						ctx.addIssue({
+							path: ['value'],
+							message: 'The default value must be one of the possible options.',
+							code: z.ZodIssueCode.custom,
+						})
+					}
+				}
+				return data
+			}),
 		z.object({
 			datatype: z.literal(CustomFieldDataType.DATETIME),
 			value: z.string().optional(),
@@ -52,11 +97,22 @@ export const CustomFieldFormDataSchema = z.union(
 				.or(z.literal(CustomFieldDataType.TEXTLARGE)),
 			value: z.string().optional(),
 		}),
-		z.object({
-			datatype: z.literal(CustomFieldDataType.PHONE),
-			value: z.string().optional(),
-			value_full: z.string().optional(),
-		}),
+		z
+			.object({
+				datatype: z.literal(CustomFieldDataType.PHONE),
+				value: z.string().optional(),
+				value_full: z.string().optional(),
+			})
+			.transform((data, ctx) => {
+				if (data.value_full && !isValidPhoneNumber(data.value_full)) {
+					ctx.addIssue({
+						path: ['value'],
+						message: 'Invalid phone number.',
+						code: z.ZodIssueCode.custom,
+					})
+				}
+				return data
+			}),
 		z.object({
 			datatype: z.literal(CustomFieldDataType.BOOLEAN),
 			value: z.boolean().optional(),
