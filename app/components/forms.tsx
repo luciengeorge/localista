@@ -60,7 +60,7 @@ export function ErrorList({
 	return (
 		<ul id={id} className={cn(className, 'flex flex-col gap-1')}>
 			{errorsToRender.map(e => (
-				<li key={e} className="text-[10px] text-foreground-destructive">
+				<li key={e} className="text-[10px] text-destructive-600">
 					{e}
 				</li>
 			))}
@@ -152,15 +152,15 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		return (
 			<div className={className}>
 				<div className={cn('text-left', labelWrapperClassName)}>
-					<Label htmlFor={id} {...labelProps} />
-					{required && type !== 'hidden' && labelProps.children ? (
-						<abbr
-							title="required"
-							className="no-underline ml-1 text-primary text-lg"
-						>
-							*
-						</abbr>
-					) : null}
+					<Label
+						htmlFor={id}
+						required={
+							required === true &&
+							type !== 'hidden' &&
+							labelProps.children !== undefined
+						}
+						{...labelProps}
+					/>
 					{badgeCrmSync && badgeCrmSync.length ? (
 						<Badge variant="primary">{badgeCrmSync}</Badge>
 					) : null}
@@ -192,6 +192,10 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 									'pl-10': prefix,
 								},
 								inputClassName,
+								{
+									'border-destructive-600 focus:!ring-destructive-600 focus:!border-destructive-600':
+										errors && errors.length > 0,
+								},
 							)}
 						/>
 						{loading ? (
@@ -428,7 +432,7 @@ export function ComboboxField({
 	comboBoxProps,
 }: {
 	className?: string
-	labelProps: React.LabelHTMLAttributes<HTMLLabelElement>
+	labelProps: ComponentProps<typeof Label>
 	inputProps: React.InputHTMLAttributes<HTMLInputElement> & {
 		key?: string
 	}
