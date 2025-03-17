@@ -132,7 +132,7 @@ export async function action({request}: ActionFunctionArgs) {
 						},
 						data: {
 							crmId: newCrmContact.id,
-							crmModule: formData.get('schema') as string,
+							crmModule: schema,
 						},
 					})
 					return
