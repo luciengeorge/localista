@@ -558,7 +558,7 @@ function GuestsInner({
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, client, event, user, meetings} = loaderData
+	const {guests, event, user, meetings} = loaderData
 	const isMobile = useIsMobile()
 
 	return (
