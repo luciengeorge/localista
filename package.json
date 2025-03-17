@@ -24,7 +24,7 @@
     "setup": "npm run build && prisma generate && prisma migrate deploy",
     "start": "cross-env NODE_ENV=production node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
-    "typecheck": "tsc --no-emit",
+    "typecheck": "tsc --noEmit",
     "prepare": "husky"
   },
   "eslintConfig": {
