@@ -104,8 +104,8 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
-import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'
 
