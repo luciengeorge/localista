@@ -6,7 +6,7 @@ import {
 } from '~/components/ui/hybrid-tooltip'
 import {type EditableContact} from '~/routes/contacts+/__contact_form'
 import {cn} from '~/utils/misc/misc'
-import {ContactAvatar} from '../../../contact_avatar'
+import {ContactAvatar} from '../../../contacts/contact_avatar'
 
 type GuestAvatarType = {
 	contact: Pick<EditableContact, 'firstName' | 'lastName' | 'image'>

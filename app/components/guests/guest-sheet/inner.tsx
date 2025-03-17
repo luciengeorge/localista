@@ -16,7 +16,7 @@ import {motion} from 'motion/react'
 import {useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {ContactAvatar} from '~/components/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact_avatar'
 import {GuestSheetAbout} from '~/components/guests/guest-sheet/about'
 import {MiniGuestForm} from '~/components/guests/guest-sheet/mini-form/mini-guest-form'
 import {

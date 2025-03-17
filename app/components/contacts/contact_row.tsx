@@ -13,17 +13,17 @@ import {match} from 'ts-pattern'
 import {type action as createCustomTagAction} from '~/routes/api+/contacts+/$id.contactTags'
 import {type LoaderReturnType, serialize} from '~/routes/contacts'
 import {cn} from '~/utils/misc/misc'
-import {ChannelForm} from './channel_form'
-import {ConfirmDeleteDialog} from './confirm_delete_dialog'
+import {ChannelForm} from '../channel_form'
+import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
+import {CustomField} from '../custom_field'
+import {Button, buttonVariants} from '../ui/button'
+import {TableCell, TableRow} from '../ui/table'
 import {ContactAvatar} from './contact_avatar'
 import {ContactTagForm} from './contact_tag_form'
 import {
 	CreateContactTagForm,
 	TOGGLE_COLUMN_INTENT,
 } from './create_contact_tag_form'
-import {CustomField} from './custom_field'
-import {Button, buttonVariants} from './ui/button'
-import {TableCell, TableRow} from './ui/table'
 
 function useOptimisticTags({
 	contact,

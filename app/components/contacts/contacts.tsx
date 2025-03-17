@@ -4,12 +4,10 @@ import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts'
 import {cn} from '~/utils/misc/misc'
-import {ContactsBulkActions} from './contacts_bulk_actions'
-import {ContactsTable} from './contacts_table'
-import {CustomFieldFormDialog} from './custom_field_form_dialog'
-import {type PaginationProps} from './pagination'
-import {SearchForm} from './search_form'
-import {buttonVariants} from './ui/button'
+import {CustomFieldFormDialog} from '../custom_field_form_dialog'
+import {type PaginationProps} from '../pagination'
+import {SearchForm} from '../search_form'
+import {buttonVariants} from '../ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -17,9 +15,11 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from './ui/dropdown-menu'
-import {ScrollArea} from './ui/scroll-area'
-import {VisibilityForm} from './visibility-form'
+} from '../ui/dropdown-menu'
+import {ScrollArea} from '../ui/scroll-area'
+import {VisibilityForm} from '../visibility-form'
+import {ContactsBulkActions} from './contacts_bulk_actions'
+import {ContactsTable} from './contacts_table'
 
 export const CONTACT_IDS_KEY = 'ids[]'
 

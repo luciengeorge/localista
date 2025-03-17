@@ -7,14 +7,15 @@ import {serialize} from '~/routes/contacts'
 import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
 import {formatDate} from '~/utils/date-time/date-time'
 import {cn} from '~/utils/misc/misc'
-import {Badge} from './badge'
-import {ContactAvatar} from './contact_avatar'
-import {CustomContactPanelData} from './custom_contact_panel_data'
-import {buttonVariants} from './ui/button'
+// TODO switch to ui component badge
+import {Badge} from '../badge'
+import {CustomContactPanelData} from '../custom_contact_panel_data'
+import {buttonVariants} from '../ui/button'
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
-} from './ui/responsive-sheet'
+} from '../ui/responsive-sheet'
+import {ContactAvatar} from './contact_avatar'
 
 export function Contact({
 	contact,

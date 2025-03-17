@@ -2,14 +2,10 @@ import {Camera01Icon} from '@hugeicons/react'
 import {ScanLineIcon} from 'lucide-react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {toast} from 'sonner'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {type action as extractTextAction} from '~/routes/api+/_util+/extract-text'
 import {getDeviceMediaStream} from '~/utils/media/media'
-import {ScannerFrameIcon} from './icons/scanner_frame_icon'
-import {Spinner} from './spinner'
-import {Button} from './ui/button'
+import {ScannerFrameIcon} from '../icons/scanner_frame_icon'
+import {Spinner} from '../spinner'
+import {Button} from '../ui/button'
 import {
 	Drawer,
 	DrawerContent,
@@ -17,11 +13,11 @@ import {
 	DrawerFooter,
 	DrawerHeader,
 	DrawerTitle,
-} from './ui/drawer'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+} from '../ui/drawer'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
-interface OCRTextScannerProps {
-	onResult: (text: string) => void
+interface DocumentScannerProps {
+	onImageSubmit: (base64ImageString: string) => Promise<void>
 	open?: boolean
 	setOpen?: (open: boolean) => void
 	title?: string
@@ -29,14 +25,14 @@ interface OCRTextScannerProps {
 	hideButton?: boolean
 }
 
-export function OCRTextScanner({
-	onResult,
+export function DocumentScanner({
+	onImageSubmit,
 	open: externalOpen,
 	setOpen: externalSetOpen,
 	title,
 	description,
 	hideButton,
-}: OCRTextScannerProps) {
+}: DocumentScannerProps) {
 	const stream = useRef<MediaStream | null>(null)
 	const videoEl = useRef<HTMLVideoElement | null>(null)
 	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
@@ -49,56 +45,18 @@ export function OCRTextScanner({
 	const [scanning, setScanning] = useState(false)
 	const [imageUrl, setImageUrl] = useState('')
 
+	async function submitImage() {
+		if (imageUrl) {
+			setScanning(true)
+			await onImageSubmit(imageUrl)
+			setScanning(false)
+			setOpen(false)
+		}
+	}
+
 	function disconnectMediaStream() {
 		if (stream.current)
 			stream.current.getTracks().forEach(track => track.stop())
-	}
-
-	const extractTextFetcher = useAsyncFetcher<typeof extractTextAction>()
-	const csrfToken = useAuthenticityToken()
-
-	async function parseText() {
-		if (extractTextFetcher.state === 'idle') {
-			setScanning(true)
-			const parsePromise = new Promise<string>(async (resolve, reject) => {
-				const data = await extractTextFetcher.submit(
-					{base64ImageString: imageUrl, csrf: csrfToken},
-					{method: 'POST', action: '/api/extract-text'},
-				)
-
-				if (data?.status === 'success') {
-					if (data.text) {
-						resolve(data.text)
-					} else {
-						reject('Insufficient image quality for text scan, please try again')
-					}
-				} else {
-					reject('Something went wrong, please try again')
-				}
-			})
-			try {
-				toast.promise(parsePromise, {
-					dismissible: true,
-					loading: 'Scanning image...',
-					success: (text: string) => {
-						setOpen(false)
-						onResult(text)
-						return 'Image scanned successfully'
-					},
-					error: 'Something went wrong, please try again',
-					finally: () => {
-						setImageUrl('')
-						setScanning(false)
-					},
-				})
-			} catch (error) {
-				if (typeof error === 'string') {
-					toast.error(error)
-				} else {
-					toast.error('Something went wrong, please try again')
-				}
-			}
-		}
 	}
 
 	function captureImage() {
@@ -249,6 +207,7 @@ export function OCRTextScanner({
 						className="absolute w-[100vw] h-auto opacity-0 pointer-events-none touch-none z-[-1]"
 						style={{aspectRatio: '3/4'}}
 					/>
+
 					<DrawerFooter className="max-w-md mx-auto grid grid-cols-2 gap-2 mt-6">
 						{imageUrl ? (
 							<>
@@ -263,7 +222,7 @@ export function OCRTextScanner({
 								<Button
 									type="button"
 									variant="primary"
-									onClick={parseText}
+									onClick={submitImage}
 									disabled={scanning}
 								>
 									{scanning ? (

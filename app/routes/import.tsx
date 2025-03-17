@@ -35,7 +35,7 @@ import {z} from 'zod'
 import {
 	ContactImportForm,
 	ImportContactSchema,
-} from '~/components/contact_import_form'
+} from '~/components/contacts/contact_import_form'
 import {ErrorList} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'

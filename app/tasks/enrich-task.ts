@@ -1,11 +1,5 @@
 import {schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {extractEnrichmentFromTextWithOpenai} from '~/utils/ai-sdk/openai.server'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
-import {
-	request as extractEnrichementPreReqsFromText,
-	type JsonSchema,
-} from '~/utils/anthropic/requests/extract-enrichment-prereqs-from-text.server'
 import {
 	findExistingContact,
 	upsertContact,
@@ -20,47 +14,42 @@ import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
 export const enrichTask = schemaTask({
 	id: 'enrich-task',
 	schema: z.object({
-		text: z.string(),
+		fields: z.object({
+			firstName: z.string().optional(),
+			lastName: z.string().optional(),
+			companyName: z.string().optional(),
+			email: z.string().optional(),
+		}),
 		clientId: z.string(),
 		userId: z.string(),
 		eventId: z.string(),
 	}),
 	run: async input => {
-		const {text, clientId, userId, eventId} = input
-		let enrichmentData: z.infer<typeof JsonSchema> | null = null
-		try {
-			enrichmentData = await extractEnrichementPreReqsFromText(text)
-		} catch (error) {
-			sendAppsignalError(error)
-			try {
-				enrichmentData = await extractEnrichmentFromTextWithOpenai(text)
-			} catch (error) {
-				sendAppsignalError(error)
-			}
-		}
-		const enoughData = isEnoughData(enrichmentData)
-		if (!enoughData || !enrichmentData) {
+		const {fields, clientId, userId, eventId} = input
+
+		const enoughData = isEnoughData(fields)
+		if (!enoughData || !fields) {
 			return {
 				status: 'error',
 				message: 'Not enough data',
 				result: {
-					firstName: enrichmentData?.firstName,
-					lastName: enrichmentData?.lastName,
-					companyName: enrichmentData?.companyName,
+					firstName: fields?.firstName,
+					lastName: fields?.lastName,
+					companyName: fields?.companyName,
 				},
 			} as const
 		}
 
-		const enrichedData = await enrich(enrichmentData)
+		const enrichedData = await enrich(fields)
 
 		if (!enrichedData?.firstName && !enrichedData?.lastName) {
 			return {
 				status: 'error',
 				message: 'No information was found to create a contact',
 				result: {
-					firstName: enrichedData?.firstName || enrichmentData?.firstName,
-					lastName: enrichedData?.lastName || enrichmentData?.lastName,
-					companyName: enrichedData?.companyName || enrichmentData?.companyName,
+					firstName: enrichedData?.firstName || fields?.firstName,
+					lastName: enrichedData?.lastName || fields?.lastName,
+					companyName: enrichedData?.companyName || fields?.companyName,
 				},
 			} as const
 		}
