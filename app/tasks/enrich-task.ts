@@ -121,16 +121,20 @@ export const enrichTask = schemaTask({
 				select: {id: true},
 			})
 
-			await tx.guest.upsert({
+			const guest = await tx.guest.upsert({
 				where: {eventId_contactId: {eventId, contactId: contact.id}},
 				create: {
 					eventId,
 					contactId: contact.id,
-					capturedAt: new Date(),
-					capturedById: userId,
 				},
 				update: {},
 				select: {id: true},
+			})
+
+			await tx.guestScan.upsert({
+				where: {guestId_userId: {guestId: guest.id, userId}},
+				create: {guestId: guest.id, userId, scannedAt: new Date()},
+				update: {},
 			})
 		})
 

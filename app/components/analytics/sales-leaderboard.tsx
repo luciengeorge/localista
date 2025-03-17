@@ -99,7 +99,7 @@ export default function SalesLeaderboard({
 					<div className="relative flex-1">
 						<Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
 						<Input
-							placeholder="Search salespeople"
+							placeholder="Search for someone"
 							className="pl-8"
 							value={searchQuery}
 							onChange={e => setSearchQuery(e.target.value)}
@@ -160,14 +160,18 @@ export default function SalesLeaderboard({
 			</CardHeader>
 			<CardContent>
 				<div className="space-y-1">
+					<div className="flex items-center justify-end px-2 sm:px-3 text-muted-foreground font-semibold">
+						<span>score</span>
+						<HintTooltip text="Lead Captured = 1 point. Meeting booked = 2 points." />
+					</div>
 					{sortedSalesPeople.length === 0 ? (
 						<p className="text-lg text-muted-foreground mx-auto p-6 rounded-lg border bg-accent">
-							No {searchQuery ? 'salespeople' : 'data'} found
+							No {searchQuery ? 'one' : 'data'} found
 						</p>
 					) : (
 						<ScrollArea viewPortClassName="max-h-[300px] sm:max-h-[450px]">
 							<div className="divide-y divide-gray-200">
-								{sortedSalesPeople.map((person, index) => (
+								{sortedSalesPeople.map(person => (
 									<div
 										key={person.userId}
 										className={cn(
@@ -182,12 +186,6 @@ export default function SalesLeaderboard({
 													</span>
 													{getRankIcon(person.rank, sortedSalesPeople.length)}
 												</div>
-												{/* <p className="sm:hidden text-muted-foreground text-xs self-end">
-													Score:{' '}
-													<span className="font-medium !text-base text-foreground">
-														{person.totalScore}
-													</span>
-												</p> */}
 											</div>
 											<div className="flex items-center gap-x-2">
 												<Avatar className="size-12 rounded-full object-cover border">
@@ -228,14 +226,8 @@ export default function SalesLeaderboard({
 												</div>
 											</div>
 										</div>
-										<p className="absolute right-1 bottom-1 text-muted-foreground self-end">
-											<span className="inline-flex items-center gap-x-1 text-xs sm:text-sm">
-												<HintTooltip text="Lead Captured = 1 point. Meeting booked = 2 points." />
-												Score:
-											</span>{' '}
-											<span className="font-medium text-base sm:text-lg text-foreground">
-												{person.totalScore}
-											</span>
+										<p className="text-muted-foreground">
+											Score: {person.totalScore}
 										</p>
 									</div>
 								))}
