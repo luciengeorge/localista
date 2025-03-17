@@ -148,6 +148,7 @@ export default function MultiChoiceInput({
 									newOptionInputRef.current.value = ''
 							}}
 						>
+							<span className="sr-only">Cancel</span>
 							<Cancel01Icon className="size-4" />
 						</button>
 					</div>
@@ -173,7 +174,12 @@ export default function MultiChoiceInput({
 	return (
 		<div>
 			{inputProps ? (
-				<input {...inputProps} type="hidden" value={value} />
+				<input
+					{...inputProps}
+					key={inputProps.key}
+					type="hidden"
+					value={value}
+				/>
 			) : null}
 
 			<RadioGroup
@@ -202,6 +208,7 @@ export default function MultiChoiceInput({
 								onClick={() => handleRemoveOption(option.value)}
 								className="text-muted hover:text-destructive"
 							>
+								<span className="sr-only">Remove</span>
 								<Cancel01Icon className="size-4" />
 							</button>
 						) : null}

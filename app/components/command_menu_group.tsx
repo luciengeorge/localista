@@ -31,7 +31,7 @@ export function CommandMenuGroup({
 		<CommandGroup key={group.name} heading={group.name}>
 			{group.items.map(item => (
 				<CommandItem
-					key={item.name}
+					key={item.to}
 					onClick={() => handleOnClick(item.to)}
 					onSelect={() => handleOnClick(item.to)}
 					className="w-full cursor-pointer !p-0"

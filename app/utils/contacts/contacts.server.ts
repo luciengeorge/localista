@@ -1,8 +1,9 @@
-import {type Prisma} from '@prisma/client'
+import {type Prisma, type PrismaClient} from '@prisma/client'
+import {type DefaultArgs} from '@prisma/client/runtime/library'
 import {type Params} from '@remix-run/react'
-import {PAGE_SIZE} from '~/routes/contacts'
-import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {prisma} from '../data/db.server'
+import {PAGE_SIZE} from './contacts'
+import {ContactFormSchema} from './schemas'
 
 export async function fetchContacts({
 	request,
@@ -157,4 +158,101 @@ export async function fetchContacts({
 		previousCursor,
 		searchQuery,
 	}
+}
+
+export async function findExistingContact({
+	clientId,
+	contactId,
+	email,
+	instagramHandle,
+	select,
+}: {
+	clientId: string
+	contactId?: string
+	email?: string
+	instagramHandle?: string
+	select: Prisma.ContactSelect
+}) {
+	if (contactId) {
+		return await prisma.contact.findUnique({
+			where: {
+				id: contactId,
+				clientId,
+			},
+			select,
+		})
+	}
+
+	if (email) {
+		return await prisma.contact.findFirst({
+			where: {
+				clientId,
+				email,
+			},
+			select,
+		})
+	}
+
+	if (instagramHandle) {
+		return await prisma.contact.findFirst({
+			where: {
+				clientId,
+				instagramHandle,
+			},
+			select,
+		})
+	}
+
+	return null
+}
+
+export async function upsertContact({
+	tx,
+	clientId,
+	contactId,
+	email,
+	create,
+	update,
+	select,
+}: {
+	tx: Omit<
+		PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
+		'$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
+	>
+	clientId: string
+	contactId: string
+	email?: string
+	create: Prisma.ContactUpsertArgs['create']
+	update: Prisma.ContactUpsertArgs['update']
+	select: Prisma.ContactUpsertArgs['select']
+}) {
+	if (contactId === '__new_contact__' && email) {
+		return await tx.contact.upsert({
+			where: {
+				clientId_email: {
+					clientId,
+					email,
+				},
+			},
+			create,
+			update,
+			select,
+		})
+	}
+
+	if (contactId === '__new_contact__' && !email) {
+		return await tx.contact.create({
+			data: create,
+			select,
+		})
+	}
+
+	return await tx.contact.update({
+		where: {
+			id: contactId,
+			clientId,
+		},
+		data: update,
+		select,
+	})
 }

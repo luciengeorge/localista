@@ -1,7 +1,7 @@
 import {type HugeiconsProps} from '@hugeicons/react'
 import {Link} from '@remix-run/react'
 import * as React from 'react'
-import {buttonVariants} from '~/components/ui/button'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {cn} from '~/utils/misc/misc'
 type ArrayOfLength<
 	N extends number,
@@ -25,10 +25,17 @@ interface EmptyStateProps {
 					Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
 				>
 		  >
-	action?: {
-		label: string
-		to: string
-	}
+	action?:
+		| {
+				label: string
+				to: string
+				type: 'link'
+		  }
+		| {
+				label: string
+				onClick: () => void
+				type: 'button'
+		  }
 	className?: string
 }
 
@@ -81,7 +88,7 @@ export function EmptyState({
 			<p className="text-sm text-muted-foreground mt-1 whitespace-pre-line">
 				{description}
 			</p>
-			{action ? (
+			{action?.type === 'link' ? (
 				<Link
 					to={action.to}
 					className={cn(
@@ -92,6 +99,14 @@ export function EmptyState({
 				>
 					{action.label}
 				</Link>
+			) : action?.type === 'button' ? (
+				<Button
+					onClick={action.onClick}
+					variant="default"
+					className="mt-4 shadow-sm active:shadow-none"
+				>
+					{action.label}
+				</Button>
 			) : null}
 		</div>
 	)

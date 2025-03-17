@@ -1,20 +1,30 @@
-import {MailRemove02Icon} from '@hugeicons/react'
-import {useLoaderData} from '@remix-run/react'
-import {
-	type LoaderReturnType,
-	type loader as campaignSummaryGuestLoader,
-} from '~/routes/events+/$id+/communication+/summary.$guestId'
+import {AlertCircleIcon, MailRemove02Icon} from '@hugeicons/react'
+import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {Communication} from './communication'
 import {EmptyState} from './empty-state'
+import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 
 export function EmailCampaignPreview({
-	contact,
+	guest,
+	customFields,
 }: {
-	contact: Awaited<LoaderReturnType['guest']['contact']>
+	guest: Awaited<LoaderReturnType['guest']>
+	customFields: Awaited<LoaderReturnType['customFields']>
 }) {
-	const {guest, customFields} =
-		useLoaderData<typeof campaignSummaryGuestLoader>()
 	const communications = guest.communications
+	const contact = guest.contact
+	if (!contact.email) {
+		return (
+			<Alert variant="warning">
+				<AlertCircleIcon className="size-4" />
+				<AlertTitle>Guest has no email address</AlertTitle>
+				<AlertDescription>
+					The guest will not receive the campaign.
+				</AlertDescription>
+			</Alert>
+		)
+	}
+
 	if (communications.length === 0) {
 		return (
 			<div className="flex flex-col items-center justify-center">

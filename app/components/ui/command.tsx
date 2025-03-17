@@ -1,4 +1,3 @@
-import {DialogTitle} from '@headlessui/react'
 import {type DialogProps} from '@radix-ui/react-dialog'
 import {MagnifyingGlassIcon} from '@radix-ui/react-icons'
 import {Command as CommandPrimitive, useCommandState} from 'cmdk'
@@ -32,7 +31,6 @@ const CommandDialog = ({children, center, ...props}: CommandDialogProps) => {
 				className="outline-0 p-0 rounded-xl max-w-xl"
 				placement={center ? 'center' : undefined}
 			>
-				<DialogTitle className="sr-only">Command Menu</DialogTitle>
 				<Command className="rounded-xl [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-input]]:h-9 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:size-5">
 					{children}
 				</Command>
@@ -101,7 +99,7 @@ const CommandGroup = React.forwardRef<
 	<CommandPrimitive.Group
 		ref={ref}
 		className={cn(
-			'overflow-hidden py-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:!text-muted-foreground',
+			'overflow-hidden py-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:!text-muted-foreground [&_[cmdk-group-items]]:space-y-1',
 			className,
 		)}
 		{...props}
@@ -129,7 +127,7 @@ const CommandItem = React.forwardRef<
 	<CommandPrimitive.Item
 		ref={ref}
 		className={cn(
-			'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-3 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-background data-[selected=true]:text-primary data-[disabled=true]:opacity-50 hover:!bg-secondary-100',
+			'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-3 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-secondary-100 data-[selected=true]:text-primary data-[disabled=true]:opacity-50 hover:!bg-secondary-100',
 			className,
 		)}
 		{...props}

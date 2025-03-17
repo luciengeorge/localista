@@ -139,12 +139,15 @@ export function EventActions() {
 												collapsible
 												disabled={!!event.cancelledAt}
 											>
-												<AccordionItem value="campaign" className="border-0">
+												<AccordionItem
+													value="campaign"
+													className="border-0 pb-0"
+												>
 													<AccordionTrigger
 														className="p-0 !no-underline px-6 py-8 w-full h-full relative group hover:bg-secondary-100"
 														hideIcon
 													>
-														<div className="flex items-center justify-between gap-3 ">
+														<div className="flex items-center justify-between gap-3">
 															<div className="flex items-center gap-3">
 																<MessageBubbleIcon
 																	className={cn(

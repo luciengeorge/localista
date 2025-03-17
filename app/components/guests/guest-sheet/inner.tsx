@@ -216,20 +216,22 @@ export function GuestSheetInner({
 									collapseHeader ? 'items-start' : 'items-center',
 								)}
 							>
-								<p
-									className={cn(
-										'flex items-center gap-x-2 text-lg text-foreground font-medium',
-										collapseHeader
-											? 'text-start text-sm max-w-[250px]'
-											: 'text-lg',
-									)}
-								>
-									<CorporateIcon
-										className={cn(collapseHeader ? 'size-4' : 'size-6')}
-										strokeWidth={2}
-									/>
-									<span className="text-inherit">{contact.companyName}</span>
-								</p>
+								{contact.companyName ? (
+									<p
+										className={cn(
+											'flex items-center gap-x-2 text-lg text-foreground font-medium',
+											collapseHeader
+												? 'text-start text-sm max-w-[250px]'
+												: 'text-lg',
+										)}
+									>
+										<CorporateIcon
+											className={cn(collapseHeader ? 'size-4' : 'size-6')}
+											strokeWidth={2}
+										/>
+										<span className="text-inherit">{contact.companyName}</span>
+									</p>
+								) : null}
 								<p
 									className={cn(
 										'text-muted-foreground',
@@ -503,6 +505,7 @@ export function GuestSheetInner({
 										action={{
 											label: 'Add meeting calendar',
 											to: `/settings/integrations`,
+											type: 'link',
 										}}
 									/>
 								</div>
