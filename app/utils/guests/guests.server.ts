@@ -62,7 +62,11 @@ export async function getGuests({
 			: {}),
 		...(isThirdPartyEvent
 			? {
-					capturedById: userId,
+					scans: {
+						some: {
+							userId,
+						},
+					},
 				}
 			: {}),
 		...(tab === TabsSchema.Values.invited
@@ -126,7 +130,15 @@ export async function getGuests({
 			reviewedBy: true,
 			reviewStatus: true,
 			createdAt: true,
-			capturedAt: true,
+			scans: {
+				select: {
+					userId: true,
+					scannedAt: true,
+				},
+				orderBy: {
+					scannedAt: 'desc',
+				},
+			},
 			eventCheckIns: {
 				where: {
 					eventId,
@@ -173,7 +185,11 @@ export async function getGuests({
 		},
 		orderBy: [
 			...((tab === TabsSchema.Values.recentlyScanned
-				? [{capturedAt: {sort: 'desc', nulls: 'last'}}, {createdAt: 'desc'}]
+				? [
+						{
+							updatedAt: 'desc',
+						},
+					]
 				: tab === TabsSchema.Values.waitlist
 					? [{rsvpedAt: 'asc'}]
 					: []) as Record<string, Prisma.SortOrder>[]),
@@ -365,8 +381,6 @@ export async function upsertGuest({
 			eventId,
 			channel: Channel.EMAIL,
 			rating,
-			capturedAt: new Date(),
-			capturedById: userId,
 			reviewStatus: ReviewStatus.APPROVED,
 			reviewedAt: new Date(),
 			reviewedById,
@@ -385,6 +399,13 @@ export async function upsertGuest({
 			},
 		},
 	})
+
+	await tx.guestScan.upsert({
+		where: {guestId_userId: {guestId: guest.id, userId}},
+		create: {guestId: guest.id, userId, scannedAt: new Date()},
+		update: {},
+	})
+
 	const existingCheckIn = shouldCheckIn
 		? guest.eventCheckIns.find(
 				checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,

@@ -59,6 +59,7 @@ export function GuestCard({
 	const isLoading = useSpinDelay(isPending)
 
 	const guestContactLeadType = guest.contact.leadType
+	const lastScan = guest.scans[0]
 
 	return (
 		<Card
@@ -138,12 +139,17 @@ export function GuestCard({
 								{guest.contact.crmProvider.toLowerCase()}
 							</Badge>
 						) : null}
+						{guest.scans.length > 1 ? (
+							<Badge variant="default">
+								Scanned {guest.scans.length} times
+							</Badge>
+						) : null}
 					</div>
 
 					<p className="text-muted-foreground text-xs">
 						{formatTimeDuration(
 							new Date().getTime() -
-								(guest.capturedAt ?? guest.createdAt).getTime(),
+								(lastScan?.scannedAt ?? guest.createdAt).getTime(),
 						)}{' '}
 						ago
 					</p>

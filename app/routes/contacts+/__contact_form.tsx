@@ -765,7 +765,7 @@ export function ContactForm({
 									/>
 								) : (
 									<div>
-										<div className="min-h-7">
+										<div className="min-h-6">
 											<Label htmlFor={fields.phone.id}>Phone</Label>
 										</div>
 										<div className="mt-2 [&>.iti]:w-full">
