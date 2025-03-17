@@ -74,7 +74,7 @@ export function GuestTemplatePreview() {
 				<div className="p-3 rounded-lg grow space-y-3">
 					{match(guest.channel)
 						.with(Channel.EMAIL, () => (
-							<EmailCampaignPreview contact={contact} />
+							<EmailCampaignPreview guest={guest} customFields={customFields} />
 						))
 						.otherwise(channel => (
 							<div className="flex flex-col items-center justify-center size-full py-6 gap-3">

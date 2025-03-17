@@ -13,7 +13,7 @@ import {
 } from '~/routes/api+/notes+/transcribe_audio'
 import {formatSecondsToTimer} from '~/utils/date-time/date-time'
 import {getAudioWavRecorder} from '~/utils/media/media.client'
-import {DeepgramSupportedLanguageCodes} from '~/utils/media/speech-to-text/deepgram'
+import {DeepgramSupportedLanguageCodes} from '~/utils/media/stt/deepgram'
 import {cn} from '~/utils/misc/misc'
 import {LanguageSelectDropdown} from '../../../../language-select-dropdown'
 import {Button} from '../../../../ui/button'

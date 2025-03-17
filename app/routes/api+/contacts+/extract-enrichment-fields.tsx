@@ -3,7 +3,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {extractJSONFromBase64Image} from '~/utils/media/optical-character-recognition/mistral.server'
+import {extractJSONFromBase64Image} from '~/utils/media/ocr/mistral.server'
 import {getData} from '~/utils/web-http/response.server'
 
 const Prompt = `You are an expert system designed to parse, analyze, and process text from this image. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Follow these instructions carefully:
