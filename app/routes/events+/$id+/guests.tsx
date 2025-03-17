@@ -89,7 +89,6 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
-import {oauthConnectionState} from '~/routes/api+/oauth+/connection'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -105,6 +104,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
+import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'
@@ -185,9 +185,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
-	const connectionState = oauthConnectionState
-		? await oauthConnectionState(client.id)
-		: {status: 'error', code: 500, message: 'Undefined'}
+	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
@@ -560,7 +558,7 @@ function GuestsInner({
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, client, event, user, meetings} = loaderData
+	const {guests, event, user, meetings} = loaderData
 	const isMobile = useIsMobile()
 
 	return (
@@ -657,7 +655,7 @@ function GuestsInner({
 								<CardTitle className="px-1">Add a guest</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<ContactForm client={client} minimal />
+								<ContactForm minimal />
 							</CardContent>
 						</Card>
 					</div>
@@ -697,6 +695,8 @@ function GuestsInner({
 export default function Guests() {
 	const loaderData = useLoaderData<typeof loader>()
 	const {
+		user,
+		connections,
 		event,
 		invitedCount,
 		waitlistCount,
@@ -860,6 +860,8 @@ export default function Guests() {
 
 					<div className="flex items-center justify-between gap-3 grow">
 						<GuestsBulkActions
+							user={user}
+							connection={connections}
 							event={event}
 							crmView={crmView}
 							currentTab={currentTab}

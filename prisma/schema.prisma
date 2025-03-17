@@ -66,6 +66,7 @@ model User {
   lastName  String
   role      String
   admin     Boolean @default(false)
+	hubspotUserId	String? @unique
 
   password         Password?
   sessions         Session[]

@@ -234,14 +234,17 @@ export function DropdownGuestCrmSub() {
 						: []
 					: [],
 				unifiedModule: 'member',
+				disabled: true,
 			},
 			{
 				value: 'Contacts',
 				unifiedModule: 'contact',
+				disabled: false,
 			},
 			{
 				value: 'Leads',
 				unifiedModule: 'lead',
+				disabled: true,
 			},
 		],
 		// eslint-disable-next-line
@@ -438,6 +441,7 @@ export function DropdownGuestCrmSub() {
 				)}
 				<MenubarSubContent>
 					{dropdownContent.map((item, i) => {
+						if (item.disabled) return null
 						if (item.childs) {
 							return (
 								<MenubarSub key={i}>

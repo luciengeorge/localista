@@ -128,7 +128,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			})
 
 			return await redirectWithToast(
-				'/settings/integrations',
+				'/settings/integrations?oauth_status=signin',
 				{
 					status: 'success',
 					title: 'Connected',

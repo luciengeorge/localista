@@ -10,13 +10,11 @@ import {
 
 export function ContactNew({
 	customFields,
-	client,
 	guestListFieldInfos,
 	runId,
 	accessToken,
 }: {
 	customFields: ContactLoaderReturnType['customFields']
-	client: ContactLoaderReturnType['client']
 	guestListFieldInfos?: GuestLoaderReturnType['guestListFieldInfos']
 	runId?: string
 	accessToken?: string
@@ -35,7 +33,6 @@ export function ContactNew({
 			</ResponsiveSheetHeader>
 
 			<ContactForm
-				client={client}
 				clientCustomFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}
 				runId={runId}

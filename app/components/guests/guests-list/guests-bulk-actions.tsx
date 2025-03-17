@@ -4,12 +4,18 @@ import {
 	UserEdit01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {EventType, type Event} from '@prisma/client'
+import {EventType, type Connection, type Event, type User} from '@prisma/client'
+import {TooltipProvider} from '@radix-ui/react-tooltip'
+import {useNavigation} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useCallback, useState} from 'react'
+import {useCallback, useMemo, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
+import {Form} from '~/components/forms'
 import {DropdownGuestCrmSub} from '~/components/guests/guests-list/add-from-crm-submenu'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {Spinner} from '~/components/spinner'
+import {Button} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -29,23 +35,28 @@ import {
 } from '../../ui/menubar'
 
 export function GuestsBulkActions({
+	user,
+	connection,
 	event,
 	currentTab,
 	crmView,
 	selectedGuestIds,
 	clearSelectedGuestIds,
 }: {
+	user: Partial<User>
 	event: Pick<Event, 'id' | 'waitlistEnabledAt' | 'type'>
 	currentTab: string | null
 	crmView: 'list' | 'grid'
 	selectedGuestIds: string[]
 	clearSelectedGuestIds: () => void
+	connection?: Connection
 }) {
 	const isMobile = useIsMobile()
 	const fetcher = useAsyncFetcher<typeof guestsAction>()
 	const csrfToken = useAuthenticityToken()
 	const [tab] = useQueryState('tab')
 	const [q] = useQueryState('q')
+	const navigation = useNavigation()
 
 	const [confirmBulkRemoveOpen, setConfirmBulkRemoveOpen] = useState(false)
 
@@ -72,6 +83,19 @@ export function GuestsBulkActions({
 		},
 		[csrfToken, event.id, fetcher, selectedGuestIds, clearSelectedGuestIds],
 	)
+
+	const btnPushCrmContent = useMemo(() => {
+		if (!selectedGuestIds.length)
+			return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
+		if (!connection) return 'Sign in to one of CRM provider on settings page'
+		if (
+			connection.providerName.toLowerCase() === HUBSPOT_PROVIDER_NAME &&
+			!user.hubspotUserId
+		)
+			return "Sorry, we couldn't find you on your CRM provider in order to push new contact"
+
+		return null
+	}, [selectedGuestIds, crmView, user, connection])
 
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
@@ -209,6 +233,47 @@ export function GuestsBulkActions({
 							<DropdownGuestCrmSub />
 						</MenubarContent>
 					</MenubarMenu>
+					<TooltipProvider>
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<div tabIndex={0}>
+									<Form
+										action="/api/oauth/resources"
+										method="POST"
+										navigate={false}
+									>
+										<input
+											type="hidden"
+											name="payload"
+											value={
+												selectedGuestIds.length
+													? JSON.stringify(selectedGuestIds)
+													: undefined
+											}
+										/>
+										<input type="hidden" name="schema" value="contact" />
+										<Button
+											variant="ghost"
+											disabled={
+												btnPushCrmContent !== null ||
+												navigation.state !== 'idle'
+													? true
+													: false
+											}
+											type="submit"
+										>
+											Push to CRM
+											<Spinner
+												className="text-foreground"
+												active={navigation.state !== 'idle'}
+											/>
+										</Button>
+									</Form>
+								</div>
+							</TooltipTrigger>
+							<TooltipContent>{btnPushCrmContent}</TooltipContent>
+						</Tooltip>
+					</TooltipProvider>
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>

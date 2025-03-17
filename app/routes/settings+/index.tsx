@@ -19,10 +19,7 @@ import {Field, Form} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
-import {Input} from '~/components/ui/input'
-import {Label} from '~/components/ui/label'
 import {Separator} from '~/components/ui/separator'
-import {Switch} from '~/components/ui/switch'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -250,14 +247,6 @@ export default function AccountSettings() {
 	const isLoading = useSpinDelay(isPending)
 	const [accountOpen, setAccountOpen] = useState(false)
 	const [clientOpen, setClientOpen] = useState(false)
-	const [syncCrm, setSyncCrm] = useState<boolean>(
-		Boolean(
-			client.preferences && typeof client.preferences === 'object'
-				? (client.preferences?.['syncCrm' as keyof typeof client.preferences] ??
-						false)
-				: false,
-		),
-	)
 
 	return (
 		<div>
@@ -290,34 +279,6 @@ export default function AccountSettings() {
 					<Button disabled={isPending}>
 						Update settings <Spinner active={isLoading} />
 					</Button>
-				</div>
-			</Form>
-
-			<Separator className="my-6" />
-			<h2>Préférences</h2>
-			<Form
-				method="post"
-				action={`/api/preferences`}
-				className="space-y-4 mb-6"
-			>
-				<Input
-					type="hidden"
-					name="syncCrm"
-					value={syncCrm ? 'true' : 'false'}
-				/>
-				<div className="space-y-2 flex flex-row items-center justify-between">
-					<div className="space-y-0.5">
-						<Label>Synchronisation CRM</Label>
-						<p className="text-sm text-muted-foreground">
-							When enabled if editing contact imported from CRM we will also
-							push the new value on your CRM
-						</p>
-					</div>
-					<Switch
-						type="submit"
-						checked={syncCrm}
-						onCheckedChange={setSyncCrm}
-					/>
 				</div>
 			</Form>
 
