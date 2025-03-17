@@ -78,7 +78,6 @@ model User {
   events           Event[]
   workshopSessions WorkshopSession[]
   reviewedGuests   Guest[]             @relation(name: "guestReviewedBy")
-  scannedGuests    Guest[]             @relation(name: "guestCapturedBy")
   ownedContacts    Contact[]
   meetingLinks     MeetingLink[]
   scans            GuestScan[]
@@ -688,8 +687,6 @@ model Guest {
   contact      Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   reviewedById String?
   reviewedBy   User?   @relation(name: "guestReviewedBy", fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  capturedById String?
-  capturedBy   User?   @relation(name: "guestCapturedBy", fields: [capturedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   channel                Channel      @default(EMAIL)
   rsvp                   Rsvp         @default(PENDING)
@@ -703,7 +700,6 @@ model Guest {
   reviewStatus           ReviewStatus @default(PENDING)
   consentedToTermsAt     DateTime?
   consentedToMarketingAt DateTime?
-  capturedAt             DateTime?
 
   communications      Communication[]
   conversations       GuestConversation[]
