@@ -12,6 +12,7 @@ import {useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+// TODO switch to ui component badge
 import {Badge} from '~/components/badge'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
