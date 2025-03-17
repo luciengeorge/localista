@@ -40,12 +40,18 @@ export async function shouldSkipEmail({
 	event: Pick<Event, 'id' | 'cancelledAt' | 'draft' | 'waitlistEnabledAt'>
 	guest: Pick<Guest, 'id' | 'rsvp' | 'reviewStatus'> & {
 		eventCheckIns: Pick<EventCheckIn, 'id'>[]
+		contact: Pick<Contact, 'email'>
 	}
 	communication: Pick<Communication, 'messageId'> & {
 		template: Pick<Template, 'type'>
 	}
 	accountId: string
 }) {
+	if (!guest.contact.email) {
+		console.log('Guest has no email, skipping email')
+		return true
+	}
+
 	const email = communication.messageId
 		? (
 				await searchMessages({
@@ -174,6 +180,9 @@ export async function sendWaitlistAutomatedEmail({
 }: SendWaitlistAutomatedEmailProps) {
 	const client = event.client
 	if (!client.defaultEmailAccount?.email) {
+		return {}
+	}
+	if (!guest.contact.email) {
 		return {}
 	}
 	const eventContent = await createCalendarEvent({

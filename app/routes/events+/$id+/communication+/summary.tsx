@@ -146,6 +146,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					contact: {
 						select: {
 							id: true,
+							email: true,
 							firstName: true,
 							lastName: true,
 							image: {

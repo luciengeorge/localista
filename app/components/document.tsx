@@ -50,8 +50,8 @@ export function Document({
 					position="top-center"
 					richColors
 					closeButton
-					cn={cn}
 					className="toasts-wrapper"
+					cn={cn}
 				/>
 				{children}
 				<ScrollRestoration nonce={nonce} />

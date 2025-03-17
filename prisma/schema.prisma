@@ -317,7 +317,7 @@ model Contact {
   ownerId  String?
   owner    User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  email              String
+  email              String?
   firstName          String           @db.Citext
   lastName           String           @db.Citext
   birthdate          String?

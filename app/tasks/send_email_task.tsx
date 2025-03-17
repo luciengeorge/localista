@@ -212,7 +212,7 @@ export const sendEmailTask = task({
 					name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
 					address:
 						process.env.NODE_ENV === 'production'
-							? guest.contact.email
+							? guest.contact.email!
 							: 'contact@localista.ai',
 				},
 				from: {
