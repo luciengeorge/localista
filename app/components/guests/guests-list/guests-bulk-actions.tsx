@@ -236,9 +236,9 @@ export function GuestsBulkActions({
 					<TooltipProvider>
 						<Tooltip>
 							<TooltipTrigger asChild>
-								<span tabIndex={0}>
+								<div tabIndex={0}>
 									<Form
-										action="/api/oauth/ressources"
+										action="/api/oauth/resources"
 										method="POST"
 										navigate={false}
 									>
@@ -269,7 +269,7 @@ export function GuestsBulkActions({
 											/>
 										</Button>
 									</Form>
-								</span>
+								</div>
 							</TooltipTrigger>
 							<TooltipContent>{btnPushCrmContent}</TooltipContent>
 						</Tooltip>
