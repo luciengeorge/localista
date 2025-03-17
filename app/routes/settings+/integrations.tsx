@@ -23,8 +23,8 @@ import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {H1} from '~/components/ui/heading'
 import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
 import {requireUser} from '~/utils/auth/auth.server.ts'
-import {prisma} from '~/utils/data/db.server.ts'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
+import {prisma} from '~/utils/data/db.server.ts'
 
 export const icons = {
 	instagram: InstagramIcon,

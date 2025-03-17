@@ -122,10 +122,7 @@ export default function ContactEdit() {
 					</Link>
 				</div>
 			</ResponsiveSheetHeader>
-			<ContactForm
-				contact={contact}
-				clientCustomFields={customFields}
-			/>
+			<ContactForm contact={contact} clientCustomFields={customFields} />
 		</>
 	)
 }
