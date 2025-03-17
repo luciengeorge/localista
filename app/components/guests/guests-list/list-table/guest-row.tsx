@@ -11,7 +11,7 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
@@ -19,7 +19,7 @@ import {parsePhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {ContactAvatar} from '~/components/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact_avatar'
 import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {TableCell, TableRow} from '~/components/ui/table'
@@ -27,7 +27,6 @@ import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/revie
 import {
 	serialize,
 	TabsSchema,
-	type loader as guestsLoader,
 	type LoaderReturnType,
 } from '~/routes/events+/$id+/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
@@ -43,7 +42,6 @@ export function GuestRow({
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 	waitlistEnabled: boolean
 }) {
-	const {event} = useLoaderData<typeof guestsLoader>()
 	const [open, setOpen] = useState(false)
 	const contact = guest.contact
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})

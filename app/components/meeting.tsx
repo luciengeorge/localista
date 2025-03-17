@@ -3,7 +3,7 @@ import {format, isSameDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {isValidUrl} from '~/utils/web-http/web'
-import {ContactAvatar} from './contact_avatar'
+import {ContactAvatar} from './contacts/contact_avatar'
 import {Badge} from './ui/badge'
 import {buttonVariants} from './ui/button'
 import {

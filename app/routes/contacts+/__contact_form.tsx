@@ -36,12 +36,12 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {ContactAutofillScanner} from '~/components/contact_autofill_scanner'
-import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
+import {ContactCustomFieldFieldset} from '~/components/contacts/contact_custom_field_fieldset'
 import {EnrichmentProgress} from '~/components/enrichment-progress'
 import {ErrorList, Field, TextAreaField} from '~/components/forms'
 import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-form'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
+import {ContactAutofillScanner} from '~/components/ocr/contact_autofill_scanner'
 import RatingInput from '~/components/rating_input'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
@@ -53,12 +53,12 @@ import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
+import {type ResponseDataSchema} from '~/routes/api+/contacts+/extract-fields'
 import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {type enrichTask} from '~/tasks/enrich-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
-import {type JsonSchema as ExtractFieldsFromTextReturnSchema} from '~/utils/anthropic/requests/extract-fields-from-text.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
 import {
@@ -87,9 +87,7 @@ import {getReferrerRoute} from '~/utils/web-http/web'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 
-type ExtractFieldsMatch = z.infer<
-	typeof ExtractFieldsFromTextReturnSchema
->['matches'][number]
+type ExtractFieldsMatch = z.infer<typeof ResponseDataSchema>['matches'][number]
 
 export const ContactFormSchema = z.object({
 	crmConnection: z.string().optional(),

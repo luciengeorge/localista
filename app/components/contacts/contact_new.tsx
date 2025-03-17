@@ -6,7 +6,7 @@ import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
-} from './ui/responsive-sheet'
+} from '../ui/responsive-sheet'
 
 export function ContactNew({
 	customFields,

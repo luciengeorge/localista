@@ -13,7 +13,7 @@ import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_
 import {getCustomFieldInputType} from '~/utils/custom-field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
 import {cn} from '~/utils/misc/misc'
-import {ContactCustomFieldFieldset} from '../../../contact_custom_field_fieldset'
+import {ContactCustomFieldFieldset} from '../../../contacts/contact_custom_field_fieldset'
 import {CalendarField, ErrorList, Field} from '../../../forms'
 import {INPUT_CLASSNAMES} from '../../../ui/input'
 import {Label} from '../../../ui/label'
