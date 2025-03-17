@@ -18,9 +18,7 @@ export function ContactEdit({
 	contact,
 	customFields,
 	guestListFieldInfos = [],
-	client,
 }: {
-	client: LoaderReturnTypeGuest['client']
 	contact: LoaderReturnType['contact']
 	customFields: LoaderReturnTypeGuest['customFields']
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
@@ -71,7 +69,6 @@ export function ContactEdit({
 			</ResponsiveSheetHeader>
 
 			<ContactForm
-				client={client}
 				contact={contact}
 				clientCustomFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}

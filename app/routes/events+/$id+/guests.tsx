@@ -655,7 +655,7 @@ function GuestsInner({
 								<CardTitle className="px-1">Add a guest</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<ContactForm client={client} minimal />
+								<ContactForm minimal />
 							</CardContent>
 						</Card>
 					</div>

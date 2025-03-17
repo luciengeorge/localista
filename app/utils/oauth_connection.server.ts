@@ -4,9 +4,9 @@ import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
-import {sendAppsignalError} from '~/utils/appsignal.server'
-import {prisma} from '~/utils/db.server'
-import {unified} from '~/utils/unified.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {prisma} from '~/utils/data/db.server'
+import {unified} from '~/utils/providers/unified.server'
 
 export const oauthConnectionState = async (clientId: string) => {
 	let connection

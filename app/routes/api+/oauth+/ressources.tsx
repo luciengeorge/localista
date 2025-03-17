@@ -3,13 +3,13 @@ import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {sendAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/db.server'
-import {validatePostRequest} from '~/utils/forms.server'
+import {prisma} from '~/utils/data/db.server'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
-import {unified} from '~/utils/unified.server'
+import {unified} from '~/utils/providers/unified.server'
 
 export async function action({request}: ActionFunctionArgs) {
 	let url
