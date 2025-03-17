@@ -12,10 +12,11 @@ const Label = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root> &
 		VariantProps<typeof labelVariants> & {
 			required?: boolean
+			optional?: boolean
 		}
->(({className, required, ...props}, ref) => (
+>(({className, optional, required, ...props}, ref) => (
 	<>
-		{required && !props.hidden ? (
+		{(required || optional) && !props.hidden ? (
 			<div className="inline text-left">
 				<LabelPrimitive.Root
 					ref={ref}
@@ -24,9 +25,12 @@ const Label = React.forwardRef<
 				/>
 				<abbr
 					title="required"
-					className="no-underline ml-1 text-primary text-lg"
+					className={cn('no-underline ml-1', {
+						'text-lg text-primary': required,
+						'text-xs text-muted-foreground': optional,
+					})}
 				>
-					*
+					{required ? '*' : optional ? '(optional)' : ''}
 				</abbr>
 			</div>
 		) : (

@@ -44,6 +44,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 }
 
 export default function NewContact() {
-	const {customFields, client} = useLoaderData<typeof loader>()
-	return <ContactNew client={client} customFields={customFields} />
+	const {customFields} = useLoaderData<typeof loader>()
+	return <ContactNew customFields={customFields} />
 }

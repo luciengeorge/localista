@@ -23,7 +23,7 @@ interface MiniGuestFormFieldProps {
 	miniGuestFormId: string
 	name: string
 	initialValue?: string
-	customFieldInfo?: z.infer<typeof CustomFieldFormFieldSchema>
+	customFieldInfo?: z.input<typeof CustomFieldFormFieldSchema>
 	reload: () => void
 }
 

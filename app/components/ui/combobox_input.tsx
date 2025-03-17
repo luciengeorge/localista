@@ -324,7 +324,9 @@ export default function ComboBoxInput({
 													.map(([group, options], index) => (
 														<CommandGroup
 															key={group}
-															className={cn({'border-t': index !== 0})}
+															className={cn('space-y-1', {
+																'border-t': index !== 0,
+															})}
 														>
 															{group !== 'Ungrouped' ? (
 																<p className="text-xs text-border w-full text-center">
@@ -332,28 +334,24 @@ export default function ComboBoxInput({
 																</p>
 															) : null}
 															{options.map(option => (
-																<div
+																<CommandItem
 																	key={option.value}
-																	className="w-full flex items-center justify-between"
+																	value={option.value}
+																	onSelect={() => {
+																		setValue(option.value)
+																	}}
+																	className="grow justify-between"
+																	disabled={option.locked}
 																>
-																	<CommandItem
-																		value={option.value}
-																		onSelect={() => {
-																			setValue(option.value)
-																		}}
-																		className="grow"
-																		disabled={option.locked}
-																	>
+																	<span className={option.labelClassName}>
+																		{option.label || option.value}
+																	</span>
+																	<div className="flex items-center gap-x-3">
 																		{option.locked ? (
 																			<LockedIcon className={'mr-2 h-4 w-4'} />
 																		) : value === option.value ? (
 																			<Tick02Icon className={'mr-2 h-4 w-4'} />
 																		) : null}
-																		<span className={option.labelClassName}>
-																			{option.label || option.value}
-																		</span>
-																	</CommandItem>
-																	<div className="flex items-center gap-x-3 pr-3">
 																		{option.badge ? (
 																			<Badge
 																				size="sm"
@@ -375,37 +373,33 @@ export default function ComboBoxInput({
 																			</button>
 																		) : null}
 																	</div>
-																</div>
+																</CommandItem>
 															))}
 															{group === 'Ungrouped' ? <NewOptionForm /> : null}
 														</CommandGroup>
 													))}
 											</>
 										) : (
-											<CommandGroup>
+											<CommandGroup className="space-y-1">
 												{filteredOptions.map(option => (
-													<div
+													<CommandItem
 														key={option.value}
-														className="w-full flex items-center justify-between gap-x-3"
+														value={option.value}
+														onSelect={() => {
+															setValue(option.value)
+														}}
+														className="grow justify-between"
+														disabled={option.locked}
 													>
-														<CommandItem
-															value={option.value}
-															onSelect={() => {
-																setValue(option.value)
-															}}
-															className="grow"
-															disabled={option.locked}
-														>
+														<span className={option.labelClassName}>
+															{option.label || option.value}
+														</span>
+														<div className="flex items-center gap-x-3">
 															{option.locked ? (
 																<LockedIcon className={'mr-2 h-4 w-4'} />
 															) : value === option.value ? (
 																<Tick02Icon className={'mr-2 h-4 w-4'} />
 															) : null}
-															<span className={option.labelClassName}>
-																{option.label || option.value}
-															</span>
-														</CommandItem>
-														<div className="flex items-center gap-x-3 pr-3">
 															{option.badge ? (
 																<Badge
 																	size="sm"
@@ -427,7 +421,7 @@ export default function ComboBoxInput({
 																</button>
 															) : null}
 														</div>
-													</div>
+													</CommandItem>
 												))}
 												<NewOptionForm />
 											</CommandGroup>

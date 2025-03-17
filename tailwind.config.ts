@@ -21,12 +21,12 @@ export default {
 				},
 				ring: {
 					DEFAULT: 'hsl(var(--ring))',
-					invalid: 'hsl(var(--foreground-destructive))',
+					invalid: 'hsl(var(--destructive-500))',
 				},
 				background: 'hsl(var(--background))',
 				foreground: {
 					DEFAULT: 'hsl(var(--foreground))',
-					destructive: 'hsl(var(--foreground-destructive))',
+					destructive: 'hsl(var(--destructive-500))',
 				},
 				primary: {
 					'50': 'hsl(var(--primary-50))',

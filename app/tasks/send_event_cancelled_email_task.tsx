@@ -10,7 +10,7 @@ import {
 	type User,
 } from '@prisma/client'
 import {render} from '@react-email/render'
-import {task} from '@trigger.dev/sdk/v3'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {EventCancelledEmail} from '~/components/emails/event_cancelled_email'
 import {sendEmail as sendEmailEngine} from '~/utils/communication/email-engine/helpers.server'
 import {formatAddress} from '~/utils/events/events'
@@ -68,7 +68,31 @@ export const sendEventCancelledEmailTask = task({
 			contact: Pick<Contact, 'email' | 'firstName' | 'lastName'>
 		}
 	}) => {
-		if (!event.cancelledAt || event.draft || !event.campaignSentAt) {
+		if (!guest.contact.email) {
+			logger.warn('Guest has no email, skipping email', {
+				guestId: guest.id,
+			})
+			return
+		}
+
+		if (!event.cancelledAt) {
+			logger.warn('Event is not cancelled, or campaign sent, skipping email', {
+				eventId: event.id,
+			})
+			return
+		}
+
+		if (event.draft) {
+			logger.warn('Event is draft, skipping email', {
+				eventId: event.id,
+			})
+			return
+		}
+
+		if (!event.campaignSentAt) {
+			logger.warn('Campaign was not sent, skipping email', {
+				eventId: event.id,
+			})
 			return
 		}
 

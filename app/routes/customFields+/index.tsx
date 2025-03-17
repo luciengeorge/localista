@@ -1,5 +1,4 @@
 import {parseWithZod} from '@conform-to/zod'
-import {CustomFieldDataType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	data,
@@ -7,7 +6,6 @@ import {
 	redirect,
 } from '@remix-run/node'
 import {camelCase, capitalCase} from 'change-case'
-import {isValidPhoneNumber} from 'react-phone-number-input'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
@@ -40,78 +38,10 @@ export async function action({request}: ActionFunctionArgs) {
 
 			if (existingCustomField) {
 				ctx.addIssue({
-					path: ['label'],
+					path: ['name'],
 					message: 'A column with this name already exists.',
 					code: z.ZodIssueCode.custom,
 				})
-				return z.NEVER
-			}
-
-			switch (customFieldData.datatype) {
-				case CustomFieldDataType.MONEY: {
-					if (customFieldData.value && !customFieldData.currency) {
-						ctx.addIssue({
-							path: ['customFieldData', 'currency'],
-							message: 'Currency is required for money fields.',
-							code: z.ZodIssueCode.custom,
-						})
-						return z.NEVER
-					}
-					if (
-						customFieldData.value !== 0 &&
-						!customFieldData.value &&
-						customFieldData.currency
-					) {
-						ctx.addIssue({
-							path: ['customFieldData', 'value'],
-							message: 'Default value is required for money fields.',
-							code: z.ZodIssueCode.custom,
-						})
-						return z.NEVER
-					}
-					break
-				}
-				case CustomFieldDataType.SELECT: {
-					if (
-						customFieldData.possibleValues &&
-						customFieldData.possibleValues.length < 1
-					) {
-						ctx.addIssue({
-							path: ['customFieldData', 'possibleValues'],
-							message: 'Select fields require at least one possible value.',
-							code: z.ZodIssueCode.custom,
-						})
-						return z.NEVER
-					}
-					if (
-						customFieldData.value &&
-						!customFieldData.possibleValues?.find(
-							pv => pv.value === customFieldData.value,
-						)
-					) {
-						ctx.addIssue({
-							path: ['customFieldData', 'value'],
-							message: 'The default value must be one of the possible values.',
-							code: z.ZodIssueCode.custom,
-						})
-						return z.NEVER
-					}
-					break
-				}
-				case CustomFieldDataType.PHONE: {
-					if (
-						customFieldData.value &&
-						(!customFieldData.value_full ||
-							!isValidPhoneNumber(customFieldData.value_full))
-					) {
-						ctx.addIssue({
-							path: ['customFieldData', 'value'],
-							message: 'Invalid phone number',
-							code: z.ZodIssueCode.custom,
-						})
-						return z.NEVER
-					}
-				}
 			}
 
 			const defaultData = mapCustomFieldData(customFieldData)

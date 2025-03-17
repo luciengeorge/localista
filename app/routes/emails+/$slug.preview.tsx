@@ -99,7 +99,7 @@ export default function PreviewEmail() {
 		.with(SlugSchema.Values.event_cancelled, () =>
 			render(<EventCancelledEmail event={event} />),
 		)
-		.run()
+		.exhaustive()
 
 	return (
 		<div className="space-y-4 container flex flex-col grow">

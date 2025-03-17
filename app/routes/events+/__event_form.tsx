@@ -848,7 +848,12 @@ export function EventForm({
 											</CommandEmpty>
 											{addressFetcher.state !== 'idle' ? (
 												<CommandGroup>
-													<CommandItem value="searching" onSelect={() => {}}>
+													<CommandItem
+														value="searching"
+														onSelect={() => {}}
+														disabled
+														className="bg-transparent"
+													>
 														<Spinner
 															active
 															className="mx-auto text-primary size-10"
@@ -1067,7 +1072,7 @@ export function EventForm({
 														className={cn(
 															'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
 															fields.image.errors?.length
-																? 'border-foreground-destructive'
+																? 'border-destructive-600'
 																: 'border-foreground-muted',
 														)}
 													>

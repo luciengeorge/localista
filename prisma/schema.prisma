@@ -66,6 +66,7 @@ model User {
   lastName  String
   role      String
   admin     Boolean @default(false)
+	hubspotUserId	String? @unique
 
   password         Password?
   sessions         Session[]
@@ -317,7 +318,7 @@ model Contact {
   ownerId  String?
   owner    User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  email              String
+  email              String?
   firstName          String           @db.Citext
   lastName           String           @db.Citext
   birthdate          String?

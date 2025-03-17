@@ -1,5 +1,9 @@
 import {schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
+import {
+	findExistingContact,
+	upsertContact,
+} from '~/utils/contacts/contacts.server'
 import {prisma} from '~/utils/data/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
@@ -38,10 +42,10 @@ export const enrichTask = schemaTask({
 
 		const enrichedData = await enrich(fields)
 
-		if (!enrichedData?.primaryEmail) {
+		if (!enrichedData?.firstName && !enrichedData?.lastName) {
 			return {
 				status: 'error',
-				message: 'No email found',
+				message: 'No information was found to create a contact',
 				result: {
 					firstName: enrichedData?.firstName || fields?.firstName,
 					lastName: enrichedData?.lastName || fields?.lastName,
@@ -50,8 +54,9 @@ export const enrichTask = schemaTask({
 			} as const
 		}
 
-		const existingContact = await prisma.contact.findUnique({
-			where: {clientId_email: {clientId, email: enrichedData?.primaryEmail}},
+		const existingContact = await findExistingContact({
+			clientId,
+			email: enrichedData?.primaryEmail,
 			select: {id: true, image: {select: {id: true, cloudflareId: true}}},
 		})
 		const existingContactId = existingContact?.id
@@ -82,46 +87,51 @@ export const enrichTask = schemaTask({
 			}
 		}
 
-		const contact = await prisma.contact.upsert({
-			where: {id: existingContactId ?? '_new_contact_'},
-			create: {
+		await prisma.$transaction(async tx => {
+			const contact = await upsertContact({
+				tx,
 				clientId,
-				firstName: enrichedData?.firstName || '',
-				lastName: enrichedData?.lastName || '',
+				contactId: existingContactId ?? '__new_contact__',
 				email: enrichedData?.primaryEmail,
-				companyName: enrichedData?.companyName,
-				companyPosition: enrichedData?.role,
-				image: {
-					create: prismaImageData,
+				create: {
+					clientId,
+					firstName: enrichedData?.firstName || '',
+					lastName: enrichedData?.lastName || '',
+					email: enrichedData?.primaryEmail,
+					companyName: enrichedData?.companyName,
+					companyPosition: enrichedData?.role,
+					image: {
+						create: prismaImageData,
+					},
+					ownerId: userId,
 				},
-				ownerId: userId,
-			},
-			update: {
-				firstName: enrichedData?.firstName,
-				lastName: enrichedData?.lastName,
-				email: enrichedData?.primaryEmail,
-				companyName: enrichedData?.companyName,
-				companyPosition: enrichedData?.role,
-				image: {
-					...(existingContactImage?.id
-						? {delete: {id: existingContactImage.id}}
-						: {}),
-					create: prismaImageData,
+				update: {
+					firstName: enrichedData?.firstName,
+					lastName: enrichedData?.lastName,
+					email: enrichedData?.primaryEmail,
+					companyName: enrichedData?.companyName,
+					companyPosition: enrichedData?.role,
+					image: {
+						...(existingContactImage?.id
+							? {delete: {id: existingContactImage.id}}
+							: {}),
+						create: prismaImageData,
+					},
 				},
-			},
-			select: {id: true},
-		})
+				select: {id: true},
+			})
 
-		await prisma.guest.upsert({
-			where: {eventId_contactId: {eventId, contactId: contact.id}},
-			create: {
-				eventId,
-				contactId: contact.id,
-				capturedAt: new Date(),
-				capturedById: userId,
-			},
-			update: {},
-			select: {id: true},
+			await tx.guest.upsert({
+				where: {eventId_contactId: {eventId, contactId: contact.id}},
+				create: {
+					eventId,
+					contactId: contact.id,
+					capturedAt: new Date(),
+					capturedById: userId,
+				},
+				update: {},
+				select: {id: true},
+			})
 		})
 
 		return {

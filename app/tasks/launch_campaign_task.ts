@@ -18,6 +18,9 @@ export const launchCampaignTask = task({
 				guests: {
 					select: {id: true},
 					where: {
+						contact: {
+							email: {not: null},
+						},
 						OR: [
 							{
 								event: {waitlistEnabledAt: {not: null}},

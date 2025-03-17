@@ -21,6 +21,7 @@ import {
 	LockedIcon,
 	PencilEdit01Icon,
 	PlusSignIcon,
+	QuestionIcon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {FieldType, type CustomField} from '@prisma/client'
@@ -34,6 +35,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
+import {EmptyState} from '~/components/empty-state'
 import {Field, SwitchField} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
@@ -637,11 +639,16 @@ export default function RegistrationFormBuilder({
 										</DragOverlay>
 									</DndContext>
 									{step.fields.length === 0 ? (
-										<div className="w-full p-2 border rounded-lg flex items-center justify-center">
-											<p className="font-heading text-xl text-muted">
-												No fields added yet
-											</p>
-										</div>
+										<EmptyState
+											title="No questions added yet"
+											description="Add a question to your form to get started"
+											icons={[QuestionIcon]}
+											action={{
+												label: 'Add Question',
+												onClick: () => setCreateFieldOpen(true),
+												type: 'button',
+											}}
+										/>
 									) : null}
 									{step.number === form.steps.length ? (
 										<>

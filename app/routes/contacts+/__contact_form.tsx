@@ -24,7 +24,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import {useCallback, useEffect, useMemo, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
@@ -54,13 +54,16 @@ import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type ResponseDataSchema} from '~/routes/api+/contacts+/extract-fields'
-import {type loader as loaderConnection} from '~/routes/api+/oauth+/connection'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {type enrichTask} from '~/tasks/enrich-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
-import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
+import {
+	findExistingContact,
+	upsertContact,
+} from '~/utils/contacts/contacts.server'
+import {ContactFormSchema} from '~/utils/contacts/schemas'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -69,8 +72,6 @@ import {
 	mapCustomFieldData,
 	parseCustomFieldData,
 } from '~/utils/custom-field/custom_field'
-import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
-import {pushNewDataToCrm} from '~/utils/data/crm.server'
 import {prisma} from '~/utils/data/db.server'
 import {formatDateString} from '~/utils/date-time/date-time'
 import {validatePostRequest} from '~/utils/forms/forms.server'
@@ -88,34 +89,6 @@ import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 
 type ExtractFieldsMatch = z.infer<typeof ResponseDataSchema>['matches'][number]
-
-export const ContactFormSchema = z.object({
-	crmConnection: z.string().optional(),
-	crmProvider: z.string().optional(),
-	imageUrl: z.string().optional(),
-	preferredCommunicationChannel: z
-		.nativeEnum(Channel)
-		.optional()
-		.default(Channel.EMAIL),
-	email: EmailSchema,
-	firstName: NameSchema,
-	lastName: NameSchema,
-	birthdate: z.string().optional(),
-	phone: z.string().optional(),
-	instagramHandle: z.string().optional(),
-	description: z.string().optional(),
-	rating: z.number().optional(),
-	customFields: z.array(CustomFieldFormFieldSchema),
-	eventId: z.string().optional(),
-	phone_full: z.string().optional(),
-	companyName: z.string().optional(),
-	companyPosition: z.string().optional(),
-	linkedinProfileUrl: z.string().optional(),
-	checkIn: z
-		.string()
-		.optional()
-		.transform(value => value === 'true'),
-})
 
 export type EditableContact = Omit<
 	Contact,
@@ -163,28 +136,19 @@ export const action = serverOnly$(async function ({
 					})
 					return z.NEVER
 				}
-				const existingContact = contactId
-					? await prisma.contact.findUnique({
-							where: {id: contactId, clientId: client.id},
-							select: {id: true, email: true, instagramHandle: true},
-						})
-					: await prisma.contact.findFirst({
-							where: {
-								clientId: client.id,
-								OR: [
-									{email: data.email},
-									{
-										instagramHandle: data.instagramHandle || null,
-										NOT: {instagramHandle: null},
-									},
-								],
-							},
-							select: {
-								id: true,
-								email: true,
-								instagramHandle: true,
-							},
-						})
+				const existingContact = await findExistingContact({
+					clientId: client.id,
+					contactId,
+					email: data.email,
+					instagramHandle: data.instagramHandle,
+					select: {
+						id: true,
+						email: true,
+						instagramHandle: true,
+						image: {select: {id: true, cloudflareId: true}},
+						ownerId: true,
+					},
+				})
 				if (
 					data.phone &&
 					data.phone_full &&
@@ -211,32 +175,13 @@ export const action = serverOnly$(async function ({
 							if (!customFieldData.value && customFieldData.currency) {
 								ctx.addIssue({
 									path: ['customFields', index, 'customField', 'value'],
-									message: 'Default value is required for money fields.',
+									message: 'Value is required for money fields.',
 									code: z.ZodIssueCode.custom,
 								})
 								return z.NEVER
 							}
 							break
 						}
-						// case CustomFieldDataType.SELECT: {
-						// 	if (
-						// 		customFieldData.possibleValues &&
-						// 		customFieldData.possibleValues.length < 1
-						// 	) {
-						// 		ctx.addIssue({
-						// 			path: [
-						// 				'customFields',
-						// 				index,
-						// 				'customField',
-						// 				'possibleValues',
-						// 			],
-						// 			message: 'Select fields require at least one possible value.',
-						// 			code: z.ZodIssueCode.custom,
-						// 		})
-						// 		return z.NEVER
-						// 	}
-						// 	break
-						// }
 						case CustomFieldDataType.PHONE: {
 							if (
 								customFieldData.value &&
@@ -263,7 +208,7 @@ export const action = serverOnly$(async function ({
 					instagramHandle: data.instagramHandle?.startsWith('@')
 						? data.instagramHandle.substring(1)
 						: data.instagramHandle,
-					id: existingContact?.id || '__new_contact__',
+					existingContact,
 					customFields: data.customFields
 						.map(customField => {
 							const customFieldData = mapCustomFieldData(
@@ -296,7 +241,7 @@ export const action = serverOnly$(async function ({
 		}
 
 		const {
-			id,
+			existingContact,
 			customFields,
 			eventId,
 			event,
@@ -309,18 +254,8 @@ export const action = serverOnly$(async function ({
 			...rest
 		} = submission.value
 
-		const existingContact = await prisma.contact.findUnique({
-			where:
-				id === '__new_contact__'
-					? {clientId_email: {clientId: client.id, email: rest.email}}
-					: {id},
-			select: {
-				id: true,
-				image: {select: {id: true, cloudflareId: true}},
-				ownerId: true,
-			},
-		})
 		const existingContactImage = existingContact?.image
+		const existingContactId = existingContact?.id || '__new_contact__'
 
 		if (existingContactImage) {
 			await deleteCloudflareImageTask.trigger({
@@ -354,11 +289,11 @@ export const action = serverOnly$(async function ({
 			prismaContactId,
 		} = await prisma.$transaction(async tx => {
 			try {
-				const contact = await tx.contact.upsert({
-					where:
-						id === '__new_contact__'
-							? {clientId_email: {clientId: client.id, email: rest.email}}
-							: {id},
+				const contact = await upsertContact({
+					tx,
+					clientId: client.id,
+					contactId: existingContactId,
+					email: rest.email,
 					create: {
 						...rest,
 						ownerId: user.id,
@@ -395,14 +330,6 @@ export const action = serverOnly$(async function ({
 					reviewedById: user.id,
 					shouldCheckIn,
 				})
-
-				await pushNewDataToCrm(
-					contact,
-					submission.value,
-					crmProvider,
-					crmConnection,
-					client,
-				)
 
 				await Promise.all(
 					customFields.map(customField => {
@@ -448,7 +375,6 @@ export const action = serverOnly$(async function ({
 			})
 		}
 
-		const createMode = id === '__new_contact__'
 		const referrerRoute = getReferrerRoute(request)
 		const referrerUrl = referrerRoute
 			? new URL(
@@ -470,7 +396,7 @@ export const action = serverOnly$(async function ({
 
 		return await redirectWithToast(redirectUrl, {
 			status: 'success',
-			description: `${event?.id ? 'Guest' : 'Contact'} ${createMode ? 'created' : 'updated'}  successfully`,
+			description: `${event?.id ? 'Guest' : 'Contact'} ${!existingContact ? 'created' : 'updated'}  successfully`,
 		})
 	} catch (error) {
 		console.error({error})
@@ -488,7 +414,6 @@ export function ContactForm({
 	clientCustomFields,
 	minimal = false,
 	guestListFieldInfos = [],
-	client,
 	runId,
 	accessToken,
 }: {
@@ -497,14 +422,12 @@ export function ContactForm({
 		CustomField,
 		'id' | 'name' | 'label' | 'datatype' | 'defaultData'
 	>[]
-	client: LoaderReturnTypeGuest['client']
 	guest?: Pick<Guest, 'rating'>
 	minimal?: boolean
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
 	runId?: string
 	accessToken?: string
 }) {
-	const fetcherConnection = useFetcher<typeof loaderConnection>()
 	const fetcher = useFetcher<typeof action>()
 	const isHydrated = useHydrated()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -590,7 +513,6 @@ export function ContactForm({
 
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
-	// const channelValues = getEnumValues(Channel)
 	const phoneField = useInputControl(fields.phone)
 	const firstNameField = useInputControl(fields.firstName)
 	const lastNameField = useInputControl(fields.lastName)
@@ -598,28 +520,11 @@ export function ContactForm({
 	const companyNameField = useInputControl(fields.companyName)
 	const companyPositionField = useInputControl(fields.companyPosition)
 	const imageUrlField = useInputControl(fields.imageUrl)
-	// const preferredCommunicationChannelField = useInputControl(
-	// 	fields.preferredCommunicationChannel,
-	// )
+	const linkedinProfileUrlField = useInputControl(fields.linkedinProfileUrl)
 	const checkInField = useInputControl(fields.checkIn)
 	const customFieldsFieldList = fields.customFields.getFieldList()
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
-
-	const badgeSyncCrm = useMemo(() => {
-		if (!fetcherConnection.data) return ''
-		if (fetcherConnection.data.status !== 'success') return ''
-		if (!client.preferences?.['syncCrm' as keyof typeof client.preferences])
-			return ''
-		if (!contact?.crmId) return ''
-		if (
-			contact.crmProvider?.toLowerCase() !==
-			fetcherConnection.data.connection?.providerName
-		)
-			return ''
-
-		return `Sync with ${fetcherConnection.data.connection?.providerName}`
-	}, [fetcherConnection.data, client, contact?.crmId, contact?.crmProvider])
 
 	const populateFormFromMatches = useCallback(
 		(matches: ExtractFieldsMatch[]) => {
@@ -691,12 +596,6 @@ export function ContactForm({
 	}, [form])
 
 	useEffect(() => {
-		if (fetcherConnection.state === 'idle' && !fetcherConnection.data) {
-			fetcherConnection.load('/api/oauth/connection')
-		}
-	}, [fetcherConnection])
-
-	useEffect(() => {
 		if (run?.output?.status === 'success') {
 			const result = run.output.result
 			if (result.firstName && !firstNameField.value) {
@@ -717,6 +616,14 @@ export function ContactForm({
 			if (result.photoUrl && !imageUrlField.value) {
 				imageUrlField.change(result.photoUrl)
 			}
+			if (
+				result.primaryLinkedinUrl ||
+				(result.linkedinUrls[0] && !linkedinProfileUrlField.value)
+			) {
+				linkedinProfileUrlField.change(
+					result.primaryLinkedinUrl || result.linkedinUrls[0],
+				)
+			}
 		}
 	}, [
 		companyNameField,
@@ -725,6 +632,7 @@ export function ContactForm({
 		firstNameField,
 		imageUrlField,
 		lastNameField,
+		linkedinProfileUrlField,
 		run?.output,
 	])
 
@@ -739,78 +647,6 @@ export function ContactForm({
 					guestId ? 'justify-between' : 'justify-end',
 				)}
 			>
-				{/* {minimal || isFieldHidden(guestListFieldInfos, 'channel') ? null : (
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
-						<div className="order-2 md:order-1">
-							<Label htmlFor={fields.preferredCommunicationChannel.id}>
-								Preferred Communication Channel
-							</Label>
-							<div className="mt-2">
-								<Select
-									onValueChange={preferredCommunicationChannelField.change}
-									value={preferredCommunicationChannelField.value}
-								>
-									<SelectTrigger
-										className={cn({
-											'!bg-[#62b02f]/30 !border-[#62b02f] [&_svg]:fill-[#62b02f] [&_svg]:!opacity-100 !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.WHATSAPP,
-											'!bg-[#d25000]/30 !border-[#d25000] [&_path]:fill-[#d25000] [&_svg]:!opacity-100 !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.EMAIL,
-											'!bg-[#ca87b4]/30 !border-[#ca87b4] [&_path]:fill-[#ca87b4] [&_svg]:!opacity-100 !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.INSTAGRAM,
-											'!bg-[#2a54eb]/30 !border-[#2a54eb] [&_path]:fill-[#2a54eb] [&_svg]:!opacity-100 !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.TELEGRAM,
-											'!bg-[#0b66c2]/30 !border-[#0b66c2] [&_path]:fill-[#0b66c2] [&_svg]:!opacity-100  !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.LINKEDIN,
-											'!bg-black/30 !border-black [&_path]:fill-black [&_svg]:!opacity-100 !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.TWITTER,
-											'!bg-red-600/30 !border-red-600 [&_path]:fill-red-600 [&_svg]:!opacity-100 !outline-none !ring-0':
-												preferredCommunicationChannelField.value ===
-												Channel.SMS,
-										})}
-									>
-										<SelectValue placeholder="Select a channel" />
-									</SelectTrigger>
-									<SelectContent>
-										{channelValues.map(channel => (
-											<SelectItem
-												className="text-secondary-950 group"
-												value={channel}
-												key={channel}
-											>
-												<div className="flex items-center gap-4">
-													<div
-														className={cn('size-4 rounded-full', {
-															'bg-[#62b02f]': channel === Channel.WHATSAPP,
-															'bg-[#d25000]': channel === Channel.EMAIL,
-															'bg-[#ca87b4]': channel === Channel.INSTAGRAM,
-															'bg-[#2a54eb]': channel === Channel.TELEGRAM,
-															'bg-[#0b66c2]': channel === Channel.LINKEDIN,
-															'bg-black': channel === Channel.TWITTER,
-															'bg-red-600': channel === Channel.SMS,
-														})}
-													/>{' '}
-													<span className="text-secondary-950">{channel}</span>
-												</div>
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-							<InputErrorWrapper>
-								<ErrorList
-									errors={fields.preferredCommunicationChannel.errors}
-								/>
-							</InputErrorWrapper>
-						</div>
-					</div>
-				)} */}
 				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
 				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
@@ -858,22 +694,6 @@ export function ContactForm({
 								})}
 							/>
 							<input
-								{...getInputProps(fields.crmConnection, {type: 'hidden'})}
-								defaultValue={
-									fetcherConnection.data?.status === 'success'
-										? fetcherConnection.data.connection?.providerId
-										: undefined
-								}
-							/>
-							<input
-								{...getInputProps(fields.crmProvider, {type: 'hidden'})}
-								defaultValue={
-									fetcherConnection.data?.status === 'success'
-										? fetcherConnection.data.connection?.providerName
-										: undefined
-								}
-							/>
-							<input
 								{...getInputProps(fields.preferredCommunicationChannel, {
 									type: 'hidden',
 								})}
@@ -906,7 +726,6 @@ export function ContactForm({
 										children: 'First name',
 									}}
 									errors={fields.firstName.errors}
-									badgeCrmSync={badgeSyncCrm}
 								/>
 								<Field
 									inputProps={{
@@ -918,7 +737,6 @@ export function ContactForm({
 										children: 'Last name',
 									}}
 									errors={fields.lastName.errors}
-									badgeCrmSync={badgeSyncCrm}
 								/>
 							</div>
 							<div
@@ -933,14 +751,12 @@ export function ContactForm({
 									inputProps={{
 										...getInputProps(fields.email, {type: 'text'}),
 										placeholder: 'Enter the email',
-										required: true,
 									}}
 									labelProps={{
 										htmlFor: fields.email.id,
 										children: 'Email',
 									}}
 									errors={fields.email.errors}
-									badgeCrmSync={badgeSyncCrm}
 								/>
 								{isFieldHidden(guestListFieldInfos, fields.phone.name) ? (
 									<input
@@ -1017,7 +833,6 @@ export function ContactForm({
 										children: 'LinkedIn Profile URL',
 									}}
 									errors={fields.linkedinProfileUrl.errors}
-									badgeCrmSync={badgeSyncCrm}
 								/>
 							)}
 							{isFieldHidden(guestListFieldInfos, fields.companyName.name) ? (
@@ -1036,7 +851,6 @@ export function ContactForm({
 										children: 'Company Name',
 									}}
 									errors={fields.companyName.errors}
-									badgeCrmSync={badgeSyncCrm}
 								/>
 							)}
 							{isFieldHidden(
@@ -1058,7 +872,6 @@ export function ContactForm({
 										children: 'Company Position',
 									}}
 									errors={fields.companyPosition.errors}
-									badgeCrmSync={badgeSyncCrm}
 								/>
 							)}
 							{minimal ? null : (

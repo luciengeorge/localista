@@ -54,7 +54,9 @@ import {
 } from '~/tasks/upsert_contact_tags_task'
 import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
+import {upsertContact} from '~/utils/contacts/contacts.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getSelectCustomFieldValues} from '~/utils/custom-field/custom_field'
 import {type UpsertCustomFieldArgs} from '~/utils/custom-field/custom_field.server'
@@ -70,9 +72,9 @@ export const RowsSchema = z.array(RowSchema)
 export const ContactSchema = z
 	.object({
 		channel: z.nativeEnum(Channel).optional(),
-		firstName: z.string(),
-		lastName: z.string(),
-		email: z.string().email(),
+		firstName: NameSchema,
+		lastName: NameSchema,
+		email: EmailSchema.optional().nullable(),
 		companyName: z.string().optional().nullable(),
 		companyPosition: z.string().optional().nullable(),
 		linkedinProfileUrl: z.string().optional().nullable(),
@@ -356,13 +358,11 @@ export async function action({request}: ActionFunctionArgs) {
 					clientId: client.id,
 				}
 
-				const dbContact = await prisma.contact.upsert({
-					where: {
-						clientId_email: {
-							clientId: client.id,
-							email,
-						},
-					},
+				const dbContact = await upsertContact({
+					tx: prisma,
+					clientId: client.id,
+					contactId: '__new_contact__',
+					email: email || undefined,
 					create: data,
 					update: data,
 					select: {id: true, preferredCommunicationChannel: true},
