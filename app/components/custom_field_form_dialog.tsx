@@ -272,7 +272,7 @@ export function CustomFieldFormDialog({
 											labelProps={{
 												htmlFor: customFieldFieldset.value.id,
 												children: 'Default Value',
-												required: true,
+												optional: true,
 											}}
 											errors={customFieldFieldset.value.errors}
 											errorWrapperClassName="!min-h-0 !p-0"
@@ -287,7 +287,7 @@ export function CustomFieldFormDialog({
 											labelProps={{
 												htmlFor: customFieldFieldset.currency.id,
 												children: 'Currency',
-												required: true,
+												optional: true,
 											}}
 											errors={customFieldFieldset.currency.errors}
 											errorsClassNameWrapper="!min-h-0 !p-0"

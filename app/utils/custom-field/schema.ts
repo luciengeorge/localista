@@ -12,23 +12,29 @@ export const CustomFieldPossibleValueSchema = z.object({
 
 export const CustomFieldFormDataSchema = z.union(
 	[
-		z.object({
-			datatype: z.literal(CustomFieldDataType.MONEY),
-			value: z
-				.number()
-				.optional()
-				.refine(v => v !== undefined, {
-					message: 'Default value is required for money fields.',
-				})
-				.transform(v => v as number),
-			currency: z
-				.string()
-				.optional()
-				.refine(v => v !== undefined, {
-					message: 'Currency is required for money fields.',
-				})
-				.transform(v => v as string),
-		}),
+		z
+			.object({
+				datatype: z.literal(CustomFieldDataType.MONEY),
+				value: z.number().optional(),
+				currency: z.string().optional(),
+			})
+			.transform((data, ctx) => {
+				if (data.value !== undefined && !data.currency) {
+					ctx.addIssue({
+						path: ['currency'],
+						message: 'Currency is required when a default value is provided.',
+						code: z.ZodIssueCode.custom,
+					})
+				} else if (data.currency && data.value === undefined) {
+					ctx.addIssue({
+						path: ['value'],
+						message: 'Default value is required when a currency is provided.',
+						code: z.ZodIssueCode.custom,
+					})
+				}
+
+				return data
+			}),
 		z
 			.object({
 				datatype: z.literal(CustomFieldDataType.SELECT),
