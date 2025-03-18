@@ -104,6 +104,7 @@ import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
+import {mergeSearchParams} from '~/utils/web-http/web'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'
 
@@ -745,12 +746,7 @@ export default function Guests() {
 	const currentTab = searchParams.get('tab') ?? defaultTab
 
 	function updateSearchParams(params: Record<string, string | null>) {
-		const newParams = new URLSearchParams(searchParams.toString())
-		for (const [key, value] of Object.entries(params)) {
-			if (value === null) newParams.delete(key)
-			else newParams.set(key, value)
-		}
-		setSearchParams(newParams)
+		setSearchParams(mergeSearchParams(searchParams, params))
 	}
 
 	const emptyListAddGuestFlows = [
