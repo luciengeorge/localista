@@ -128,6 +128,11 @@ export const enrichTask = schemaTask({
 					select: {
 						id: true,
 						email: true,
+						firstName: true,
+						lastName: true,
+						companyPosition: true,
+						companyName: true,
+						linkedinProfileUrl: true,
 						ownerId: true,
 						image: {
 							select: {
@@ -225,6 +230,11 @@ export const enrichTask = schemaTask({
 				select: {
 					id: true,
 					email: true,
+					firstName: true,
+					lastName: true,
+					companyPosition: true,
+					companyName: true,
+					linkedinProfileUrl: true,
 					ownerId: true,
 					image: {
 						select: {

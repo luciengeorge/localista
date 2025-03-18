@@ -362,7 +362,10 @@ export async function action({request}: ActionFunctionArgs) {
 					tx: prisma,
 					clientId: client.id,
 					email: email || undefined,
-					create: data,
+					create: {
+						...data,
+						client: {connect: {id: client.id}},
+					},
 					update: data,
 					select: {id: true, preferredCommunicationChannel: true},
 				})
