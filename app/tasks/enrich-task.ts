@@ -201,17 +201,30 @@ export const enrichTask = schemaTask({
 					return {contact: updatedContact, guest}
 				} else {
 					// For existing records, we'll keep them separate as the user might have intentionally changed the email
-					// Just update the current contact with enriched data
+					// Just update the current contact with enriched data if fields are empty
+					const existingContact = await tx.contact.findUniqueOrThrow({
+						where: {id: contactId},
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+							companyName: true,
+							companyPosition: true,
+							linkedinProfileUrl: true,
+						},
+					})
+
 					const contact = await tx.contact.update({
 						where: {
 							id: contactId,
 						},
 						data: {
-							firstName: firstName,
-							lastName: lastName,
-							companyName: companyName,
-							companyPosition: role,
-							linkedinProfileUrl: linkedinProfileUrl,
+							firstName: existingContact.firstName || firstName,
+							lastName: existingContact.lastName || lastName,
+							companyName: existingContact.companyName || companyName,
+							companyPosition: existingContact.companyPosition || role,
+							linkedinProfileUrl:
+								existingContact.linkedinProfileUrl || linkedinProfileUrl,
 						},
 						select: {
 							id: true,
