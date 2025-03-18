@@ -209,7 +209,7 @@ export async function findExistingContact({
 export async function upsertContact({
 	tx,
 	clientId,
-	contactId,
+	contactId = '__new_contact__',
 	email,
 	create,
 	update,
@@ -220,7 +220,7 @@ export async function upsertContact({
 		'$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
 	>
 	clientId: string
-	contactId: string
+	contactId?: string
 	email?: string
 	create: Prisma.ContactUpsertArgs['create']
 	update: Prisma.ContactUpsertArgs['update']

@@ -42,6 +42,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {client} = await requireUser(request)
 	const guestId = params.guestId
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
+
 	const guest = await prisma.guest.findUnique({
 		where: {
 			id: guestId,
@@ -87,6 +88,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(guest, 'Guest not found', {status: 404})
 
+	const searchParams = new URL(request.url).searchParams
+	const runId = searchParams.get('runId') ?? undefined
+	const accessToken = searchParams.get('accessToken') ?? undefined
+
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId: client.id,
@@ -101,11 +106,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
-	return {guest, guestListFieldInfos, customFields, client}
+	return {guest, guestListFieldInfos, customFields, client, accessToken, runId}
 }
 
 export default function GuestEdit() {
-	const {guest, guestListFieldInfos, customFields} =
+	const {guest, guestListFieldInfos, customFields, accessToken, runId} =
 		useLoaderData<typeof loader>()
 	const contact = guest.contact
 
@@ -120,6 +125,8 @@ export default function GuestEdit() {
 				contact={contact}
 				customFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}
+				accessToken={accessToken}
+				runId={runId}
 			/>
 		</motion.div>
 	)

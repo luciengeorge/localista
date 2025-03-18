@@ -361,7 +361,6 @@ export async function action({request}: ActionFunctionArgs) {
 				const dbContact = await upsertContact({
 					tx: prisma,
 					clientId: client.id,
-					contactId: '__new_contact__',
 					email: email || undefined,
 					create: data,
 					update: data,

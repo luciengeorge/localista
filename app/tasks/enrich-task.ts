@@ -1,3 +1,4 @@
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {
@@ -22,10 +23,10 @@ export const enrichTask = schemaTask({
 		}),
 		clientId: z.string(),
 		userId: z.string(),
-		eventId: z.string(),
+		contactId: z.string(),
 	}),
 	run: async input => {
-		const {fields, clientId, userId, eventId} = input
+		const {fields, clientId, userId, contactId} = input
 
 		const enoughData = isEnoughData(fields)
 		if (!enoughData || !fields) {
@@ -56,6 +57,7 @@ export const enrichTask = schemaTask({
 
 		const existingContact = await findExistingContact({
 			clientId,
+			contactId,
 			email: enrichedData?.primaryEmail,
 			select: {id: true, image: {select: {id: true, cloudflareId: true}}},
 		})
@@ -87,9 +89,9 @@ export const enrichTask = schemaTask({
 			}
 		}
 
-		await prisma.$transaction(async tx => {
-			const contact = await upsertContact({
-				tx,
+		try {
+			await upsertContact({
+				tx: prisma,
 				clientId,
 				contactId: existingContactId ?? '__new_contact__',
 				email: enrichedData?.primaryEmail,
@@ -120,23 +122,59 @@ export const enrichTask = schemaTask({
 				},
 				select: {id: true},
 			})
-
-			const guest = await tx.guest.upsert({
-				where: {eventId_contactId: {eventId, contactId: contact.id}},
-				create: {
-					eventId,
-					contactId: contact.id,
-				},
-				update: {},
-				select: {id: true},
-			})
-
-			await tx.guestScan.upsert({
-				where: {guestId_userId: {guestId: guest.id, userId}},
-				create: {guestId: guest.id, userId, scannedAt: new Date()},
-				update: {},
-			})
-		})
+		} catch (error) {
+			if (
+				error instanceof PrismaClientKnownRequestError &&
+				error.code === 'P2002' &&
+				error.meta?.modelName === 'Contact' &&
+				Array.isArray(error.meta?.target) &&
+				error.meta.target.includes('email') &&
+				error.meta.target.includes('clientId')
+			) {
+				const existingContact = await findExistingContact({
+					clientId,
+					email: enrichedData?.primaryEmail,
+					select: {id: true, image: {select: {id: true, cloudflareId: true}}},
+				})
+				const existingContactImage = existingContact?.image
+				if (existingContactImage) {
+					await deleteCloudflareImageTask.trigger({
+						cloudflareImageId: existingContactImage.cloudflareId,
+					})
+				}
+				await upsertContact({
+					tx: prisma,
+					clientId,
+					email: enrichedData?.primaryEmail,
+					create: {
+						clientId,
+						firstName: enrichedData?.firstName || '',
+						lastName: enrichedData?.lastName || '',
+						email: enrichedData?.primaryEmail,
+						companyName: enrichedData?.companyName,
+						companyPosition: enrichedData?.role,
+						image: {
+							create: prismaImageData,
+						},
+						ownerId: userId,
+					},
+					update: {
+						firstName: enrichedData?.firstName,
+						lastName: enrichedData?.lastName,
+						email: enrichedData?.primaryEmail,
+						companyName: enrichedData?.companyName,
+						companyPosition: enrichedData?.role,
+						image: {
+							...(existingContactImage?.id
+								? {delete: {id: existingContactImage.id}}
+								: {}),
+							create: prismaImageData,
+						},
+					},
+					select: {id: true},
+				})
+			}
+		}
 
 		return {
 			status: 'success',
