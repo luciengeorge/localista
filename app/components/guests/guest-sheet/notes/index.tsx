@@ -96,9 +96,13 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 							<Cancel01Icon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 						) : null}
 					</div>
-					<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
+					<div className="absolute right-1 top-1 flex items-center gap-x-2">
 						<NoteTranscriber
 							onResult={onTranscriptionResult}
+							onClick={(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+								e.stopPropagation()
+								textAreaRef.current?.blur()
+							}}
 							isAdmin={isAdmin}
 						/>
 					</div>

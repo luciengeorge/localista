@@ -28,12 +28,14 @@ import {ServiceSelectDropdown} from './service-select'
 
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
+	onClick: (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void
 	buttonClassName?: string
 	isAdmin?: boolean
 }
 
 export default function NoteTranscriber({
 	onResult,
+	onClick,
 	buttonClassName,
 	isAdmin,
 }: NoteTranscriberProps) {
@@ -179,7 +181,10 @@ export default function NoteTranscriber({
 					<Button
 						type="button"
 						variant="default"
-						onClick={() => setOpen(true)}
+						onClick={e => {
+							onClick(e)
+							setOpen(true)
+						}}
 						size={'icon'}
 						className={cn(
 							buttonClassName,
