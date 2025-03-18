@@ -62,6 +62,18 @@ export function mergeHeaders(
 	return merged
 }
 
+export function mergeSearchParams(
+	searchParams: URLSearchParams,
+	params: Record<string, string | null>,
+) {
+	const newParams = new URLSearchParams(searchParams.toString())
+	for (const [key, value] of Object.entries(params)) {
+		if (value === null) newParams.delete(key)
+		else newParams.set(key, value)
+	}
+	return newParams
+}
+
 export function combineHeaders(
 	...headers: Array<ResponseInit['headers'] | null>
 ) {

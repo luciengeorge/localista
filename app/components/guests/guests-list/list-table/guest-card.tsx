@@ -2,8 +2,7 @@ import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {CorporateIcon} from '@hugeicons/react'
 import {ContactLeadType, ReviewStatus, Rsvp} from '@prisma/client'
-import {Link, useFetcher} from '@remix-run/react'
-import {useQueryState} from 'nuqs'
+import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -21,10 +20,11 @@ import {
 } from '~/components/ui/hybrid-tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
-import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
+import {type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {formatTimeDuration} from '~/utils/date-time/date-time'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
 import {cn} from '~/utils/misc/misc'
+import {mergeSearchParams} from '~/utils/web-http/web'
 
 export function GuestCard({
 	guest,
@@ -34,13 +34,14 @@ export function GuestCard({
 	waitlistEnabled: boolean
 }) {
 	const isMobile = useIsMobile()
+	const [searchParams] = useSearchParams()
+
 	const checkedIn = Boolean(
 		guest.eventCheckIns.find(
 			checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 		),
 	)
-	const [tab] = useQueryState('tab')
-	const [query] = useQueryState('q')
+
 	const checkedOut = Boolean(
 		guest.eventCheckIns.length > 0 &&
 			guest.eventCheckIns.every(
@@ -55,6 +56,7 @@ export function GuestCard({
 			return parseWithZod(formData, {schema: ReviewGuestSchema})
 		},
 	})
+
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 
@@ -70,7 +72,7 @@ export function GuestCard({
 			)}
 		>
 			<Link
-				to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, q: query, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null})}`}
+				to={`/events/${guest.eventId}/guests/${guest.id}?${mergeSearchParams(searchParams, {detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 				prefetch="intent"
 				className="flex flex-col gap-y-2 p-3"
 				preventScrollReset
