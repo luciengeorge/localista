@@ -725,8 +725,6 @@ model GuestScan {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  @@unique([guestId, userId])
 }
 
 model Communication {

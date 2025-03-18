@@ -18,10 +18,14 @@ export function ContactEdit({
 	contact,
 	customFields,
 	guestListFieldInfos = [],
+	accessToken,
+	runId,
 }: {
 	contact: LoaderReturnType['contact']
 	customFields: LoaderReturnTypeGuest['customFields']
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
+	accessToken?: string
+	runId?: string
 }) {
 	const [tab] = useQueryState('tab')
 	const [query] = useQueryState('q')
@@ -72,6 +76,8 @@ export function ContactEdit({
 				contact={contact}
 				clientCustomFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}
+				accessToken={accessToken}
+				runId={runId}
 			/>
 		</>
 	)

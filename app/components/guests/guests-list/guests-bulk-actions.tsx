@@ -112,15 +112,12 @@ export function GuestsBulkActions({
 								<MenubarTrigger
 									disabled={selectedGuestIds.length === 0}
 									className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground shrink-0"
-									asChild
 								>
-									<button type="button">
-										<UserEdit01Icon className="size-4 mr-2" />{' '}
-										<span>Manage guests</span>
-									</button>
+									<UserEdit01Icon className="size-4 mr-2" />{' '}
+									<span>Manage guests</span>
 								</MenubarTrigger>
 							</TooltipTrigger>
-							<TooltipContent hidden={selectedGuestIds.length === 0}>
+							<TooltipContent hidden={selectedGuestIds.length !== 0}>
 								{selectedGuestIds.length === 0
 									? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
 									: undefined}

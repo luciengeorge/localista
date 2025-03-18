@@ -666,7 +666,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			const contact = await upsertContact({
 				tx,
 				clientId: event.client.id,
-				contactId: existingContact?.id || '__new_contact__',
+				existingContact,
 				email: existingGuest?.contact?.email || email,
 				create: {
 					email,
@@ -676,7 +676,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					instagramHandle: submissionData.instagramHandle,
 					phone: submissionData.phone,
 					description: submissionData.description,
-					clientId: event?.client.id,
+					client: {connect: {id: event.client.id}},
 				},
 				update: {
 					email,
@@ -754,13 +754,26 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 			}
 
-			return await tx.guest.create({
-				data: {
+			return await tx.guest.upsert({
+				where: {
+					eventId_contactId: {
+						eventId: event.id,
+						contactId: contact.id,
+					},
+				},
+				create: {
 					eventId: event.id,
 					contactId: contact.id,
 					rsvp: submissionData.rsvp,
 					channel: Channel.EMAIL,
 					rsvpedAt: new Date(),
+					consentedToTermsAt: submissionData.consent ? new Date() : null,
+					consentedToMarketingAt: submissionData.marketingConsent
+						? new Date()
+						: null,
+				},
+				update: {
+					rsvp: submissionData.rsvp,
 					consentedToTermsAt: submissionData.consent ? new Date() : null,
 					consentedToMarketingAt: submissionData.marketingConsent
 						? new Date()
