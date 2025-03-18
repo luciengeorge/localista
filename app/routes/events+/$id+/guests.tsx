@@ -737,23 +737,11 @@ export default function Guests() {
 	const isMobile = useIsMobile()
 	const navigate = useNavigate()
 
-	function changeCurrentTab(tab: string | null, navigateTab?: boolean) {
-		if (navigateTab)
-			navigate(
-				`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}${
-					query ? `&q=${query}` : ''
-				}`,
-			)
-	}
 	const defaultTab = ownedEvent
 		? TabsSchema.Values.invited
 		: TabsSchema.Values.recentlyScanned
-	const [searchParams, setSearchParams] = useSearchParams({
-		redirectTo: `/events/${event.id}/guests`,
-		tab: defaultTab,
-	})
+	const [searchParams, setSearchParams] = useSearchParams()
 	const query = searchParams.get('q')
-	const redirectTo = searchParams.get('redirectTo')
 	const currentTab = searchParams.get('tab') ?? defaultTab
 
 	function updateSearchParams(params: Record<string, string | null>) {
@@ -769,14 +757,14 @@ export default function Guests() {
 		{
 			id: 'add-from-crm',
 			title: 'Add from CRM',
-			to: ['/contacts', searchParams.toString()].join('?'),
+			to: `/contacts?${searchParams.toString()}&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
 			cta: 'Add now',
 			icon: Contact01Icon,
 		},
 		{
 			id: 'add-from-email',
 			title: 'Add manually',
-			to: ['./new', searchParams.toString()].join('?'),
+			to: `./new?${searchParams.toString()}&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
 			cta: 'Add your first guest',
 			icon: CursorInWindowIcon,
 		},
@@ -962,7 +950,7 @@ export default function Guests() {
 						<>
 							<Select
 								value={currentTab}
-								onValueChange={newTab => changeCurrentTab(newTab, true)}
+								onValueChange={newTab => updateSearchParams({tab: newTab})}
 							>
 								<SelectTrigger
 									className="w-full mb-2 bg-transparent border-none shadow-none [&>span]:text-3xl h-auto !outline-none !ring-0"
@@ -1087,16 +1075,9 @@ export default function Guests() {
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
-						navigate(
-							`/events/${event.id}/guests${serialize({
-								tab: currentTab,
-								redirectTo,
-								q: query,
-							})}`,
-							{
-								preventScrollReset: true,
-							},
-						)
+						navigate(`/events/${event.id}/guests?${searchParams.toString()}`, {
+							preventScrollReset: true,
+						})
 					}
 				}}
 			>
