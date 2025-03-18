@@ -27,7 +27,6 @@ export const enrichTask = schemaTask({
 		eventId: z.string(),
 		newRecord: z.boolean(),
 	}),
-	maxDuration: 20,
 	run: async input => {
 		const {fields, clientId, userId, contactId, guestId, newRecord, eventId} =
 			input
@@ -112,94 +111,133 @@ export const enrichTask = schemaTask({
 
 			// If we found a different contact with the same email, we need to merge
 			if (emailContact && emailContact.id !== contactId) {
-				// First, update the existing contact with any new information
-				const updatedContact = await tx.contact.update({
-					where: {
-						id: emailContact.id,
-					},
-					data: {
-						firstName: emailContact.firstName || firstName,
-						lastName: emailContact.lastName || lastName,
-						companyName: emailContact.companyName || companyName,
-						companyPosition: emailContact.companyPosition || role,
-						linkedinProfileUrl:
-							emailContact.linkedinProfileUrl || linkedinProfileUrl,
-					},
-					select: {
-						id: true,
-						email: true,
-						firstName: true,
-						lastName: true,
-						companyPosition: true,
-						companyName: true,
-						linkedinProfileUrl: true,
-						ownerId: true,
-						image: {
-							select: {
-								id: true,
-								cloudflareId: true,
+				// Check if this contact was just created from a scan
+				if (newRecord) {
+					// For new records, we can safely merge as the user hasn't had a chance to modify the data yet
+					const updatedContact = await tx.contact.update({
+						where: {
+							id: emailContact.id,
+						},
+						data: {
+							firstName: emailContact.firstName || firstName,
+							lastName: emailContact.lastName || lastName,
+							companyName: emailContact.companyName || companyName,
+							companyPosition: emailContact.companyPosition || role,
+							linkedinProfileUrl:
+								emailContact.linkedinProfileUrl || linkedinProfileUrl,
+						},
+						select: {
+							id: true,
+							email: true,
+							firstName: true,
+							lastName: true,
+							companyPosition: true,
+							companyName: true,
+							linkedinProfileUrl: true,
+							ownerId: true,
+							image: {
+								select: {
+									id: true,
+									cloudflareId: true,
+								},
 							},
 						},
-					},
-				})
+					})
 
-				// Find any existing guest for this contact in this event
-				const existingGuest = await tx.guest.findUnique({
-					where: {
-						eventId_contactId: {
-							eventId,
-							contactId: emailContact.id,
-						},
-					},
-					select: {
-						id: true,
-					},
-				})
-
-				if (existingGuest) {
-					// Transfer all scans from the temporary guest to the existing guest
-					await tx.guestScan.updateMany({
+					// Find any existing guest for this contact in this event
+					const existingGuest = await tx.guest.findUnique({
 						where: {
-							guestId,
+							eventId_contactId: {
+								eventId,
+								contactId: emailContact.id,
+							},
 						},
-						data: {
-							guestId: existingGuest.id,
+						select: {
+							id: true,
 						},
 					})
 
-					// Delete the temporary guest
-					await tx.guest.delete({
-						where: {
-							id: guestId,
-						},
-					})
-				} else {
-					// Update the guest to point to the existing contact
-					await tx.guest.update({
-						where: {
-							id: guestId,
-						},
-						data: {
-							contactId: emailContact.id,
-						},
-					})
-				}
+					if (existingGuest) {
+						// Transfer all scans from the temporary guest to the existing guest
+						await tx.guestScan.updateMany({
+							where: {
+								guestId,
+							},
+							data: {
+								guestId: existingGuest.id,
+							},
+						})
 
-				// Delete the temporary contact if it exists and was newly created
-				if (newRecord) {
+						// Delete the temporary guest
+						await tx.guest.delete({
+							where: {
+								id: guestId,
+							},
+						})
+					} else {
+						// Update the guest to point to the existing contact
+						await tx.guest.update({
+							where: {
+								id: guestId,
+							},
+							data: {
+								contactId: emailContact.id,
+							},
+						})
+					}
+
+					// Delete the temporary contact
 					await tx.contact.delete({
 						where: {
 							id: contactId,
 						},
 					})
+
+					const guest = await tx.guest.findUnique({
+						where: {eventId_contactId: {eventId, contactId: updatedContact.id}},
+						select: {id: true},
+					})
+
+					return {contact: updatedContact, guest}
+				} else {
+					// For existing records, we'll keep them separate as the user might have intentionally changed the email
+					// Just update the current contact with enriched data
+					const contact = await tx.contact.update({
+						where: {
+							id: contactId,
+						},
+						data: {
+							firstName: firstName,
+							lastName: lastName,
+							companyName: companyName,
+							companyPosition: role,
+							linkedinProfileUrl: linkedinProfileUrl,
+						},
+						select: {
+							id: true,
+							email: true,
+							firstName: true,
+							lastName: true,
+							companyPosition: true,
+							companyName: true,
+							linkedinProfileUrl: true,
+							ownerId: true,
+							image: {
+								select: {
+									id: true,
+									cloudflareId: true,
+								},
+							},
+						},
+					})
+
+					const guest = await tx.guest.findUnique({
+						where: {eventId_contactId: {eventId, contactId: contact.id}},
+						select: {id: true},
+					})
+
+					return {contact, guest}
 				}
-
-				const guest = await tx.guest.findUnique({
-					where: {eventId_contactId: {eventId, contactId: updatedContact.id}},
-					select: {id: true},
-				})
-
-				return {contact: updatedContact, guest}
 			}
 
 			// If no email match or same contact, proceed with normal update

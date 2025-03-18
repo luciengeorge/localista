@@ -173,6 +173,16 @@ export async function findExistingContact({
 	instagramHandle?: string
 	select: Prisma.ContactSelect
 }) {
+	if (contactId) {
+		return await prisma.contact.findUnique({
+			where: {
+				id: contactId,
+				clientId,
+			},
+			select,
+		})
+	}
+
 	if (email) {
 		return await prisma.contact.findUnique({
 			where: {
@@ -180,16 +190,6 @@ export async function findExistingContact({
 					clientId,
 					email,
 				},
-			},
-			select,
-		})
-	}
-
-	if (contactId) {
-		return await prisma.contact.findUnique({
-			where: {
-				id: contactId,
-				clientId,
 			},
 			select,
 		})
