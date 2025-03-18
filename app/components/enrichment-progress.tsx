@@ -27,7 +27,7 @@ export function EnrichmentProgress({
 	runId: string
 	accessToken: string
 }) {
-	const {run} = useRealtimeRun<typeof enrichTask>(runId, {
+	const {run, error} = useRealtimeRun<typeof enrichTask>(runId, {
 		accessToken,
 	})
 	const [services, setServices] = useState<Service[]>(SERVICES)
@@ -78,6 +78,10 @@ export function EnrichmentProgress({
 		}
 	}, [activeIndex, inProgress, services.length])
 
+	if (error) {
+		return null
+	}
+
 	return (
 		<Alert
 			variant={
@@ -87,7 +91,7 @@ export function EnrichmentProgress({
 						? 'destructive'
 						: 'success'
 			}
-			className="mb-3"
+			className="my-3"
 		>
 			<AlertTitle>
 				{inProgress ? (
@@ -95,7 +99,7 @@ export function EnrichmentProgress({
 				) : run?.output?.status === 'error' ? (
 					<div className="flex items-center gap-2">
 						<Cancel01Icon className="size-4 text-destructive" />
-						<span className="font-medium">Enrichment failed</span>
+						<span className="font-medium">Something went wrong</span>
 					</div>
 				) : (
 					<div className="flex items-center gap-2">

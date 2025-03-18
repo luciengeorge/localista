@@ -55,7 +55,6 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
 import {type ResponseDataSchema} from '~/routes/api+/contacts+/extract-fields'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
-import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {type enrichTask} from '~/tasks/enrich-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -254,72 +253,72 @@ export const action = serverOnly$(async function ({
 			...rest
 		} = submission.value
 
-		const existingContactImage = existingContact?.image
-		const existingContactId = existingContact?.id || '__new_contact__'
-
-		if (existingContactImage) {
-			await deleteCloudflareImageTask.trigger({
-				cloudflareImageId: existingContactImage.cloudflareId,
-			})
-		}
-
-		let prismaImageData = undefined
-		if (imageUrl) {
-			const result = await uploadFromUrlToCloudflare(imageUrl)
-
-			if (result.success && result.data.result) {
-				const {id, uploaded, variants, filename, requireSignedURLs} =
-					result.data.result
-				prismaImageData = {
-					filename,
-					cloudflareId: id,
-					uploadedAt: uploaded ? new Date(uploaded) : new Date(),
-					requiredSignedURLs: requireSignedURLs ?? false,
-					variants: {
-						create: variants?.map(variant => ({url: variant})) ?? [],
-					},
-				}
-			}
-		}
-
 		const {
 			status: prismaStatus,
 			error: prismaError,
 			guestId,
-			prismaContactId,
+			contact,
 		} = await prisma.$transaction(async tx => {
 			try {
 				const contact = await upsertContact({
 					tx,
 					clientId: client.id,
-					contactId: existingContactId,
+					existingContact,
 					email: rest.email,
 					create: {
 						...rest,
-						ownerId: user.id,
-						clientId: client.id,
-						image: {
-							create: prismaImageData,
-						},
+						owner: {connect: {id: user.id}},
+						client: {connect: {id: client.id}},
 					},
-					update: {
-						...rest,
-						ownerId: existingContact?.ownerId || user.id,
-						image: {
-							...(existingContactImage?.id
-								? {delete: {id: existingContactImage.id}}
-								: {}),
-							create: prismaImageData,
-						},
-					},
+					update: rest,
 					select: {
 						id: true,
 						preferredCommunicationChannel: true,
 						crmId: true,
 						crmModule: true,
 						crmProvider: true,
+						ownerId: true,
+						image: {
+							select: {
+								id: true,
+								cloudflareId: true,
+							},
+						},
 					},
 				})
+
+				if (!contact.ownerId) {
+					await tx.contact.update({
+						where: {id: contact.id},
+						data: {ownerId: user.id},
+					})
+				}
+
+				if (imageUrl) {
+					const result = await uploadFromUrlToCloudflare(imageUrl)
+
+					if (result.success && result.data.result) {
+						const {id, uploaded, variants, filename, requireSignedURLs} =
+							result.data.result
+						if (contact.image?.id) {
+							await tx.contactImage.delete({
+								where: {id: contact.image.id},
+							})
+						}
+						await tx.contactImage.create({
+							data: {
+								filename,
+								cloudflareId: id,
+								uploadedAt: uploaded ? new Date(uploaded) : new Date(),
+								requiredSignedURLs: requireSignedURLs ?? false,
+								contactId: contact.id,
+								variants: {
+									create: variants?.map(variant => ({url: variant})) ?? [],
+								},
+							},
+						})
+					}
+				}
 
 				const guestId = await upsertGuest({
 					tx,
@@ -330,6 +329,21 @@ export const action = serverOnly$(async function ({
 					reviewedById: user.id,
 					shouldCheckIn,
 				})
+
+				if (
+					existingContact?.id &&
+					event?.id &&
+					contact.id !== existingContact.id
+				) {
+					await tx.guest.delete({
+						where: {
+							eventId_contactId: {
+								eventId: event.id,
+								contactId: existingContact.id,
+							},
+						},
+					})
+				}
 
 				await Promise.all(
 					customFields.map(customField => {
@@ -351,7 +365,7 @@ export const action = serverOnly$(async function ({
 						})
 					}),
 				)
-				return {prismaContactId: contact.id, guestId, status: 'success'}
+				return {contact, guestId, status: 'success'}
 			} catch (error) {
 				if (
 					error instanceof Prisma.PrismaClientKnownRequestError ||
@@ -384,11 +398,15 @@ export const action = serverOnly$(async function ({
 						: 'http://localhost:3000',
 				)
 			: null
-		const pathname = referrerUrl?.pathname?.includes('/edit')
-			? referrerUrl?.pathname.replace(/\/edit\/?/, '')
-			: guestId
-				? `/events/${eventId}/guests/${guestId}`
-				: `/contacts/${prismaContactId}`
+		const pathname =
+			referrerUrl?.pathname?.includes('/edit') &&
+			referrerUrl?.pathname?.includes('/sessions')
+				? referrerUrl?.pathname.replace(/\/edit\/?/, '')
+				: guestId
+					? `/events/${eventId}/guests/${guestId}`
+					: contact?.id
+						? `/contacts/${contact.id}`
+						: '/contacts'
 		const searchParams = referrerUrl?.searchParams
 		const redirectUrl = [pathname, searchParams?.toString()]
 			.filter(Boolean)
@@ -428,6 +446,9 @@ export function ContactForm({
 	runId?: string
 	accessToken?: string
 }) {
+	const [enrichedContactId, setEnrichedContactId] = useState<string | null>(
+		null,
+	)
 	const fetcher = useFetcher<typeof action>()
 	const isHydrated = useHydrated()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -604,31 +625,30 @@ export function ContactForm({
 			if (result.lastName && !lastNameField.value) {
 				lastNameField.change(result.lastName)
 			}
-			if (result.primaryEmail && !emailField.value) {
-				emailField.change(result.primaryEmail)
+			if (result.contact.email && !emailField.value) {
+				emailField.change(result.contact.email)
 			}
-			if (result.companyName && !companyNameField.value) {
-				companyNameField.change(result.companyName)
+			if (result.contact.companyName && !companyNameField.value) {
+				companyNameField.change(result.contact.companyName)
 			}
-			if (result.role && !companyPositionField.value) {
-				companyPositionField.change(result.role)
+			if (result.contact.companyPosition && !companyPositionField.value) {
+				companyPositionField.change(result.contact.companyPosition)
 			}
-			if (result.photoUrl && !imageUrlField.value) {
-				imageUrlField.change(result.photoUrl)
+			if (result.enrichedData.photoUrl && !imageUrlField.value) {
+				imageUrlField.change(result.enrichedData.photoUrl)
 			}
-			if (
-				result.primaryLinkedinUrl ||
-				(result.linkedinUrls[0] && !linkedinProfileUrlField.value)
-			) {
-				linkedinProfileUrlField.change(
-					result.primaryLinkedinUrl || result.linkedinUrls[0],
-				)
+			if (result.contact.linkedinProfileUrl && !linkedinProfileUrlField.value) {
+				linkedinProfileUrlField.change(result.contact.linkedinProfileUrl)
+			}
+			if (result.contact.id && !enrichedContactId) {
+				setEnrichedContactId(result.contact.id)
 			}
 		}
 	}, [
 		companyNameField,
 		companyPositionField,
 		emailField,
+		enrichedContactId,
 		firstNameField,
 		imageUrlField,
 		lastNameField,
@@ -662,7 +682,9 @@ export function ContactForm({
 			<fetcher.Form
 				method="POST"
 				action={
-					contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
+					enrichedContactId || contact?.id
+						? `/api/contacts/${enrichedContactId || contact?.id}/edit`
+						: '/api/contacts/new'
 				}
 				{...getFormProps(form)}
 				className={cn(
@@ -675,9 +697,9 @@ export function ContactForm({
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						{run?.output?.status === 'success' &&
-						run?.output?.result?.photoUrl ? (
+						run?.output?.result?.enrichedData?.photoUrl ? (
 							<img
-								src={run.output.result.photoUrl}
+								src={run.output.result.enrichedData.photoUrl}
 								alt={'Contact'}
 								className="size-[50px] sm:size-[100px] border rounded-2xl sm:rounded-3xl mb-4"
 							/>

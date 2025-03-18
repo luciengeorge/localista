@@ -3,6 +3,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {auth} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {enrichTask} from '~/tasks/enrich-task'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
@@ -103,64 +104,67 @@ export async function action({request}: ActionFunctionArgs) {
 
 	if (firstName && lastName) {
 		try {
-			const {contact, guest} = await prisma.$transaction(async tx => {
-				const contact = email
-					? await tx.contact.upsert({
-							where: {
-								clientId_email: {
-									clientId: client.id,
-									email,
+			const {contact, guest, newRecord} = await prisma.$transaction(
+				async tx => {
+					const contact = email
+						? await tx.contact.upsert({
+								where: {
+									clientId_email: {
+										clientId: client.id,
+										email,
+									},
 								},
+								create: {
+									firstName,
+									lastName,
+									companyName: data.companyName,
+									email: data.email,
+									clientId: client.id,
+								},
+								update: {},
+								select: {id: true, email: true},
+							})
+						: await tx.contact.create({
+								data: {
+									firstName,
+									lastName,
+									companyName,
+									email,
+									clientId: client.id,
+								},
+								select: {id: true},
+							})
+					const guest = await tx.guest.upsert({
+						where: {
+							eventId_contactId: {
+								contactId: contact.id,
+								eventId,
 							},
-							create: {
-								firstName,
-								lastName,
-								companyName: data.companyName,
-								email: data.email,
-								clientId: client.id,
-							},
-							update: {},
-							select: {id: true},
-						})
-					: await tx.contact.create({
-							data: {
-								firstName,
-								lastName,
-								companyName,
-								email,
-								clientId: client.id,
-							},
-							select: {id: true},
-						})
-				const guest = await tx.guest.upsert({
-					where: {
-						eventId_contactId: {
+						},
+						create: {
 							contactId: contact.id,
 							eventId,
 						},
-					},
-					create: {
-						contactId: contact.id,
-						eventId,
-					},
-					update: {},
-					select: {
-						id: true,
-					},
-				})
-				await tx.guestScan.upsert({
-					where: {guestId_userId: {guestId: guest.id, userId: user.id}},
-					create: {guestId: guest.id, userId: user.id, scannedAt: new Date()},
-					update: {},
-				})
-				return {contact, guest}
-			})
+						update: {},
+						select: {
+							id: true,
+						},
+					})
+					await tx.guestScan.create({
+						data: {guestId: guest.id, userId: user.id, scannedAt: new Date()},
+					})
+					return {contact, newRecord: !!contact && !email, guest}
+				},
+			)
 
 			const result = await enrichTask.trigger({
 				fields: data,
 				clientId: client.id,
 				userId: user.id,
 				contactId: contact.id,
+				guestId: guest.id,
+				eventId,
+				newRecord,
 			})
 			const accessToken = result
 				? await auth.createPublicToken({
@@ -179,6 +183,7 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			)
 		} catch (error) {
+			sendAppsignalError(error)
 			return await getData({
 				status: 'error',
 				statusCode: 400,

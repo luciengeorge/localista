@@ -400,10 +400,8 @@ export async function upsertGuest({
 		},
 	})
 
-	await tx.guestScan.upsert({
-		where: {guestId_userId: {guestId: guest.id, userId}},
-		create: {guestId: guest.id, userId, scannedAt: new Date()},
-		update: {},
+	await tx.guestScan.create({
+		data: {guestId: guest.id, userId, scannedAt: new Date()},
 	})
 
 	const existingCheckIn = shouldCheckIn
