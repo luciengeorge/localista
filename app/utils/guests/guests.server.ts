@@ -296,7 +296,10 @@ export async function getGuests({
 
 	const recentlyScannedCount = prisma.guest
 		.count({
-			where: {eventId, ...(!showAllLeads ? {scans: {some: {userId}}} : {})},
+			where: {
+				eventId,
+				scans: {some: {userId}},
+			},
 		})
 		.then(res => res)
 
