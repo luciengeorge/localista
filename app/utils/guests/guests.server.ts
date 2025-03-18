@@ -18,6 +18,7 @@ export async function getGuests({
 	waitlistEnabledAt,
 	searchQuery,
 	tab,
+	showAllLeads,
 	userId,
 	isThirdPartyEvent,
 }: {
@@ -25,6 +26,7 @@ export async function getGuests({
 	waitlistEnabledAt: Date | null
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
+	showAllLeads?: boolean
 	userId: string
 	isThirdPartyEvent: boolean
 }) {
@@ -60,7 +62,7 @@ export async function getGuests({
 					},
 				}
 			: {}),
-		...(isThirdPartyEvent
+		...(isThirdPartyEvent && !showAllLeads
 			? {
 					scans: {
 						some: {
@@ -293,7 +295,9 @@ export async function getGuests({
 		.then(res => res)
 
 	const recentlyScannedCount = prisma.guest
-		.count({where: {eventId}})
+		.count({
+			where: {eventId, ...(!showAllLeads ? {scans: {some: {userId}}} : {})},
+		})
 		.then(res => res)
 
 	return {

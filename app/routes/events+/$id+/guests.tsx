@@ -27,15 +27,11 @@ import {
 	useLoaderData,
 	useLocation,
 	useNavigate,
+	useSearchParams,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
-import {
-	createSerializer,
-	parseAsBoolean,
-	parseAsString,
-	useQueryState,
-} from 'nuqs'
+import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
 import {Suspense, useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -70,6 +66,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {Label} from '~/components/ui/label'
 import {Link} from '~/components/ui/link'
 import {
 	ResponsiveSheet,
@@ -83,6 +80,7 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Skeleton} from '~/components/ui/skeleton'
+import {Switch} from '~/components/ui/switch'
 import {TabsLink} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -214,6 +212,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 	const ownedEvent = event.type === EventType.OWNED
 	const searchQuery = searchParams.get('q')
+	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	const tab =
 		searchParams.get('tab') ??
 		(ownedEvent ? TabsSchema.Values.invited : TabsSchema.Values.recentlyScanned)
@@ -303,6 +302,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventId,
 		waitlistEnabledAt: event.waitlistEnabledAt,
 		searchQuery,
+		showAllLeads,
 		tab: currentTab.data,
 		userId: user.id,
 		isThirdPartyEvent: !ownedEvent,
@@ -535,6 +535,7 @@ function GuestsInner({
 	loaderData,
 	currentTab,
 	searchParams,
+	updateSearchParams,
 	crmView,
 	query,
 	emptyListAddGuestFlows,
@@ -546,6 +547,7 @@ function GuestsInner({
 	query?: string | null
 	crmView: 'list' | 'grid'
 	searchParams: URLSearchParams
+	updateSearchParams: (params: Record<string, string | null>) => void
 	emptyListAddGuestFlows: {
 		id: string
 		title: string
@@ -560,6 +562,16 @@ function GuestsInner({
 }) {
 	const {guests, event, user, meetings} = loaderData
 	const isMobile = useIsMobile()
+	const showAllLeads = searchParams.get('showAllLeads') === 'true'
+	function toggleShowAllLeads() {
+		updateSearchParams({showAllLeads: showAllLeads ? null : 'true'})
+	}
+
+	useEffect(() => {
+		if (isMobile && showAllLeads) {
+			updateSearchParams({showAllLeads: null})
+		}
+	}, [isMobile, showAllLeads, updateSearchParams])
 
 	return (
 		<>
@@ -594,6 +606,16 @@ function GuestsInner({
 				</div>
 			) : guests.length > 0 ? (
 				<>
+					{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
+						<div className="relative flex items-center gap-x-2 mb-2">
+							<Switch
+								checked={showAllLeads ?? undefined}
+								onCheckedChange={() => toggleShowAllLeads()}
+								className="my-0"
+							/>
+							<Label>Show all leads</Label>
+						</div>
+					) : null}
 					{!isMobile && crmView === ViewSchema.Values.list ? (
 						<GuestsTable
 							selectedGuestIds={selectedGuestIds}
@@ -715,19 +737,7 @@ export default function Guests() {
 	const isMobile = useIsMobile()
 	const navigate = useNavigate()
 
-	const [query] = useQueryState('q')
-	const [redirectTo] = useQueryState('redirectTo')
-	const [currentTab, setCurrentTab] = useQueryState('tab', {
-		defaultValue: ownedEvent
-			? TabsSchema.Values.invited
-			: TabsSchema.Values.recentlyScanned,
-	})
-	const defaultTab = ownedEvent
-		? TabsSchema.Values.invited
-		: TabsSchema.Values.recentlyScanned
-
 	function changeCurrentTab(tab: string | null, navigateTab?: boolean) {
-		setCurrentTab(tab)
 		if (navigateTab)
 			navigate(
 				`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}${
@@ -735,11 +745,25 @@ export default function Guests() {
 				}`,
 			)
 	}
-
-	const searchParams = new URLSearchParams({
+	const defaultTab = ownedEvent
+		? TabsSchema.Values.invited
+		: TabsSchema.Values.recentlyScanned
+	const [searchParams, setSearchParams] = useSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
-		tab: currentTab ?? defaultTab,
+		tab: defaultTab,
 	})
+	const query = searchParams.get('q')
+	const redirectTo = searchParams.get('redirectTo')
+	const currentTab = searchParams.get('tab') ?? defaultTab
+
+	function updateSearchParams(params: Record<string, string | null>) {
+		const newParams = new URLSearchParams(searchParams.toString())
+		for (const [key, value] of Object.entries(params)) {
+			if (value === null) newParams.delete(key)
+			else newParams.set(key, value)
+		}
+		setSearchParams(newParams)
+	}
 
 	const emptyListAddGuestFlows = [
 		{
@@ -967,6 +991,7 @@ export default function Guests() {
 								currentTab={currentTab}
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
+								updateSearchParams={updateSearchParams}
 								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
@@ -1049,6 +1074,7 @@ export default function Guests() {
 								currentTab={currentTab}
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
+								updateSearchParams={updateSearchParams}
 								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
