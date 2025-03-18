@@ -987,7 +987,7 @@ export default function Guests() {
 									{tabs.map(tab => (
 										<TabsLink
 											key={tab.value}
-											to={`?tab=${tab.value}${query ? `&q=${query}` : ''}`}
+											to={`?${mergeSearchParams(searchParams, {tab: tab.value})}`}
 											prefetch="intent"
 											active={tab.value === currentTab}
 										>
