@@ -404,10 +404,6 @@ export async function upsertGuest({
 		},
 	})
 
-	await tx.guestScan.create({
-		data: {guestId: guest.id, userId, scannedAt: new Date()},
-	})
-
 	const existingCheckIn = shouldCheckIn
 		? guest.eventCheckIns.find(
 				checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,

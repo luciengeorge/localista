@@ -74,7 +74,7 @@ export function GuestCard({
 			<Link
 				to={`/events/${guest.eventId}/guests/${guest.id}?${mergeSearchParams(searchParams, {detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 				prefetch="intent"
-				className="flex flex-col gap-y-2 p-3"
+				className="flex flex-col justify-between h-full gap-y-2 p-3"
 				preventScrollReset
 			>
 				<div className="flex items-center gap-x-2">
