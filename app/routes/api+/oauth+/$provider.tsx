@@ -49,7 +49,7 @@ async function redirectWithErrorToast(
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	let newConnection: Connection | null = null
+	let newUnifiedConnection: Connection | null = null
 	const connectionStorage = await connectionSessionStorage.getSession(
 		request.headers.get('Cookie'),
 	)
@@ -82,36 +82,36 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			const data = await unified.connection.getUnifiedConnection({
 				id: connectionId,
 			})
-			newConnection =
+			newUnifiedConnection =
 				data.integrationType === providerName.data &&
 				data.externalXref === user.id
 					? data
 					: null
 
 			invariantResponse(
-				newConnection?.id && newConnection.auth?.accessToken,
+				newUnifiedConnection?.id && newUnifiedConnection.auth?.accessToken,
 				'No connection found',
 				{status: 400},
 			)
 			const prismaData = {
 				providerName: providerName.data,
-				providerId: newConnection.id,
-				accessToken: newConnection.auth.accessToken,
-				refreshToken: newConnection.auth.refreshToken,
-				createdAt: newConnection.createdAt,
-				updatedAt: newConnection.updatedAt,
-				expiresAt: newConnection.auth.expiryDate,
+				providerId: newUnifiedConnection.id,
+				accessToken: newUnifiedConnection.auth.accessToken,
+				refreshToken: newUnifiedConnection.auth.refreshToken,
+				createdAt: newUnifiedConnection.createdAt,
+				updatedAt: newUnifiedConnection.updatedAt,
+				expiresAt: newUnifiedConnection.auth.expiryDate,
 				userId: user.id,
 				clientId: client.id,
 				tokenType: 'unified_id',
 				extra:
-					newConnection?.integrationType === HUBSPOT_PROVIDER_NAME
+					newUnifiedConnection?.integrationType === HUBSPOT_PROVIDER_NAME
 						? {
-								portalId: newConnection.auth.meta?.portalId,
+								portalId: newUnifiedConnection.auth.meta?.portalId,
 							}
-						: newConnection?.integrationType === SALESFORCE_PROVIDER_NAME
+						: newUnifiedConnection?.integrationType === SALESFORCE_PROVIDER_NAME
 							? {
-									apiUrl: newConnection.auth.apiUrl,
+									apiUrl: newUnifiedConnection.auth.apiUrl,
 								}
 							: {},
 			} satisfies
@@ -122,7 +122,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				where: {
 					providerName_providerId: {
 						providerName: providerName.data,
-						providerId: newConnection.id,
+						providerId: newUnifiedConnection.id,
 					},
 				},
 				create: prismaData,
@@ -134,7 +134,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 			if (providerName.data === HUBSPOT_PROVIDER_NAME) {
 				const connectionExtra = HubspotExtraAuthSchema.safeParse(
-					newConnection.auth.meta,
+					newUnifiedConnection.auth.meta,
 				)
 				if (connectionExtra.success) {
 					await recoverMeetingLinks({
@@ -166,9 +166,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		})
 	} catch (error: Error | PrismaClientKnownRequestError | SDKError | unknown) {
-		if (newConnection?.id) {
+		if (newUnifiedConnection?.id) {
 			await unified.connection.removeUnifiedConnection({
-				id: newConnection.id,
+				id: newUnifiedConnection.id,
 			})
 		}
 
