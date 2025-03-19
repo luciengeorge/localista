@@ -1,7 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type ActionFunctionArgs} from '@remix-run/node'
+import {auth} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
+import {enrichTask} from '~/tasks/enrich-task'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server'
+import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {extractJSONFromBase64Image} from '~/utils/media/ocr/mistral.server'
 import {getData} from '~/utils/web-http/response.server'
@@ -46,13 +51,33 @@ export const ResponseDataSchema = z.object({
 
 const ActionSchema = z.object({
 	base64ImageString: z.string(),
+	eventId: z.string(),
 })
 
 export async function action({request}: ActionFunctionArgs) {
-	await requireUser(request)
+	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
-	const submission = parseWithZod(formData, {schema: ActionSchema})
+	const submission = await parseWithZod(formData, {
+		schema: ActionSchema.superRefine(async (data, ctx) => {
+			const event = await prisma.event.findUnique({
+				where: {
+					id: data.eventId,
+					clientId: client.id,
+				},
+			})
+			if (!event) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Event not found',
+					path: [''],
+				})
+				return z.NEVER
+			}
+			return data
+		}),
+		async: true,
+	})
 
 	if (submission.status !== 'success') {
 		return getData({
@@ -62,7 +87,7 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const {base64ImageString} = submission.value
+	const {base64ImageString, eventId} = submission.value
 
 	const data = await extractJSONFromBase64Image<typeof ResponseDataSchema>(
 		base64ImageString,
@@ -72,11 +97,99 @@ export async function action({request}: ActionFunctionArgs) {
 		},
 	)
 
-	if (data) {
-		return await getData({
-			status: 'success',
-			data,
-		})
+	const firstName = data?.firstName
+	const lastName = data?.lastName
+	const companyName = data?.companyName
+	const email = data?.email
+
+	if (firstName && lastName) {
+		try {
+			const {contact, guest, newRecord} = await prisma.$transaction(
+				async tx => {
+					const contact = email
+						? await tx.contact.upsert({
+								where: {
+									clientId_email: {
+										clientId: client.id,
+										email,
+									},
+								},
+								create: {
+									firstName,
+									lastName,
+									companyName: data.companyName,
+									email: data.email,
+									clientId: client.id,
+								},
+								update: {},
+								select: {id: true, email: true},
+							})
+						: await tx.contact.create({
+								data: {
+									firstName,
+									lastName,
+									companyName,
+									email,
+									clientId: client.id,
+								},
+								select: {id: true},
+							})
+					const guest = await tx.guest.upsert({
+						where: {
+							eventId_contactId: {
+								contactId: contact.id,
+								eventId,
+							},
+						},
+						create: {
+							contactId: contact.id,
+							eventId,
+						},
+						update: {},
+						select: {
+							id: true,
+						},
+					})
+					await tx.guestScan.create({
+						data: {guestId: guest.id, userId: user.id, scannedAt: new Date()},
+					})
+					return {contact, newRecord: !!contact && !email, guest}
+				},
+			)
+
+			const result = await enrichTask.trigger({
+				fields: data,
+				clientId: client.id,
+				userId: user.id,
+				contactId: contact.id,
+				guestId: guest.id,
+				eventId,
+				newRecord,
+			})
+			const accessToken = result
+				? await auth.createPublicToken({
+						scopes: {read: {runs: [result.id]}},
+					})
+				: null
+			const searchParams = new URLSearchParams({
+				accessToken: accessToken ?? '',
+				runId: result.id,
+			})
+			return await redirectWithToast(
+				`/events/${eventId}/guests/${guest.id}/edit?${searchParams.toString()}`,
+				{
+					status: 'success',
+					description: 'Guest scanned successfully',
+				},
+			)
+		} catch (error) {
+			sendAppsignalError(error)
+			return await getData({
+				status: 'error',
+				statusCode: 400,
+				data,
+			})
+		}
 	} else {
 		return await getData({
 			status: 'error',

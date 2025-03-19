@@ -50,7 +50,6 @@ export function ContactAutofillScanner({
 			success: (statusText: string) => statusText,
 			error: (errorText: string) => errorText,
 		})
-		await extractPromise
 	}
 
 	return (
