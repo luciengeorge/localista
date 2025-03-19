@@ -257,7 +257,7 @@
     "graphql": "^16.9.0",
     "husky": "^9.1.7",
     "lightningcss": "^1.24.1",
-    "msw": "^2.6.0",
+    "msw": "^2.7.3",
     "postcss-import": "^16.1.0",
     "prettier": "^3.2.5",
     "prettier-plugin-organize-imports": "^3.2.4",
