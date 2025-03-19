@@ -134,7 +134,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			status: 'error',
 			title: 'Failed to delete guest',
 			description:
-				'An error occurred while deleting the guest. Please try again.',
+				'An error occurred while removing the guest from the guest list. Please try again.',
 		})
 	}
 }
