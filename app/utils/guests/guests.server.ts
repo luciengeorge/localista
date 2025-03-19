@@ -133,6 +133,7 @@ export async function getGuests({
 			reviewStatus: true,
 			createdAt: true,
 			scans: {
+				distinct: ['userId', 'guestId'],
 				select: {
 					userId: true,
 					scannedAt: true,
