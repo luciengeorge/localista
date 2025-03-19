@@ -73,6 +73,20 @@ export function Contact({
 						<dl className="divide-y divide-gray-200">
 							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Contact Owner
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 flex items-center">
+									<p>
+										{contact.ownerId ? (
+											`${contact.owner?.firstName} ${contact.owner?.lastName}`
+										) : (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</p>
+								</dd>
+							</div>
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Bio
 								</dt>
 								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 flex items-center">

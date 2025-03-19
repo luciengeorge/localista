@@ -54,10 +54,20 @@ export function DocumentScanner({
 		}
 	}
 
-	function disconnectMediaStream() {
-		if (stream.current)
+	const disconnectMediaStream = useCallback(() => {
+		if (stream.current) {
 			stream.current.getTracks().forEach(track => track.stop())
-	}
+			if (videoEl.current) videoEl.current.srcObject = null
+			if (fullResVideoEl.current) fullResVideoEl.current.srcObject = null
+			stream.current = null
+		}
+	}, [videoEl, fullResVideoEl, stream])
+
+	const resetScanner = useCallback(() => {
+		setImageUrl('')
+		setScanning(false)
+		disconnectMediaStream()
+	}, [disconnectMediaStream])
 
 	function captureImage() {
 		if (stream.current) {
@@ -109,15 +119,18 @@ export function DocumentScanner({
 	}, [open, setScanMode])
 
 	useEffect(() => {
-		const streamObj = stream.current
-
-		if (open && !streamObj) {
+		if (open) {
 			startMediaStream()
-		} else if (!open && streamObj) {
-			disconnectMediaStream()
-			stream.current = null
+		} else {
+			resetScanner()
 		}
-	}, [open, stream, startMediaStream])
+	}, [open, resetScanner, startMediaStream])
+
+	useEffect(() => {
+		return () => {
+			resetScanner()
+		}
+	}, [resetScanner])
 
 	useEffect(() => {
 		if (

@@ -1,12 +1,18 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {CorporateIcon} from '@hugeicons/react'
-import {ContactLeadType, ReviewStatus, Rsvp} from '@prisma/client'
-import {Link, useFetcher} from '@remix-run/react'
-import {useQueryState} from 'nuqs'
+import {
+	CorporateIcon,
+	MoreVerticalCircle01Icon,
+	UserMinus01Icon,
+} from '@hugeicons/react'
+import {ContactLeadType, EventType, ReviewStatus, Rsvp} from '@prisma/client'
+import {Link, useFetcher, useSearchParams} from '@remix-run/react'
+import pluralize from 'pluralize'
+import {useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactAvatar} from '~/components/contacts/contact_avatar'
 import {CloudIcon} from '~/components/icons/cloud-icon'
 import {FlameIcon} from '~/components/icons/flame-icon'
@@ -15,32 +21,43 @@ import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
 import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu'
+import {
 	HybridTooltip,
 	HybridTooltipContent,
 	HybridTooltipTrigger,
 } from '~/components/ui/hybrid-tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as reviewGuestAction} from '~/routes/api+/guests+/$id+/review'
-import {serialize, type LoaderReturnType} from '~/routes/events+/$id+/guests'
+import {type LoaderReturnType} from '~/routes/events+/$id+/guests'
 import {formatTimeDuration} from '~/utils/date-time/date-time'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
 import {cn} from '~/utils/misc/misc'
+import {mergeSearchParams} from '~/utils/web-http/web'
 
 export function GuestCard({
 	guest,
 	waitlistEnabled,
+	eventType,
 }: {
 	guest: Awaited<LoaderReturnType['guests']>[number]
 	waitlistEnabled: boolean
+	eventType: EventType
 }) {
 	const isMobile = useIsMobile()
+	const [searchParams] = useSearchParams()
+	const [open, setOpen] = useState(false)
+
 	const checkedIn = Boolean(
 		guest.eventCheckIns.find(
 			checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 		),
 	)
-	const [tab] = useQueryState('tab')
-	const [query] = useQueryState('q')
+
 	const checkedOut = Boolean(
 		guest.eventCheckIns.length > 0 &&
 			guest.eventCheckIns.every(
@@ -55,6 +72,7 @@ export function GuestCard({
 			return parseWithZod(formData, {schema: ReviewGuestSchema})
 		},
 	})
+
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 
@@ -65,16 +83,39 @@ export function GuestCard({
 		<Card
 			key={`guest-${guest.id}`}
 			className={cn(
-				'cursor-pointer hover:ring-1 hover:border-border hover:ring-border transition-all relative',
+				'cursor-pointer hover:ring-1 hover:border-border hover:ring-border transition-all relative isolate',
 				{'bg-white': isMobile},
 			)}
 		>
-			<Link
-				to={`/events/${guest.eventId}/guests/${guest.id}${serialize({tab, q: query, detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null})}`}
-				prefetch="intent"
-				className="flex flex-col gap-y-2 p-3"
-				preventScrollReset
-			>
+			<DropdownMenu>
+				<DropdownMenuTrigger className="absolute right-3 top-3 z-10">
+					<MoreVerticalCircle01Icon />
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end">
+					<DropdownMenuItem asChild>
+						<Button
+							type="button"
+							variant="link-destructive"
+							onClick={() => setOpen(true)}
+							className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
+						>
+							<UserMinus01Icon className="size-4" />
+							<span>Remove Guest</span>
+						</Button>
+					</DropdownMenuItem>
+				</DropdownMenuContent>
+			</DropdownMenu>
+
+			<ConfirmDeleteDialog
+				id={guest.id}
+				open={open}
+				setOpen={setOpen}
+				title="Remove this guest?"
+				description="Are you sure you want to remove this guest from the event? This action is permanent and cannot be undone."
+				resource="guest"
+				path={`/api/guests/${guest.id}`}
+			/>
+			<div className="flex flex-col justify-between h-full gap-y-2 p-3">
 				<div className="flex items-center gap-x-2">
 					<ContactAvatar
 						contact={guest.contact}
@@ -82,16 +123,26 @@ export function GuestCard({
 						fallbackClassName="bg-secondary-100"
 					/>
 					<div>
-						<p className="text-lg text-foreground">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
+						<p>
+							<Link
+								to={`/events/${guest.eventId}/guests/${guest.id}?${mergeSearchParams(searchParams, {detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
+								prefetch="intent"
+								preventScrollReset
+								className="!text-foreground text-lg"
+							>
+								<span className="absolute inset-0" />
+								{`${guest.contact.firstName} ${guest.contact.lastName}`}
+							</Link>
+						</p>
 						{guest.contact.companyName ? (
-							<p className="flex items-center gap-x-2 text-sm font-medium text-foreground/90">
+							<p className="flex items-center gap-x-2 text-sm font-medium font-heading text-foreground/90 uppercase">
 								<CorporateIcon className="size-4" strokeWidth={2} />
-								<span className="text-inherit">
+								<span className="text-inherit font-heading">
 									{guest.contact.companyName}
 								</span>
 							</p>
 						) : null}
-						<p className="text-xs text-muted-foreground">
+						<p className="text-xs text-muted-foreground font-heading uppercase">
 							{guest.contact.companyPosition}
 						</p>
 					</div>
@@ -139,14 +190,16 @@ export function GuestCard({
 								{guest.contact.crmProvider.toLowerCase()}
 							</Badge>
 						) : null}
-						{guest.scans.length > 1 ? (
+						{eventType === EventType.THIRD_PARTY ? (
 							<Badge variant="default">
-								Scanned {guest.scans.length} times
+								{guest.scans.length === 0
+									? 'Added manually'
+									: `Scanned ${pluralize('time', guest.scans.length, true)}`}
 							</Badge>
 						) : null}
 					</div>
 
-					<p className="text-muted-foreground text-xs">
+					<p className="text-muted-foreground text-xs font-heading uppercase">
 						{formatTimeDuration(
 							new Date().getTime() -
 								(lastScan?.scannedAt ?? guest.createdAt).getTime(),
@@ -154,7 +207,7 @@ export function GuestCard({
 						ago
 					</p>
 				</div>
-			</Link>
+			</div>
 			{waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? (
 				<fetcher.Form
 					{...getFormProps(form)}
