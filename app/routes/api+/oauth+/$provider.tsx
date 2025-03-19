@@ -21,6 +21,8 @@ import {connectionSessionStorage} from '~/utils/cookies/connections.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {recoverMeetingLinks} from '~/utils/hubspot/helpers.server'
+import {HubspotExtraAuthSchema} from '~/utils/hubspot/schemas'
 import {unified} from '~/utils/providers/unified.server'
 
 async function redirectWithErrorToast(
@@ -116,7 +118,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				| Prisma.ConnectionUpsertArgs['create']
 				| Prisma.ConnectionUpsertArgs['update']
 
-			await prisma.connection.upsert({
+			const connection = await prisma.connection.upsert({
 				where: {
 					providerName_providerId: {
 						providerName: providerName.data,
@@ -125,7 +127,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				},
 				create: prismaData,
 				update: prismaData,
+				select: {
+					id: true,
+				},
 			})
+
+			if (providerName.data === HUBSPOT_PROVIDER_NAME) {
+				const connectionExtra = HubspotExtraAuthSchema.safeParse(
+					newConnection.auth.meta,
+				)
+				if (connectionExtra.success) {
+					await recoverMeetingLinks({
+						organizationId: connectionExtra.data.portalId.toString(),
+						connectionId: connection.id,
+					})
+				}
+			}
 
 			return await redirectWithToast(
 				'/settings/integrations?oauth_status=signin',

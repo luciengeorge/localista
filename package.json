@@ -25,7 +25,8 @@
     "start": "cross-env NODE_ENV=production node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
     "typecheck": "tsc --noEmit",
-    "prepare": "husky"
+    "prepare": "husky",
+    "data-migration:update-meeting-links": "tsx prisma/migrations/20250319090250_add_organization_id_to_meeting_links/data-migration.ts"
   },
   "eslintConfig": {
     "extends": [

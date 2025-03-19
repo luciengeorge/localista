@@ -231,12 +231,13 @@ model MeetingParticipant {
 model MeetingLink {
   id String @id @default(cuid())
 
-  providerId      String @unique
+  providerId      String  @unique
   slug            String
   name            String
   link            String
   type            String
   organizerUserId String
+  organizationId  String?
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
