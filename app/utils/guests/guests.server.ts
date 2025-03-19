@@ -32,7 +32,7 @@ export async function getGuests({
 }) {
 	const query = searchQuery
 		?.trim()
-		.replace(/(\s+|\W+)/, ' ')
+		.replace(/(\s+|\W+)/g, ' ')
 		.split(/\s+/)
 		.filter(Boolean)
 		.join(' & ')
@@ -133,6 +133,7 @@ export async function getGuests({
 			reviewStatus: true,
 			createdAt: true,
 			scans: {
+				distinct: ['userId', 'guestId'],
 				select: {
 					userId: true,
 					scannedAt: true,
@@ -402,10 +403,6 @@ export async function upsertGuest({
 				select: {checkedInAt: true, checkedOutAt: true},
 			},
 		},
-	})
-
-	await tx.guestScan.create({
-		data: {guestId: guest.id, userId, scannedAt: new Date()},
 	})
 
 	const existingCheckIn = shouldCheckIn

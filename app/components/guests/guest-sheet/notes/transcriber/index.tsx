@@ -143,21 +143,21 @@ export default function NoteTranscriber({
 				resetRecording()
 
 				let reqErrorMessage = ''
-				if (data && data.status !== 'error') {
+				if (data && data.status === 'success') {
 					if (data.transcript) {
 						res(
-							`Audio transcribed successfully, audio quality: ${data.audioQuality}`,
+							'We successfully transcribed your note, please review it and make any edits you need',
 						)
 						onResult(data.transcript)
 						setOpen(false)
 					} else {
-						reqErrorMessage = `Audio transcription failed, transcription empty, audio quality ${data.audioQuality}`
+						reqErrorMessage = `We had some trouble listening to your note. ${data.audioQuality === 'average' || data.audioQuality === 'poor' ? 'Try speaking more clearly or minimizing background noise' : 'Please try again'}`
 						setErrorMessage(reqErrorMessage)
 						rej(reqErrorMessage)
 					}
+				} else {
+					rej('We had some trouble listening to your note, please try again')
 				}
-
-				rej('Audio transcription failed, please try again')
 			})
 
 			toast.promise(transcribePromise, {

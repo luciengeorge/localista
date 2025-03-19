@@ -23,10 +23,9 @@ import {
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
-import {parseAsInteger, useQueryState} from 'nuqs'
+import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
-import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
@@ -148,17 +147,7 @@ export const action = serverOnly$(async function ({
 						ownerId: true,
 					},
 				})
-				if (
-					data.phone &&
-					data.phone_full &&
-					!isValidPhoneNumber(data.phone_full)
-				) {
-					ctx.addIssue({
-						path: ['phone'],
-						message: 'Invalid phone number',
-						code: z.ZodIssueCode.custom,
-					})
-				}
+
 				data.customFields.forEach((field, index) => {
 					const customFieldData = field.customFieldData
 					switch (customFieldData.datatype) {
@@ -201,7 +190,7 @@ export const action = serverOnly$(async function ({
 
 				return {
 					...data,
-					phone: data.phone_full,
+					phone: data.phone_full || data.phone,
 					event,
 					description: data.description || '',
 					instagramHandle: data.instagramHandle?.startsWith('@')
@@ -460,10 +449,19 @@ export function ContactForm({
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
+	const [showAllLeads] = useQueryState(
+		'showAllLeads',
+		parseAsBoolean.withDefault(false),
+	)
+	const [detailsTab] = useQueryState('detailsTab')
 	const {run} = useRealtimeRun<typeof enrichTask>(runId, {
 		accessToken,
 		enabled: !!runId,
 	})
+	const postEnrichmentGuestId =
+		run?.output?.status === 'success'
+			? run.output.result.guest?.id || guestId
+			: guestId
 
 	const [form, fields] = useForm({
 		id: contact?.id
@@ -664,10 +662,12 @@ export function ContactForm({
 			<div
 				className={cn(
 					'flex w-full items-center mb-3',
-					guestId ? 'justify-between' : 'justify-end',
+					postEnrichmentGuestId ? 'justify-between' : 'justify-end',
 				)}
 			>
-				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
+				{postEnrichmentGuestId ? (
+					<GuestPlusOneForm guestId={postEnrichmentGuestId} />
+				) : null}
 				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
@@ -1026,11 +1026,15 @@ export function ContactForm({
 											: `/events/${eventId}/guests/${guestId}${serializeGuests({
 													q: query,
 													tab,
+													showAllLeads,
+													detailsTab,
 												})}`
 										: isGuest
 											? `/events/${eventId}/guests${serializeGuests({
 													q: query,
 													tab,
+													showAllLeads,
+													detailsTab,
 												})}`
 											: contact?.id
 												? `/contacts/${contact.id}${serialize({
