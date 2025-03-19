@@ -1,7 +1,7 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {CorporateIcon} from '@hugeicons/react'
-import {ContactLeadType, ReviewStatus, Rsvp} from '@prisma/client'
+import {ContactLeadType, EventType, ReviewStatus, Rsvp} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -30,9 +30,11 @@ import {mergeSearchParams} from '~/utils/web-http/web'
 export function GuestCard({
 	guest,
 	waitlistEnabled,
+	eventType,
 }: {
 	guest: Awaited<LoaderReturnType['guests']>[number]
 	waitlistEnabled: boolean
+	eventType: EventType
 }) {
 	const isMobile = useIsMobile()
 	const [searchParams] = useSearchParams()
@@ -142,13 +144,13 @@ export function GuestCard({
 								{guest.contact.crmProvider.toLowerCase()}
 							</Badge>
 						) : null}
-						{guest.scans.length === 0 ? (
-							<Badge variant="default">Added manually</Badge>
-						) : (
+						{eventType === EventType.THIRD_PARTY ? (
 							<Badge variant="default">
-								Scanned {pluralize('time', guest.scans.length, true)}
+								{guest.scans.length === 0
+									? 'Added manually'
+									: `Scanned ${pluralize('time', guest.scans.length, true)}`}
 							</Badge>
-						)}
+						) : null}
 					</div>
 
 					<p className="text-muted-foreground text-xs">

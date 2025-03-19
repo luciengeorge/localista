@@ -5,7 +5,6 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {EventType, type Connection, type Event, type User} from '@prisma/client'
-import {TooltipProvider} from '@radix-ui/react-tooltip'
 import {useNavigation} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useMemo, useState} from 'react'
@@ -15,7 +14,6 @@ import {Form} from '~/components/forms'
 import {DropdownGuestCrmSub} from '~/components/guests/guests-list/add-from-crm-submenu'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {Spinner} from '~/components/spinner'
-import {Button} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -230,47 +228,46 @@ export function GuestsBulkActions({
 							<DropdownGuestCrmSub />
 						</MenubarContent>
 					</MenubarMenu>
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<div tabIndex={0}>
-									<Form
-										action="/api/oauth/resources"
-										method="POST"
-										navigate={false}
-									>
-										<input
-											type="hidden"
-											name="payload"
-											value={
-												selectedGuestIds.length
-													? JSON.stringify(selectedGuestIds)
-													: undefined
-											}
-										/>
-										<input type="hidden" name="schema" value="contact" />
-										<Button
-											variant="ghost"
+					<MenubarMenu>
+						<div tabIndex={0}>
+							<Form
+								action="/api/oauth/resources"
+								method="POST"
+								navigate={false}
+							>
+								<input
+									type="hidden"
+									name="payload"
+									value={
+										selectedGuestIds.length
+											? JSON.stringify(selectedGuestIds)
+											: undefined
+									}
+								/>
+								<input type="hidden" name="schema" value="contact" />
+
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<MenubarTrigger
 											disabled={
 												btnPushCrmContent !== null ||
 												navigation.state !== 'idle'
-													? true
-													: false
 											}
 											type="submit"
+											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 										>
 											Push to CRM
 											<Spinner
 												className="text-foreground"
 												active={navigation.state !== 'idle'}
 											/>
-										</Button>
-									</Form>
-								</div>
-							</TooltipTrigger>
-							<TooltipContent>{btnPushCrmContent}</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+										</MenubarTrigger>
+									</TooltipTrigger>
+									<TooltipContent>{btnPushCrmContent}</TooltipContent>
+								</Tooltip>
+							</Form>
+						</div>
+					</MenubarMenu>
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
