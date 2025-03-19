@@ -186,7 +186,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					userId: id,
 					name: `${firstName} ${lastName}`,
 					imageUrl: '',
-					leadsCaptured: new Set(),
+					leadsCaptured: new Set([guest.id]),
 					meetingsBooked: 0,
 				},
 			]
