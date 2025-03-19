@@ -64,7 +64,7 @@ export function Connection({
 			fieldsMapped.some(
 				field => field?.provider.toLowerCase() === connection.providerName,
 			),
-		[connection],
+		[connection, fieldsMapped],
 	)
 
 	return (
@@ -76,16 +76,14 @@ export function Connection({
 						<div>
 							<h3 className="text-lg font-semibold">
 								{connection.providerName}
-								{isProviderOauth && (
-									<Badge
+								{isProviderOauth ? <Badge
 										className="ml-2"
 										variant={connectionHasFieldsMapped ? 'success' : 'default'}
 									>
 										{connectionHasFieldsMapped
 											? 'Configured'
 											: 'Not Configured'}
-									</Badge>
-								)}
+									</Badge> : null}
 							</h3>
 							<p className="text-sm text-success flex items-center gap-1">
 								Connected

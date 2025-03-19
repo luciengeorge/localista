@@ -2,8 +2,8 @@ import {PlusSignIcon} from '@hugeicons/react'
 import {useFetcher, useNavigation} from '@remix-run/react'
 import {Trash2} from 'lucide-react'
 import {
-	Dispatch,
-	SetStateAction,
+	type Dispatch,
+	type SetStateAction,
 	useEffect,
 	useMemo,
 	useRef,
@@ -20,14 +20,14 @@ import {
 } from '~/components/ui/dialog'
 import {Label} from '~/components/ui/label'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {loader as LoaderLocalistaFields} from '~/routes/api+/customFields+/index.tsx'
-import {loader as LoaderFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
-import {loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
-import {loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
+import {type loader as LoaderLocalistaFields} from '~/routes/api+/customFields+/index.tsx'
+import {type loader as LoaderFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
+import {type loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
+import {type loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
 import {Form} from './forms'
 import {
-	HUBSPOT_PROVIDER_NAME,
-	SALESFORCE_PROVIDER_NAME,
+	type HUBSPOT_PROVIDER_NAME,
+	type SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
 import {Spinner} from './spinner.tsx'
 import {Input} from './ui/input.tsx'
@@ -225,6 +225,7 @@ export function DialogMappingCrmFields({
 
 		setFromFields(newFromFields)
 		setHasFromMoreItems(fetcherFields.data?.hasMore)
+	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fetcherFields])
 
 	useEffect(() => {
@@ -245,6 +246,7 @@ export function DialogMappingCrmFields({
 		}
 
 		setHasToMoreItems(Boolean(fetcherLocalistaFields.data?.fields.length))
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fetcherLocalistaFields])
 
 	useEffect(() => {
@@ -259,10 +261,12 @@ export function DialogMappingCrmFields({
 				`/api/mappings?provider=${fetcherConnection.data.connection?.providerName.toUpperCase()}`,
 			)
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fetcherConnection])
 
 	useEffect(() => {
 		fetcherConnection.load('/api/oauth/connection')
+	// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
 	return (

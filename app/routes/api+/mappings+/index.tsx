@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import { crmFieldsMapped } from '@prisma/client'
+import { type crmFieldsMapped } from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	type ActionFunctionArgs,
