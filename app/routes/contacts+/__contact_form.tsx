@@ -672,7 +672,15 @@ export function ContactForm({
 					guestId ? 'justify-between' : 'justify-end',
 				)}
 			>
-				{guestId ? <GuestPlusOneForm guestId={guestId} /> : null}
+				{guestId ? (
+					<GuestPlusOneForm
+						guestId={
+							run?.output?.status === 'success'
+								? run.output.result.guest?.id || guestId
+								: guestId
+						}
+					/>
+				) : null}
 				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
