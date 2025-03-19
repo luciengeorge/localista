@@ -1,27 +1,25 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
-import {requireUser} from '~/utils/auth.server'
-import {unified} from '~/utils/unified.server'
-import {oauthConnectionState} from './connection'
+import {requireUser} from '~/utils/auth/auth.server'
+import {unified} from '~/utils/providers/unified.server'
+import {oauthConnectionState} from '~/utils/oauth_connection.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	try {
 		const {client} = await requireUser(request)
-		const oauthState = oauthConnectionState
-			? await oauthConnectionState(client.id)
-			: {status: 'error'}
+		const oauthState = await oauthConnectionState(client.id)
 
 		if (oauthState.status === 'error') {
 			return data(
-				{status: 'error', code: 401, message: 'Unauthorized'},
+				{status: 'error', code: 401, message: 'Unauthorized'} as const,
 				{status: 401},
 			)
 		}
 
 		const url = new URL(request.url)
 		const queryParams = new Map()
-		const unifiedQueryParamsCommun = {
+		const unifiedQueryParamsCommun: {connectionId: string, limit?: number} = {
 			connectionId: oauthState.connection?.providerId,
 		}
 

@@ -1,15 +1,20 @@
 import {invariantResponse} from '@epic-web/invariant'
+import { crmFieldsMapped } from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	type ActionFunctionArgs,
 	data,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {sendAppsignalError} from '~/utils/appsignal.server'
-import {requireUser} from '~/utils/auth.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/db.server.ts'
-import {validatePostRequest} from '~/utils/forms.server'
+import {prisma} from '~/utils/data/db.server.ts'
+import {validatePostRequest} from '~/utils/forms/forms.server'
+
+type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+type MapField = crmFieldsMapped & {isDirty: boolean, isValid: boolean}
+type DataParsedItems = Array<MakeOptional<MapField, 'id' | 'isValid' | 'isDirty'>>
 
 export async function loader({request}: LoaderFunctionArgs) {
 	try {
@@ -59,25 +64,24 @@ export async function action({request}: ActionFunctionArgs) {
 	try {
 		const formData = await validatePostRequest(request)
 		const formDataAsObject = Object.fromEntries([...formData.entries()])
-		const dataParsed = Object.keys(formDataAsObject).reduce(
+		const dataParsed = Object.keys(formDataAsObject).reduce<{deleted: Array<string>, items: DataParsedItems}>(
 			(acc, item) => {
 				const [indexPart, keyPart] = item.split('.')
 
 				if (keyPart && keyPart === 'delete') {
-					acc.deleted.push(formDataAsObject[item])
+					acc.deleted.push(formDataAsObject[item] as string)
 					return acc
 				}
 
-				if (indexPart?.match(/\d+/) === null) return acc
+				const arr = indexPart?.match(/\d+/)
 
-				const index = parseInt(indexPart.match(/\d+/)[0])
+				if (arr === null) return acc;
 
-				if (!acc.items[index]) {
-					acc.items[index] = {[keyPart]: formDataAsObject[item]}
-					return acc
+				const index = parseInt(arr[0])
+
+				if (keyPart in acc.items[index]) {
+					acc.items[index][keyPart as keyof MapField] = formDataAsObject[item] as never 
 				}
-
-				acc.items[index][keyPart] = formDataAsObject[item]
 				return acc
 			},
 			{deleted: [], items: []},
@@ -97,11 +101,11 @@ export async function action({request}: ActionFunctionArgs) {
 			await prisma.$transaction(tx => {
 				return Promise.all(
 					dataParsed.items.map(item => {
-						if (item.id.length && !item.isDirty) return Promise.resolve(true)
+						if (item.id?.length && !item.isDirty) return Promise.resolve(true)
 
 						delete item.isDirty
 
-						if (!item.id.length) {
+						if (!item.id?.length) {
 							delete item.id
 						}
 

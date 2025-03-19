@@ -146,7 +146,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 					where: {
 						AND: [
 							{clientId: client.id},
-							{provider: connection.providerName.toUpperCase()},
+							{provider: connection.providerName.toUpperCase() as 'SALESFORCE' | 'HUBSPOT'},
 						],
 					},
 				})

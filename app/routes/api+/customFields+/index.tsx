@@ -1,7 +1,7 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
-import {requireUser} from '~/utils/auth.server'
-import {prisma} from '~/utils/db.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	try {

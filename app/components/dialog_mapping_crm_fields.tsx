@@ -31,6 +31,11 @@ import {
 } from './provider_connection_form'
 import {Spinner} from './spinner.tsx'
 import {Input} from './ui/input.tsx'
+import type { crmFieldsMapped } from '@prisma/client'
+
+
+type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+type MapField = crmFieldsMapped & {isDirty: boolean, isValid: boolean}
 
 export function DialogMappingCrmFields({
 	providerName,
@@ -48,22 +53,8 @@ export function DialogMappingCrmFields({
 
 	const navigation = useNavigation()
 
-	const [map, setMap] = useState<
-		Array<
-			(typeof LoaderFieldsMapped)['fields'][number] & {
-				isDirty: boolean
-				isValid: boolean
-			}
-		>
-	>([])
-	const [garbage, setGarbage] = useState<
-		Array<
-			(typeof LoaderFieldsMapped)['fields'][number] & {
-				isDirty: boolean
-				isValid: boolean
-			}
-		>
-	>([])
+	const [map, setMap] = useState<Array<MakeOptional<MapField, 'id'>>>([])
+	const [garbage, setGarbage] = useState<Array<MakeOptional<MapField, 'id'>>>([])
 	const [fromFields, setFromFields] = useState<
 		Array<Array<{value: string; label: string}>>
 	>([[]])
@@ -121,8 +112,8 @@ export function DialogMappingCrmFields({
 			to: '',
 			toValue: '',
 			unifiedObjectType: 'crm_contact',
-			provider: providerName.toUpperCase(),
-			clientId: fetcherConnection.data.connection?.clientId,
+			provider: providerName.toUpperCase() as 'SALESFORCE' | 'HUBSPOT',
+			clientId: fetcherConnection.data.connection?.clientId || '',
 			isDirty: false,
 			isValid: false,
 		})
@@ -334,7 +325,7 @@ export function DialogMappingCrmFields({
 												<Input
 													type="hidden"
 													name={`item[${index}].provider`}
-													value={item.provider}
+													value={item.provider.toUpperCase()}
 												/>
 												<Input
 													type="hidden"
