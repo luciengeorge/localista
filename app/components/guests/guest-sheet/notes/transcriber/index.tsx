@@ -155,9 +155,9 @@ export default function NoteTranscriber({
 						setErrorMessage(reqErrorMessage)
 						rej(reqErrorMessage)
 					}
+				} else {
+					rej('We had some trouble listening to your note, please try again')
 				}
-
-				rej('We had some trouble listening to your note, please try again')
 			})
 
 			toast.promise(transcribePromise, {
