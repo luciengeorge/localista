@@ -35,7 +35,7 @@ import {z} from 'zod'
 import {
 	ContactImportForm,
 	ImportContactSchema,
-} from '~/components/contact_import_form'
+} from '~/components/contacts/contact_import_form'
 import {ErrorList} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -361,9 +361,11 @@ export async function action({request}: ActionFunctionArgs) {
 				const dbContact = await upsertContact({
 					tx: prisma,
 					clientId: client.id,
-					contactId: '__new_contact__',
 					email: email || undefined,
-					create: data,
+					create: {
+						...data,
+						client: {connect: {id: client.id}},
+					},
 					update: data,
 					select: {id: true, preferredCommunicationChannel: true},
 				})

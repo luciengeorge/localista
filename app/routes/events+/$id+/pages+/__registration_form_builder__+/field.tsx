@@ -18,7 +18,7 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
-import {ContactCustomFieldFieldset} from '~/components/contact_custom_field_fieldset'
+import {ContactCustomFieldFieldset} from '~/components/contacts/contact_custom_field_fieldset'
 import {Field} from '~/components/forms'
 import RsvpField from '~/components/rsvp_field'
 import {TruncatedText} from '~/components/truncated_text'

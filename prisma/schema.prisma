@@ -61,12 +61,12 @@ model User {
   clientId String
   client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  email     String  @unique
-  firstName String
-  lastName  String
-  role      String
-  admin     Boolean @default(false)
-	hubspotUserId	String? @unique
+  email         String  @unique
+  firstName     String
+  lastName      String
+  role          String
+  admin         Boolean @default(false)
+  hubspotUserId String? @unique
 
   password         Password?
   sessions         Session[]
@@ -78,9 +78,9 @@ model User {
   events           Event[]
   workshopSessions WorkshopSession[]
   reviewedGuests   Guest[]             @relation(name: "guestReviewedBy")
-  scannedGuests    Guest[]             @relation(name: "guestCapturedBy")
   ownedContacts    Contact[]
   meetingLinks     MeetingLink[]
+  scans            GuestScan[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -687,8 +687,6 @@ model Guest {
   contact      Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   reviewedById String?
   reviewedBy   User?   @relation(name: "guestReviewedBy", fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  capturedById String?
-  capturedBy   User?   @relation(name: "guestCapturedBy", fields: [capturedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   channel                Channel      @default(EMAIL)
   rsvp                   Rsvp         @default(PENDING)
@@ -702,17 +700,31 @@ model Guest {
   reviewStatus           ReviewStatus @default(PENDING)
   consentedToTermsAt     DateTime?
   consentedToMarketingAt DateTime?
-  capturedAt             DateTime?
 
   communications      Communication[]
   conversations       GuestConversation[]
   workshopAttendances WorkshopSessionAttendance[]
   eventCheckIns       EventCheckIn[]
+  scans               GuestScan[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
   @@unique([eventId, contactId])
+}
+
+model GuestScan {
+  id String @id @default(cuid())
+
+  guestId String
+  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  scannedAt DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Communication {

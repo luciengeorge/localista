@@ -8,7 +8,7 @@ import * as QrCode from 'qrcode'
 import {useEffect, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {match} from 'ts-pattern'
-import {ContactAvatar} from '~/components/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact_avatar'
 import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
 import {EmailCampaignPreview} from '~/components/email_campaign_preview'
 import {Error} from '~/components/error'
@@ -33,6 +33,10 @@ import {upsertCommunication} from '~/utils/communication/communication.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {prisma} from '~/utils/data/db.server'
 import {formatDate} from '~/utils/date-time/date-time'
+import {
+	GDI_LIVE_EVENT_ID,
+	REMINDER_LIVE_EVENT_ID,
+} from '~/utils/events/events.server'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -254,7 +258,24 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			defaultData: true,
 		},
 	})
-	const qrCodeUrl = guest ? await QrCode.toDataURL(guest.id) : null
+	const actualGuest =
+		eventId === REMINDER_LIVE_EVENT_ID
+			? await prisma.guest.findUnique({
+					where: {
+						eventId_contactId: {
+							eventId: GDI_LIVE_EVENT_ID,
+							contactId: guest.contact.id,
+						},
+						rsvp: Rsvp.YES,
+					},
+					select: {id: true},
+				})
+			: null
+	const qrCodeUrl = await QrCode.toDataURL(
+		eventId === REMINDER_LIVE_EVENT_ID && actualGuest?.id
+			? actualGuest.id
+			: guest.id,
+	)
 	const checkedIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 	)

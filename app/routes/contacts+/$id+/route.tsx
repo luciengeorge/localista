@@ -51,6 +51,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id: contactId},
 		omit: {createdAt: true, updatedAt: true},
 		include: {
+			owner: {
+				select: {
+					id: true,
+					firstName: true,
+					lastName: true,
+				},
+			},
 			contactCustomFields: {
 				select: {
 					id: true,

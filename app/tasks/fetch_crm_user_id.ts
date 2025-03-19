@@ -60,7 +60,7 @@ export const fetchCrmUserId = schemaTask({
 			return {status: 'error'}
 		}
 	},
-	run: async ({}, {init}) => {
+	run: async (_, {init}) => {
 		if (init?.status === 'error')
 			throw new AbortTaskRunError(
 				init?.message ? init.message : 'run abort error',
@@ -120,7 +120,7 @@ export const fetchCrmUserId = schemaTask({
 			sendAppsignalError(error)
 		}
 	},
-	onFailure: async ({}, error) => {
+	onFailure: async (_, error) => {
 		if (error instanceof AbortTaskRunError) return
 		sendAppsignalError(error)
 	},

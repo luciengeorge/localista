@@ -7,7 +7,7 @@ import {
 import {useLoaderData, useRouteLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
-import {ContactAvatar} from '~/components/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {

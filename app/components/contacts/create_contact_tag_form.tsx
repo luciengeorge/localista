@@ -9,8 +9,8 @@ import {
 	TagSchema,
 	type action as createCustomTagAction,
 } from '~/routes/api+/contacts+/$id.contactTags'
-import {Field} from './forms'
-import {Button} from './ui/button'
+import {Field} from '../forms'
+import {Button} from '../ui/button'
 
 export const TOGGLE_COLUMN_INTENT = 'createCustomTagAction'
 

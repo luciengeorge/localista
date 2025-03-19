@@ -24,8 +24,7 @@ import {type action as contactsAction} from '~/routes/api+/contacts+/route'
 import {serialize} from '~/routes/contacts'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc/misc'
-import {type Action} from './contacts_table'
-import {EventMenuBarItem} from './event_menu_bar_item'
+import {EventMenuBarItem} from '../event_menu_bar_item'
 import {
 	Menubar,
 	MenubarContent,
@@ -33,7 +32,8 @@ import {
 	MenubarMenu,
 	MenubarSeparator,
 	MenubarTrigger,
-} from './ui/menubar'
+} from '../ui/menubar'
+import {type Action} from './contacts_table'
 
 interface ContactsBulkActionsProps {
 	selectedContactIds: string[]

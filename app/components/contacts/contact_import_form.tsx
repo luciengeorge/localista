@@ -14,11 +14,11 @@ import {z} from 'zod'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {MatchesSchema, RowsSchema, type action} from '~/routes/import'
 import {type CsvParserResult} from '~/utils/csv/schemas'
-import {CheckboxField, ErrorList, Field} from './forms'
-import {ImportContactTable} from './import_contact_table'
-import {InputErrorWrapper} from './input_error_wrapper'
-import {Spinner} from './spinner'
-import {Button} from './ui/button'
+import {CheckboxField, ErrorList, Field} from '../forms'
+import {ImportContactTable} from '../import_contact_table'
+import {InputErrorWrapper} from '../input_error_wrapper'
+import {Spinner} from '../spinner'
+import {Button} from '../ui/button'
 
 export const ImportContactSchema = z.object({
 	rows: z.string().refine(value => {

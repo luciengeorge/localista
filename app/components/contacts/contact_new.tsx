@@ -6,18 +6,14 @@ import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
-} from './ui/responsive-sheet'
+} from '../ui/responsive-sheet'
 
 export function ContactNew({
 	customFields,
 	guestListFieldInfos,
-	runId,
-	accessToken,
 }: {
 	customFields: ContactLoaderReturnType['customFields']
 	guestListFieldInfos?: GuestLoaderReturnType['guestListFieldInfos']
-	runId?: string
-	accessToken?: string
 }) {
 	const {pathname} = useLocation()
 
@@ -35,8 +31,6 @@ export function ContactNew({
 			<ContactForm
 				clientCustomFields={customFields}
 				guestListFieldInfos={guestListFieldInfos}
-				runId={runId}
-				accessToken={accessToken}
 			/>
 		</>
 	)

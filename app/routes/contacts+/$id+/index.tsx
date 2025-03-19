@@ -1,5 +1,5 @@
 import {useRouteLoaderData} from '@remix-run/react'
-import {Contact} from '~/components/contact'
+import {Contact} from '~/components/contacts/contact'
 import {ROUTE_ID, type LoaderReturnType} from './route'
 export async function loader() {
 	return {}
