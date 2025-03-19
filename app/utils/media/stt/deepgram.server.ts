@@ -51,9 +51,7 @@ export async function transcribeAudioBuffer(
 		)
 		if (error) throw error
 
-		console.log({result: JSON.stringify(result)})
 		const resultData = DeepgramSTTResponseSchema.parse(result)
-
 		const alternative = resultData.results.channels[0].alternatives[0]
 		const transcript = alternative.transcript
 		const words = alternative.words

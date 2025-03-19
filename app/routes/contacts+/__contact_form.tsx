@@ -23,7 +23,7 @@ import {
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
 import {AnimatePresence, motion} from 'motion/react'
-import {parseAsInteger, useQueryState} from 'nuqs'
+import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
@@ -460,6 +460,11 @@ export function ContactForm({
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [tab] = useQueryState('tab')
+	const [showAllLeads] = useQueryState(
+		'showAllLeads',
+		parseAsBoolean.withDefault(false),
+	)
+	const [detailsTab] = useQueryState('detailsTab')
 	const {run} = useRealtimeRun<typeof enrichTask>(runId, {
 		accessToken,
 		enabled: !!runId,
@@ -1026,11 +1031,15 @@ export function ContactForm({
 											: `/events/${eventId}/guests/${guestId}${serializeGuests({
 													q: query,
 													tab,
+													showAllLeads,
+													detailsTab,
 												})}`
 										: isGuest
 											? `/events/${eventId}/guests${serializeGuests({
 													q: query,
 													tab,
+													showAllLeads,
+													detailsTab,
 												})}`
 											: contact?.id
 												? `/contacts/${contact.id}${serialize({
