@@ -579,7 +579,7 @@ function GuestsInner({
 			{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
 				<div className="relative flex items-center gap-x-2 mb-2">
 					<Switch
-						checked={showAllLeads ?? undefined}
+						checked={Boolean(showAllLeads)}
 						onCheckedChange={() => toggleShowAllLeads()}
 						className="my-0"
 					/>
