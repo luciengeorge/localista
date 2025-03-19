@@ -84,13 +84,13 @@ export function GuestsBulkActions({
 
 	const btnPushCrmContent = useMemo(() => {
 		if (!selectedGuestIds.length)
-			return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
-		if (!connection) return 'Sign in to one of CRM provider on settings page'
+			return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to push to CRM`
+		if (!connection) return 'Connect your CRM to push contacts'
 		if (
 			connection.providerName.toLowerCase() === HUBSPOT_PROVIDER_NAME &&
 			!user.hubspotUserId
 		)
-			return "Sorry, we couldn't find you on your CRM provider in order to push new contact"
+			return "Sorry, we couldn't find you on your CRM provider in order to push new contacts"
 
 		return null
 	}, [selectedGuestIds, crmView, user, connection])
@@ -263,7 +263,9 @@ export function GuestsBulkActions({
 											/>
 										</MenubarTrigger>
 									</TooltipTrigger>
-									<TooltipContent>{btnPushCrmContent}</TooltipContent>
+									<TooltipContent hidden={!btnPushCrmContent}>
+										{btnPushCrmContent}
+									</TooltipContent>
 								</Tooltip>
 							</Form>
 						</div>
