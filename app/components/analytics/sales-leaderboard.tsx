@@ -21,7 +21,7 @@ export type SalespersonLeaderboardData = {
 	userId: string
 	name: string
 	imageUrl: string
-	leadsCaptured: number
+	leadsCaptured: Set<string>
 	meetingsBooked: number
 }
 
@@ -48,7 +48,7 @@ export default function SalesLeaderboard({
 			.map(person => ({
 				...person,
 				totalScore:
-					person.leadsCaptured * leadCaptureScore +
+					person.leadsCaptured.size * leadCaptureScore +
 					person.meetingsBooked * meetingBookedScore,
 			}))
 			.sort((a, b) => {
@@ -57,7 +57,7 @@ export default function SalesLeaderboard({
 				if (sortBy === 'score') {
 					comparison = b.totalScore - a.totalScore
 				} else if (sortBy === 'leads') {
-					comparison = b.leadsCaptured - a.leadsCaptured
+					comparison = b.leadsCaptured.size - a.leadsCaptured.size
 				} else if (sortBy === 'meetings') {
 					comparison = b.meetingsBooked - a.meetingsBooked
 				}
@@ -205,7 +205,7 @@ export default function SalesLeaderboard({
 														<span className="text-inherit">
 															Leads
 															<span className="ml-1 font-medium text-foreground">
-																{person.leadsCaptured}
+																{person.leadsCaptured.size}
 															</span>
 														</span>
 
