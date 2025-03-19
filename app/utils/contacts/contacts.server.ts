@@ -44,7 +44,7 @@ export async function fetchContacts({
 
 	const search = searchQuery
 		?.trim()
-		.replace(/(\s+|\W+)/, ' ')
+		.replace(/(\s+|\W+)/g, ' ')
 		.split(/\s+/)
 		.filter(Boolean)
 		.join(' & ')

@@ -128,6 +128,7 @@ export const serialize = createSerializer({
 	q: parseAsString,
 	redirectTo: parseAsString,
 	scan: parseAsBoolean,
+	showAllLeads: parseAsBoolean,
 })
 
 export const handle = {
@@ -576,6 +577,16 @@ function GuestsInner({
 
 	return (
 		<>
+			{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
+				<div className="relative flex items-center gap-x-2 mb-2">
+					<Switch
+						checked={Boolean(showAllLeads)}
+						onCheckedChange={() => toggleShowAllLeads()}
+						className="my-0"
+					/>
+					<Label>Show all leads</Label>
+				</div>
+			) : null}
 			{currentTab === TabsSchema.Values.bookedMeetings ? (
 				<div className="flex flex-col gap-3">
 					<Suspense
@@ -607,16 +618,6 @@ function GuestsInner({
 				</div>
 			) : guests.length > 0 ? (
 				<>
-					{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
-						<div className="relative flex items-center gap-x-2 mb-2">
-							<Switch
-								checked={showAllLeads ?? undefined}
-								onCheckedChange={() => toggleShowAllLeads()}
-								className="my-0"
-							/>
-							<Label>Show all leads</Label>
-						</div>
-					) : null}
 					{!isMobile && crmView === ViewSchema.Values.list ? (
 						<GuestsTable
 							selectedGuestIds={selectedGuestIds}
@@ -629,6 +630,7 @@ function GuestsInner({
 									key={`guest-card-${guest.id}`}
 									guest={guest}
 									waitlistEnabled={!!event.waitlistEnabledAt}
+									eventType={event.type}
 								/>
 							))}
 						</div>
@@ -745,9 +747,12 @@ export default function Guests() {
 	const query = searchParams.get('q')
 	const currentTab = searchParams.get('tab') ?? defaultTab
 
-	function updateSearchParams(params: Record<string, string | null>) {
-		setSearchParams(mergeSearchParams(searchParams, params))
-	}
+	const updateSearchParams = useCallback(
+		(params: Record<string, string | null>) => {
+			setSearchParams(mergeSearchParams(searchParams, params))
+		},
+		[searchParams, setSearchParams],
+	)
 
 	const emptyListAddGuestFlows = [
 		{
