@@ -233,7 +233,7 @@ export function GuestsBulkActions({
 						</MenubarContent>
 					</MenubarMenu>
 					<MenubarMenu>
-						<div tabIndex={0}>
+						<div tabIndex={0} className="shrink-0">
 							<fetcher.Form action="/api/oauth/resources" method="POST">
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
