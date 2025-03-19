@@ -26,7 +26,6 @@ import {AnimatePresence, motion} from 'motion/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
-import 'react-phone-number-input/style.css'
 import {useSpinDelay} from 'spin-delay'
 
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
