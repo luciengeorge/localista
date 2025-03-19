@@ -36,7 +36,6 @@ export async function getGuests({
 		.split(/\s+/)
 		.filter(Boolean)
 		.join(' & ')
-	console.log({query})
 	const waitlistFilter: Prisma.GuestWhereInput = {
 		...(waitlistEnabledAt
 			? {
