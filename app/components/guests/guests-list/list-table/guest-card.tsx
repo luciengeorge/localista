@@ -3,6 +3,7 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {CorporateIcon} from '@hugeicons/react'
 import {ContactLeadType, ReviewStatus, Rsvp} from '@prisma/client'
 import {Link, useFetcher, useSearchParams} from '@remix-run/react'
+import pluralize from 'pluralize'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -141,11 +142,13 @@ export function GuestCard({
 								{guest.contact.crmProvider.toLowerCase()}
 							</Badge>
 						) : null}
-						{guest.scans.length > 1 ? (
+						{guest.scans.length === 0 ? (
+							<Badge variant="default">Added manually</Badge>
+						) : (
 							<Badge variant="default">
-								Scanned {guest.scans.length} times
+								Scanned {pluralize('time', guest.scans.length, true)}
 							</Badge>
-						) : null}
+						)}
 					</div>
 
 					<p className="text-muted-foreground text-xs">

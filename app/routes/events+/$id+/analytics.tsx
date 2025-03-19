@@ -117,6 +117,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			select: {
 				id: true,
 				scans: {
+					distinct: ['userId', 'guestId'],
 					select: {
 						user: {
 							select: {
@@ -125,6 +126,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 								lastName: true,
 							},
 						},
+						guestId: true,
 					},
 				},
 				contact: {
@@ -175,7 +177,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			const existingIndex = scanAcc.findIndex(sp => sp.userId === id)
 
 			if (existingIndex >= 0) {
-				scanAcc[existingIndex].leadsCaptured++
+				scanAcc[existingIndex].leadsCaptured.add(guest.id)
 				return scanAcc
 			}
 
@@ -185,7 +187,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					userId: id,
 					name: `${firstName} ${lastName}`,
 					imageUrl: '',
-					leadsCaptured: 1,
+					leadsCaptured: new Set([guest.id]),
 					meetingsBooked: 0,
 				},
 			]
@@ -205,16 +207,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				userId: meetingUser.id,
 				name: `${meetingUser.firstName} ${meetingUser.lastName}`,
 				imageUrl: '',
-				leadsCaptured: 0,
+				leadsCaptured: new Set(),
 				meetingsBooked: 1,
 			})
 		}
 	})
 
 	const totalLeadsCaptured = salesPeopleData.reduce(
-		(acc, curr) => (acc += curr.leadsCaptured),
+		(acc, curr) => (acc += curr.leadsCaptured.size),
 		0,
 	)
+
 	const totalMeetingsBooked = salesPeopleData.reduce(
 		(acc, curr) => (acc += curr.meetingsBooked),
 		0,
