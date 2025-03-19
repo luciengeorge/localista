@@ -1,4 +1,4 @@
-import {type Prisma, type PrismaClient} from '@prisma/client'
+import {type Contact, type Prisma, type PrismaClient} from '@prisma/client'
 import {type DefaultArgs} from '@prisma/client/runtime/library'
 import {type Params} from '@remix-run/react'
 import {prisma} from '../data/db.server'
@@ -44,7 +44,7 @@ export async function fetchContacts({
 
 	const search = searchQuery
 		?.trim()
-		.replace(/(\s+|\W+)/, ' ')
+		.replace(/(\s+|\W+)/g, ' ')
 		.split(/\s+/)
 		.filter(Boolean)
 		.join(' & ')
@@ -184,10 +184,12 @@ export async function findExistingContact({
 	}
 
 	if (email) {
-		return await prisma.contact.findFirst({
+		return await prisma.contact.findUnique({
 			where: {
-				clientId,
-				email,
+				clientId_email: {
+					clientId,
+					email,
+				},
 			},
 			select,
 		})
@@ -206,27 +208,30 @@ export async function findExistingContact({
 	return null
 }
 
-export async function upsertContact({
-	tx,
-	clientId,
-	contactId,
-	email,
-	create,
-	update,
-	select,
-}: {
+type UpsertContactArgs<T> = {
 	tx: Omit<
 		PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
 		'$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
 	>
 	clientId: string
-	contactId: string
-	email?: string
-	create: Prisma.ContactUpsertArgs['create']
-	update: Prisma.ContactUpsertArgs['update']
-	select: Prisma.ContactUpsertArgs['select']
-}) {
-	if (contactId === '__new_contact__' && email) {
+	existingContact?: Contact | null
+	email?: string | null
+	create: Prisma.ContactCreateInput
+	update: Prisma.ContactUpdateInput
+	select: T
+}
+
+export async function upsertContact<T extends Prisma.ContactSelect>({
+	tx,
+	clientId,
+	existingContact,
+	email,
+	create,
+	update,
+	select,
+}: UpsertContactArgs<T>) {
+	const contact = existingContact || {id: '__new_contact__', email: null}
+	if (contact.id === '__new_contact__' && email) {
 		return await tx.contact.upsert({
 			where: {
 				clientId_email: {
@@ -240,16 +245,58 @@ export async function upsertContact({
 		})
 	}
 
-	if (contactId === '__new_contact__' && !email) {
+	if (contact.id === '__new_contact__' && !email) {
 		return await tx.contact.create({
 			data: create,
 			select,
 		})
 	}
 
+	const existingContactWithEmail = email
+		? await findExistingContact({
+				clientId,
+				email,
+				select: {
+					id: true,
+					email: true,
+					firstName: true,
+					lastName: true,
+					companyName: true,
+					companyPosition: true,
+					linkedinProfileUrl: true,
+				},
+			})
+		: null
+
+	if (
+		existingContactWithEmail?.email &&
+		email &&
+		existingContactWithEmail.email === email
+	) {
+		return await tx.contact.update({
+			where: {
+				clientId_email: {
+					clientId,
+					email,
+				},
+			},
+			data: {
+				firstName: existingContactWithEmail.firstName || update.firstName,
+				lastName: existingContactWithEmail.lastName || update.lastName,
+				companyName: existingContactWithEmail.companyName || update.companyName,
+				companyPosition:
+					existingContactWithEmail.companyPosition || update.companyPosition,
+				linkedinProfileUrl:
+					existingContactWithEmail.linkedinProfileUrl ||
+					update.linkedinProfileUrl,
+			},
+			select,
+		})
+	}
+
 	return await tx.contact.update({
 		where: {
-			id: contactId,
+			id: contact.id,
 			clientId,
 		},
 		data: update,

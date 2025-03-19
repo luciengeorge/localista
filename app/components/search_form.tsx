@@ -18,15 +18,17 @@ export function SearchForm({
 	placeholder,
 	showClearButton = true,
 	className,
+	id = 'search-form',
 }: {
 	placeholder?: string
 	showClearButton?: boolean
 	className?: string
+	id?: string
 }) {
 	const navigate = useNavigate()
 	const [q, setQ] = useQueryState('q')
 	const [form, fields] = useForm({
-		id: 'search-form',
+		id,
 		constraint: getZodConstraint(SearchFormSchema),
 		defaultValue: {q},
 		onSubmit: function (event: React.FormEvent<HTMLFormElement>) {

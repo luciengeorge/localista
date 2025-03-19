@@ -3,6 +3,9 @@ import {differenceInSeconds} from 'date-fns'
 import {createEvent, type EventAttributes, type GeoCoordinates} from 'ics'
 import {calculateMedianTimeSpent} from '../date-time/date-time'
 
+export const REMINDER_LIVE_EVENT_ID = 'cm7jd2drs0051phiuqqyhh5u1'
+export const GDI_LIVE_EVENT_ID = 'cm6z4b69m002rn2is7rvn1tsm'
+
 function formatDate(date: Date) {
 	return date
 		.toISOString()
