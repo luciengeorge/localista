@@ -128,6 +128,7 @@ export const serialize = createSerializer({
 	q: parseAsString,
 	redirectTo: parseAsString,
 	scan: parseAsBoolean,
+	showAllLeads: parseAsBoolean,
 })
 
 export const handle = {

@@ -1,6 +1,6 @@
 import {UserEdit01Icon} from '@hugeicons/react'
 import {Await, Link, useNavigation} from '@remix-run/react'
-import {useQueryState} from 'nuqs'
+import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Suspense} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
@@ -29,6 +29,11 @@ export function ContactEdit({
 }) {
 	const [tab] = useQueryState('tab')
 	const [query] = useQueryState('q')
+	const [detailsTab] = useQueryState('detailsTab')
+	const [showAllLeads] = useQueryState(
+		'showAllLeads',
+		parseAsBoolean.withDefault(false),
+	)
 	const navigation = useNavigation()
 	if (!contact) return null
 
@@ -58,7 +63,7 @@ export function ContactEdit({
 				</ResponsiveSheetTitle>
 				{navigation.state === 'idle' ? (
 					<Link
-						to={`./..${serialize({tab, q: query})}`}
+						to={`./..${serialize({tab, q: query, showAllLeads, detailsTab})}`}
 						prefetch="intent"
 						preventScrollReset
 						className={cn(buttonVariants({variant: 'default'}), '!mt-0')}
