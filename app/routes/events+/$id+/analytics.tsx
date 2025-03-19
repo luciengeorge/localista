@@ -117,6 +117,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			select: {
 				id: true,
 				scans: {
+					distinct: ['userId', 'guestId'],
 					select: {
 						user: {
 							select: {
@@ -216,6 +217,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		(acc, curr) => (acc += curr.leadsCaptured.size),
 		0,
 	)
+
 	const totalMeetingsBooked = salesPeopleData.reduce(
 		(acc, curr) => (acc += curr.meetingsBooked),
 		0,
