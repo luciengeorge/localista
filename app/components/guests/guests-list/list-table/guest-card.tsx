@@ -62,6 +62,7 @@ export function GuestCard({
 
 	const guestContactLeadType = guest.contact.leadType
 	const lastScan = guest.scans[0]
+	const guestScans = new Set(guest.scans.map(scan => scan.userId))
 
 	return (
 		<Card
@@ -141,10 +142,8 @@ export function GuestCard({
 								{guest.contact.crmProvider.toLowerCase()}
 							</Badge>
 						) : null}
-						{guest.scans.length > 1 ? (
-							<Badge variant="default">
-								Scanned {guest.scans.length} times
-							</Badge>
+						{guestScans.size > 1 ? (
+							<Badge variant="default">Scanned {guestScans.size} times</Badge>
 						) : null}
 					</div>
 
