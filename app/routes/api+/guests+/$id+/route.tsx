@@ -118,23 +118,23 @@ export async function action({request, params}: ActionFunctionArgs) {
 	invariantResponse(guestId, 'No guest id provided', {status: 400})
 
 	const referrer = getReferrerRoute(request)
-
-	await prisma.guest
-		.delete({
+	try {
+		const guest = await prisma.guest.delete({
 			where: {id: guestId},
-			select: {id: true},
+			select: {id: true, contact: {select: {firstName: true, lastName: true}}},
 		})
-		.catch(async () => {
-			throw await redirectWithToast(referrer, {
-				status: 'error',
-				title: 'Failed to delete guest',
-				description:
-					'An error occurred while deleting the guest. Please try again.',
-			})
+
+		return await redirectWithToast(referrer, {
+			status: 'success',
+			title: 'Guest removed',
+			description: `${guest.contact.firstName} ${guest.contact.lastName} was removed from the guest list.`,
 		})
-	return await redirectWithToast(referrer, {
-		status: 'success',
-		title: 'Guest deleted',
-		description: 'Guest deleted successfully.',
-	})
+	} catch {
+		throw await redirectWithToast(referrer, {
+			status: 'error',
+			title: 'Failed to delete guest',
+			description:
+				'An error occurred while deleting the guest. Please try again.',
+		})
+	}
 }
