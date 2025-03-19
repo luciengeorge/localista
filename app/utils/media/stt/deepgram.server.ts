@@ -4,7 +4,10 @@ import type {
 	TranscriptionAudioQuality,
 	TranscriptionResult,
 } from '~/routes/api+/notes+/transcribe_audio'
-import {setAppsignalError} from '../../analytics/appsignal.server'
+import {
+	sendAppsignalError,
+	setAppsignalError,
+} from '../../analytics/appsignal.server'
 import {DeepgramSupportedLanguageCodes} from './deepgram'
 
 const DeepgramSTTResponseSchema = z.object({
@@ -68,9 +71,14 @@ export async function transcribeAudioBuffer(
 						: 'poor'
 		}
 
+		if (!transcript) {
+			sendAppsignalError(new Error('Transcript is empty'), {
+				result,
+				error,
+			})
+		}
 		return {transcript, audioQuality}
 	} catch (error) {
-		console.error('Error during deepgram transcription:', error)
 		setAppsignalError(error)
 		throw error
 	}
