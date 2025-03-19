@@ -18,6 +18,7 @@ export async function getGuests({
 	waitlistEnabledAt,
 	searchQuery,
 	tab,
+	showAllLeads,
 	userId,
 	isThirdPartyEvent,
 }: {
@@ -25,12 +26,13 @@ export async function getGuests({
 	waitlistEnabledAt: Date | null
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
+	showAllLeads?: boolean
 	userId: string
 	isThirdPartyEvent: boolean
 }) {
 	const query = searchQuery
 		?.trim()
-		.replace(/(\s+|\W+)/, ' ')
+		.replace(/(\s+|\W+)/g, ' ')
 		.split(/\s+/)
 		.filter(Boolean)
 		.join(' & ')
@@ -60,7 +62,7 @@ export async function getGuests({
 					},
 				}
 			: {}),
-		...(isThirdPartyEvent
+		...(isThirdPartyEvent && !showAllLeads
 			? {
 					scans: {
 						some: {
@@ -131,6 +133,7 @@ export async function getGuests({
 			reviewStatus: true,
 			createdAt: true,
 			scans: {
+				distinct: ['userId', 'guestId'],
 				select: {
 					userId: true,
 					scannedAt: true,
@@ -293,7 +296,9 @@ export async function getGuests({
 		.then(res => res)
 
 	const recentlyScannedCount = prisma.guest
-		.count({where: {eventId}})
+		.count({
+			where: {eventId, ...(!showAllLeads ? {scans: {some: {userId}}} : {})},
+		})
 		.then(res => res)
 
 	return {
@@ -398,12 +403,6 @@ export async function upsertGuest({
 				select: {checkedInAt: true, checkedOutAt: true},
 			},
 		},
-	})
-
-	await tx.guestScan.upsert({
-		where: {guestId_userId: {guestId: guest.id, userId}},
-		create: {guestId: guest.id, userId, scannedAt: new Date()},
-		update: {},
 	})
 
 	const existingCheckIn = shouldCheckIn
