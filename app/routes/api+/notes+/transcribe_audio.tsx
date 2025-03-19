@@ -83,7 +83,6 @@ export async function action({request}: ActionFunctionArgs) {
 			audioQuality,
 		})
 	} catch (error) {
-		console.error({error})
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({
