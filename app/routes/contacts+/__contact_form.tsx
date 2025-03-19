@@ -148,17 +148,7 @@ export const action = serverOnly$(async function ({
 						ownerId: true,
 					},
 				})
-				if (
-					data.phone &&
-					data.phone_full &&
-					!isValidPhoneNumber(data.phone_full)
-				) {
-					ctx.addIssue({
-						path: ['phone'],
-						message: 'Invalid phone number',
-						code: z.ZodIssueCode.custom,
-					})
-				}
+
 				data.customFields.forEach((field, index) => {
 					const customFieldData = field.customFieldData
 					switch (customFieldData.datatype) {
@@ -201,7 +191,7 @@ export const action = serverOnly$(async function ({
 
 				return {
 					...data,
-					phone: data.phone_full,
+					phone: data.phone_full || data.phone,
 					event,
 					description: data.description || '',
 					instagramHandle: data.instagramHandle?.startsWith('@')

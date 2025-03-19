@@ -630,6 +630,7 @@ function GuestsInner({
 									key={`guest-card-${guest.id}`}
 									guest={guest}
 									waitlistEnabled={!!event.waitlistEnabledAt}
+									eventType={event.type}
 								/>
 							))}
 						</div>

@@ -5,22 +5,24 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {EventType, type Connection, type Event, type User} from '@prisma/client'
-import {TooltipProvider} from '@radix-ui/react-tooltip'
-import {useNavigation} from '@remix-run/react'
+import {useFetcher} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useMemo, useState} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
-import {Form} from '~/components/forms'
 import {DropdownGuestCrmSub} from '~/components/guests/guests-list/add-from-crm-submenu'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {Spinner} from '~/components/spinner'
-import {Button} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
+import {type action as pushToCrmAction} from '~/routes/api+/oauth+/resources'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc/misc'
 import {
@@ -53,10 +55,10 @@ export function GuestsBulkActions({
 }) {
 	const isMobile = useIsMobile()
 	const fetcher = useAsyncFetcher<typeof guestsAction>()
+	const pushToCrmFetcher = useFetcher<typeof pushToCrmAction>()
 	const csrfToken = useAuthenticityToken()
 	const [tab] = useQueryState('tab')
 	const [q] = useQueryState('q')
-	const navigation = useNavigation()
 
 	const [confirmBulkRemoveOpen, setConfirmBulkRemoveOpen] = useState(false)
 
@@ -86,13 +88,13 @@ export function GuestsBulkActions({
 
 	const btnPushCrmContent = useMemo(() => {
 		if (!selectedGuestIds.length)
-			return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
-		if (!connection) return 'Sign in to one of CRM provider on settings page'
+			return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to push to CRM`
+		if (!connection) return 'Connect your CRM to push contacts'
 		if (
 			connection.providerName.toLowerCase() === HUBSPOT_PROVIDER_NAME &&
 			!user.hubspotUserId
 		)
-			return "Sorry, we couldn't find you on your CRM provider in order to push new contact"
+			return "Sorry, we couldn't find you on your CRM provider in order to push new contacts"
 
 		return null
 	}, [selectedGuestIds, crmView, user, connection])
@@ -230,47 +232,46 @@ export function GuestsBulkActions({
 							<DropdownGuestCrmSub />
 						</MenubarContent>
 					</MenubarMenu>
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<div tabIndex={0}>
-									<Form
-										action="/api/oauth/resources"
-										method="POST"
-										navigate={false}
-									>
-										<input
-											type="hidden"
-											name="payload"
-											value={
-												selectedGuestIds.length
-													? JSON.stringify(selectedGuestIds)
-													: undefined
-											}
-										/>
-										<input type="hidden" name="schema" value="contact" />
-										<Button
-											variant="ghost"
+					<MenubarMenu>
+						<div tabIndex={0}>
+							<fetcher.Form action="/api/oauth/resources" method="POST">
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<input
+									type="hidden"
+									name="payload"
+									value={
+										selectedGuestIds.length
+											? JSON.stringify(selectedGuestIds)
+											: undefined
+									}
+								/>
+								<input type="hidden" name="schema" value="contact" />
+
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<MenubarTrigger
 											disabled={
 												btnPushCrmContent !== null ||
-												navigation.state !== 'idle'
-													? true
-													: false
+												pushToCrmFetcher.state !== 'idle'
 											}
 											type="submit"
+											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 										>
 											Push to CRM
 											<Spinner
 												className="text-foreground"
-												active={navigation.state !== 'idle'}
+												active={pushToCrmFetcher.state !== 'idle'}
 											/>
-										</Button>
-									</Form>
-								</div>
-							</TooltipTrigger>
-							<TooltipContent>{btnPushCrmContent}</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+										</MenubarTrigger>
+									</TooltipTrigger>
+									<TooltipContent hidden={!btnPushCrmContent}>
+										{btnPushCrmContent}
+									</TooltipContent>
+								</Tooltip>
+							</fetcher.Form>
+						</div>
+					</MenubarMenu>
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
