@@ -128,6 +128,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						},
 						guestId: true,
 					},
+					where: {
+						user: {clientId: client.id},
+					},
 				},
 				contact: {
 					select: {
@@ -159,7 +162,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}))
 
 	const meetings = await prisma.meeting.findMany({
-		where: {meetingLink: {eventId}},
+		where: {meetingLink: {eventId, user: {clientId: client.id}}},
 		select: {
 			meetingLink: {
 				select: {user: {select: {id: true, firstName: true, lastName: true}}},
