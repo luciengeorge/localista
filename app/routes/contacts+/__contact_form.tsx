@@ -469,6 +469,10 @@ export function ContactForm({
 		accessToken,
 		enabled: !!runId,
 	})
+	const plusOneGuestId =
+		run?.output?.status === 'success'
+			? run.output.result.guest?.id || guestId
+			: guestId
 
 	const [form, fields] = useForm({
 		id: contact?.id
@@ -669,18 +673,10 @@ export function ContactForm({
 			<div
 				className={cn(
 					'flex w-full items-center mb-3',
-					guestId ? 'justify-between' : 'justify-end',
+					plusOneGuestId ? 'justify-between' : 'justify-end',
 				)}
 			>
-				{guestId ? (
-					<GuestPlusOneForm
-						guestId={
-							run?.output?.status === 'success'
-								? run.output.result.guest?.id || guestId
-								: guestId
-						}
-					/>
-				) : null}
+				{plusOneGuestId ? <GuestPlusOneForm guestId={plusOneGuestId} /> : null}
 				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 				{fieldsAutoFilledCount > 0 ? (
 					<p className="text-sm">
