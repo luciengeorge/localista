@@ -5,12 +5,15 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {EventType, type Connection, type Event, type User} from '@prisma/client'
-import {useNavigation} from '@remix-run/react'
+import {useFetcher} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useMemo, useState} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
-import {Form} from '~/components/forms'
 import {DropdownGuestCrmSub} from '~/components/guests/guests-list/add-from-crm-submenu'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {Spinner} from '~/components/spinner'
@@ -19,6 +22,7 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
+import {type action as pushToCrmAction} from '~/routes/api+/oauth+/resources'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc/misc'
 import {
@@ -51,10 +55,10 @@ export function GuestsBulkActions({
 }) {
 	const isMobile = useIsMobile()
 	const fetcher = useAsyncFetcher<typeof guestsAction>()
+	const pushToCrmFetcher = useFetcher<typeof pushToCrmAction>()
 	const csrfToken = useAuthenticityToken()
 	const [tab] = useQueryState('tab')
 	const [q] = useQueryState('q')
-	const navigation = useNavigation()
 
 	const [confirmBulkRemoveOpen, setConfirmBulkRemoveOpen] = useState(false)
 
@@ -230,11 +234,9 @@ export function GuestsBulkActions({
 					</MenubarMenu>
 					<MenubarMenu>
 						<div tabIndex={0}>
-							<Form
-								action="/api/oauth/resources"
-								method="POST"
-								navigate={false}
-							>
+							<fetcher.Form action="/api/oauth/resources" method="POST">
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
 								<input
 									type="hidden"
 									name="payload"
@@ -251,7 +253,7 @@ export function GuestsBulkActions({
 										<MenubarTrigger
 											disabled={
 												btnPushCrmContent !== null ||
-												navigation.state !== 'idle'
+												pushToCrmFetcher.state !== 'idle'
 											}
 											type="submit"
 											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -259,7 +261,7 @@ export function GuestsBulkActions({
 											Push to CRM
 											<Spinner
 												className="text-foreground"
-												active={navigation.state !== 'idle'}
+												active={pushToCrmFetcher.state !== 'idle'}
 											/>
 										</MenubarTrigger>
 									</TooltipTrigger>
@@ -267,7 +269,7 @@ export function GuestsBulkActions({
 										{btnPushCrmContent}
 									</TooltipContent>
 								</Tooltip>
-							</Form>
+							</fetcher.Form>
 						</div>
 					</MenubarMenu>
 					<MenubarMenu>
