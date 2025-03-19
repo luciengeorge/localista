@@ -31,12 +31,12 @@ import {
 	Field,
 	SwitchField,
 	TextAreaField,
-} from './forms'
-import {InputErrorWrapper} from './input_error_wrapper'
-import ComboBoxInput from './ui/combobox_input'
-import {INPUT_CLASSNAMES} from './ui/input'
-import {Label} from './ui/label'
-import MultiChoiceInput from './ui/multichoice_input'
+} from '../forms'
+import {InputErrorWrapper} from '../input_error_wrapper'
+import ComboBoxInput from '../ui/combobox_input'
+import {INPUT_CLASSNAMES} from '../ui/input'
+import {Label} from '../ui/label'
+import MultiChoiceInput from '../ui/multichoice_input'
 
 interface ContactCustomFieldProps {
 	fieldMetaData: FieldMetadata<z.input<typeof CustomFieldFormFieldSchema>>

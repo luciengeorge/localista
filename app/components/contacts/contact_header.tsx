@@ -11,17 +11,17 @@ import {Link, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {createPageLink} from '~/utils/web-http/web'
-import {ConfirmDeleteDialog} from './confirm_delete_dialog'
-import {RenameCustomFieldDialog} from './rename_custom_field_dialog'
-import {Button} from './ui/button'
+import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
+import {RenameCustomFieldDialog} from '../rename_custom_field_dialog'
+import {Button} from '../ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from './ui/dropdown-menu'
-import {VisibilityForm} from './visibility-form'
+} from '../ui/dropdown-menu'
+import {VisibilityForm} from '../visibility-form'
 
 export function ContactHeader({
 	column,

@@ -4,8 +4,8 @@ import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
-import {Button} from './ui/button'
-import {Input} from './ui/input'
+import {Button} from '../ui/button'
+import {Input} from '../ui/input'
 
 export default function NewValueForm({
 	customFieldId,

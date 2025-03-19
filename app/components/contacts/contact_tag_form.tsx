@@ -4,7 +4,7 @@ import {useFetcher} from '@remix-run/react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {type action as deleteContactTagAction} from '~/routes/contactTags+/$id'
-import {Badge} from './ui/badge'
+import {Badge} from '../ui/badge'
 
 export function ContactTagForm({
 	contactTag,

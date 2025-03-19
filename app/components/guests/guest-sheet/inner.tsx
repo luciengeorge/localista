@@ -13,10 +13,10 @@ import {ContactLeadType, EventType, ReviewStatus} from '@prisma/client'
 // import {ReviewStatus} from '@prisma/client'
 import {Await, useNavigate, useNavigation} from '@remix-run/react'
 import {motion} from 'motion/react'
-import {useQueryState} from 'nuqs'
+import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {ContactAvatar} from '~/components/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact_avatar'
 import {GuestSheetAbout} from '~/components/guests/guest-sheet/about'
 import {MiniGuestForm} from '~/components/guests/guest-sheet/mini-form/mini-guest-form'
 import {
@@ -103,8 +103,14 @@ export function GuestSheetInner({
 	const [detailsTab, setDetailsTab] = useQueryState('detailsTab', {
 		defaultValue: 'about',
 	})
-	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
+	const [currentTab] = useQueryState('tab', {
+		defaultValue: TabsSchema.Values.invited,
+	})
 	const [query] = useQueryState('q')
+	const [showAllLeads] = useQueryState(
+		'showAllLeads',
+		parseAsBoolean.withDefault(false),
+	)
 	const navigate = useNavigate()
 	const navigation = useNavigation()
 	const [selectedMeetingLink, setSelectedMeetingLink] = useState<
@@ -198,8 +204,9 @@ export function GuestSheetInner({
 									<Link
 										to={`./edit${serialize({
 											detailsTab: detailsTab,
-											tab,
+											tab: currentTab,
 											q: query,
+											showAllLeads,
 										})}`}
 										variant="default"
 										disabled={navigation.state !== 'idle'}
@@ -291,7 +298,7 @@ export function GuestSheetInner({
 						{tabs.map(tab => (
 							<TabsLink
 								key={tab.value}
-								to={`?detailsTab=${tab.value}`}
+								to={`?${serialize({detailsTab: tab.value, tab: currentTab, showAllLeads, q: query})}`}
 								prefetch="intent"
 								active={
 									tab.value === detailsTab ||
@@ -308,7 +315,12 @@ export function GuestSheetInner({
 									? miniGuestForms.map(miniGuestForm => (
 											<TabsLink
 												key={miniGuestForm.id}
-												to={`?detailsTab=${miniGuestForm.title}`}
+												to={`?${serialize({
+													detailsTab: miniGuestForm.title,
+													tab: currentTab,
+													showAllLeads,
+													q: query,
+												})}`}
 												active={
 													detailsTab?.split('-')[0] === miniGuestForm.title
 												}
@@ -322,7 +334,12 @@ export function GuestSheetInner({
 									: null}
 								{event.type === EventType.THIRD_PARTY && connection?.id ? (
 									<TabsLink
-										to={`?detailsTab=bookedMeetings`}
+										to={`?${serialize({
+											detailsTab: 'bookedMeetings',
+											tab: currentTab,
+											showAllLeads,
+											q: query,
+										})}`}
 										active={detailsTab === 'bookedMeetings'}
 									>
 										Meetings
@@ -330,7 +347,12 @@ export function GuestSheetInner({
 								) : null}
 								{event.waitlistEnabledAt ? (
 									<TabsLink
-										to={`?detailsTab=registration-review`}
+										to={`?${serialize({
+											detailsTab: 'registration-review',
+											tab: currentTab,
+											showAllLeads,
+											q: query,
+										})}`}
 										active={detailsTab === 'registration-review'}
 									>
 										<span>Registration</span>
@@ -587,7 +609,7 @@ export function GuestSheetInner({
 							setExistingForm(null)
 							navigate(
 								serialize({
-									tab,
+									tab: currentTab,
 									q: query,
 									detailsTab: existingForm ? existingForm.title : 'about',
 								}),

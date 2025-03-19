@@ -7,14 +7,15 @@ import {serialize} from '~/routes/contacts'
 import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
 import {formatDate} from '~/utils/date-time/date-time'
 import {cn} from '~/utils/misc/misc'
-import {Badge} from './badge'
-import {ContactAvatar} from './contact_avatar'
-import {CustomContactPanelData} from './custom_contact_panel_data'
-import {buttonVariants} from './ui/button'
+// TODO switch to ui component badge
+import {Badge} from '../badge'
+import {CustomContactPanelData} from '../custom_contact_panel_data'
+import {buttonVariants} from '../ui/button'
 import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
-} from './ui/responsive-sheet'
+} from '../ui/responsive-sheet'
+import {ContactAvatar} from './contact_avatar'
 
 export function Contact({
 	contact,
@@ -70,6 +71,20 @@ export function Contact({
 				<div>
 					<div className="px-4 py-5 sm:px-0 sm:py-0">
 						<dl className="divide-y divide-gray-200">
+							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
+								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Contact Owner
+								</dt>
+								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 flex items-center">
+									<p>
+										{contact.ownerId ? (
+											`${contact.owner?.firstName} ${contact.owner?.lastName}`
+										) : (
+											<MinusSignIcon className="text-gray-400" />
+										)}
+									</p>
+								</dd>
+							</div>
 							<div className="sm:flex sm:px-4 py-2 sm:py-5 items-center justify-between">
 								<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Bio

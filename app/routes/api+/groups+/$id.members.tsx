@@ -9,7 +9,7 @@ import {requireUser} from '~/utils/auth/auth.server'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {AddContactsSchema} from '~/components/contacts_bulk_actions'
+import {AddContactsSchema} from '~/components/contacts/contacts_bulk_actions'
 import {
 	createToastHeaders,
 	redirectWithToast,
