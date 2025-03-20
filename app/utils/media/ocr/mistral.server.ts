@@ -33,7 +33,6 @@ Return only the text that you can read with high confidence, preserving the orig
 
 		return (chatResponse.choices?.[0].message.content ?? '') as string
 	} catch (error) {
-		console.log(error)
 		setAppsignalError(error)
 		return null
 	}
@@ -87,7 +86,6 @@ export async function extractJSONFromBase64Image<
 			return null as any
 		}
 	} catch (error) {
-		console.log(error)
 		setAppsignalError(error)
 		return null as any
 	}
