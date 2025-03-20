@@ -104,7 +104,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const firstName = data?.firstName
 	const lastName = data?.lastName
 	const companyName = data?.companyName
-	const email = data?.email
+	const email = data?.email?.trim()?.toLowerCase() || null
 
 	if (firstName && lastName) {
 		try {
