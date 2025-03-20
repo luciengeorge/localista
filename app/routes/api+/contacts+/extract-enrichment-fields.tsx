@@ -105,7 +105,6 @@ export async function action({request}: ActionFunctionArgs) {
 	const lastName = data?.lastName
 	const companyName = data?.companyName
 	const email = data?.email
-	console.log(data)
 
 	if (firstName && lastName) {
 		try {
