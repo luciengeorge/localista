@@ -47,7 +47,6 @@ export async function extractJSONFromBase64Image<
 ): Promise<T extends z.ZodSchema<any> ? z.infer<T> | null : null> {
 	try {
 		const {prompt, schema} = promptOptions
-		// Enhance the base prompt to prevent hallucinations
 
 		const mistral = new Mistral({
 			apiKey: process.env['MISTRAL_API_KEY'],

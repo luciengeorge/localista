@@ -100,7 +100,6 @@ export async function action({request}: ActionFunctionArgs) {
 			schema: ResponseDataSchema,
 		},
 	)
-	console.log(data)
 
 	const firstName = data?.firstName
 	const lastName = data?.lastName
