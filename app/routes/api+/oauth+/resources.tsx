@@ -52,6 +52,13 @@ export async function action({request}: ActionFunctionArgs) {
 				status: 401,
 			})
 
+		const fieldsMapped = await prisma.crmFieldsMapped.findMany({
+			where: {
+				clientId: client.id,
+				provider: connectionState.connection.providerName.toUpperCase()
+			},
+		})
+
 		const {payload, schema} = submission.value
 
 		await Promise.all(
@@ -79,7 +86,7 @@ export async function action({request}: ActionFunctionArgs) {
 						},
 					},
 				})
-				const payload = {
+				const payload: CrmContact = {
 					name: `${guest.contact.firstName} ${guest.contact.lastName}`,
 					...(connectionState.connection.providerName.toLowerCase() ===
 						HUBSPOT_PROVIDER_NAME && {user_id: user.hubspotUserId}),
@@ -92,7 +99,8 @@ export async function action({request}: ActionFunctionArgs) {
 					...(guest.contact.phone && {
 						telephones: [{telephone: guest.contact.phone, type: 'OTHER'}],
 					}),
-				} as CrmContact
+				} 
+				console.log(guest, fieldsMapped)
 
 				if (!guest?.contact.crmId) {
 					if (

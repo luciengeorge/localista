@@ -85,9 +85,6 @@ export function DialogMappingCrmFields({
 		if (!fetcherFieldsMapped.data) return true
 		if (fetcherFieldsMapped.data.status === 'error') return true
 
-		if (fetcherFieldsMapped.data.fields.length === 0)
-			return fetcherFieldsMapped.data.fields.length ? false : true
-
 		const hasNewMap = map.findIndex(field => field.id === undefined)
 
 		if (hasNewMap !== -1)

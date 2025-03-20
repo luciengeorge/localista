@@ -78,10 +78,17 @@ export async function action({request}: ActionFunctionArgs) {
 				if (arr === null) return acc;
 
 				const index = parseInt(arr[0])
+				console.log(index, keyPart, item, formDataAsObject, acc);
 
-				if (keyPart in acc.items[index]) {
-					acc.items[index][keyPart as keyof MapField] = formDataAsObject[item] as never 
+				if (!acc.items[index]) {
+					acc.items[index] = {
+						[keyPart]: formDataAsObject[item]
+					}
+
+					return acc;
 				}
+
+				acc.items[index][keyPart as keyof MapField] = formDataAsObject[item] 
 				return acc
 			},
 			{deleted: [], items: []},
