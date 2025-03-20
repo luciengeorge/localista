@@ -641,6 +641,9 @@ export function ContactForm({
 			if (result.contact.id && !enrichedContactId) {
 				setEnrichedContactId(result.contact.id)
 			}
+			if (result.contact.phone && !phoneField.value) {
+				phoneField.change(result.contact.phone)
+			}
 		}
 	}, [
 		companyNameField,
@@ -651,6 +654,7 @@ export function ContactForm({
 		imageUrlField,
 		lastNameField,
 		linkedinProfileUrlField,
+		phoneField,
 		run?.output,
 	])
 

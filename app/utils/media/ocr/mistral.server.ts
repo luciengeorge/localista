@@ -16,7 +16,11 @@ export async function extractTextFromBase64Image(base64ImageString: string) {
 					content: [
 						{
 							type: 'text',
-							text: `Extract the raw text from this image/document and return as plain text, with no extra formatting in a single string`,
+							text: `Extract only the visible text from this image/document. Return exactly what you see, with no additions, interpretations, or guesses.
+
+Do not attempt to format partial text as email addresses unless you see a complete, clear email address with @ symbol and domain. If you're unsure about any text, include it as-is without formatting it as an email.
+
+Return only the text that you can read with high confidence, preserving the original format where possible.`,
 						},
 						{
 							type: 'image_url',
@@ -45,7 +49,7 @@ export async function extractJSONFromBase64Image<
 		const {prompt, schema} = promptOptions
 
 		const mistral = new Mistral({
-			apiKey: process.env['MISTRAL_API_KEY'] ?? '',
+			apiKey: process.env['MISTRAL_API_KEY'],
 		})
 
 		const chatResponse = await mistral.chat.complete({
@@ -53,6 +57,7 @@ export async function extractJSONFromBase64Image<
 			responseFormat: {
 				type: 'json_object',
 			},
+			temperature: 0.1,
 			messages: [
 				{
 					role: 'user',

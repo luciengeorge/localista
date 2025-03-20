@@ -17,7 +17,7 @@ export async function transcribeAudioBuffer(
 		const {result, error} = await deepgram.listen.prerecorded.transcribeFile(
 			audioBuffer,
 			{
-				model: 'nova-3',
+				model: 'nova-2',
 				language,
 				punctuate: true,
 				paragraphs: true,
