@@ -336,6 +336,9 @@ export async function action({request}: ActionFunctionArgs) {
 					instagramHandle,
 					birthdate,
 					photoUrl,
+					companyName,
+					companyPosition,
+					linkedinProfileUrl,
 					tags,
 					...customFields
 				} = contact
@@ -355,7 +358,9 @@ export async function action({request}: ActionFunctionArgs) {
 					description,
 					instagramHandle,
 					birthdate,
-					clientId: client.id,
+					companyName,
+					companyPosition,
+					linkedinProfileUrl,
 				}
 
 				const dbContact = await upsertContact({
