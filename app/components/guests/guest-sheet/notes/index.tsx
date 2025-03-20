@@ -30,7 +30,11 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 
 	function onTranscriptionResult(transcription: string) {
 		if (textAreaRef.current) {
-			textAreaRef.current.value += ` ${transcription}`
+			if (textAreaRef.current.value) {
+				textAreaRef.current.value += transcription
+			} else {
+				textAreaRef.current.value = transcription.trim()
+			}
 			editSubmit()
 		}
 	}
