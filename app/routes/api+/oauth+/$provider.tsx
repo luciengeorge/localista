@@ -250,9 +250,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				url.searchParams.set('external_xref', user.id)
 				url.searchParams.set(
 					'env',
-					capitalCase(
-						process.env.NODE_ENV === 'development' ? 'sandbox' : 'production',
-					),
+					capitalCase(process.env.NODE_ENV),
 				)
 				url.searchParams.set(
 					'state',
