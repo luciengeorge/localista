@@ -27,7 +27,7 @@ export async function getTranscript({
 }
 
 export function getAudioQuality(qualityPercentage: number | undefined) {
-	if (!qualityPercentage) return TranscriptionAudioQuality.default
+	if (!qualityPercentage) return TranscriptionAudioQuality.enum.unknown
 	if (qualityPercentage > 90) return TranscriptionAudioQuality.enum.good
 	if (qualityPercentage > 60) return TranscriptionAudioQuality.enum.average
 	return TranscriptionAudioQuality.enum.poor

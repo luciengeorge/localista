@@ -24,7 +24,7 @@ export async function transcribeAudioBuffer(audioBuffer: Buffer) {
 		const transcript = resultData.text
 		return {
 			transcript,
-			audioQuality: TranscriptionAudioQuality.default,
+			audioQuality: TranscriptionAudioQuality.enum.unknown,
 			paragraphs: {transcript},
 		}
 	} catch (error) {
