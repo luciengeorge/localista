@@ -1,4 +1,5 @@
 import {Maily, type JSONContent} from '@maily-to/render'
+import {Rsvp} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {camelCase} from 'change-case'
 import {format} from 'date-fns'
@@ -14,6 +15,10 @@ import {shouldSkipEmail} from '~/utils/communication/emails/helpers.server'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {prisma} from '~/utils/data/db.server'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
+import {
+	GDI_LIVE_EVENT_ID,
+	REMINDER_LIVE_EVENT_ID,
+} from '~/utils/events/events.server'
 
 type SendEmailTaskPayload = {
 	guestId: string
@@ -69,6 +74,20 @@ export const sendEmailTask = task({
 				})
 			})
 			if (!guest) throw new Error('Guest not found')
+
+			const actualGuest =
+				eventId === REMINDER_LIVE_EVENT_ID
+					? await prisma.guest.findUnique({
+							where: {
+								eventId_contactId: {
+									eventId: GDI_LIVE_EVENT_ID,
+									contactId: guest.contact.id,
+								},
+								rsvp: Rsvp.YES,
+							},
+							select: {id: true},
+						})
+					: null
 
 			const event = await logger.trace('fetch-event', async function (span) {
 				span.setAttribute('event.id', eventId)
@@ -164,7 +183,11 @@ export const sendEmailTask = task({
 			const maily = new Maily(templateBody)
 			const startDate = toZonedTime(event.startDate, event.timezone)
 			const endDate = toZonedTime(event.endDate, event.timezone)
-			const qrCodeUrl = await QrCode.toDataURL(guest.id)
+			const qrCodeUrl = await QrCode.toDataURL(
+				eventId === REMINDER_LIVE_EVENT_ID && actualGuest?.id
+					? actualGuest.id
+					: guest.id,
+			)
 			const imageUrl = event.image?.variants[0]?.url
 			const variables: {[key: string]: string | ReactElement} = {
 				firstName: guest.contact.firstName,
@@ -212,7 +235,7 @@ export const sendEmailTask = task({
 					name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
 					address:
 						process.env.NODE_ENV === 'production'
-							? guest.contact.email
+							? guest.contact.email!
 							: 'contact@localista.ai',
 				},
 				from: {

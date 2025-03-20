@@ -35,7 +35,7 @@ import {z} from 'zod'
 import {
 	ContactImportForm,
 	ImportContactSchema,
-} from '~/components/contact_import_form'
+} from '~/components/contacts/contact_import_form'
 import {ErrorList} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -54,7 +54,9 @@ import {
 } from '~/tasks/upsert_contact_tags_task'
 import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
+import {upsertContact} from '~/utils/contacts/contacts.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getSelectCustomFieldValues} from '~/utils/custom-field/custom_field'
 import {type UpsertCustomFieldArgs} from '~/utils/custom-field/custom_field.server'
@@ -70,9 +72,9 @@ export const RowsSchema = z.array(RowSchema)
 export const ContactSchema = z
 	.object({
 		channel: z.nativeEnum(Channel).optional(),
-		firstName: z.string(),
-		lastName: z.string(),
-		email: z.string().email(),
+		firstName: NameSchema,
+		lastName: NameSchema,
+		email: EmailSchema.optional().nullable(),
 		companyName: z.string().optional().nullable(),
 		companyPosition: z.string().optional().nullable(),
 		linkedinProfileUrl: z.string().optional().nullable(),
@@ -334,6 +336,9 @@ export async function action({request}: ActionFunctionArgs) {
 					instagramHandle,
 					birthdate,
 					photoUrl,
+					companyName,
+					companyPosition,
+					linkedinProfileUrl,
 					tags,
 					...customFields
 				} = contact
@@ -353,17 +358,19 @@ export async function action({request}: ActionFunctionArgs) {
 					description,
 					instagramHandle,
 					birthdate,
-					clientId: client.id,
+					companyName,
+					companyPosition,
+					linkedinProfileUrl,
 				}
 
-				const dbContact = await prisma.contact.upsert({
-					where: {
-						clientId_email: {
-							clientId: client.id,
-							email,
-						},
+				const dbContact = await upsertContact({
+					tx: prisma,
+					clientId: client.id,
+					email: email || undefined,
+					create: {
+						...data,
+						client: {connect: {id: client.id}},
 					},
-					create: data,
 					update: data,
 					select: {id: true, preferredCommunicationChannel: true},
 				})

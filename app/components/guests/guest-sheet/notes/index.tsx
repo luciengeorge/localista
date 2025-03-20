@@ -30,7 +30,11 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 
 	function onTranscriptionResult(transcription: string) {
 		if (textAreaRef.current) {
-			textAreaRef.current.value += ` ${transcription}`
+			if (textAreaRef.current.value) {
+				textAreaRef.current.value += transcription
+			} else {
+				textAreaRef.current.value = transcription.trim()
+			}
 			editSubmit()
 		}
 	}
@@ -84,7 +88,7 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 						style={{resize: 'none'}}
 					/>
 
-					<div className="absolute top-2 right-2 flex items-center gap-x-2">
+					<div className="absolute top-0 right-0 p-1 flex items-center gap-2">
 						{editSubmitQueued || editFetcher.state === 'submitting' ? (
 							<Spinner
 								className="size-6 bg-primary border border-secondary-200 rounded-full p-1 text-white"
@@ -95,10 +99,12 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 						) : lastSubmissionStatus === 'error' ? (
 							<Cancel01Icon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 						) : null}
-					</div>
-					<div className="absolute right-1 bottom-1 flex items-center gap-x-2">
 						<NoteTranscriber
 							onResult={onTranscriptionResult}
+							onClick={(e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+								e.stopPropagation()
+								textAreaRef.current?.blur()
+							}}
 							isAdmin={isAdmin}
 						/>
 					</div>

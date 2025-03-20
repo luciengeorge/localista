@@ -1,6 +1,7 @@
 import {AlertCircleIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
+import {tasks} from '@trigger.dev/sdk/v3'
 import {Connection} from '~/components/connection'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
 import {EmailIcon} from '~/components/icons/email-icon'
@@ -20,9 +21,10 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {H1} from '~/components/ui/heading'
-import {requireUser} from '~/utils/auth/auth.server'
+import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
+import {requireUser} from '~/utils/auth/auth.server.ts'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
-import {prisma} from '~/utils/data/db.server'
+import {prisma} from '~/utils/data/db.server.ts'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -71,6 +73,21 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
+	const url = new URL(request.url)
+	const oauthSigninQueryParams = url.searchParams.get('oauth_status')
+
+	if (oauthSigninQueryParams && oauthSigninQueryParams === 'signin') {
+		await tasks.trigger<typeof fetchCrmUserId>(
+			'fetch-crm-user-id',
+			{clientId: client.id, userId: user.id},
+			{
+				ttl: '3m',
+				queue: {name: `fetch-crm-user-id-${user.id}`},
+				concurrencyKey: user.id,
+			},
+		)
+	}
+
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: {id: client.id},
 		select: {

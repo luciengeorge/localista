@@ -4,17 +4,25 @@ import {
 	UserEdit01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {EventType, type Event} from '@prisma/client'
+import {EventType, type Connection, type Event, type User} from '@prisma/client'
+import {useFetcher} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
-import {useCallback, useState} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useCallback, useMemo, useState} from 'react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {DropdownGuestCrmSub} from '~/components/guests/guests-list/add-from-crm-submenu'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {Spinner} from '~/components/spinner'
 import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
+import {type action as pushToCrmAction} from '~/routes/api+/oauth+/resources'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc/misc'
 import {
@@ -29,20 +37,25 @@ import {
 } from '../../ui/menubar'
 
 export function GuestsBulkActions({
+	user,
+	connection,
 	event,
 	currentTab,
 	crmView,
 	selectedGuestIds,
 	clearSelectedGuestIds,
 }: {
+	user: Partial<User>
 	event: Pick<Event, 'id' | 'waitlistEnabledAt' | 'type'>
 	currentTab: string | null
 	crmView: 'list' | 'grid'
 	selectedGuestIds: string[]
 	clearSelectedGuestIds: () => void
+	connection?: Connection
 }) {
 	const isMobile = useIsMobile()
 	const fetcher = useAsyncFetcher<typeof guestsAction>()
+	const pushToCrmFetcher = useFetcher<typeof pushToCrmAction>()
 	const csrfToken = useAuthenticityToken()
 	const [tab] = useQueryState('tab')
 	const [q] = useQueryState('q')
@@ -73,6 +86,19 @@ export function GuestsBulkActions({
 		[csrfToken, event.id, fetcher, selectedGuestIds, clearSelectedGuestIds],
 	)
 
+	const btnPushCrmContent = useMemo(() => {
+		if (!selectedGuestIds.length)
+			return `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to push to CRM`
+		if (!connection) return 'Connect your CRM to push contacts'
+		if (
+			connection.providerName.toLowerCase() === HUBSPOT_PROVIDER_NAME &&
+			!user.hubspotUserId
+		)
+			return "Sorry, we couldn't find you on your CRM provider in order to push new contacts"
+
+		return null
+	}, [selectedGuestIds, crmView, user, connection])
+
 	const searchParams = new URLSearchParams({
 		redirectTo: `/events/${event.id}/guests`,
 	})
@@ -81,22 +107,19 @@ export function GuestsBulkActions({
 	return isMobile ? null : (
 		<>
 			<div className="flex items-center sm:justify-center h-9">
-				<Menubar className="overflow-x-scroll">
+				<Menubar className="overflow-x-auto">
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<MenubarTrigger
 									disabled={selectedGuestIds.length === 0}
 									className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground shrink-0"
-									asChild
 								>
-									<button type="button">
-										<UserEdit01Icon className="size-4 mr-2" />{' '}
-										<span>Manage guests</span>
-									</button>
+									<UserEdit01Icon className="size-4 mr-2" />{' '}
+									<span>Manage guests</span>
 								</MenubarTrigger>
 							</TooltipTrigger>
-							<TooltipContent hidden={selectedGuestIds.length === 0}>
+							<TooltipContent hidden={selectedGuestIds.length !== 0}>
 								{selectedGuestIds.length === 0
 									? `Select guests ${crmView !== 'list' ? 'from list view ' : ''} to see these options`
 									: undefined}
@@ -208,6 +231,46 @@ export function GuestsBulkActions({
 							</MenubarItem>
 							<DropdownGuestCrmSub />
 						</MenubarContent>
+					</MenubarMenu>
+					<MenubarMenu>
+						<div tabIndex={0} className="shrink-0">
+							<fetcher.Form action="/api/oauth/resources" method="POST">
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<input
+									type="hidden"
+									name="payload"
+									value={
+										selectedGuestIds.length
+											? JSON.stringify(selectedGuestIds)
+											: undefined
+									}
+								/>
+								<input type="hidden" name="schema" value="contact" />
+
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<MenubarTrigger
+											disabled={
+												btnPushCrmContent !== null ||
+												pushToCrmFetcher.state !== 'idle'
+											}
+											type="submit"
+											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+										>
+											Push to CRM
+											<Spinner
+												className="text-foreground"
+												active={pushToCrmFetcher.state !== 'idle'}
+											/>
+										</MenubarTrigger>
+									</TooltipTrigger>
+									<TooltipContent hidden={!btnPushCrmContent}>
+										{btnPushCrmContent}
+									</TooltipContent>
+								</Tooltip>
+							</fetcher.Form>
+						</div>
 					</MenubarMenu>
 					<MenubarMenu>
 						<Tooltip>

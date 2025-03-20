@@ -18,12 +18,12 @@ import {type RemixFormProps} from '@remix-run/react/dist/components'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import React, {
-	ComponentProps,
 	forwardRef,
 	useEffect,
 	useId,
 	useMemo,
 	useState,
+	type ComponentProps,
 } from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'

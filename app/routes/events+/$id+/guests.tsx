@@ -27,22 +27,17 @@ import {
 	useLoaderData,
 	useLocation,
 	useNavigate,
+	useSearchParams,
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
-import {
-	createSerializer,
-	parseAsBoolean,
-	parseAsString,
-	useQueryState,
-} from 'nuqs'
+import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
 import {Suspense, useCallback, useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {AddContactsSchema} from '~/components/contacts_bulk_actions'
+import {AddContactsSchema} from '~/components/contacts/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
-import {CreateEnrichedGuestScanner} from '~/components/create_enriched_guest_scanner'
 import {CRMViewSelect} from '~/components/crm_view_select'
 import {EmptyState} from '~/components/empty-state'
 import {EventFloatingMenu} from '~/components/event_floating_menu'
@@ -53,6 +48,7 @@ import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-tab
 import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
+import {CreateEnrichedGuestScanner} from '~/components/ocr/create_enriched_guest_scanner'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -70,6 +66,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
+import {Label} from '~/components/ui/label'
 import {Link} from '~/components/ui/link'
 import {
 	ResponsiveSheet,
@@ -83,13 +80,13 @@ import {
 	SelectValue,
 } from '~/components/ui/select'
 import {Skeleton} from '~/components/ui/skeleton'
+import {Switch} from '~/components/ui/switch'
 import {TabsLink} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
-import {oauthConnectionState} from '~/routes/api+/oauth+/connection'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -105,7 +102,9 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
+import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
+import {mergeSearchParams} from '~/utils/web-http/web'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'
 
@@ -129,6 +128,7 @@ export const serialize = createSerializer({
 	q: parseAsString,
 	redirectTo: parseAsString,
 	scan: parseAsBoolean,
+	showAllLeads: parseAsBoolean,
 })
 
 export const handle = {
@@ -185,9 +185,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 
 export async function loader({request, params}: LoaderFunctionArgs) {
 	const {user, client} = await requireUser(request)
-	const connectionState = oauthConnectionState
-		? await oauthConnectionState(client.id)
-		: {status: 'error', code: 500, message: 'Undefined'}
+	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 	const url = new URL(request.url)
@@ -216,6 +214,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 	const ownedEvent = event.type === EventType.OWNED
 	const searchQuery = searchParams.get('q')
+	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	const tab =
 		searchParams.get('tab') ??
 		(ownedEvent ? TabsSchema.Values.invited : TabsSchema.Values.recentlyScanned)
@@ -305,6 +304,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventId,
 		waitlistEnabledAt: event.waitlistEnabledAt,
 		searchQuery,
+		showAllLeads,
 		tab: currentTab.data,
 		userId: user.id,
 		isThirdPartyEvent: !ownedEvent,
@@ -537,6 +537,7 @@ function GuestsInner({
 	loaderData,
 	currentTab,
 	searchParams,
+	updateSearchParams,
 	crmView,
 	query,
 	emptyListAddGuestFlows,
@@ -548,6 +549,7 @@ function GuestsInner({
 	query?: string | null
 	crmView: 'list' | 'grid'
 	searchParams: URLSearchParams
+	updateSearchParams: (params: Record<string, string | null>) => void
 	emptyListAddGuestFlows: {
 		id: string
 		title: string
@@ -560,11 +562,31 @@ function GuestsInner({
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, client, event, user, meetings} = loaderData
+	const {guests, event, user, meetings} = loaderData
 	const isMobile = useIsMobile()
+	const showAllLeads = searchParams.get('showAllLeads') === 'true'
+	function toggleShowAllLeads() {
+		updateSearchParams({showAllLeads: showAllLeads ? null : 'true'})
+	}
+
+	useEffect(() => {
+		if (isMobile && showAllLeads) {
+			updateSearchParams({showAllLeads: null})
+		}
+	}, [isMobile, showAllLeads, updateSearchParams])
 
 	return (
 		<>
+			{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
+				<div className="relative flex items-center gap-x-2 mb-2">
+					<Switch
+						checked={Boolean(showAllLeads)}
+						onCheckedChange={() => toggleShowAllLeads()}
+						className="my-0"
+					/>
+					<Label>Show all leads</Label>
+				</div>
+			) : null}
 			{currentTab === TabsSchema.Values.bookedMeetings ? (
 				<div className="flex flex-col gap-3">
 					<Suspense
@@ -608,6 +630,7 @@ function GuestsInner({
 									key={`guest-card-${guest.id}`}
 									guest={guest}
 									waitlistEnabled={!!event.waitlistEnabledAt}
+									eventType={event.type}
 								/>
 							))}
 						</div>
@@ -657,7 +680,7 @@ function GuestsInner({
 								<CardTitle className="px-1">Add a guest</CardTitle>
 							</CardHeader>
 							<CardContent>
-								<ContactForm client={client} minimal />
+								<ContactForm minimal />
 							</CardContent>
 						</Card>
 					</div>
@@ -697,6 +720,8 @@ function GuestsInner({
 export default function Guests() {
 	const loaderData = useLoaderData<typeof loader>()
 	const {
+		user,
+		connections,
 		event,
 		invitedCount,
 		waitlistCount,
@@ -715,44 +740,32 @@ export default function Guests() {
 	const isMobile = useIsMobile()
 	const navigate = useNavigate()
 
-	const [query] = useQueryState('q')
-	const [redirectTo] = useQueryState('redirectTo')
-	const [currentTab, setCurrentTab] = useQueryState('tab', {
-		defaultValue: ownedEvent
-			? TabsSchema.Values.invited
-			: TabsSchema.Values.recentlyScanned,
-	})
 	const defaultTab = ownedEvent
 		? TabsSchema.Values.invited
 		: TabsSchema.Values.recentlyScanned
+	const [searchParams, setSearchParams] = useSearchParams()
+	const query = searchParams.get('q')
+	const currentTab = searchParams.get('tab') ?? defaultTab
 
-	function changeCurrentTab(tab: string | null, navigateTab?: boolean) {
-		setCurrentTab(tab)
-		if (navigateTab)
-			navigate(
-				`/events/${event.id}/guests?${tab ? `tab=${tab}` : ''}${
-					query ? `&q=${query}` : ''
-				}`,
-			)
-	}
-
-	const searchParams = new URLSearchParams({
-		redirectTo: `/events/${event.id}/guests`,
-		tab: currentTab ?? defaultTab,
-	})
+	const updateSearchParams = useCallback(
+		(params: Record<string, string | null>) => {
+			setSearchParams(mergeSearchParams(searchParams, params))
+		},
+		[searchParams, setSearchParams],
+	)
 
 	const emptyListAddGuestFlows = [
 		{
 			id: 'add-from-crm',
 			title: 'Add from CRM',
-			to: ['/contacts', searchParams.toString()].join('?'),
+			to: `/contacts?${searchParams.toString()}&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
 			cta: 'Add now',
 			icon: Contact01Icon,
 		},
 		{
 			id: 'add-from-email',
 			title: 'Add manually',
-			to: ['./new', searchParams.toString()].join('?'),
+			to: `./new?${searchParams.toString()}&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
 			cta: 'Add your first guest',
 			icon: CursorInWindowIcon,
 		},
@@ -860,6 +873,8 @@ export default function Guests() {
 
 					<div className="flex items-center justify-between gap-3 grow">
 						<GuestsBulkActions
+							user={user}
+							connection={connections}
 							event={event}
 							crmView={crmView}
 							currentTab={currentTab}
@@ -936,7 +951,7 @@ export default function Guests() {
 						<>
 							<Select
 								value={currentTab}
-								onValueChange={newTab => changeCurrentTab(newTab, true)}
+								onValueChange={newTab => updateSearchParams({tab: newTab})}
 							>
 								<SelectTrigger
 									className="w-full mb-2 bg-transparent border-none shadow-none [&>span]:text-3xl h-auto !outline-none !ring-0"
@@ -965,6 +980,7 @@ export default function Guests() {
 								currentTab={currentTab}
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
+								updateSearchParams={updateSearchParams}
 								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
@@ -976,7 +992,7 @@ export default function Guests() {
 									{tabs.map(tab => (
 										<TabsLink
 											key={tab.value}
-											to={`?tab=${tab.value}${query ? `&q=${query}` : ''}`}
+											to={`?${mergeSearchParams(searchParams, {tab: tab.value})}`}
 											prefetch="intent"
 											active={tab.value === currentTab}
 										>
@@ -1047,6 +1063,7 @@ export default function Guests() {
 								currentTab={currentTab}
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
+								updateSearchParams={updateSearchParams}
 								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
@@ -1059,16 +1076,9 @@ export default function Guests() {
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
-						navigate(
-							`/events/${event.id}/guests${serialize({
-								tab: currentTab,
-								redirectTo,
-								q: query,
-							})}`,
-							{
-								preventScrollReset: true,
-							},
-						)
+						navigate(`/events/${event.id}/guests?${searchParams.toString()}`, {
+							preventScrollReset: true,
+						})
 					}
 				}}
 			>

@@ -5,35 +5,36 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import type {z} from 'zod'
 
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {
-	type TranscribeAudioActionSchema,
-	TranscribeAudioServices,
-	type action as transcribeAudioAction,
-} from '~/routes/api+/notes+/transcribe_audio'
-import {formatSecondsToTimer} from '~/utils/date-time/date-time'
-import {getAudioWavRecorder} from '~/utils/media/media.client'
-import {DeepgramSupportedLanguageCodes} from '~/utils/media/speech-to-text/deepgram'
-import {cn} from '~/utils/misc/misc'
-import {LanguageSelectDropdown} from '../../../../language-select-dropdown'
-import {Button} from '../../../../ui/button'
+import {LanguageSelectDropdown} from '~/components/language-select-dropdown'
+import {Button} from '~/components/ui/button'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
 	ResponsiveDialogDescription,
 	ResponsiveDialogTitle,
-} from '../../../../ui/responsive-dialog'
-import {Tooltip, TooltipContent, TooltipTrigger} from '../../../../ui/tooltip'
+} from '~/components/ui/responsive-dialog'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
+import {formatSecondsToTimer} from '~/utils/date-time/date-time'
+import {getAudioWavRecorder} from '~/utils/media/media.client'
+import {
+	DeepgramSupportedLanguageCodes,
+	TranscribeAudioServices,
+} from '~/utils/media/stt/schemas'
+import {cn} from '~/utils/misc/misc'
 import {ServiceSelectDropdown} from './service-select'
 
 interface NoteTranscriberProps {
 	onResult: (audioDataUrl: string) => void
+	onClick: (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void
 	buttonClassName?: string
 	isAdmin?: boolean
 }
 
 export default function NoteTranscriber({
 	onResult,
+	onClick,
 	buttonClassName,
 	isAdmin,
 }: NoteTranscriberProps) {
@@ -45,8 +46,9 @@ export default function NoteTranscriber({
 	const [loading, setLoading] = useState(false)
 	const [audioUrl, setAudioUrl] = useState<string | null>(null)
 
-	const [service, setService] =
-		useState<z.infer<typeof TranscribeAudioActionSchema>['service']>('deepgram')
+	const [service, setService] = useState<
+		z.infer<typeof TranscribeAudioServices>
+	>(TranscribeAudioServices.Values.deepgram)
 	const [languageCode, setLanguageCode] = useState('fr')
 
 	const [errorMessage, setErrorMessage] = useState('')
@@ -141,21 +143,21 @@ export default function NoteTranscriber({
 				resetRecording()
 
 				let reqErrorMessage = ''
-				if (data && data.status !== 'error') {
-					if (data.transcript) {
+				if (data && data.status === 'success') {
+					if (data.paragraphs?.transcript || data.transcript) {
 						res(
-							`Audio transcribed successfully, audio quality: ${data.audioQuality}`,
+							'We successfully transcribed your note, please review it and make any edits you need',
 						)
-						onResult(data.transcript)
+						onResult(data?.paragraphs?.transcript || data.transcript)
 						setOpen(false)
 					} else {
-						reqErrorMessage = `Audio transcription failed, transcription empty, audio quality ${data.audioQuality}`
+						reqErrorMessage = `We had some trouble listening to your note. ${data.audioQuality === 'average' || data.audioQuality === 'poor' ? 'Try speaking more clearly or minimizing background noise' : 'Please try again'}`
 						setErrorMessage(reqErrorMessage)
 						rej(reqErrorMessage)
 					}
+				} else {
+					rej('We had some trouble listening to your note, please try again')
 				}
-
-				rej('Audio transcription failed, please try again')
 			})
 
 			toast.promise(transcribePromise, {
@@ -179,7 +181,10 @@ export default function NoteTranscriber({
 					<Button
 						type="button"
 						variant="default"
-						onClick={() => setOpen(true)}
+						onClick={e => {
+							onClick(e)
+							setOpen(true)
+						}}
 						size={'icon'}
 						className={cn(
 							buttonClassName,
@@ -218,11 +223,19 @@ export default function NoteTranscriber({
 							<div className="absolute top-2 left-2 flex items-center gap-x-2">
 								{isAdmin ? (
 									<ServiceSelectDropdown
-										services={[...TranscribeAudioServices]}
+										services={TranscribeAudioServices.options}
 										service={service}
 										onServiceChange={newService => {
-											setService(newService)
-											if (newService === 'openai') {
+											const parsedService =
+												TranscribeAudioServices.safeParse(newService)
+											if (!parsedService.success) {
+												setService(TranscribeAudioServices.Values.deepgram)
+											} else {
+												setService(parsedService.data)
+											}
+											if (
+												newService === TranscribeAudioServices.Values.openai
+											) {
 												setLanguageCode('en')
 											}
 										}}
@@ -230,8 +243,8 @@ export default function NoteTranscriber({
 								) : null}
 								<LanguageSelectDropdown
 									countryCodes={
-										service === 'deepgram'
-											? DeepgramSupportedLanguageCodes
+										service === TranscribeAudioServices.Values.deepgram
+											? DeepgramSupportedLanguageCodes.options
 											: ['en']
 									}
 									code={languageCode}

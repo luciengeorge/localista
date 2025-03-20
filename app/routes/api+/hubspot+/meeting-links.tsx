@@ -12,7 +12,10 @@ import {parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {HubspotCreateMeetingLinkSchema} from '~/utils/hubspot/schemas'
+import {
+	HubspotCreateMeetingLinkSchema,
+	HubspotExtraAuthSchema,
+} from '~/utils/hubspot/schemas'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {client, user} = await requireUser(request)
@@ -96,6 +99,8 @@ export async function action({request}: ActionFunctionArgs) {
 				select: {
 					id: true,
 					providerId: true,
+					providerName: true,
+					extra: true,
 				},
 			})
 			if (!connection) {
@@ -159,6 +164,13 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {meetingLink, connection, event} = submission.value
 
+	const connectionExtra =
+		connection.providerName === HUBSPOT_PROVIDER_NAME
+			? HubspotExtraAuthSchema.safeParse(connection.extra)
+			: null
+	const organizationId = connectionExtra?.success
+		? connectionExtra.data.portalId.toString()
+		: null
 	await prisma.meetingLink.upsert({
 		where: {
 			providerId: meetingLink.id,
@@ -172,6 +184,7 @@ export async function action({request}: ActionFunctionArgs) {
 			link: meetingLink.link,
 			type: meetingLink.type,
 			organizerUserId: meetingLink.organizerUserId,
+			organizationId,
 			connectionId: connection.id,
 		},
 		create: {
@@ -183,6 +196,7 @@ export async function action({request}: ActionFunctionArgs) {
 			link: meetingLink.link,
 			type: meetingLink.type,
 			organizerUserId: meetingLink.organizerUserId,
+			organizationId,
 			connectionId: connection.id,
 		},
 	})

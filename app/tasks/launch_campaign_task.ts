@@ -1,5 +1,6 @@
 import {ReviewStatus} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {chunk} from '~/utils/misc/array'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
@@ -18,6 +19,9 @@ export const launchCampaignTask = task({
 				guests: {
 					select: {id: true},
 					where: {
+						contact: {
+							email: {not: null},
+						},
 						OR: [
 							{
 								event: {waitlistEnabledAt: {not: null}},
@@ -67,7 +71,8 @@ export const launchCampaignTask = task({
 				)
 			}
 		} catch (error) {
-			console.log(error)
+			logger.error('Error launching campaign', {eventId, error})
+			sendAppsignalError(error)
 		}
 	},
 })

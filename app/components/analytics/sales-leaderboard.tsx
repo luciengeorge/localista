@@ -16,13 +16,12 @@ import {MagnifyingGlassIcon} from '../icons/magnifying-glass-icon'
 import {RocketIcon} from '../icons/rocket_icon'
 import {Avatar, AvatarFallback, AvatarImage} from '../ui/avatar'
 import HintTooltip from '../ui/hint-tooltip'
-import {ScrollArea} from '../ui/scroll-area'
 
 export type SalespersonLeaderboardData = {
 	userId: string
 	name: string
 	imageUrl: string
-	leadsCaptured: number
+	leadsCaptured: Set<string>
 	meetingsBooked: number
 }
 
@@ -49,7 +48,7 @@ export default function SalesLeaderboard({
 			.map(person => ({
 				...person,
 				totalScore:
-					person.leadsCaptured * leadCaptureScore +
+					person.leadsCaptured.size * leadCaptureScore +
 					person.meetingsBooked * meetingBookedScore,
 			}))
 			.sort((a, b) => {
@@ -58,7 +57,7 @@ export default function SalesLeaderboard({
 				if (sortBy === 'score') {
 					comparison = b.totalScore - a.totalScore
 				} else if (sortBy === 'leads') {
-					comparison = b.leadsCaptured - a.leadsCaptured
+					comparison = b.leadsCaptured.size - a.leadsCaptured.size
 				} else if (sortBy === 'meetings') {
 					comparison = b.meetingsBooked - a.meetingsBooked
 				}
@@ -83,12 +82,12 @@ export default function SalesLeaderboard({
 	function getRankIcon(rank: number, totalRanks: number) {
 		const remainingHalfwayMark = 3 + (totalRanks - 3) / 2
 		if (rank <= 3) {
-			return <RocketIcon className="size-8" />
+			return <RocketIcon className="size-6 sm:size-8" />
 		} else if (rank < remainingHalfwayMark) {
-			return <CoinIcon className="size-8" />
+			return <CoinIcon className="size-6 sm:size-8" />
 		}
 
-		return <MagnifyingGlassIcon className="size-8" />
+		return <MagnifyingGlassIcon className="size-6 sm:size-8" />
 	}
 
 	return (
@@ -99,7 +98,7 @@ export default function SalesLeaderboard({
 					<div className="relative flex-1">
 						<Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
 						<Input
-							placeholder="Search salespeople"
+							placeholder="Search for someone"
 							className="pl-8"
 							value={searchQuery}
 							onChange={e => setSearchQuery(e.target.value)}
@@ -160,37 +159,31 @@ export default function SalesLeaderboard({
 			</CardHeader>
 			<CardContent>
 				<div className="space-y-1">
+					<div className="flex items-center justify-end px-2 sm:px-3 text-muted-foreground font-semibold">
+						<span>score</span>
+						<HintTooltip text="Lead Captured = 1 point. Meeting booked = 2 points." />
+					</div>
 					{sortedSalesPeople.length === 0 ? (
 						<p className="text-lg text-muted-foreground mx-auto p-6 rounded-lg border bg-accent">
-							No {searchQuery ? 'salespeople' : 'data'} found
+							No {searchQuery ? 'one' : 'data'} found
 						</p>
 					) : (
-						<ScrollArea viewPortClassName="max-h-[300px] sm:max-h-[450px]">
-							<div className="divide-y divide-gray-200">
-								{sortedSalesPeople.map((person, index) => (
-									<div
-										key={person.userId}
-										className={cn(
-											'relative flex items-center justify-between p-2 sm:p-3 my-2 max-sm:pb-8',
-										)}
-									>
-										<div className="flex items-center gap-x-2 sm:gap-x-8 flex-1">
-											<div>
-												<div className="flex items-center gap-x-2 font-heading text-center w-[60px]">
-													<span className="relative z-10 text-2xl font-bold w-6">
-														{person.rank}
-													</span>
-													{getRankIcon(person.rank, sortedSalesPeople.length)}
-												</div>
-												{/* <p className="sm:hidden text-muted-foreground text-xs self-end">
-													Score:{' '}
-													<span className="font-medium !text-base text-foreground">
-														{person.totalScore}
-													</span>
-												</p> */}
-											</div>
+						<div className="divide-y divide-gray-200">
+							{sortedSalesPeople.map(person => (
+								<div
+									key={person.userId}
+									className={cn(
+										'relative flex items-center justify-between p-2 sm:p-3 my-2',
+									)}
+								>
+									<div className="flex items-end justify-between gap-x-2 sm:gap-x-8 flex-1">
+										<div className="flex items-center gap-x-2 font-heading text-center">
+											<span className="relative z-10 text-2xl font-bold w-6">
+												{person.rank}
+											</span>
+											{getRankIcon(person.rank, sortedSalesPeople.length)}
 											<div className="flex items-center gap-x-2">
-												<Avatar className="size-12 rounded-full object-cover border">
+												<Avatar className="size-8 sm:size-12 rounded-full object-cover border">
 													<AvatarImage
 														src={person.imageUrl}
 														alt={person.name}
@@ -205,14 +198,14 @@ export default function SalesLeaderboard({
 														{person.name.split(' ')[1][0]?.toUpperCase()}
 													</AvatarFallback>
 												</Avatar>
-												<div>
+												<div className="flex flex-col items-start">
 													<p className="font-semibold">{person.name}</p>
 
 													<p className="flex items-center gap-x-1 text-xs text-muted-foreground">
 														<span className="text-inherit">
 															Leads
 															<span className="ml-1 font-medium text-foreground">
-																{person.leadsCaptured}
+																{person.leadsCaptured.size}
 															</span>
 														</span>
 
@@ -228,19 +221,16 @@ export default function SalesLeaderboard({
 												</div>
 											</div>
 										</div>
-										<p className="absolute right-1 bottom-1 text-muted-foreground self-end">
-											<span className="inline-flex items-center gap-x-1 text-xs sm:text-sm">
-												<HintTooltip text="Lead Captured = 1 point. Meeting booked = 2 points." />
-												Score:
-											</span>{' '}
-											<span className="font-medium text-base sm:text-lg text-foreground">
+
+										<div>
+											<p className="text-muted-foreground text-right grow shrink-0">
 												{person.totalScore}
-											</span>
-										</p>
+											</p>
+										</div>
 									</div>
-								))}
-							</div>
-						</ScrollArea>
+								</div>
+							))}
+						</div>
 					)}
 				</div>
 			</CardContent>

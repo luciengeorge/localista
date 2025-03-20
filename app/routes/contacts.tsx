@@ -32,8 +32,8 @@ import {
 import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Contacts as ContactsComponent} from '~/components/contacts'
-import {EmptyState, type Action} from '~/components/contacts_table'
+import {Contacts as ContactsComponent} from '~/components/contacts/contacts'
+import {EmptyState, type Action} from '~/components/contacts/contacts_table'
 import {Form} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -58,8 +58,6 @@ import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {cn} from '~/utils/misc/misc'
 
-export const PAGE_SIZE = 25
-export const BASE = 10
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

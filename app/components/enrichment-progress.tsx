@@ -8,7 +8,8 @@ import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 interface Service {
 	name: string
 	color: string
-	status: 'pending' | 'processing' | 'completed'
+	status: 'pending' | 'processing' | 'completed' | 'error'
+	error?: string
 }
 
 const SERVICES = [
@@ -27,11 +28,12 @@ export function EnrichmentProgress({
 	runId: string
 	accessToken: string
 }) {
-	const {run} = useRealtimeRun<typeof enrichTask>(runId, {
+	const {run, error} = useRealtimeRun<typeof enrichTask>(runId, {
 		accessToken,
 	})
 	const [services, setServices] = useState<Service[]>(SERVICES)
 	const [activeIndex, setActiveIndex] = useState(0)
+	const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
 	const inProgress =
 		!run ||
@@ -40,6 +42,38 @@ export function EnrichmentProgress({
 		run.status === 'QUEUED' ||
 		run.status === 'REATTEMPTING' ||
 		run.status === 'DELAYED'
+
+	// Extract error message when task fails
+	useEffect(() => {
+		if (run?.status === 'FAILED' || run?.output?.status === 'error') {
+			// Check for run error first, then output error
+			if (run.error) {
+				setErrorMessage('Enrichment failed with an unknown error')
+			} else if (run?.output?.message) {
+				setErrorMessage(run.output.message)
+			} else {
+				setErrorMessage('Enrichment failed with an unknown error')
+			}
+
+			// Mark the current service as failed
+			if (activeIndex < services.length) {
+				setServices(prev => {
+					const updated = [...prev]
+					updated[activeIndex].status = 'error'
+					updated[activeIndex].error = errorMessage || 'Service failed'
+					return updated
+				})
+			}
+		}
+	}, [
+		run?.status,
+		run?.output?.status,
+		run?.error,
+		run?.output?.message,
+		activeIndex,
+		services.length,
+		errorMessage,
+	])
 
 	useEffect(() => {
 		if (!inProgress) {
@@ -78,6 +112,22 @@ export function EnrichmentProgress({
 		}
 	}, [activeIndex, inProgress, services.length])
 
+	if (error) {
+		return (
+			<Alert variant="destructive" className="my-3">
+				<AlertTitle>
+					<div className="flex items-center gap-2">
+						<Cancel01Icon className="size-4 text-destructive" />
+						<span className="font-medium">Connection Error</span>
+					</div>
+				</AlertTitle>
+				<AlertDescription>
+					{error.message || "Couldn't connect to enrichment service"}
+				</AlertDescription>
+			</Alert>
+		)
+	}
+
 	return (
 		<Alert
 			variant={
@@ -87,7 +137,7 @@ export function EnrichmentProgress({
 						? 'destructive'
 						: 'success'
 			}
-			className="mb-3"
+			className="my-3"
 		>
 			<AlertTitle>
 				{inProgress ? (
@@ -95,7 +145,7 @@ export function EnrichmentProgress({
 				) : run?.output?.status === 'error' ? (
 					<div className="flex items-center gap-2">
 						<Cancel01Icon className="size-4 text-destructive" />
-						<span className="font-medium">Enrichment failed</span>
+						<span className="font-medium">Enrichment Failed</span>
 					</div>
 				) : (
 					<div className="flex items-center gap-2">
@@ -140,11 +190,25 @@ export function EnrichmentProgress({
 									{service.status === 'completed' && (
 										<CheckmarkBadge01Icon className="size-4 text-success" />
 									)}
+
+									{service.status === 'error' && (
+										<Cancel01Icon className="size-4 text-destructive" />
+									)}
 								</div>
 							</div>
 						))}
 					</div>
+				) : run?.output?.status === 'error' ? (
+					<div className="text-sm text-destructive">
+						{errorMessage || "Couldn't complete enrichment. Please try again."}
+					</div>
 				) : null}
+
+				{!inProgress && run?.output?.status === 'success' && (
+					<div className="text-sm text-success mt-2">
+						Successfully enriched contact information.
+					</div>
+				)}
 			</AlertDescription>
 		</Alert>
 	)

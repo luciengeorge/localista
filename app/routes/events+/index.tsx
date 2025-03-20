@@ -189,6 +189,7 @@ export default function Events() {
 						action={{
 							to: '/events/new',
 							label: 'Create event',
+							type: 'link',
 						}}
 						icons={[EnvelopePlusIcon, BroadcastIcon, RocketIcon]}
 					/>

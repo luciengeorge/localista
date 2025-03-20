@@ -1,3 +1,5 @@
+export const PAGE_SIZE = 25
+
 export function getCoreFieldDecoratorProps(fieldName: string) {
 	switch (fieldName) {
 		case 'firstName':

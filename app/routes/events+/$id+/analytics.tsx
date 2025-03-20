@@ -116,11 +116,23 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			where: {eventId: eventId},
 			select: {
 				id: true,
-				capturedBy: {
+				scans: {
+					distinct: ['userId', 'guestId'],
 					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
+						user: {
+							select: {
+								id: true,
+								firstName: true,
+								lastName: true,
+							},
+						},
+						guestId: true,
+					},
+					where: {
+						user: {clientId: client.id},
+					},
+					orderBy: {
+						scannedAt: 'asc',
 					},
 				},
 				contact: {
@@ -153,7 +165,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}))
 
 	const meetings = await prisma.meeting.findMany({
-		where: {meetingLink: {eventId}},
+		where: {meetingLink: {eventId, user: {clientId: client.id}}},
 		select: {
 			meetingLink: {
 				select: {user: {select: {id: true, firstName: true, lastName: true}}},
@@ -164,24 +176,28 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const salesPeopleData: SalespersonLeaderboardData[] = guests.reduce<
 		SalespersonLeaderboardData[]
 	>((acc, guest) => {
-		if (!guest.capturedBy) return acc
+		if (!guest.scans.length) return acc
 
-		const {id, firstName, lastName} = guest.capturedBy
-		const existingSalesperson = acc.find(sp => sp.userId === id)
+		return guest.scans.reduce((scanAcc, scan) => {
+			const {id, firstName, lastName} = scan.user
+			const existingIndex = scanAcc.findIndex(sp => sp.userId === id)
 
-		if (existingSalesperson) {
-			existingSalesperson.leadsCaptured += 1
-		} else {
-			acc.push({
-				userId: id,
-				name: `${firstName} ${lastName}`,
-				imageUrl: '',
-				leadsCaptured: 1,
-				meetingsBooked: 0,
-			})
-		}
+			if (existingIndex >= 0) {
+				scanAcc[existingIndex].leadsCaptured.add(guest.id)
+				return scanAcc
+			}
 
-		return acc
+			return [
+				...scanAcc,
+				{
+					userId: id,
+					name: `${firstName} ${lastName}`,
+					imageUrl: '',
+					leadsCaptured: new Set([guest.id]),
+					meetingsBooked: 0,
+				},
+			]
+		}, acc)
 	}, [])
 
 	meetings.forEach(meeting => {
@@ -197,16 +213,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				userId: meetingUser.id,
 				name: `${meetingUser.firstName} ${meetingUser.lastName}`,
 				imageUrl: '',
-				leadsCaptured: 0,
+				leadsCaptured: new Set(),
 				meetingsBooked: 1,
 			})
 		}
 	})
 
 	const totalLeadsCaptured = salesPeopleData.reduce(
-		(acc, curr) => (acc += curr.leadsCaptured),
+		(acc, curr) => (acc += curr.leadsCaptured.size),
 		0,
 	)
+
 	const totalMeetingsBooked = salesPeopleData.reduce(
 		(acc, curr) => (acc += curr.meetingsBooked),
 		0,

@@ -49,13 +49,17 @@ import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {ContactFormSchema} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {getUser} from '~/utils/auth/auth.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
+import {
+	findExistingContact,
+	upsertContact,
+} from '~/utils/contacts/contacts.server'
+import {ContactFormSchema} from '~/utils/contacts/schemas'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {
 	createToastHeaders,
@@ -538,7 +542,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 		const guestId = registrationSession.get(id) as string | null
 		const token = submissionData.token
-		const email = submissionData.email.trim().toLowerCase()
+		const email = submissionData.email?.trim()?.toLowerCase()
 		const existingGuest =
 			token || guestId || email
 				? await prisma.guest.findFirst({
@@ -629,74 +633,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 								: RegionUS,
 					})
 				: null
-		const existingContact =
-			existingGuest?.contact?.email !== email
-				? await prisma.contact.findUnique({
-						where: {
-							clientId_email: {
-								clientId: event?.client.id,
-								email,
-							},
-						},
-						select: {
-							id: true,
-						},
-					})
-				: null
-		const contact = await prisma.contact.upsert({
-			where: {
-				...(existingContact?.id
-					? {id: existingContact.id}
-					: {
-							clientId_email: {
-								clientId: event?.client.id,
-								email: existingGuest?.contact.email ?? email,
-							},
-						}),
-			},
-			create: {
-				email,
-				firstName: submissionData.firstName,
-				lastName: submissionData.lastName,
-				birthdate: submissionData.birthdate,
-				instagramHandle: submissionData.instagramHandle,
-				phone: submissionData.phone,
-				description: submissionData.description,
-				clientId: event?.client.id,
-			},
-			update: {
-				email,
-				firstName: submissionData.firstName,
-				lastName: submissionData.lastName,
-				birthdate: submissionData.birthdate,
-				instagramHandle: submissionData.instagramHandle,
-				phone: submissionData.phone,
-				description: submissionData.description,
-			},
-			select: {
-				id: true,
-			},
-		})
-		await Promise.all(
-			submissionData.customFields.map(customField => {
-				return prisma.contactCustomField.upsert({
-					where: {
-						customFieldId_contactId: {
-							customFieldId: customField.id,
-							contactId: contact.id,
-						},
-					},
-					create: {
-						customFieldId: customField.id,
-						data: customField.data,
-						contactId: contact.id,
-					},
-					update: {
-						data: customField.data,
-					},
-				})
-			}),
-		)
 
 		const template = await prisma.template.findUnique({
 			where: {
@@ -715,14 +651,129 @@ export async function action({request, params}: ActionFunctionArgs) {
 				type: true,
 			},
 		})
+		const existingContact =
+			existingGuest?.contact?.email !== email
+				? await findExistingContact({
+						clientId: event?.client.id,
+						email: email,
+						select: {
+							id: true,
+						},
+					})
+				: null
 
-		if (existingGuest?.id) {
-			const guest = await prisma.guest.update({
-				where: {id: existingGuest.id, eventId: event.id},
-				data: {
-					...(existingContact?.id ? {contactId: contact.id} : {}),
+		const guest = await prisma.$transaction(async tx => {
+			const contact = await upsertContact({
+				tx,
+				clientId: event.client.id,
+				existingContact,
+				email: existingGuest?.contact?.email || email,
+				create: {
+					email,
+					firstName: submissionData.firstName,
+					lastName: submissionData.lastName,
+					birthdate: submissionData.birthdate,
+					instagramHandle: submissionData.instagramHandle,
+					phone: submissionData.phone,
+					description: submissionData.description,
+					client: {connect: {id: event.client.id}},
+				},
+				update: {
+					email,
+					firstName: submissionData.firstName,
+					lastName: submissionData.lastName,
+					birthdate: submissionData.birthdate,
+					instagramHandle: submissionData.instagramHandle,
+					phone: submissionData.phone,
+					description: submissionData.description,
+				},
+				select: {
+					id: true,
+				},
+			})
+
+			await Promise.all(
+				submissionData.customFields.map(customField => {
+					return tx.contactCustomField.upsert({
+						where: {
+							customFieldId_contactId: {
+								customFieldId: customField.id,
+								contactId: contact.id,
+							},
+						},
+						create: {
+							customFieldId: customField.id,
+							data: customField.data,
+							contactId: contact.id,
+						},
+						update: {
+							data: customField.data,
+						},
+					})
+				}),
+			)
+
+			if (existingGuest?.id) {
+				return await tx.guest.update({
+					where: {id: existingGuest.id, eventId: event.id},
+					data: {
+						...(existingContact?.id ? {contactId: contact.id} : {}),
+						rsvp: submissionData.rsvp,
+						rsvpedAt: new Date(),
+						consentedToTermsAt: submissionData.consent ? new Date() : null,
+						consentedToMarketingAt: submissionData.marketingConsent
+							? new Date()
+							: null,
+					},
+					select: {
+						id: true,
+						reviewStatus: true,
+						token: true,
+						contact: {
+							select: {
+								id: true,
+								email: true,
+								firstName: true,
+								lastName: true,
+								contactCustomFields: {
+									select: {
+										data: true,
+										customField: {
+											select: {
+												id: true,
+												name: true,
+												defaultData: true,
+												datatype: true,
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				})
+			}
+
+			return await tx.guest.upsert({
+				where: {
+					eventId_contactId: {
+						eventId: event.id,
+						contactId: contact.id,
+					},
+				},
+				create: {
+					eventId: event.id,
+					contactId: contact.id,
 					rsvp: submissionData.rsvp,
+					channel: Channel.EMAIL,
 					rsvpedAt: new Date(),
+					consentedToTermsAt: submissionData.consent ? new Date() : null,
+					consentedToMarketingAt: submissionData.marketingConsent
+						? new Date()
+						: null,
+				},
+				update: {
+					rsvp: submissionData.rsvp,
 					consentedToTermsAt: submissionData.consent ? new Date() : null,
 					consentedToMarketingAt: submissionData.marketingConsent
 						? new Date()
@@ -730,131 +781,33 @@ export async function action({request, params}: ActionFunctionArgs) {
 				},
 				select: {
 					id: true,
+					token: true,
 					reviewStatus: true,
-				},
-			})
-
-			if (
-				event.templates.length > 0 &&
-				(!event.waitlistEnabledAt ||
-					(event.waitlistEnabledAt &&
-						guest.reviewStatus === ReviewStatus.APPROVED))
-			) {
-				void upsertCommunicationTask.batchTrigger(
-					event.templates.map(template => ({
-						payload: {
-							guestId: guest.id,
-							templateId: template.id,
-						},
-					})),
-				)
-			}
-			registrationSession.set(event.id, guest.id)
-			cio
-				?.identify(existingGuest.id, {
-					email: submissionData.email,
-					first_name: submissionData.firstName,
-					last_name: submissionData.lastName,
-				})
-				.then(() => {
-					cio?.track(existingGuest.id, {
-						name: 'rsvp',
-						data: {
-							event_id: event.id,
-							event_name: event.title,
-							rsvp: submissionData.rsvp,
-						},
-					})
-				})
-
-			return await redirectWithToast(
-				redirectUrl,
-				{
-					status:
-						guest.reviewStatus === ReviewStatus.REJECTED
-							? 'warning'
-							: 'success',
-					title: 'Thank you for registering',
-					description:
-						submissionData.rsvp === Rsvp.NO
-							? "We're you can't make it"
-							: event.waitlistEnabledAt &&
-								  guest.reviewStatus === ReviewStatus.PENDING
-								? 'You are on the waitlist for this event'
-								: event.waitlistEnabledAt &&
-									  guest.reviewStatus === ReviewStatus.REJECTED
-									? "We're sorry, but you were not approved for this event"
-									: submissionData.rsvp === Rsvp.YES
-										? "We can't wait to see you at the event!"
-										: 'We hope to see you at the event',
-				},
-				{
-					headers: {
-						'Set-cookie':
-							await registrationStorage.commitSession(registrationSession),
-					},
-				},
-			)
-		}
-
-		const guest = await prisma.guest.create({
-			data: {
-				eventId: event.id,
-				contactId: contact.id,
-				rsvp: submissionData.rsvp,
-				channel: Channel.EMAIL,
-				rsvpedAt: new Date(),
-				consentedToTermsAt: submissionData.consent ? new Date() : null,
-				consentedToMarketingAt: submissionData.marketingConsent
-					? new Date()
-					: null,
-			},
-			select: {
-				id: true,
-				token: true,
-				reviewStatus: true,
-				contact: {
-					select: {
-						firstName: true,
-						lastName: true,
-						email: true,
-						contactCustomFields: {
-							select: {
-								data: true,
-								customField: {
-									select: {
-										id: true,
-										name: true,
-										defaultData: true,
-										datatype: true,
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+							email: true,
+							contactCustomFields: {
+								select: {
+									data: true,
+									customField: {
+										select: {
+											id: true,
+											name: true,
+											defaultData: true,
+											datatype: true,
+										},
 									},
 								},
 							},
 						},
 					},
 				},
-			},
+			})
 		})
 
-		if (
-			event.templates.length > 0 &&
-			(!event.waitlistEnabledAt ||
-				(event.waitlistEnabledAt &&
-					guest.reviewStatus === ReviewStatus.APPROVED))
-		) {
-			void upsertCommunicationTask.batchTrigger(
-				event.templates.map(template => ({
-					payload: {
-						guestId: guest.id,
-						templateId: template.id,
-					},
-				})),
-			)
-		}
-
-		registrationSession.set(event.id, guest.id)
-
-		if (template && !!event.waitlistEnabledAt) {
+		if (template && !!event.waitlistEnabledAt && !existingGuest?.id) {
 			const {
 				response,
 				rawBody,
@@ -884,6 +837,22 @@ export async function action({request, params}: ActionFunctionArgs) {
 			}
 		}
 
+		if (
+			event.templates.length > 0 &&
+			(!event.waitlistEnabledAt ||
+				(event.waitlistEnabledAt &&
+					guest.reviewStatus === ReviewStatus.APPROVED))
+		) {
+			void upsertCommunicationTask.batchTrigger(
+				event.templates.map(template => ({
+					payload: {
+						guestId: guest.id,
+						templateId: template.id,
+					},
+				})),
+			)
+		}
+		registrationSession.set(event.id, guest.id)
 		cio
 			?.identify(guest.id, {
 				email: submissionData.email,
@@ -905,10 +874,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			redirectUrl,
 			{
 				status:
-					event.waitlistEnabledAt &&
-					guest.reviewStatus === ReviewStatus.REJECTED
-						? 'warning'
-						: 'success',
+					guest.reviewStatus === ReviewStatus.REJECTED ? 'warning' : 'success',
 				title: 'Thank you for registering',
 				description:
 					submissionData.rsvp === Rsvp.NO

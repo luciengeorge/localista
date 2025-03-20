@@ -7,7 +7,7 @@ import {
 import {useLoaderData, useRouteLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
-import {ContactAvatar} from '~/components/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact_avatar'
 import {buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {
@@ -81,7 +81,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function ContactEdit() {
-	const {customFields, client} = useLoaderData<typeof loader>()
+	const {customFields} = useLoaderData<typeof loader>()
 	const data = useRouteLoaderData<LoaderReturnType>(ROUTE_ID)
 	const contact = data?.contact
 	if (!contact) throw new Response('Contact not found', {status: 404})
@@ -122,11 +122,7 @@ export default function ContactEdit() {
 					</Link>
 				</div>
 			</ResponsiveSheetHeader>
-			<ContactForm
-				client={client}
-				contact={contact}
-				clientCustomFields={customFields}
-			/>
+			<ContactForm contact={contact} clientCustomFields={customFields} />
 		</>
 	)
 }

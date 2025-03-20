@@ -82,7 +82,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const searchQuery = url.searchParams.get('q')
 	const search = searchQuery
 		?.trim()
-		.replace(/(\s+|\W+)/, ' ')
+		.replace(/(\s+|\W+)/g, ' ')
 		.split(/\s+/)
 		.filter(Boolean)
 		.join(' & ')
@@ -146,6 +146,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					contact: {
 						select: {
 							id: true,
+							email: true,
 							firstName: true,
 							lastName: true,
 							image: {
@@ -212,7 +213,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	if (event.guests.length === 0) {
+	if (event.guests.length === 0 && !search) {
 		throw await redirectWithToast(`/events/${event.id}/guests`, {
 			status: 'info',
 			title: 'No guests found',
@@ -405,6 +406,16 @@ export default function Campaign() {
 					<div className="p-4">
 						<SearchForm />
 					</div>
+					{event?.guests.length === 0 && (
+						<div className="flex flex-col gap-2 p-4 pt-0">
+							<EmptyState
+								className="p-2"
+								title="No guests found"
+								description="Add guests to your event before creating a campaign"
+								icons={[UserGroupIcon]}
+							/>
+						</div>
+					)}
 					<ScrollArea className="h-[calc(100dvh-364px)] grow">
 						<div className="flex flex-col gap-2 p-4 pt-0">
 							{event?.guests.map(guest => (
@@ -418,7 +429,7 @@ export default function Campaign() {
 					</ScrollArea>
 				</div>
 
-				<div className="col-span-8 lg:col-span-6 bg-secondary-50 rounded-t-lg overflow-scroll flex flex-col gap-10">
+				<div className="col-span-8 lg:col-span-6 bg-secondary-50 rounded-t-lg overflow-scroll flex flex-col gap-2">
 					<Outlet />
 					{guestId ? null : (
 						<>
@@ -429,6 +440,19 @@ export default function Campaign() {
 									icons={[TextFirstlineLeftIcon, MailOpen01Icon, UserGroupIcon]}
 								/>
 							</div>
+							<div className="p-2">
+								<SearchForm id="search-form-mobile" />
+							</div>
+							{event?.guests.length === 0 && (
+								<div className="flex flex-col gap-2 p-4 pt-0">
+									<EmptyState
+										className="py-2"
+										title="No guests found"
+										description="Add guests to your event before creating a campaign"
+										icons={[UserGroupIcon]}
+									/>
+								</div>
+							)}
 							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
 								{event?.guests.map(guest => (
 									<CampaignGuest

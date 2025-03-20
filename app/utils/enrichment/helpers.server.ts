@@ -9,7 +9,7 @@ export function isEnoughData(
 	if (!data) return false
 
 	const {firstName, lastName, companyName, email} = data
-	if (firstName && lastName && companyName) {
+	if (firstName && lastName) {
 		return true
 	}
 	if (firstName && lastName && email) {

@@ -157,7 +157,7 @@ export async function upsertCommunication({
 				},
 			)
 		} catch (error) {
-			console.log(error)
+			sendAppsignalError(error)
 		}
 	}
 }
