@@ -42,7 +42,9 @@ do NOT make up any values, only use values that are explicitly stated in the tex
 
 The JSON output MUST be complete and valid. Do not wait for further instructions or confirmation. Do not include any additional text or comments in the JSON output.
 
-Think thoroughly about each step, but do NOT include any explanations or comments. Present only the final JSON result as your output.`
+Think thoroughly about each step, but do NOT include any explanations or comments. Present only the final JSON result as your output.
+
+Important: Do not guess or hallucinate information that is not clearly visible in the image. For email addresses, only extract complete and valid email addresses with @ symbol and domain that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain.`
 
 export const ResponseDataSchema = z.object({
 	firstName: z.string().optional(),

@@ -48,9 +48,6 @@ export async function extractJSONFromBase64Image<
 	try {
 		const {prompt, schema} = promptOptions
 		// Enhance the base prompt to prevent hallucinations
-		const enhancedPrompt = `${prompt}
-
-Important: Do not guess or hallucinate information that is not clearly visible in the image. For email addresses, only extract complete and valid email addresses with @ symbol and domain that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain.`
 
 		const mistral = new Mistral({
 			apiKey: process.env['MISTRAL_API_KEY'],
@@ -68,7 +65,7 @@ Important: Do not guess or hallucinate information that is not clearly visible i
 					content: [
 						{
 							type: 'text',
-							text: enhancedPrompt,
+							text: prompt,
 						},
 						{
 							type: 'image_url',
