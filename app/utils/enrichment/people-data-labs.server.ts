@@ -40,7 +40,6 @@ export class PeopleDataLabsClient {
 			const data = await response.json()
 			return PeopleDataLabsResponseSchema.parse(data)
 		} catch (error) {
-			console.log({error})
 			sendAppsignalError(error, {
 				input: {linkedinUrl},
 				method: 'enrichContact',

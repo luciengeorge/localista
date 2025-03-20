@@ -191,7 +191,6 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			)
 		} catch (error) {
-			console.log(error)
 			sendAppsignalError(error)
 			return await getData({
 				status: 'error',
