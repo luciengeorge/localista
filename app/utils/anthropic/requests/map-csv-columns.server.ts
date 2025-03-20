@@ -37,6 +37,9 @@ Your task involves several steps:
    - phone (String)
    - photoUrl (String)
    - instagramHandle (String)
+   - companyName (String)
+   - companyPosition (String)
+   - linkedinProfileUrl (String)
    - tags (String)
 
 2. For any columns that don't match the core fields, try to match them to a custom field. Here are the custom fields you can match to:
