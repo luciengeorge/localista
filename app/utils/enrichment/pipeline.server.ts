@@ -20,15 +20,16 @@ type EnrichmentResult = {
 	firstName: string
 	lastName: string
 	emails: string[]
-	primaryEmail: string
+	primaryEmail: string | null
+	primaryPhoneNumber: string | null
 	phoneNumbers: string[]
 	linkedinUrls: string[]
-	primaryLinkedinUrl: string
-	companyName: string
-	companyDomain: string
-	companyWebsite: string
-	role: string
-	photoUrl: string
+	primaryLinkedinUrl: string | null
+	companyName: string | null
+	companyDomain: string | null
+	companyWebsite: string | null
+	role: string | null
+	photoUrl: string | null
 	enrichmentSources: string[]
 	rawData: {
 		initial: Record<string, any>
@@ -36,6 +37,101 @@ type EnrichmentResult = {
 		linkedin: Record<string, any>
 		email: Record<string, any>
 	}
+}
+
+// Helper to extract phone numbers from various sources and formats
+function extractPhoneNumbers(data: any): string[] {
+	const phoneNumbers: string[] = []
+
+	if (!data) return phoneNumbers
+
+	// Handle array of results
+	if (Array.isArray(data)) {
+		return data.flatMap(item => extractPhoneNumbers(item)).filter(Boolean)
+	}
+
+	// Handle RocketSearch phone format
+	if (Array.isArray(data.phones)) {
+		data.phones.forEach((phone: any) => {
+			if (typeof phone === 'string') {
+				phoneNumbers.push(phone)
+			} else if (typeof phone === 'object' && phone.number) {
+				phoneNumbers.push(phone.number)
+			}
+		})
+	}
+
+	// Handle RocketSearch response structure
+	if (
+		data.phones &&
+		!Array.isArray(data.phones) &&
+		typeof data.phones === 'object'
+	) {
+		Object.values(data.phones).forEach((phone: any) => {
+			if (typeof phone === 'string') {
+				phoneNumbers.push(phone)
+			} else if (typeof phone === 'object' && phone.number) {
+				phoneNumbers.push(phone.number)
+			}
+		})
+	}
+
+	// Handle ContactOut profile format
+	if (data.profile && Array.isArray(data.profile)) {
+		data.profile.forEach((profile: any) => {
+			if (profile.phone && Array.isArray(profile.phone)) {
+				phoneNumbers.push(...profile.phone.filter(Boolean))
+			}
+		})
+	}
+
+	// Handle ContactOut phone format
+	if (data.contact_info?.phones && Array.isArray(data.contact_info.phones)) {
+		phoneNumbers.push(...data.contact_info.phones.filter(Boolean))
+	}
+
+	// Handle ContactOut profiles section
+	if (data.profiles) {
+		// ContactOut profiles can be array or object with profile data
+		if (Array.isArray(data.profiles)) {
+			data.profiles.forEach((profile: any) => {
+				if (profile.contact_info?.phones) {
+					phoneNumbers.push(
+						...[profile.contact_info.phones].flat().filter(Boolean),
+					)
+				}
+			})
+		} else if (typeof data.profiles === 'object') {
+			Object.values(data.profiles).forEach((profile: any) => {
+				if (profile?.contact_info?.phones) {
+					phoneNumbers.push(
+						...[profile.contact_info.phones].flat().filter(Boolean),
+					)
+				}
+			})
+		}
+	}
+
+	// Handle direct phone property
+	if (data.phone && Array.isArray(data.phone)) {
+		phoneNumbers.push(...data.phone.filter(Boolean))
+	}
+
+	// Handle phoneNumber property
+	if (data.phoneNumber && Array.isArray(data.phoneNumber)) {
+		phoneNumbers.push(...data.phoneNumber.filter(Boolean))
+	}
+
+	// Handle PDL phone formats
+	if (data.mobile_phone) {
+		phoneNumbers.push(data.mobile_phone)
+	}
+
+	if (Array.isArray(data.phone_numbers)) {
+		phoneNumbers.push(...data.phone_numbers.filter(Boolean))
+	}
+
+	return [...new Set(phoneNumbers)].filter(Boolean)
 }
 
 // Helper to merge enrichment results preserving all values
@@ -46,6 +142,15 @@ function mergeResults(...results: (Record<string, any> | null)[]) {
 	// First pass: collect all values
 	for (const result of results) {
 		if (!result) continue
+
+		// Extract phone numbers using the helper
+		const extractedPhones = extractPhoneNumbers(result)
+		if (extractedPhones.length > 0) {
+			if (!merged.phone) {
+				merged.phone = []
+			}
+			merged.phone.push(...extractedPhones)
+		}
 
 		for (const [key, value] of Object.entries(result)) {
 			if (!value) continue
@@ -74,6 +179,11 @@ function mergeResults(...results: (Record<string, any> | null)[]) {
 				}
 			}
 		}
+	}
+
+	// Deduplicate phone numbers
+	if (merged.phone) {
+		merged.phone = [...new Set(merged.phone)]
 	}
 
 	return {
@@ -561,10 +671,13 @@ export async function enrich(
 				) || '',
 			phoneNumbers: [
 				...new Set([
+					...(initialMerged.phoneNumber || []),
 					...(initialMerged.phone || []),
-					...(linkedinMerged.phone || []),
+					...extractPhoneNumbers(initialResults),
 				]),
-			],
+			].filter(Boolean),
+			primaryPhoneNumber:
+				initialMerged.phone?.[0] || linkedinMerged.phone?.[0] || null,
 			linkedinUrls: [
 				...new Set(linkedinUrls.map((url: any) => String(url))),
 			] as string[],
@@ -635,11 +748,11 @@ export async function enrich(
 
 		// Verify the primary email using more robust search methods
 		finalResult.primaryEmail = await verifyPrimaryEmail(
-			finalResult.primaryEmail,
+			finalResult.primaryEmail || '',
 			finalResult.firstName,
 			finalResult.lastName,
-			finalResult.companyDomain,
-			finalResult.primaryLinkedinUrl,
+			finalResult.companyDomain || undefined,
+			finalResult.primaryLinkedinUrl || undefined,
 			anyMailFinderClient,
 		)
 
@@ -679,8 +792,14 @@ export async function enrich(
 		emails: [...new Set(typedEmails)],
 		primaryEmail: verifiedEmail || typedEmails[0] || '',
 		phoneNumbers: [
-			...new Set([...(initialMerged.phoneNumber || [])].filter(Boolean)),
-		],
+			...new Set([
+				...(initialMerged.phoneNumber || []),
+				...(initialMerged.phone || []),
+				...extractPhoneNumbers(initialResults),
+			]),
+		].filter(Boolean),
+		primaryPhoneNumber:
+			initialMerged.phone?.[0] || initialMerged.phoneNumber?.[0] || null,
 		linkedinUrls: [...new Set(typedLinkedinUrls)],
 		primaryLinkedinUrl: typedLinkedinUrls[0] || '',
 		companyName: companyNames[0] || '',

@@ -4,6 +4,7 @@ import {
 	type ActionFunctionArgs,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
+import pluralize from 'pluralize'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -75,9 +76,6 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	return await redirectWithToast('/contacts', {
 		status: 'success',
-		title: 'Contacts deleted',
-		description: `${result.count} contact${
-			result.count === 1 ? '' : 's'
-		} deleted`,
+		description: `${pluralize('contact', result.count, true)} deleted`,
 	})
 }

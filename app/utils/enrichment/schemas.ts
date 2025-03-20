@@ -386,6 +386,15 @@ export const RocketSearchResponseSchema = z
 				grade: z.string(),
 			}),
 		),
-		phones: z.array(z.any()),
+		phones: z.array(
+			z.object({
+				number: z.string(),
+				type: z.string(),
+				validity: z.string(),
+				recommended: z.boolean(),
+				premium: z.boolean(),
+				last_checked: z.string(),
+			}),
+		),
 	})
 	.passthrough()

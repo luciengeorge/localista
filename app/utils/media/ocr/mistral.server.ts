@@ -16,7 +16,11 @@ export async function extractTextFromBase64Image(base64ImageString: string) {
 					content: [
 						{
 							type: 'text',
-							text: `Extract the raw text from this image/document and return as plain text, with no extra formatting in a single string`,
+							text: `Extract only the visible text from this image/document. Return exactly what you see, with no additions, interpretations, or guesses.
+
+Do not attempt to format partial text as email addresses unless you see a complete, clear email address with @ symbol and domain. If you're unsure about any text, include it as-is without formatting it as an email.
+
+Return only the text that you can read with high confidence, preserving the original format where possible.`,
 						},
 						{
 							type: 'image_url',
@@ -43,9 +47,13 @@ export async function extractJSONFromBase64Image<
 ): Promise<T extends z.ZodSchema<any> ? z.infer<T> | null : null> {
 	try {
 		const {prompt, schema} = promptOptions
+		// Enhance the base prompt to prevent hallucinations
+		const enhancedPrompt = `${prompt}
+
+Important: Do not guess or hallucinate information that is not clearly visible in the image. For email addresses, only extract complete and valid email addresses with @ symbol and domain that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain.`
 
 		const mistral = new Mistral({
-			apiKey: process.env['MISTRAL_API_KEY'] ?? '',
+			apiKey: process.env['MISTRAL_API_KEY'],
 		})
 
 		const chatResponse = await mistral.chat.complete({
@@ -53,13 +61,14 @@ export async function extractJSONFromBase64Image<
 			responseFormat: {
 				type: 'json_object',
 			},
+			temperature: 0.1,
 			messages: [
 				{
 					role: 'user',
 					content: [
 						{
 							type: 'text',
-							text: prompt,
+							text: enhancedPrompt,
 						},
 						{
 							type: 'image_url',

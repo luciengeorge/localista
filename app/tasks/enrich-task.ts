@@ -8,8 +8,10 @@ import {prisma} from '~/utils/data/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
 import {imageValid} from '~/utils/media/media'
-import {uploadFromUrlToCloudflare} from '~/utils/providers/cloudflare.server'
-import {deleteCloudflareImageTask} from './delete_cloudflare_image_task'
+import {
+	deleteFromCloudflare,
+	uploadFromUrlToCloudflare,
+} from '~/utils/providers/cloudflare.server'
 
 export const enrichTask = schemaTask({
 	id: 'enrich-task',
@@ -77,6 +79,7 @@ export const enrichTask = schemaTask({
 				lastName: true,
 				companyName: true,
 				companyPosition: true,
+				phone: true,
 				linkedinProfileUrl: true,
 				ownerId: true,
 				image: {
@@ -109,6 +112,8 @@ export const enrichTask = schemaTask({
 		const role = enrichedData?.role
 		const linkedinProfileUrl =
 			enrichedData?.primaryLinkedinUrl || enrichedData?.linkedinUrls?.[0]
+		const phoneNumber =
+			enrichedData?.primaryPhoneNumber || enrichedData?.phoneNumbers?.[0]
 
 		// Record if the user has already modified the contact
 		const hasUserModifiedContact =
@@ -142,7 +147,7 @@ export const enrichTask = schemaTask({
 		const existingContact = await findExistingContact({
 			clientId,
 			contactId,
-			email: enrichedData?.primaryEmail,
+			email: enrichedData?.primaryEmail || enrichedData?.emails?.[0],
 			select: {
 				id: true,
 				firstName: true,
@@ -179,6 +184,7 @@ export const enrichTask = schemaTask({
 							email: true,
 							companyName: true,
 							companyPosition: true,
+							phone: true,
 							linkedinProfileUrl: true,
 							image: {
 								select: {
@@ -216,6 +222,7 @@ export const enrichTask = schemaTask({
 						companyPosition: currentContactState.companyPosition || role,
 						linkedinProfileUrl:
 							currentContactState.linkedinProfileUrl || linkedinProfileUrl,
+						phone: currentContactState.phone || phoneNumber,
 					},
 					select: {
 						id: true,
@@ -224,6 +231,7 @@ export const enrichTask = schemaTask({
 						lastName: true,
 						companyPosition: true,
 						companyName: true,
+						phone: true,
 						linkedinProfileUrl: true,
 						ownerId: true,
 						image: {
@@ -266,6 +274,7 @@ export const enrichTask = schemaTask({
 						lastName: emailContact.lastName || lastName,
 						companyName: emailContact.companyName || companyName,
 						companyPosition: emailContact.companyPosition || role,
+						phone: emailContact.phone || phoneNumber,
 						linkedinProfileUrl:
 							emailContact.linkedinProfileUrl || linkedinProfileUrl,
 					},
@@ -276,6 +285,7 @@ export const enrichTask = schemaTask({
 						lastName: true,
 						companyPosition: true,
 						companyName: true,
+						phone: true,
 						linkedinProfileUrl: true,
 						ownerId: true,
 						image: {
@@ -385,6 +395,7 @@ export const enrichTask = schemaTask({
 					companyName: true,
 					companyPosition: true,
 					linkedinProfileUrl: true,
+					phone: true,
 				},
 			})
 
@@ -406,6 +417,7 @@ export const enrichTask = schemaTask({
 					companyName,
 					companyPosition: role,
 					linkedinProfileUrl,
+					phone: phoneNumber,
 					owner: {connect: {id: userId}},
 				},
 				update: {
@@ -413,6 +425,7 @@ export const enrichTask = schemaTask({
 					lastName: latestContactState?.lastName || lastName,
 					// If contact has an email, keep it (user may have entered it)
 					email: latestContactState?.email || email,
+					phone: latestContactState?.phone || phoneNumber,
 					companyName: latestContactState?.companyName || companyName,
 					companyPosition: latestContactState?.companyPosition || role,
 					linkedinProfileUrl:
@@ -425,6 +438,7 @@ export const enrichTask = schemaTask({
 					lastName: true,
 					companyPosition: true,
 					companyName: true,
+					phone: true,
 					linkedinProfileUrl: true,
 					ownerId: true,
 					image: {
@@ -520,6 +534,10 @@ export const enrichTask = schemaTask({
 				if (result.success && result.data.result) {
 					const {id, uploaded, variants, filename, requireSignedURLs} =
 						result.data.result
+
+					// Store the old Cloudflare image ID for deletion after DB update
+					const oldCloudflareId = contact.image?.cloudflareId
+
 					if (contact.image?.id) {
 						await tx.contactImage.delete({
 							where: {id: contact.image.id},
@@ -537,13 +555,32 @@ export const enrichTask = schemaTask({
 							},
 						},
 					})
+
 					logger.info('Successfully uploaded contact photo', {
 						contactId: contact.id,
 						cloudflareId: id,
+						oldCloudflareId,
 					})
+
+					// Delete old image from Cloudflare after we've updated the database
+					if (oldCloudflareId) {
+						try {
+							await deleteFromCloudflare(oldCloudflareId)
+							logger.info('Successfully deleted old Cloudflare image', {
+								cloudflareId: oldCloudflareId,
+							})
+						} catch (error) {
+							logger.error('Failed to delete old Cloudflare image', {
+								error,
+								cloudflareId: oldCloudflareId,
+							})
+							// Continue execution even if deletion fails
+						}
+					}
 				} else {
 					logger.warn('Failed to upload contact photo', {
 						contactId: contact.id,
+						error: result.data?.errors || 'Unknown error',
 					})
 				}
 			}
@@ -561,17 +598,6 @@ export const enrichTask = schemaTask({
 
 			return {contact, guest}
 		})
-
-		if (contact?.image) {
-			logger.info('Triggering image cleanup for old image', {
-				contactId: contact.id,
-				cloudflareId: contact.image.cloudflareId,
-			})
-
-			await deleteCloudflareImageTask.trigger({
-				cloudflareImageId: contact.image.cloudflareId,
-			})
-		}
 
 		logger.info('Enrichment completed successfully', {
 			contactId: contact.id,
