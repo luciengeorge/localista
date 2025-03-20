@@ -104,7 +104,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const firstName = data?.firstName
 	const lastName = data?.lastName
 	const companyName = data?.companyName
-	const email = data?.email?.trim()?.toLowerCase() || null
+	const email = data?.email?.trim()?.toLowerCase() || undefined
 
 	if (firstName && lastName) {
 		try {
@@ -161,7 +161,12 @@ export async function action({request}: ActionFunctionArgs) {
 			)
 
 			const result = await enrichTask.trigger({
-				fields: data,
+				fields: {
+					firstName,
+					lastName,
+					companyName,
+					email,
+				},
 				clientId: client.id,
 				userId: user.id,
 				contactId: contact.id,
