@@ -1,5 +1,6 @@
 import {
 	ArrowExpandIcon,
+	CorporateIcon,
 	Delete02Icon,
 	MinusSignIcon,
 	PencilEdit02Icon,
@@ -18,7 +19,7 @@ import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
 import {CustomField} from '../custom_field'
 import {Button, buttonVariants} from '../ui/button'
 import {TableCell, TableRow} from '../ui/table'
-import {ContactAvatar} from './contact_avatar'
+import {ContactAvatar} from './contact-avatar'
 import {ContactTagForm} from './contact_tag_form'
 import {
 	CreateContactTagForm,
@@ -155,6 +156,61 @@ export function ContactRow({
 									<MinusSignIcon className="w-6 h-auto text-gray-400 order-2 md:order-1" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
+							),
+						)
+						.with('owner', () =>
+							contact?.owner ? (
+								<span>
+									{capitalCase(
+										`${contact.owner.firstName} ${contact.owner.lastName}`,
+									)}
+								</span>
+							) : (
+								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
+							),
+						)
+						.with('company', () =>
+							contact?.company ? (
+								<div className="flex items-center gap-2">
+									{contact.company.logoUrl ? (
+										<img
+											src={contact.company.logoUrl}
+											alt={contact.company.name}
+											className="size-4 rounded"
+										/>
+									) : (
+										<CorporateIcon className="size-4" strokeWidth={2} />
+									)}
+									<div className="relative isolate">
+										<span
+											className={cn('font-heading', {
+												'hover:text-primary': contact.company.linkedinUrl,
+											})}
+										>
+											{contact.company.name}
+										</span>
+										{contact.company.linkedinUrl ? (
+											<Link
+												to={contact.company.linkedinUrl}
+												target="_blank"
+												className="absolute inset-0"
+											>
+												<span className="sr-only">LinkedIn URL</span>
+											</Link>
+										) : null}
+									</div>
+								</div>
+							) : (
+								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
+							),
+						)
+						.with('linkedinProfileUrl', () =>
+							contact.linkedinProfileUrl ? (
+								<Link to={contact.linkedinProfileUrl} target="_blank">
+									{contact.linkedinProfileUrl}
+								</Link>
+							) : (
+								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
 							),
 						)
 						.otherwise(

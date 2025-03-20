@@ -77,8 +77,12 @@ export const enrichTask = schemaTask({
 				email: true,
 				firstName: true,
 				lastName: true,
-				companyName: true,
 				companyPosition: true,
+				company: {
+					select: {
+						name: true,
+					},
+				},
 				phone: true,
 				linkedinProfileUrl: true,
 				ownerId: true,
@@ -107,6 +111,8 @@ export const enrichTask = schemaTask({
 		const firstName = enrichedData?.firstName || fields?.firstName
 		const lastName = enrichedData?.lastName || fields?.lastName
 		const companyName = enrichedData?.companyName || fields?.companyName
+		const companyDomain = enrichedData?.companyDomain
+		const companyWebsite = enrichedData?.companyWebsite
 		const email =
 			enrichedData?.primaryEmail || enrichedData?.emails?.[0] || fields?.email
 		const role = enrichedData?.role
@@ -153,8 +159,12 @@ export const enrichTask = schemaTask({
 				firstName: true,
 				lastName: true,
 				email: true,
-				companyName: true,
 				companyPosition: true,
+				company: {
+					select: {
+						name: true,
+					},
+				},
 				linkedinProfileUrl: true,
 				image: {select: {id: true, cloudflareId: true}},
 			},
@@ -182,14 +192,23 @@ export const enrichTask = schemaTask({
 							firstName: true,
 							lastName: true,
 							email: true,
-							companyName: true,
 							companyPosition: true,
+							company: {
+								select: {
+									name: true,
+								},
+							},
 							phone: true,
 							linkedinProfileUrl: true,
 							image: {
 								select: {
 									id: true,
 									cloudflareId: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
 								},
 							},
 						},
@@ -218,7 +237,20 @@ export const enrichTask = schemaTask({
 					data: {
 						firstName: currentContactState.firstName || firstName,
 						lastName: currentContactState.lastName || lastName,
-						companyName: currentContactState.companyName || companyName,
+						...(currentContactState.company?.name || !companyName
+							? {}
+							: {
+									company: {
+										connectOrCreate: {
+											where: {name: companyName},
+											create: {
+												name: companyName,
+												domain: companyDomain,
+												websiteUrl: companyWebsite,
+											},
+										},
+									},
+								}),
 						companyPosition: currentContactState.companyPosition || role,
 						linkedinProfileUrl:
 							currentContactState.linkedinProfileUrl || linkedinProfileUrl,
@@ -230,7 +262,11 @@ export const enrichTask = schemaTask({
 						firstName: true,
 						lastName: true,
 						companyPosition: true,
-						companyName: true,
+						company: {
+							select: {
+								name: true,
+							},
+						},
 						phone: true,
 						linkedinProfileUrl: true,
 						ownerId: true,
@@ -238,6 +274,11 @@ export const enrichTask = schemaTask({
 							select: {
 								id: true,
 								cloudflareId: true,
+								variants: {
+									select: {
+										url: true,
+									},
+								},
 							},
 						},
 					},
@@ -272,11 +313,24 @@ export const enrichTask = schemaTask({
 					data: {
 						firstName: emailContact.firstName || firstName,
 						lastName: emailContact.lastName || lastName,
-						companyName: emailContact.companyName || companyName,
+						...(emailContact.company?.name || !companyName
+							? {}
+							: {
+									company: {
+										connectOrCreate: {
+											where: {name: companyName},
+											create: {
+												name: companyName,
+												domain: companyDomain,
+												websiteUrl: companyWebsite,
+											},
+										},
+									},
+								}),
 						companyPosition: emailContact.companyPosition || role,
-						phone: emailContact.phone || phoneNumber,
 						linkedinProfileUrl:
 							emailContact.linkedinProfileUrl || linkedinProfileUrl,
+						phone: emailContact.phone || phoneNumber,
 					},
 					select: {
 						id: true,
@@ -284,7 +338,11 @@ export const enrichTask = schemaTask({
 						firstName: true,
 						lastName: true,
 						companyPosition: true,
-						companyName: true,
+						company: {
+							select: {
+								name: true,
+							},
+						},
 						phone: true,
 						linkedinProfileUrl: true,
 						ownerId: true,
@@ -292,6 +350,11 @@ export const enrichTask = schemaTask({
 							select: {
 								id: true,
 								cloudflareId: true,
+								variants: {
+									select: {
+										url: true,
+									},
+								},
 							},
 						},
 					},
@@ -392,8 +455,12 @@ export const enrichTask = schemaTask({
 					firstName: true,
 					lastName: true,
 					email: true,
-					companyName: true,
 					companyPosition: true,
+					company: {
+						select: {
+							name: true,
+						},
+					},
 					linkedinProfileUrl: true,
 					phone: true,
 				},
@@ -414,7 +481,25 @@ export const enrichTask = schemaTask({
 					firstName,
 					lastName,
 					email,
-					companyName,
+					...(companyName
+						? {
+								company: {
+									connectOrCreate: {
+										where: {name: companyName},
+										create: {
+											name: companyName,
+											domain: enrichedData?.companyDomain || undefined,
+											websiteUrl: enrichedData?.companyWebsite || undefined,
+											linkedinUrl:
+												enrichedData?.companyLinkedinUrl || undefined,
+											logoUrl: enrichedData?.companyLogoUrl || undefined,
+											emailDomain:
+												enrichedData?.companyEmailDomain || undefined,
+										},
+									},
+								},
+							}
+						: {companyName}),
 					companyPosition: role,
 					linkedinProfileUrl,
 					phone: phoneNumber,
@@ -426,7 +511,25 @@ export const enrichTask = schemaTask({
 					// If contact has an email, keep it (user may have entered it)
 					email: latestContactState?.email || email,
 					phone: latestContactState?.phone || phoneNumber,
-					companyName: latestContactState?.companyName || companyName,
+					...(latestContactState?.company?.name || !companyName
+						? {}
+						: {
+								company: {
+									connectOrCreate: {
+										where: {name: companyName},
+										create: {
+											name: companyName,
+											domain: enrichedData?.companyDomain || undefined,
+											websiteUrl: enrichedData?.companyWebsite || undefined,
+											linkedinUrl:
+												enrichedData?.companyLinkedinUrl || undefined,
+											logoUrl: enrichedData?.companyLogoUrl || undefined,
+											emailDomain:
+												enrichedData?.companyEmailDomain || undefined,
+										},
+									},
+								},
+							}),
 					companyPosition: latestContactState?.companyPosition || role,
 					linkedinProfileUrl:
 						latestContactState?.linkedinProfileUrl || linkedinProfileUrl,
@@ -437,7 +540,11 @@ export const enrichTask = schemaTask({
 					firstName: true,
 					lastName: true,
 					companyPosition: true,
-					companyName: true,
+					company: {
+						select: {
+							name: true,
+						},
+					},
 					phone: true,
 					linkedinProfileUrl: true,
 					ownerId: true,
@@ -445,6 +552,11 @@ export const enrichTask = schemaTask({
 						select: {
 							id: true,
 							cloudflareId: true,
+							variants: {
+								select: {
+									url: true,
+								},
+							},
 						},
 					},
 				},
@@ -603,6 +715,15 @@ export const enrichTask = schemaTask({
 			contactId: contact.id,
 			guestId: guest?.id,
 			hasPhoto: !!enrichedData.photoUrl,
+		})
+
+		logger.info('Enriched company data', {
+			companyName,
+			companyDomain: enrichedData?.companyDomain,
+			companyWebsite: enrichedData?.companyWebsite,
+			companyLinkedinUrl: enrichedData?.companyLinkedinUrl,
+			companyLogoUrl: enrichedData?.companyLogoUrl,
+			companyEmailDomain: enrichedData?.companyEmailDomain,
 		})
 
 		return {

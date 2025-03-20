@@ -28,6 +28,9 @@ type EnrichmentResult = {
 	companyName: string | null
 	companyDomain: string | null
 	companyWebsite: string | null
+	companyLinkedinUrl: string | null
+	companyLogoUrl: string | null
+	companyEmailDomain: string | null
 	role: string | null
 	photoUrl: string | null
 	enrichmentSources: string[]
@@ -359,34 +362,131 @@ export async function enrich(
 			?.company
 
 	// Extract all company-related information from initial results
-	const companyDomains = [
-		...(initialMerged.companyDomain || []),
-		...(initialMerged.company?.domain ? [initialMerged.company.domain] : []),
-		...(initialMerged.companyWebsite
-			? [extractDomainFromUrl(initialMerged.companyWebsite)]
-			: []),
-		...(profileCompany?.domain ? [profileCompany.domain] : []),
-		...(profileCompany?.email_domain ? [profileCompany.email_domain] : []),
-		...(profileCompany?.website
-			? [extractDomainFromUrl(profileCompany.website)]
-			: []),
-	].filter(Boolean)
+	const companyDomains: string[] = []
+	const companyNames: string[] = []
+	const companyLinkedinUrls: string[] = []
+	const companyLogoUrls: string[] = []
+	const companyEmailDomains: string[] = []
+	const companyWebsites: string[] = []
 
-	const companyNames = [
-		companyName,
-		...(initialMerged.companyName || []),
-		...(initialMerged.company?.name ? [initialMerged.company.name] : []),
-		...(profileCompany?.name ? [profileCompany.name] : []),
-	].filter(Boolean)
+	// Process each initial result
+	for (const result of initialResults.filter(Boolean)) {
+		// Apollo client - use type assertion to safely access organization properties
+		if (result && 'organization' in result && result.organization) {
+			const org = result.organization as Record<string, any>
+			if (org.name) companyNames.push(org.name as string)
+			if (org.primary_domain) companyDomains.push(org.primary_domain as string)
+			if (org.website_url) companyWebsites.push(org.website_url as string)
+			if (org.linkedin_url) companyLinkedinUrls.push(org.linkedin_url as string)
+			if (org.logo_url) companyLogoUrls.push(org.logo_url as string)
+		}
 
-	// Extract company LinkedIn URLs from initial results
-	const companyLinkedinUrls = [
-		...(initialMerged.companyLinkedinUrl || []),
-		...(initialMerged.company?.linkedinUrl
-			? [initialMerged.company.linkedinUrl]
-			: []),
-		...(profileCompany?.url ? [profileCompany.url] : []),
-	].filter(Boolean)
+		// ContactOut client
+		if (result && 'profiles' in result && result.profiles) {
+			const profiles =
+				typeof result.profiles === 'object'
+					? Object.values(result.profiles as Record<string, any>)
+					: (result.profiles as any[])
+
+			for (const profile of profiles) {
+				if (
+					profile &&
+					typeof profile === 'object' &&
+					'company' in profile &&
+					profile.company
+				) {
+					const company = profile.company as Record<string, any>
+					if (company.name) companyNames.push(company.name as string)
+					if (company.domain) companyDomains.push(company.domain as string)
+					if (company.website) companyWebsites.push(company.website as string)
+					if (company.url) companyLinkedinUrls.push(company.url as string)
+					if (company.logo_url) companyLogoUrls.push(company.logo_url as string)
+					if (company.email_domain)
+						companyEmailDomains.push(company.email_domain as string)
+				}
+			}
+		}
+
+		// RocketSearch client
+		if (
+			result &&
+			'current_employer' in result &&
+			typeof result.current_employer === 'string'
+		) {
+			companyNames.push(result.current_employer)
+		}
+		if (
+			result &&
+			'current_employer_website' in result &&
+			typeof result.current_employer_website === 'string'
+		) {
+			companyWebsites.push(result.current_employer_website)
+		}
+		if (
+			result &&
+			'current_employer_linkedin_url' in result &&
+			typeof result.current_employer_linkedin_url === 'string'
+		) {
+			companyLinkedinUrls.push(result.current_employer_linkedin_url)
+		}
+
+		// PDL client
+		if (result && 'data' in result && Array.isArray(result.data)) {
+			for (const item of result.data) {
+				if (item && typeof item === 'object') {
+					if (
+						'job_company_name' in item &&
+						typeof item.job_company_name === 'string'
+					) {
+						companyNames.push(item.job_company_name)
+					}
+					if (
+						'job_company_website' in item &&
+						typeof item.job_company_website === 'string'
+					) {
+						companyWebsites.push(item.job_company_website)
+					}
+					if (
+						'job_company_linkedin_url' in item &&
+						typeof item.job_company_linkedin_url === 'string'
+					) {
+						companyLinkedinUrls.push(item.job_company_linkedin_url)
+					}
+				}
+			}
+		}
+	}
+
+	// Add company name from input
+	if (companyName) companyNames.push(companyName)
+
+	// Extract domains from website URLs
+	for (const website of companyWebsites) {
+		const domain = extractDomainFromUrl(website)
+		if (domain) companyDomains.push(domain)
+	}
+
+	// Process profileCompany if available
+	if (profileCompany) {
+		if (profileCompany.name) companyNames.push(profileCompany.name)
+		if (profileCompany.domain) companyDomains.push(profileCompany.domain)
+		if (profileCompany.email_domain)
+			companyEmailDomains.push(profileCompany.email_domain)
+		if (profileCompany.website) {
+			companyWebsites.push(profileCompany.website)
+			const domain = extractDomainFromUrl(profileCompany.website)
+			if (domain) companyDomains.push(domain)
+		}
+		if (profileCompany.url) companyLinkedinUrls.push(profileCompany.url)
+	}
+
+	// Deduplicate all arrays
+	const uniqueCompanyNames = [...new Set(companyNames)]
+	const uniqueCompanyDomains = [...new Set(companyDomains)]
+	const uniqueCompanyLinkedinUrls = [...new Set(companyLinkedinUrls)]
+	const uniqueCompanyLogoUrls = [...new Set(companyLogoUrls)]
+	const uniqueCompanyEmailDomains = [...new Set(companyEmailDomains)]
+	const uniqueCompanyWebsites = [...new Set(companyWebsites)]
 
 	// Step 2: Enrich company information using People Data Labs
 	// console.log('Enriching company information...')
@@ -590,6 +690,48 @@ export async function enrich(
 			}
 		}
 
+		// Update the company info from LinkedIn results
+		// Extract and add company data from LinkedIn sources
+		if (linkedinMerged?.profile) {
+			for (const profile of Array.isArray(linkedinMerged.profile)
+				? linkedinMerged.profile
+				: [linkedinMerged.profile]) {
+				if (profile?.company) {
+					if (profile.company.name)
+						uniqueCompanyNames.push(profile.company.name)
+					if (profile.company.domain)
+						uniqueCompanyDomains.push(profile.company.domain)
+					if (profile.company.website) {
+						uniqueCompanyWebsites.push(profile.company.website)
+						const domain = extractDomainFromUrl(profile.company.website)
+						if (domain) uniqueCompanyDomains.push(domain)
+					}
+					if (profile.company.url)
+						uniqueCompanyLinkedinUrls.push(profile.company.url)
+					if (profile.company.logo_url)
+						uniqueCompanyLogoUrls.push(profile.company.logo_url)
+					if (profile.company.email_domain)
+						uniqueCompanyEmailDomains.push(profile.company.email_domain)
+				}
+			}
+		}
+
+		if (linkedinMerged?.data) {
+			for (const item of Array.isArray(linkedinMerged.data)
+				? linkedinMerged.data
+				: [linkedinMerged.data]) {
+				if (item?.job_company_name)
+					uniqueCompanyNames.push(item.job_company_name)
+				if (item?.job_company_website) {
+					uniqueCompanyWebsites.push(item.job_company_website)
+					const domain = extractDomainFromUrl(item.job_company_website)
+					if (domain) uniqueCompanyDomains.push(domain)
+				}
+				if (item?.job_company_linkedin_url)
+					uniqueCompanyLinkedinUrls.push(item.job_company_linkedin_url)
+			}
+		}
+
 		// Instead of reassigning arrays, use individual deduplication
 		// Add any missing unique values from companyNames to the beginning
 		const uniqueCompanyNames = [...new Set(companyNames)]
@@ -656,6 +798,58 @@ export async function enrich(
 			...emailResults,
 		)
 
+		// Collect company-related information
+		const companyLinkedinUrls: string[] = []
+
+		// Add from initialMerged
+		if (initialMerged.companyLinkedinUrl) {
+			companyLinkedinUrls.push(...initialMerged.companyLinkedinUrl)
+		}
+
+		// Process each result safely for linkedinUrls
+		for (const result of initialResults.filter(Boolean)) {
+			if (result?.organization?.linkedin_url) {
+				companyLinkedinUrls.push(result.organization.linkedin_url)
+			}
+			if (result?.current_employer_linkedin_url) {
+				companyLinkedinUrls.push(result.current_employer_linkedin_url)
+			}
+		}
+
+		// Add from linkedinMerged
+		if (linkedinMerged?.profile?.[0]?.company?.url) {
+			companyLinkedinUrls.push(linkedinMerged.profile[0].company.url)
+		}
+		if (linkedinMerged?.data?.[0]?.job_company_linkedin_url) {
+			companyLinkedinUrls.push(linkedinMerged.data[0].job_company_linkedin_url)
+		}
+
+		// Collect company logo URLs
+		const companyLogoUrls: string[] = []
+
+		// Process for logo URLs
+		for (const result of initialResults.filter(Boolean)) {
+			if (result?.organization?.logo_url) {
+				companyLogoUrls.push(result.organization.logo_url)
+			}
+		}
+
+		// Add from linkedinMerged
+		if (linkedinMerged?.profile?.[0]?.company?.logo_url) {
+			companyLogoUrls.push(linkedinMerged.profile[0].company.logo_url)
+		}
+
+		// Collect company email domains
+		const companyEmailDomains: string[] = []
+
+		// Add from profiles
+		if (linkedinMerged?.profile?.[0]?.company?.email_domain) {
+			companyEmailDomains.push(linkedinMerged.profile[0].company.email_domain)
+		}
+
+		// Add all domains
+		companyEmailDomains.push(...companyDomains.filter(Boolean))
+
 		// Final aggregation
 		const finalResult: EnrichmentResult = {
 			firstName: initialMerged.firstName?.[0] || firstName || '',
@@ -677,25 +871,30 @@ export async function enrich(
 				]),
 			].filter(Boolean),
 			primaryPhoneNumber:
-				initialMerged.phone?.[0] || linkedinMerged.phone?.[0] || null,
+				initialMerged.phone?.[0] || linkedinMerged?.phone?.[0] || null,
 			linkedinUrls: [
 				...new Set(linkedinUrls.map((url: any) => String(url))),
 			] as string[],
 			primaryLinkedinUrl: linkedinUrls[0] || '',
-			companyName: companyNames[0] || '',
-			companyDomain: companyDomains[0] || '',
-			companyWebsite: companyMerged.website?.[0] || '',
+			companyName: uniqueCompanyNames[0] || null,
+			companyDomain: uniqueCompanyDomains[0] || null,
+			companyWebsite: uniqueCompanyWebsites[0] || null,
+			companyLinkedinUrl: uniqueCompanyLinkedinUrls[0] || null,
+			companyLogoUrl: uniqueCompanyLogoUrls[0] || null,
+			companyEmailDomain: uniqueCompanyEmailDomains[0] || null,
 			role:
-				initialMerged.companyRole?.[0] || linkedinMerged.companyRole?.[0] || '',
+				initialMerged.companyRole?.[0] ||
+				linkedinMerged?.companyRole?.[0] ||
+				'',
 			photoUrl: await findValidPhotoUrl([
 				initialMerged.photoUrl?.[0],
-				linkedinMerged.photoUrl?.[0],
-				linkedinMerged.profile?.[0]?.profile_picture_url,
-				linkedinMerged.data?.[0]?.profile_pic,
-				linkedinMerged.data?.[0]?.profile_image,
-				linkedinMerged.data?.[0]?.picture,
-				linkedinMerged.data?.[0]?.image,
-				linkedinMerged.data?.[0]?.avatar,
+				linkedinMerged?.photoUrl?.[0],
+				linkedinMerged?.profile?.[0]?.profile_picture_url,
+				linkedinMerged?.data?.[0]?.profile_pic,
+				linkedinMerged?.data?.[0]?.profile_image,
+				linkedinMerged?.data?.[0]?.picture,
+				linkedinMerged?.data?.[0]?.image,
+				linkedinMerged?.data?.[0]?.avatar,
 			]),
 			enrichmentSources: getUsedSources(
 				initialResults,
@@ -706,7 +905,7 @@ export async function enrich(
 			rawData: {
 				initial: initialMerged,
 				company: companyMerged,
-				linkedin: linkedinMerged,
+				linkedin: linkedinMerged || {},
 				email: emailMerged,
 			},
 		}
@@ -786,6 +985,14 @@ export async function enrich(
 		anyMailFinderClient,
 	)
 
+	// Deduplicate company arrays before returning
+	const uniqueCompanyNames = [...new Set(companyNames)]
+	const uniqueCompanyDomains = [...new Set(companyDomains)]
+	const uniqueCompanyWebsites = [...new Set(companyWebsites)]
+	const uniqueCompanyLinkedinUrls = [...new Set(companyLinkedinUrls)]
+	const uniqueCompanyLogoUrls = [...new Set(companyLogoUrls)]
+	const uniqueCompanyEmailDomains = [...new Set(companyEmailDomains)]
+
 	return {
 		firstName: firstName || '',
 		lastName: lastName || '',
@@ -802,9 +1009,12 @@ export async function enrich(
 			initialMerged.phone?.[0] || initialMerged.phoneNumber?.[0] || null,
 		linkedinUrls: [...new Set(typedLinkedinUrls)],
 		primaryLinkedinUrl: typedLinkedinUrls[0] || '',
-		companyName: companyNames[0] || '',
-		companyDomain: companyDomains[0] || '',
-		companyWebsite: companyMerged.website?.[0] || '',
+		companyName: uniqueCompanyNames[0] || null,
+		companyDomain: uniqueCompanyDomains[0] || null,
+		companyWebsite: uniqueCompanyWebsites[0] || null,
+		companyLinkedinUrl: uniqueCompanyLinkedinUrls[0] || null,
+		companyLogoUrl: uniqueCompanyLogoUrls[0] || null,
+		companyEmailDomain: uniqueCompanyEmailDomains[0] || null,
 		role: initialMerged.companyRole?.[0] || '',
 		photoUrl: await findValidPhotoUrl([initialMerged.photoUrl?.[0]]),
 		enrichmentSources: getUsedSources(

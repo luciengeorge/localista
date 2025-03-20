@@ -72,6 +72,9 @@ export function getSelectCustomFieldValues(
 			birthdate,
 			photoUrl,
 			tags,
+			company,
+			companyPosition,
+			linkedinProfileUrl,
 			...customFields
 		} = contact
 

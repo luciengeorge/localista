@@ -15,7 +15,7 @@ import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from '../ui/responsive-sheet'
-import {ContactAvatar} from './contact_avatar'
+import {ContactAvatar} from './contact-avatar'
 
 export function Contact({
 	contact,

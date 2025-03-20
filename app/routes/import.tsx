@@ -75,7 +75,8 @@ export const ContactSchema = z
 		firstName: NameSchema,
 		lastName: NameSchema,
 		email: EmailSchema.optional().nullable(),
-		companyName: z.string().optional().nullable(),
+		owner: z.string().optional().nullable(),
+		company: z.string().optional().nullable(),
 		companyPosition: z.string().optional().nullable(),
 		linkedinProfileUrl: z.string().optional().nullable(),
 		phone: z.string().optional().nullable(),
@@ -336,10 +337,11 @@ export async function action({request}: ActionFunctionArgs) {
 					instagramHandle,
 					birthdate,
 					photoUrl,
-					companyName,
+					tags,
+					company,
 					companyPosition,
 					linkedinProfileUrl,
-					tags,
+					owner,
 					...customFields
 				} = contact
 				const mappedCustomFields = Object.entries(
@@ -358,11 +360,9 @@ export async function action({request}: ActionFunctionArgs) {
 					description,
 					instagramHandle,
 					birthdate,
-					companyName,
 					companyPosition,
 					linkedinProfileUrl,
 				}
-
 				const dbContact = await upsertContact({
 					tx: prisma,
 					clientId: client.id,
@@ -370,8 +370,31 @@ export async function action({request}: ActionFunctionArgs) {
 					create: {
 						...data,
 						client: {connect: {id: client.id}},
+						...(company
+							? {
+									company: {
+										connectOrCreate: {
+											where: {name: company},
+											create: {name: company},
+										},
+									},
+								}
+							: {}),
+						owner: {connect: {id: user.id}},
 					},
-					update: data,
+					update: {
+						...data,
+						...(company
+							? {
+									company: {
+										connectOrCreate: {
+											where: {name: company},
+											create: {name: company},
+										},
+									},
+								}
+							: {}),
+					},
 					select: {id: true, preferredCommunicationChannel: true},
 				})
 

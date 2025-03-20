@@ -3,7 +3,7 @@ import {useState} from 'react'
 import {type Member} from '~/routes/groups+/$id'
 import {cn} from '~/utils/misc/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
-import {ContactAvatar} from './contacts/contact_avatar'
+import {ContactAvatar} from './contacts/contact-avatar'
 
 export function MemberRow({
 	member,
