@@ -105,6 +105,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const lastName = data?.lastName
 	const companyName = data?.companyName
 	const email = data?.email
+	console.log(data)
 
 	if (firstName && lastName) {
 		try {
@@ -133,7 +134,6 @@ export async function action({request}: ActionFunctionArgs) {
 									firstName,
 									lastName,
 									companyName,
-									email,
 									clientId: client.id,
 								},
 								select: {id: true},
@@ -187,6 +187,7 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			)
 		} catch (error) {
+			console.log(error)
 			sendAppsignalError(error)
 			return await getData({
 				status: 'error',
