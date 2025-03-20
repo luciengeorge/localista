@@ -31,7 +31,6 @@ type Props = {
 				id: string
 				firstName: string
 				lastName: string
-				companyName: string | null
 				guests: {
 					id: string
 				}[]
@@ -40,6 +39,9 @@ type Props = {
 					variants: {
 						url: string
 					}[]
+				} | null
+				company: {
+					name: string
 				} | null
 			}
 		}[]
@@ -98,7 +100,7 @@ export function Meeting({meeting, eventId}: Props) {
 										{participant.contact.lastName}
 									</p>
 									<p className="text-sm text-muted-foreground">
-										{participant.contact.companyName}
+										{participant.contact.company?.name}
 									</p>
 								</div>
 							</Link>

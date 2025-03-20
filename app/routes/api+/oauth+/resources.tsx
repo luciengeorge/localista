@@ -67,7 +67,12 @@ export async function action({request}: ActionFunctionArgs) {
 								firstName: true,
 								lastName: true,
 								phone: true,
-								companyName: true,
+								company: {
+									select: {
+										id: true,
+										name: true,
+									},
+								},
 								email: true,
 								crmId: true,
 							},
@@ -78,8 +83,8 @@ export async function action({request}: ActionFunctionArgs) {
 					name: `${guest.contact.firstName} ${guest.contact.lastName}`,
 					...(connectionState.connection.providerName.toLowerCase() ===
 						HUBSPOT_PROVIDER_NAME && {user_id: user.hubspotUserId}),
-					...(guest.contact.companyName && {
-						company: guest.contact.companyName,
+					...(guest.contact.company?.name && {
+						company: guest.contact.company.name,
 					}),
 					...(guest.contact.email && {
 						emails: [{email: guest.contact.email, type: 'OTHER'}],
@@ -103,8 +108,8 @@ export async function action({request}: ActionFunctionArgs) {
 									lastname: guest.contact.lastName,
 									hubspot_owner_id: user.hubspotUserId,
 									...(guest.contact.phone && {phone: guest.contact.phone}),
-									...(guest.contact.companyName && {
-										company: guest.contact.companyName,
+									...(guest.contact.company?.name && {
+										company: guest.contact.company.name,
 									}),
 								},
 							},
@@ -167,8 +172,8 @@ export async function action({request}: ActionFunctionArgs) {
 									lastname: guest.contact.lastName,
 									hubspot_owner_id: user.hubspotUserId,
 									...(guest.contact.phone && {phone: guest.contact.phone}),
-									...(guest.contact.companyName && {
-										company: guest.contact.companyName,
+									...(guest.contact.company?.name && {
+										company: guest.contact.company.name,
 									}),
 								},
 							},

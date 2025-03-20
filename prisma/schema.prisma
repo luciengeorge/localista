@@ -346,7 +346,6 @@ model Contact {
   contactTags                   ContactTag[]
   messages                      Message[]
   meetingParticipants           MeetingParticipant[]
-  companyRole                   String?
   companyId                     String?
   company                       Company?             @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 

@@ -489,7 +489,7 @@ export function ContactForm({
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
-			companyRole: contact?.companyRole,
+			companyPosition: contact?.companyPosition,
 			company: {
 				id: contact?.company?.id,
 				name: contact?.company?.name,
@@ -545,7 +545,7 @@ export function ContactForm({
 	const imageUrlField = useInputControl(fields.imageUrl)
 	const linkedinProfileUrlField = useInputControl(fields.linkedinProfileUrl)
 	const checkInField = useInputControl(fields.checkIn)
-	const companyField = useInputControl(fields.companyRole)
+	const companyField = useInputControl(fields.companyPosition)
 	const customFieldsFieldList = fields.customFields.getFieldList()
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
@@ -631,9 +631,6 @@ export function ContactForm({
 			if (result.contact.email && !emailField.value) {
 				emailField.change(result.contact.email)
 			}
-			// if (result.contact.companyName && !companyNameField.value) {
-			// 	companyNameField.change(result.contact.companyName)
-			// }
 			if (result.contact.companyPosition && !companyField.value) {
 				companyField.change(result.contact.companyPosition)
 			}
@@ -874,14 +871,14 @@ export function ContactForm({
 							) : (
 								<Field
 									inputProps={{
-										...getInputProps(fields.companyRole, {type: 'text'}),
+										...getInputProps(fields.companyPosition, {type: 'text'}),
 										placeholder: 'Enter the company role',
 									}}
 									labelProps={{
-										htmlFor: fields.companyRole.id,
+										htmlFor: fields.companyPosition.id,
 										children: 'Company Role',
 									}}
-									errors={fields.companyRole.errors}
+									errors={fields.companyPosition.errors}
 								/>
 							)}
 							{minimal ? null : (

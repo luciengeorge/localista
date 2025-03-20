@@ -994,6 +994,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						select: {
 							firstName: true,
 							lastName: true,
+							company: {
+								select: {
+									id: true,
+									name: true,
+								},
+							},
 							image: {
 								select: {
 									id: true,
@@ -1139,6 +1145,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						contact: {
 							omit: {createdAt: true, updatedAt: true, clientId: true},
 							include: {
+								company: {
+									select: {
+										id: true,
+										name: true,
+									},
+								},
 								contactCustomFields: {
 									select: {
 										id: true,
@@ -1238,7 +1250,10 @@ export default function Register() {
 			birthdate: guest?.contact?.birthdate ?? '',
 			phone: guest?.contact?.phone ?? '',
 			instagramHandle: guest?.contact?.instagramHandle ?? '',
-			companyName: guest?.contact?.companyName ?? '',
+			company: {
+				id: guest?.contact?.company?.id ?? '',
+				name: guest?.contact?.company?.name ?? '',
+			},
 			companyPosition: guest?.contact?.companyPosition ?? '',
 			linkedinProfileUrl: guest?.contact?.linkedinProfileUrl ?? '',
 			description: guest?.contact?.description ?? '',

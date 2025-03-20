@@ -40,7 +40,7 @@ export const ContactFormSchema = z.object({
 		id: z.string().optional(),
 		name: z.string().optional(),
 	}),
-	companyRole: z.string().optional(),
+	companyPosition: z.string().optional(),
 	linkedinProfileUrl: z.string().optional(),
 	checkIn: z
 		.string()

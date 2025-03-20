@@ -134,11 +134,11 @@ export function GuestCard({
 								{`${guest.contact.firstName} ${guest.contact.lastName}`}
 							</Link>
 						</p>
-						{guest.contact.companyName ? (
+						{guest.contact.company?.name ? (
 							<p className="flex items-center gap-x-2 text-sm font-medium font-heading text-foreground/90 uppercase">
 								<CorporateIcon className="size-4" strokeWidth={2} />
 								<span className="text-inherit font-heading">
-									{guest.contact.companyName}
+									{guest.contact.company?.name}
 								</span>
 							</p>
 						) : null}

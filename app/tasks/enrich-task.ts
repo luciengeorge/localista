@@ -718,12 +718,12 @@ export const enrichTask = schemaTask({
 		})
 
 		logger.info('Enriched company data', {
-			companyName,
-			companyDomain: enrichedData?.companyDomain,
-			companyWebsite: enrichedData?.companyWebsite,
-			companyLinkedinUrl: enrichedData?.companyLinkedinUrl,
-			companyLogoUrl: enrichedData?.companyLogoUrl,
-			companyEmailDomain: enrichedData?.companyEmailDomain,
+			companyName: contact?.company?.name || null,
+			companyDomain: enrichedData?.companyDomain || null,
+			companyWebsite: enrichedData?.companyWebsite || null,
+			companyLinkedinUrl: enrichedData?.companyLinkedinUrl || null,
+			companyLogoUrl: enrichedData?.companyLogoUrl || null,
+			companyEmailDomain: enrichedData?.companyEmailDomain || null,
 		})
 
 		return {

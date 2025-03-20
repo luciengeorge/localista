@@ -223,7 +223,7 @@ export function GuestSheetInner({
 									collapseHeader ? 'items-start' : 'items-center',
 								)}
 							>
-								{contact.companyName ? (
+								{contact.company?.name ? (
 									<p
 										className={cn(
 											'flex items-center gap-x-2 text-lg text-foreground font-medium',
@@ -236,7 +236,9 @@ export function GuestSheetInner({
 											className={cn(collapseHeader ? 'size-4' : 'size-6')}
 											strokeWidth={2}
 										/>
-										<span className="text-inherit">{contact.companyName}</span>
+										<span className="text-inherit">
+											{contact.company?.name}
+										</span>
 									</p>
 								) : null}
 								<p
