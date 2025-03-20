@@ -1,19 +1,14 @@
 import fs from 'fs'
 import OpenAI from 'openai'
 import {z} from 'zod'
-import type {
-	TranscriptionAudioQuality,
-	TranscriptionResult,
-} from '~/routes/api+/notes+/transcribe_audio'
 import {setAppsignalError} from '../../analytics/appsignal.server'
+import {TranscriptionAudioQuality} from './schemas'
 
 const OpenAISTTResponseSchema = z.object({
 	text: z.string(),
 })
 
-export async function transcribeAudioBuffer(
-	audioBuffer: Buffer,
-): Promise<TranscriptionResult> {
+export async function transcribeAudioBuffer(audioBuffer: Buffer) {
 	try {
 		const openai = new OpenAI()
 
@@ -27,10 +22,12 @@ export async function transcribeAudioBuffer(
 
 		const resultData = OpenAISTTResponseSchema.parse(transcription)
 		const transcript = resultData.text
-		const audioQuality: TranscriptionAudioQuality = 'unknown'
-		return {transcript, audioQuality}
+		return {
+			transcript,
+			audioQuality: TranscriptionAudioQuality.enum.unknown,
+			paragraphs: {transcript},
+		}
 	} catch (error) {
-		console.error('Error during openai whisper transcription:', error)
 		setAppsignalError(error)
 		throw error
 	}

@@ -131,6 +131,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					where: {
 						user: {clientId: client.id},
 					},
+					orderBy: {
+						scannedAt: 'asc',
+					},
 				},
 				contact: {
 					select: {

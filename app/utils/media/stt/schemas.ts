@@ -1,4 +1,14 @@
-export const DeepgramSupportedLanguageCodes: string[] = [
+import {z} from 'zod'
+
+export const TranscribeAudioServices = z.enum(['deepgram', 'openai'])
+export const TranscriptionAudioQuality = z.enum([
+	'good',
+	'average',
+	'poor',
+	'unknown',
+])
+
+export const DeepgramSupportedLanguageCodes = z.enum([
 	'fr', // French
 	'en', // English,
 	'es', // Spanish
@@ -32,4 +42,10 @@ export const DeepgramSupportedLanguageCodes: string[] = [
 	'tr', // Turkish
 	'uk', // Ukrainian
 	'vi', // Vietnamese
-] as const
+])
+
+export const TranscribeAudioActionSchema = z.object({
+	audioBase64: z.string(),
+	service: TranscribeAudioServices.optional().default('deepgram'),
+	language: DeepgramSupportedLanguageCodes.optional().default('fr'),
+})

@@ -139,7 +139,7 @@ export async function getGuests({
 					scannedAt: true,
 				},
 				orderBy: {
-					scannedAt: 'desc',
+					scannedAt: 'asc',
 				},
 			},
 			eventCheckIns: {
