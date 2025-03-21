@@ -142,19 +142,22 @@ export const handleHubspotWebhookTask = schemaTask({
 								continue
 							}
 
-							const meetingLink = await prisma.meetingLink.findUnique({
-								where: {
-									connectionId: connection.id,
-									organizerUserId: owner.userId.toString(),
-									providerId:
-										hubspotMeeting.properties.hs_meeting_created_from_link_id?.toString(),
-								},
-								select: {
-									id: true,
-									slug: true,
-									eventId: true,
-								},
-							})
+							const meetingLink = hubspotMeeting.properties
+								.hs_meeting_created_from_link_id
+								? await prisma.meetingLink.findUnique({
+										where: {
+											connectionId: connection.id,
+											organizerUserId: owner.userId.toString(),
+											providerId:
+												hubspotMeeting.properties.hs_meeting_created_from_link_id.toString(),
+										},
+										select: {
+											id: true,
+											slug: true,
+											eventId: true,
+										},
+									})
+								: null
 
 							if (!meetingLink) {
 								logger.error(
