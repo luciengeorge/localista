@@ -5,7 +5,6 @@ import {
 	TimeRelation,
 } from '@prisma/client'
 import {add, sub} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
 import {prisma} from '../../data/db.server'
 
 type ComputeSendAtPayload = {
@@ -43,7 +42,6 @@ export async function computeSendAt({
 						select: {
 							startDate: true,
 							endDate: true,
-							timezone: true,
 						},
 					},
 				},
@@ -62,29 +60,19 @@ export async function computeSendAt({
 	}
 
 	if (template.relativeness === Relativeness.ON) {
-		return template.sendAt
-			? toZonedTime(template.sendAt, event.timezone)
-			: undefined
+		return template.sendAt ?? undefined
 	}
 
 	if (template.reference === Reference.EVENT_START) {
 		return template.timeRelation === TimeRelation.AFTER
-			? add(toZonedTime(event.startDate, event.timezone), {
-					days: template.days ?? 0,
-				})
-			: sub(toZonedTime(event.startDate, event.timezone), {
-					days: template.days ?? 0,
-				})
+			? add(event.startDate, {days: template.days ?? 0})
+			: sub(event.startDate, {days: template.days ?? 0})
 	}
 
 	if (template.reference === Reference.EVENT_END) {
 		return template.timeRelation === TimeRelation.AFTER
-			? add(toZonedTime(event.endDate, event.timezone), {
-					days: template.days ?? 0,
-				})
-			: sub(toZonedTime(event.endDate, event.timezone), {
-					days: template.days ?? 0,
-				})
+			? add(event.endDate, {days: template.days ?? 0})
+			: sub(event.endDate, {days: template.days ?? 0})
 	}
 
 	if (
@@ -130,21 +118,13 @@ export async function computeSendAt({
 
 		if (!referenceSentAt) {
 			return template.timeRelation === TimeRelation.AFTER
-				? add(toZonedTime(new Date(), event.timezone), {
-						days: template.days ?? 0,
-					})
-				: sub(toZonedTime(new Date(), event.timezone), {
-						days: template.days ?? 0,
-					})
+				? add(new Date(), {days: template.days ?? 0})
+				: sub(new Date(), {days: template.days ?? 0})
 		}
 
 		return template.timeRelation === TimeRelation.AFTER
-			? add(toZonedTime(referenceSentAt, event.timezone), {
-					days: template.days ?? 0,
-				})
-			: sub(toZonedTime(referenceSentAt, event.timezone), {
-					days: template.days ?? 0,
-				})
+			? add(referenceSentAt, {days: template.days ?? 0})
+			: sub(referenceSentAt, {days: template.days ?? 0})
 	}
 
 	return undefined
