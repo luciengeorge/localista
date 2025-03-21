@@ -1,6 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	CustomFieldDataType,
+	EventType,
 	type Prisma,
 	ReviewStatus,
 	Rsvp,
@@ -10,6 +11,7 @@ import {type ActionFunctionArgs} from '@remix-run/node'
 import {capitalCase, snakeCase} from 'change-case'
 import currency from 'currency.js'
 import {differenceInSeconds, format} from 'date-fns'
+import pluralize from 'pluralize'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {PROD_DOMAIN} from '~/root'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
@@ -48,6 +50,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 		select: {
 			title: true,
 			waitlistEnabledAt: true,
+			type: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -177,6 +180,10 @@ export async function loader({request, params}: ActionFunctionArgs) {
 			createdAt: true,
 			eventId: true,
 			notes: true,
+			scans: {
+				distinct: ['userId'],
+				select: {id: true},
+			},
 			eventCheckIns: {
 				select: {
 					checkedInAt: true,
@@ -189,6 +196,12 @@ export async function loader({request, params}: ActionFunctionArgs) {
 			contact: {
 				select: {
 					...selectedContactFields,
+					owner: {
+						select: {
+							firstName: true,
+							lastName: true,
+						},
+					},
 					contactCustomFields: {
 						select: {
 							id: true,
@@ -225,22 +238,29 @@ export async function loader({request, params}: ActionFunctionArgs) {
 		const firstCheckin = guest.eventCheckIns[0]
 		const values = [
 			`${process.env.NODE_ENV === 'production' ? PROD_DOMAIN : 'http://localhost:3000'}/events/${eventId}/guests/${guest.id}`,
-			guest.eventCheckIns.length > 0 ? 'Yes' : 'No',
-			guest.eventCheckIns.length > 0
-				? format(firstCheckin.checkedInAt, 'yyyy-MM-dd HH:mm:ss')
+			guest.contact.owner
+				? `${guest.contact?.owner?.firstName} ${guest.contact?.owner?.lastName}`.trim()
 				: '',
-			lastCheckout
-				? format(lastCheckout.checkedOutAt!, 'yyyy-MM-dd HH:mm:ss')
-				: '',
-			firstCheckin && lastCheckout
-				? secondsToDhm(
-						differenceInSeconds(
-							lastCheckout.checkedOutAt!,
-							firstCheckin.checkedInAt,
-						),
-					)
-				: '',
-			guest.rsvp,
+			...(event.type === EventType.THIRD_PARTY
+				? [pluralize('time', guest.scans.length, true)]
+				: [
+						guest.eventCheckIns.length > 0 ? 'Yes' : 'No',
+						guest.eventCheckIns.length > 0
+							? format(firstCheckin.checkedInAt, 'yyyy-MM-dd HH:mm:ss')
+							: '',
+						lastCheckout
+							? format(lastCheckout.checkedOutAt!, 'yyyy-MM-dd HH:mm:ss')
+							: '',
+						firstCheckin && lastCheckout
+							? secondsToDhm(
+									differenceInSeconds(
+										lastCheckout.checkedOutAt!,
+										firstCheckin.checkedInAt,
+									),
+								)
+							: '',
+						guest.rsvp,
+					]),
 			...visibleContactFields.map(field => {
 				if (field === 'tags') {
 					// @ts-expect-error
@@ -351,11 +371,16 @@ export async function loader({request, params}: ActionFunctionArgs) {
 
 	const headers = [
 		'Profile',
-		'Came to event',
-		'Checked in at',
-		'Last checked out',
-		'Stayed for',
-		'RSVP',
+		'Owner',
+		...(event.type === EventType.THIRD_PARTY
+			? ['Scans']
+			: [
+					'Came to event',
+					'Checked in at',
+					'Last checked out',
+					'Stayed for',
+					'RSVP',
+				]),
 		...visibleContactFields.map(field => capitalCase(field)),
 		'RSVPed At',
 		'Notes',
