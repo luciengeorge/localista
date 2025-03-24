@@ -1,4 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
+import { CrmProvider } from '@prisma/client'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
@@ -55,7 +56,7 @@ export async function action({request}: ActionFunctionArgs) {
 		const fieldsMapped = await prisma.crmFieldsMapped.findMany({
 			where: {
 				clientId: client.id,
-				provider: connectionState.connection.providerName.toUpperCase()
+				provider: connectionState.connection.providerName.toUpperCase() as CrmProvider
 			},
 		})
 
@@ -82,6 +83,12 @@ export async function action({request}: ActionFunctionArgs) {
 								},
 								email: true,
 								crmId: true,
+								contactCustomFields: {
+									select: {
+										customField: true,
+										data: true,
+									},
+								},
 							},
 						},
 					},
@@ -100,7 +107,18 @@ export async function action({request}: ActionFunctionArgs) {
 						telephones: [{telephone: guest.contact.phone, type: 'OTHER'}],
 					}),
 				} 
-				console.log(guest, fieldsMapped)
+				const customFields = fieldsMapped.reduce<{[key: string]: string}>((accumulator, nextValue) => {
+					const item = guest.contact.contactCustomFields.find(obj => obj.customField.name === nextValue.toValue);
+
+					if (item) {
+						if (item.data) {
+							const data = item.data as {value: string};
+							accumulator[nextValue.fromValue.toLowerCase()] = data.value;
+						}
+					}
+
+					return accumulator;
+				}, {});
 
 				if (!guest?.contact.crmId) {
 					if (
@@ -183,6 +201,7 @@ export async function action({request}: ActionFunctionArgs) {
 									...(guest.contact.company?.name && {
 										company: guest.contact.company.name,
 									}),
+									...customFields,
 								},
 							},
 						})
