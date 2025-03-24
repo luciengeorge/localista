@@ -1,5 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {CrmProvider} from '@prisma/client'
+import {type CrmProvider} from '@prisma/client'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
