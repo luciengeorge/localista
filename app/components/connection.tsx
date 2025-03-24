@@ -3,8 +3,8 @@ import {Await, useLoaderData} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {Suspense, useMemo, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
-import {useIsPending} from '~/hooks/use-is-pending'
 import {Badge} from '~/components/ui/badge'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {
 	icons,
 	type LoaderReturnType,
@@ -76,14 +76,16 @@ export function Connection({
 						<div>
 							<h3 className="text-lg font-semibold">
 								{connection.providerName}
-								{isProviderOauth ? <Badge
+								{isProviderOauth ? (
+									<Badge
 										className="ml-2"
 										variant={connectionHasFieldsMapped ? 'success' : 'default'}
 									>
 										{connectionHasFieldsMapped
 											? 'Configured'
 											: 'Not Configured'}
-									</Badge> : null}
+									</Badge>
+								) : null}
 							</h3>
 							<p className="text-sm text-success flex items-center gap-1">
 								Connected

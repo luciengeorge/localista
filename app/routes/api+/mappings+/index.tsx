@@ -1,24 +1,26 @@
-import { invariantResponse } from '@epic-web/invariant'
-import { type crmFieldsMapped } from '@prisma/client'
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
+import {invariantResponse} from '@epic-web/invariant'
+import {type crmFieldsMapped} from '@prisma/client'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	type ActionFunctionArgs,
 	data,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import { sendAppsignalError } from '~/utils/analytics/appsignal.server'
-import { requireUser } from '~/utils/auth/auth.server'
-import { redirectWithToast } from '~/utils/cookies/toast.server.ts'
-import { prisma } from '~/utils/data/db.server.ts'
-import { validatePostRequest } from '~/utils/forms/forms.server'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {requireUser} from '~/utils/auth/auth.server'
+import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
+import {prisma} from '~/utils/data/db.server.ts'
+import {validatePostRequest} from '~/utils/forms/forms.server'
 
-type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-type MapField = crmFieldsMapped & { isDirty: boolean, isValid: boolean }
-type DataParsedItems = Array<MakeOptional<MapField, 'id' | 'isValid' | 'isDirty'>>
+type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
+type MapField = crmFieldsMapped & {isDirty: boolean; isValid: boolean}
+type DataParsedItems = Array<
+	MakeOptional<MapField, 'id' | 'isValid' | 'isDirty'>
+>
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({request}: LoaderFunctionArgs) {
 	try {
-		const { client } = await requireUser(request)
+		const {client} = await requireUser(request)
 		const url = new URL(request.url)
 
 		invariantResponse(
@@ -44,27 +46,30 @@ export async function loader({ request }: LoaderFunctionArgs) {
 				},
 			}),
 		])
-		return { status: 'success', fields: result[1], total: result[0] } as const
+		return {status: 'success', fields: result[1], total: result[0]} as const
 	} catch (error: Error | PrismaClientKnownRequestError | unknown) {
 		return data(
 			{
 				status: 'error',
 				message:
 					error instanceof Error ||
-						error instanceof PrismaClientKnownRequestError
+					error instanceof PrismaClientKnownRequestError
 						? error.message
 						: 'Internal Error',
 			} as const,
-			{ status: 500 },
+			{status: 500},
 		)
 	}
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({request}: ActionFunctionArgs) {
 	try {
 		const formData = await validatePostRequest(request)
 		const formDataAsObject = Object.fromEntries([...formData.entries()])
-		const dataParsed = Object.keys(formDataAsObject).reduce<{ deleted: Array<string>, items: DataParsedItems }>(
+		const dataParsed = Object.keys(formDataAsObject).reduce<{
+			deleted: Array<string>
+			items: DataParsedItems
+		}>(
 			(acc, item) => {
 				const [indexPart, keyPart] = item.split('.')
 
@@ -75,22 +80,25 @@ export async function action({ request }: ActionFunctionArgs) {
 
 				const arr = indexPart?.match(/\d+/)
 
-				if (arr === null) return acc;
+				if (arr === null) return acc
 
 				const index = parseInt(arr[0])
 
 				if (!acc.items[index]) {
 					acc.items[index] = {
-						[keyPart as keyof Omit<MapField, "id" | "isValid" | "isDirty">]: formDataAsObject[item] as any,
-					} as Omit<MapField, "id" | "isValid" | "isDirty">;
+						[keyPart as keyof Omit<MapField, 'id' | 'isValid' | 'isDirty'>]:
+							formDataAsObject[item] as any,
+					} as Omit<MapField, 'id' | 'isValid' | 'isDirty'>
 
-					return acc;
+					return acc
 				}
 
-				acc.items[index][keyPart as keyof MapField] = formDataAsObject[item] as never
+				acc.items[index][keyPart as keyof MapField] = formDataAsObject[
+					item
+				] as never
 				return acc
 			},
-			{ deleted: [], items: [] },
+			{deleted: [], items: []},
 		)
 
 		if (dataParsed.deleted.length) {
@@ -116,7 +124,7 @@ export async function action({ request }: ActionFunctionArgs) {
 						}
 
 						return tx.crmFieldsMapped.upsert({
-							where: { id: item.id || '' },
+							where: {id: item.id || ''},
 							update: {
 								...item,
 								provider: item.provider,

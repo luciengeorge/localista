@@ -2,7 +2,6 @@ import {AlertCircleIcon} from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {tasks} from '@trigger.dev/sdk/v3'
-import {ContactSchema} from '~/routes/import'
 import {Connection} from '~/components/connection'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
 import {EmailIcon} from '~/components/icons/email-icon'
@@ -22,6 +21,7 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {H1} from '~/components/ui/heading'
+import {ContactSchema} from '~/routes/import'
 import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
@@ -146,7 +146,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 					where: {
 						AND: [
 							{clientId: client.id},
-							{provider: connection.providerName.toUpperCase() as 'SALESFORCE' | 'HUBSPOT'},
+							{
+								provider: connection.providerName.toUpperCase() as
+									| 'SALESFORCE'
+									| 'HUBSPOT',
+							},
 						],
 					},
 				})

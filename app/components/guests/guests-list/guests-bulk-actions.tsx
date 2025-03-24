@@ -252,7 +252,10 @@ export function GuestsBulkActions({
 					</MenubarMenu>
 					<MenubarMenu>
 						<div tabIndex={0} className="shrink-0">
-							<pushToCrmFetcher.Form action="/api/oauth/resources" method="POST">
+							<pushToCrmFetcher.Form
+								action="/api/oauth/resources"
+								method="POST"
+							>
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
 								<input

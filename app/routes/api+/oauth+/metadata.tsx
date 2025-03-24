@@ -2,8 +2,8 @@ import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {requireUser} from '~/utils/auth/auth.server'
-import {unified} from '~/utils/providers/unified.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
+import {unified} from '~/utils/providers/unified.server'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	try {
@@ -19,7 +19,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 		const url = new URL(request.url)
 		const queryParams = new Map()
-		const unifiedQueryParamsCommun: {connectionId: string, limit?: number} = {
+		const unifiedQueryParamsCommun: {connectionId: string; limit?: number} = {
 			connectionId: oauthState.connection?.providerId,
 		}
 

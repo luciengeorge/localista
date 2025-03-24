@@ -97,7 +97,7 @@ export function InfiniteScrollList({
 				clearTimeout(debounceRef.current)
 			}
 		}
-	// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
 	return (
@@ -152,9 +152,11 @@ export function InfiniteScrollList({
 							</CommandGroup>
 						</CommandList>
 					</div>
-					{loading ? <div className="absolute bottom-0 left-0 right-0 top-0 flex inset-0 justify-center items-center bg-background/80 p-2">
+					{loading ? (
+						<div className="absolute bottom-0 left-0 right-0 top-0 flex inset-0 justify-center items-center bg-background/80 p-2">
 							<Spinner className="h-6 w-6 text-foreground" active={true} />
-						</div> : null}
+						</div>
+					) : null}
 					{!hasMoreItems && list.length > 0 && (
 						<div className="text-center py-2 text-sm text-muted-foreground">
 							No more items to load

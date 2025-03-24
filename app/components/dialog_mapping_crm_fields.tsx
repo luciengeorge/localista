@@ -1,4 +1,5 @@
 import {PlusSignIcon} from '@hugeicons/react'
+import type {crmFieldsMapped} from '@prisma/client'
 import {useFetcher, useNavigation} from '@remix-run/react'
 import {Trash2} from 'lucide-react'
 import {
@@ -31,11 +32,9 @@ import {
 } from './provider_connection_form'
 import {Spinner} from './spinner.tsx'
 import {Input} from './ui/input.tsx'
-import type { crmFieldsMapped } from '@prisma/client'
 
-
-type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-type MapField = crmFieldsMapped & {isDirty: boolean, isValid: boolean}
+type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
+type MapField = crmFieldsMapped & {isDirty: boolean; isValid: boolean}
 
 export function DialogMappingCrmFields({
 	providerName,
@@ -54,7 +53,9 @@ export function DialogMappingCrmFields({
 	const navigation = useNavigation()
 
 	const [map, setMap] = useState<Array<MakeOptional<MapField, 'id'>>>([])
-	const [garbage, setGarbage] = useState<Array<MakeOptional<MapField, 'id'>>>([])
+	const [garbage, setGarbage] = useState<Array<MakeOptional<MapField, 'id'>>>(
+		[],
+	)
 	const [fromFields, setFromFields] = useState<
 		Array<Array<{value: string; label: string}>>
 	>([[]])
@@ -222,7 +223,7 @@ export function DialogMappingCrmFields({
 
 		setFromFields(newFromFields)
 		setHasFromMoreItems(fetcherFields.data?.hasMore)
-	// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fetcherFields])
 
 	useEffect(() => {
@@ -263,7 +264,7 @@ export function DialogMappingCrmFields({
 
 	useEffect(() => {
 		fetcherConnection.load('/api/oauth/connection')
-	// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
 	return (
