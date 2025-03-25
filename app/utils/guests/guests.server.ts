@@ -164,7 +164,12 @@ export async function getGuests({
 					crmId: true,
 					crmProvider: true,
 					clientId: true,
-					companyName: true,
+					company: {
+						select: {
+							id: true,
+							name: true,
+						},
+					},
 					companyPosition: true,
 					owner: {
 						select: {

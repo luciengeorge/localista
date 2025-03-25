@@ -83,6 +83,26 @@ export async function fetchContacts({
 						},
 					},
 					{
+						owner: {
+							firstName: {
+								search,
+								mode: 'insensitive',
+							},
+							lastName: {
+								search,
+								mode: 'insensitive',
+							},
+						},
+					},
+					{
+						company: {
+							name: {
+								search,
+								mode: 'insensitive',
+							},
+						},
+					},
+					{
 						contactCustomFields: {
 							some: {
 								data: {
@@ -136,6 +156,21 @@ export async function fetchContacts({
 					tag: {
 						select: {name: true},
 					},
+				},
+			},
+			owner: {
+				select: {
+					id: true,
+					firstName: true,
+					lastName: true,
+				},
+			},
+			company: {
+				select: {
+					id: true,
+					name: true,
+					logoUrl: true,
+					linkedinUrl: true,
 				},
 			},
 		},
@@ -248,48 +283,6 @@ export async function upsertContact<T extends Prisma.ContactSelect>({
 	if (contact.id === '__new_contact__' && !email) {
 		return await tx.contact.create({
 			data: create,
-			select,
-		})
-	}
-
-	const existingContactWithEmail = email
-		? await findExistingContact({
-				clientId,
-				email,
-				select: {
-					id: true,
-					email: true,
-					firstName: true,
-					lastName: true,
-					companyName: true,
-					companyPosition: true,
-					linkedinProfileUrl: true,
-				},
-			})
-		: null
-
-	if (
-		existingContactWithEmail?.email &&
-		email &&
-		existingContactWithEmail.email === email
-	) {
-		return await tx.contact.update({
-			where: {
-				clientId_email: {
-					clientId,
-					email,
-				},
-			},
-			data: {
-				firstName: existingContactWithEmail.firstName || update.firstName,
-				lastName: existingContactWithEmail.lastName || update.lastName,
-				companyName: existingContactWithEmail.companyName || update.companyName,
-				companyPosition:
-					existingContactWithEmail.companyPosition || update.companyPosition,
-				linkedinProfileUrl:
-					existingContactWithEmail.linkedinProfileUrl ||
-					update.linkedinProfileUrl,
-			},
 			select,
 		})
 	}

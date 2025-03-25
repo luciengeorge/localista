@@ -15,7 +15,7 @@ import {
 	ResponsiveSheetHeader,
 	ResponsiveSheetTitle,
 } from '../ui/responsive-sheet'
-import {ContactAvatar} from './contact_avatar'
+import {ContactAvatar} from './contact-avatar'
 
 export function Contact({
 	contact,
@@ -121,7 +121,7 @@ export function Contact({
 								</dt>
 								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									<span>
-										{contact.companyName || (
+										{contact.company?.name || (
 											<MinusSignIcon className="text-gray-400" />
 										)}
 									</span>

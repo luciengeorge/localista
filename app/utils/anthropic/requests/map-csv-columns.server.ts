@@ -37,7 +37,7 @@ Your task involves several steps:
    - phone (String)
    - photoUrl (String)
    - instagramHandle (String)
-   - companyName (String)
+   - company (String)
    - companyPosition (String)
    - linkedinProfileUrl (String)
    - tags (String)

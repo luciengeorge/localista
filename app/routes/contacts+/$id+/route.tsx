@@ -58,6 +58,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					lastName: true,
 				},
 			},
+			company: {
+				select: {
+					id: true,
+					name: true,
+				},
+			},
 			contactCustomFields: {
 				select: {
 					id: true,

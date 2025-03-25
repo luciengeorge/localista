@@ -1,5 +1,5 @@
 import {capitalCase} from 'change-case'
-import {type EditableContact} from '~/routes/contacts+/__contact_form'
+import {type EditableContact} from '~/utils/contacts/schemas'
 import {cn} from '~/utils/misc/misc'
 import {Avatar, AvatarFallback, AvatarImage} from '../ui/avatar'
 
@@ -20,6 +20,7 @@ export function ContactAvatar({
 				src={contact.image?.variants[0].url}
 				alt={fullName}
 				loading="lazy"
+				className="object-cover"
 			/>
 			<AvatarFallback
 				className={cn(

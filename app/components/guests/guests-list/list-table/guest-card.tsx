@@ -13,7 +13,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {ContactAvatar} from '~/components/contacts/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact-avatar'
 import {CloudIcon} from '~/components/icons/cloud-icon'
 import {FlameIcon} from '~/components/icons/flame-icon'
 import {Spinner} from '~/components/spinner'
@@ -134,11 +134,11 @@ export function GuestCard({
 								{`${guest.contact.firstName} ${guest.contact.lastName}`}
 							</Link>
 						</p>
-						{guest.contact.companyName ? (
+						{guest.contact.company?.name ? (
 							<p className="flex items-center gap-x-2 text-sm font-medium font-heading text-foreground/90 uppercase">
 								<CorporateIcon className="size-4" strokeWidth={2} />
 								<span className="text-inherit font-heading">
-									{guest.contact.companyName}
+									{guest.contact.company?.name}
 								</span>
 							</p>
 						) : null}

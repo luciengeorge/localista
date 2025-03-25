@@ -70,6 +70,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							},
 						},
 					},
+					company: {
+						select: {
+							id: true,
+							name: true,
+						},
+					},
 				},
 			},
 			eventCheckIns: {

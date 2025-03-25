@@ -265,7 +265,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 								id: true,
 								firstName: true,
 								lastName: true,
-								companyName: true,
+								company: {
+									select: {
+										id: true,
+										name: true,
+									},
+								},
 								guests: {
 									select: {
 										id: true,

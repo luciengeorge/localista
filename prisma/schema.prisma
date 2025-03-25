@@ -346,6 +346,8 @@ model Contact {
   contactTags                   ContactTag[]
   messages                      Message[]
   meetingParticipants           MeetingParticipant[]
+  companyId                     String?
+  company                       Company?             @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@unique([crmId])
   @@unique([igsid])
@@ -357,6 +359,20 @@ model Contact {
   @@index([clientId, instagramHandle])
   @@index([clientId, createdAt])
   @@index([clientId, updatedAt])
+}
+
+model Company {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  domain      String?
+  linkedinUrl String?
+  logoUrl     String?
+  websiteUrl  String?
+  emailDomain String?
+  contacts    Contact[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model CustomField {
@@ -417,7 +433,7 @@ model FontInfo {
   type         String
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model Workshop {
@@ -433,7 +449,7 @@ model Workshop {
   sessions WorkshopSession[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model WorkshopSession {
@@ -452,7 +468,7 @@ model WorkshopSession {
   attendances WorkshopSessionAttendance[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model WorkshopSessionAttendance {
@@ -464,7 +480,7 @@ model WorkshopSessionAttendance {
   guest     Guest           @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model EventConfig {
@@ -488,7 +504,7 @@ model EventConfig {
   showLocation   Boolean @default(true)
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 
   @@unique([eventId])
 }
@@ -505,7 +521,7 @@ model EventCheckIn {
   checkedOutAt DateTime?
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model Event {
@@ -568,7 +584,7 @@ model RegistrationForm {
   steps FormStep[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model FormStep {
@@ -584,7 +600,7 @@ model FormStep {
   fields FormField[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model FormField {
@@ -607,7 +623,7 @@ model FormField {
   customFieldType CustomFieldDataType?
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 
   @@unique([stepId, order])
 }
@@ -656,7 +672,7 @@ model GuestConversationNote {
   body String
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 model GuestConversation {
@@ -674,7 +690,7 @@ model GuestConversation {
   notes GuestConversationNote[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 
   @@unique([guestId, number])
 }
@@ -709,7 +725,7 @@ model Guest {
   scans               GuestScan[]
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  updatedAt DateTime @updatedAt
 
   @@unique([eventId, contactId])
 }

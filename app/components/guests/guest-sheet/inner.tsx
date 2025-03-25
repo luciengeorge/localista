@@ -16,7 +16,7 @@ import {motion} from 'motion/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {ContactAvatar} from '~/components/contacts/contact_avatar'
+import {ContactAvatar} from '~/components/contacts/contact-avatar'
 import {GuestSheetAbout} from '~/components/guests/guest-sheet/about'
 import {MiniGuestForm} from '~/components/guests/guest-sheet/mini-form/mini-guest-form'
 import {
@@ -223,7 +223,7 @@ export function GuestSheetInner({
 									collapseHeader ? 'items-start' : 'items-center',
 								)}
 							>
-								{contact.companyName ? (
+								{contact.company?.name ? (
 									<p
 										className={cn(
 											'flex items-center gap-x-2 text-lg text-foreground font-medium',
@@ -236,7 +236,9 @@ export function GuestSheetInner({
 											className={cn(collapseHeader ? 'size-4' : 'size-6')}
 											strokeWidth={2}
 										/>
-										<span className="text-inherit">{contact.companyName}</span>
+										<span className="text-inherit">
+											{contact.company?.name}
+										</span>
 									</p>
 								) : null}
 								<p

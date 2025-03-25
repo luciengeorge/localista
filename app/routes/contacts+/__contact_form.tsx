@@ -11,14 +11,8 @@ import {
 	Channel,
 	CustomFieldDataType,
 	Prisma,
-	type Contact,
-	type ContactCustomField,
-	type ContactImage,
-	type ContactImageVariant,
-	type ContactTag,
 	type CustomField,
 	type Guest,
-	type Tag,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
 import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
@@ -35,6 +29,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
+import {ContactCompanyFieldset} from '~/components/contacts/company-fieldset'
 import {ContactCustomFieldFieldset} from '~/components/contacts/contact_custom_field_fieldset'
 import {EnrichmentProgress} from '~/components/enrichment-progress'
 import {ErrorList, Field, TextAreaField} from '~/components/forms'
@@ -52,7 +47,6 @@ import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {PROD_DOMAIN} from '~/root'
-import {type ResponseDataSchema} from '~/routes/api+/contacts+/extract-fields'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type enrichTask} from '~/tasks/enrich-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -61,7 +55,11 @@ import {
 	findExistingContact,
 	upsertContact,
 } from '~/utils/contacts/contacts.server'
-import {ContactFormSchema} from '~/utils/contacts/schemas'
+import {
+	ContactFormSchema,
+	type EditableContact,
+	type ExtractFieldsMatch,
+} from '~/utils/contacts/schemas'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -85,29 +83,6 @@ import {getData} from '~/utils/web-http/response.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-
-type ExtractFieldsMatch = z.infer<typeof ResponseDataSchema>['matches'][number]
-
-export type EditableContact = Omit<
-	Contact,
-	'createdAt' | 'updatedAt' | 'accountId'
-> & {
-	image:
-		| (Pick<ContactImage, 'id'> & {
-				variants: Array<Pick<ContactImageVariant, 'url'>>
-		  })
-		| null
-} & {
-	contactTags: Array<
-		Pick<ContactTag, 'id'> & {
-			tag: Pick<Tag, 'name'>
-		}
-	>
-} & {
-	contactCustomFields: Array<
-		Pick<ContactCustomField, 'id' | 'data' | 'contactId' | 'customFieldId'>
-	>
-}
 
 export const action = serverOnly$(async function ({
 	request,
@@ -239,6 +214,7 @@ export const action = serverOnly$(async function ({
 			checkIn: shouldCheckIn,
 			phone_full,
 			imageUrl,
+			company,
 			...rest
 		} = submission.value
 
@@ -258,8 +234,36 @@ export const action = serverOnly$(async function ({
 						...rest,
 						owner: {connect: {id: user.id}},
 						client: {connect: {id: client.id}},
+						...(company.name
+							? {
+									company: {
+										connectOrCreate: {
+											where: {
+												name: company.name,
+											},
+											create: {
+												name: company.name,
+											},
+										},
+									},
+								}
+							: {}),
 					},
-					update: rest,
+					update: {
+						...rest,
+						...(company.name
+							? {
+									company: {
+										connectOrCreate: {
+											where: {name: company.name},
+											create: {
+												name: company.name,
+											},
+										},
+									},
+								}
+							: {}),
+					},
 					select: {
 						id: true,
 						preferredCommunicationChannel: true,
@@ -406,7 +410,6 @@ export const action = serverOnly$(async function ({
 			description: `${event?.id ? 'Guest' : 'Contact'} ${!existingContact ? 'created' : 'updated'}  successfully`,
 		})
 	} catch (error) {
-		console.error({error})
 		setAppsignalError(error)
 		return await getData({
 			status: 'error',
@@ -486,8 +489,11 @@ export function ContactForm({
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
-			companyName: contact?.companyName,
 			companyPosition: contact?.companyPosition,
+			company: {
+				id: contact?.company?.id,
+				name: contact?.company?.name,
+			},
 			customFields:
 				clientCustomFields?.map(customField => {
 					const contactCustomField = contact?.contactCustomFields?.find(
@@ -536,12 +542,13 @@ export function ContactForm({
 	const firstNameField = useInputControl(fields.firstName)
 	const lastNameField = useInputControl(fields.lastName)
 	const emailField = useInputControl(fields.email)
-	const companyNameField = useInputControl(fields.companyName)
-	const companyPositionField = useInputControl(fields.companyPosition)
 	const imageUrlField = useInputControl(fields.imageUrl)
 	const linkedinProfileUrlField = useInputControl(fields.linkedinProfileUrl)
 	const checkInField = useInputControl(fields.checkIn)
+	const companyField = useInputControl(fields.companyPosition)
 	const customFieldsFieldList = fields.customFields.getFieldList()
+	const enrichmentResult =
+		run?.output?.status === 'success' ? run.output.result : undefined
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
@@ -615,39 +622,38 @@ export function ContactForm({
 	}, [form])
 
 	useEffect(() => {
-		if (run?.output?.status === 'success') {
-			const result = run.output.result
-			if (result.firstName && !firstNameField.value) {
-				firstNameField.change(result.firstName)
+		if (enrichmentResult) {
+			if (enrichmentResult.firstName && !firstNameField.value) {
+				firstNameField.change(enrichmentResult.firstName)
 			}
-			if (result.lastName && !lastNameField.value) {
-				lastNameField.change(result.lastName)
+			if (enrichmentResult.lastName && !lastNameField.value) {
+				lastNameField.change(enrichmentResult.lastName)
 			}
-			if (result.contact.email && !emailField.value) {
-				emailField.change(result.contact.email)
+			if (enrichmentResult.contact.email && !emailField.value) {
+				emailField.change(enrichmentResult.contact.email)
 			}
-			if (result.contact.companyName && !companyNameField.value) {
-				companyNameField.change(result.contact.companyName)
+			if (enrichmentResult.contact.companyPosition && !companyField.value) {
+				companyField.change(enrichmentResult.contact.companyPosition)
 			}
-			if (result.contact.companyPosition && !companyPositionField.value) {
-				companyPositionField.change(result.contact.companyPosition)
+			if (enrichmentResult.enrichedData.photoUrl && !imageUrlField.value) {
+				imageUrlField.change(enrichmentResult.enrichedData.photoUrl)
 			}
-			if (result.enrichedData.photoUrl && !imageUrlField.value) {
-				imageUrlField.change(result.enrichedData.photoUrl)
+			if (
+				enrichmentResult.contact.linkedinProfileUrl &&
+				!linkedinProfileUrlField.value
+			) {
+				linkedinProfileUrlField.change(
+					enrichmentResult.contact.linkedinProfileUrl,
+				)
 			}
-			if (result.contact.linkedinProfileUrl && !linkedinProfileUrlField.value) {
-				linkedinProfileUrlField.change(result.contact.linkedinProfileUrl)
+			if (enrichmentResult.contact.id && !enrichedContactId) {
+				setEnrichedContactId(enrichmentResult.contact.id)
 			}
-			if (result.contact.id && !enrichedContactId) {
-				setEnrichedContactId(result.contact.id)
-			}
-			if (result.contact.phone && !phoneField.value) {
-				phoneField.change(result.contact.phone)
+			if (enrichmentResult.contact.phone && !phoneField.value) {
+				phoneField.change(enrichmentResult.contact.phone)
 			}
 		}
 	}, [
-		companyNameField,
-		companyPositionField,
 		emailField,
 		enrichedContactId,
 		firstNameField,
@@ -655,7 +661,8 @@ export function ContactForm({
 		lastNameField,
 		linkedinProfileUrlField,
 		phoneField,
-		run?.output,
+		companyField,
+		enrichmentResult,
 	])
 
 	return (
@@ -701,9 +708,9 @@ export function ContactForm({
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
 						{run?.output?.status === 'success' &&
-						run?.output?.result?.enrichedData?.photoUrl ? (
+						run?.output?.result?.contact?.image?.variants?.[0]?.url ? (
 							<img
-								src={run.output.result.enrichedData.photoUrl}
+								src={run.output.result.contact.image.variants[0].url}
 								alt={'Contact'}
 								className="size-[50px] sm:size-[100px] border rounded-2xl sm:rounded-3xl mb-4"
 							/>
@@ -861,41 +868,24 @@ export function ContactForm({
 									errors={fields.linkedinProfileUrl.errors}
 								/>
 							)}
-							{isFieldHidden(guestListFieldInfos, fields.companyName.name) ? (
+							<ContactCompanyFieldset
+								config={fields.company}
+								enrichmentResult={enrichmentResult}
+							/>
+							{isFieldHidden(guestListFieldInfos, fields.company.name) ? (
 								<input
-									{...getInputProps(fields.companyName, {type: 'hidden'})}
-									disabled
-								/>
-							) : (
-								<Field
-									inputProps={{
-										...getInputProps(fields.companyName, {type: 'text'}),
-										placeholder: 'Enter the company name',
-									}}
-									labelProps={{
-										htmlFor: fields.companyName.id,
-										children: 'Company Name',
-									}}
-									errors={fields.companyName.errors}
-								/>
-							)}
-							{isFieldHidden(
-								guestListFieldInfos,
-								fields.companyPosition.name,
-							) ? (
-								<input
-									{...getInputProps(fields.companyPosition, {type: 'hidden'})}
+									{...getInputProps(fields.company, {type: 'hidden'})}
 									disabled
 								/>
 							) : (
 								<Field
 									inputProps={{
 										...getInputProps(fields.companyPosition, {type: 'text'}),
-										placeholder: 'Enter the company position',
+										placeholder: 'Enter the company role',
 									}}
 									labelProps={{
 										htmlFor: fields.companyPosition.id,
-										children: 'Company Position',
+										children: 'Company Role',
 									}}
 									errors={fields.companyPosition.errors}
 								/>

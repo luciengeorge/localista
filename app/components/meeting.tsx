@@ -3,7 +3,7 @@ import {format, isSameDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {isValidUrl} from '~/utils/web-http/web'
-import {ContactAvatar} from './contacts/contact_avatar'
+import {ContactAvatar} from './contacts/contact-avatar'
 import {Badge} from './ui/badge'
 import {buttonVariants} from './ui/button'
 import {
@@ -31,7 +31,6 @@ type Props = {
 				id: string
 				firstName: string
 				lastName: string
-				companyName: string | null
 				guests: {
 					id: string
 				}[]
@@ -40,6 +39,9 @@ type Props = {
 					variants: {
 						url: string
 					}[]
+				} | null
+				company: {
+					name: string
 				} | null
 			}
 		}[]
@@ -98,7 +100,7 @@ export function Meeting({meeting, eventId}: Props) {
 										{participant.contact.lastName}
 									</p>
 									<p className="text-sm text-muted-foreground">
-										{participant.contact.companyName}
+										{participant.contact.company?.name}
 									</p>
 								</div>
 							</Link>

@@ -1,5 +1,15 @@
-import {Channel} from '@prisma/client'
+import {
+	Channel,
+	type Company,
+	type Contact,
+	type ContactCustomField,
+	type ContactImage,
+	type ContactImageVariant,
+	type ContactTag,
+	type Tag,
+} from '@prisma/client'
 import {z} from 'zod'
+import {type ResponseDataSchema} from '~/routes/api+/contacts+/extract-fields'
 import {EmailSchema, NameSchema} from '../auth/auth-schemas'
 import {CustomFieldFormFieldSchema} from '../custom-field/schema'
 
@@ -26,7 +36,10 @@ export const ContactFormSchema = z.object({
 	customFields: z.array(CustomFieldFormFieldSchema),
 	eventId: z.string().optional(),
 	phone_full: z.string().optional(),
-	companyName: z.string().optional(),
+	company: z.object({
+		id: z.string().optional(),
+		name: z.string().optional(),
+	}),
 	companyPosition: z.string().optional(),
 	linkedinProfileUrl: z.string().optional(),
 	checkIn: z
@@ -34,3 +47,30 @@ export const ContactFormSchema = z.object({
 		.optional()
 		.transform(value => value === 'true'),
 })
+
+export type EditableContact = Omit<
+	Contact,
+	'createdAt' | 'updatedAt' | 'accountId'
+> & {
+	image:
+		| (Pick<ContactImage, 'id'> & {
+				variants: Array<Pick<ContactImageVariant, 'url'>>
+		  })
+		| null
+} & {
+	contactTags: Array<
+		Pick<ContactTag, 'id'> & {
+			tag: Pick<Tag, 'name'>
+		}
+	>
+} & {
+	contactCustomFields: Array<
+		Pick<ContactCustomField, 'id' | 'data' | 'contactId' | 'customFieldId'>
+	>
+} & {
+	company: Pick<Company, 'id' | 'name'> | null
+}
+
+export type ExtractFieldsMatch = z.infer<
+	typeof ResponseDataSchema
+>['matches'][number]

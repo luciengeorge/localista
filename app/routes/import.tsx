@@ -75,7 +75,8 @@ export const ContactSchema = z
 		firstName: NameSchema,
 		lastName: NameSchema,
 		email: EmailSchema.optional().nullable(),
-		companyName: z.string().optional().nullable(),
+		owner: z.string().optional().nullable(),
+		company: z.string().optional().nullable(),
 		companyPosition: z.string().optional().nullable(),
 		linkedinProfileUrl: z.string().optional().nullable(),
 		phone: z.string().optional().nullable(),
@@ -336,10 +337,11 @@ export async function action({request}: ActionFunctionArgs) {
 					instagramHandle,
 					birthdate,
 					photoUrl,
-					companyName,
+					tags,
+					company: companyName,
 					companyPosition,
 					linkedinProfileUrl,
-					tags,
+					owner,
 					...customFields
 				} = contact
 				const mappedCustomFields = Object.entries(
@@ -358,74 +360,99 @@ export async function action({request}: ActionFunctionArgs) {
 					description,
 					instagramHandle,
 					birthdate,
-					companyName,
 					companyPosition,
 					linkedinProfileUrl,
 				}
-
-				const dbContact = await upsertContact({
-					tx: prisma,
-					clientId: client.id,
-					email: email || undefined,
-					create: {
-						...data,
-						client: {connect: {id: client.id}},
-					},
-					update: data,
-					select: {id: true, preferredCommunicationChannel: true},
-				})
-
-				if (dbContact.id) {
-					imagesToUpload.push({
-						contactId: dbContact.id,
-						photoUrl: photoUrl || undefined,
-					})
-					if (tags) {
-						tagsToUpsert.push({
-							clientId: client.id,
-							contactId: dbContact.id,
-							tags: tags.split(',').map(tag => tag.trim().toLowerCase()),
-						})
-					}
-				}
-
-				if (dbContact.id && eventId) {
-					await prisma.guest.upsert({
-						where: {
-							eventId_contactId: {
-								eventId,
-								contactId: dbContact.id,
-							},
-						},
+				await prisma.$transaction(async tx => {
+					const company = companyName
+						? await tx.company.upsert({
+								where: {name: companyName.toLowerCase().trim()},
+								create: {name: companyName.toLowerCase().trim()},
+								update: {},
+								select: {id: true},
+							})
+						: null
+					const dbContact = await upsertContact({
+						tx,
+						clientId: client.id,
+						email: email || undefined,
 						create: {
-							eventId,
-							contactId: dbContact.id,
-							channel: Channel.EMAIL,
-							...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
-							reviewStatus: ReviewStatus.APPROVED,
-							reviewedAt: new Date(),
-							reviewedById: user.id,
+							...data,
+							client: {connect: {id: client.id}},
+							...(company
+								? {
+										company: {
+											connect: {id: company.id},
+										},
+									}
+								: {}),
+							owner: {connect: {id: user.id}},
 						},
 						update: {
-							eventId,
-							contactId: dbContact.id,
-							channel: Channel.EMAIL,
-							...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
-							reviewStatus: ReviewStatus.APPROVED,
-							reviewedAt: new Date(),
-							reviewedById: user.id,
+							...data,
+							...(company
+								? {
+										company: {
+											connect: {id: company.id},
+										},
+									}
+								: {}),
 						},
+						select: {id: true, preferredCommunicationChannel: true},
 					})
-				}
 
-				const parsedCustomFields = mappedCustomFields.map(cf =>
-					CustomFieldDataSchema.parse(cf),
-				)
-				upsertCustomFieldsArgs.push({
-					customFields: parsedCustomFields || [],
-					clientId: client.id,
-					selectCustomFieldValues,
-					dbContactId: dbContact.id,
+					if (dbContact.id) {
+						imagesToUpload.push({
+							contactId: dbContact.id,
+							photoUrl: photoUrl || undefined,
+						})
+						if (tags) {
+							tagsToUpsert.push({
+								clientId: client.id,
+								contactId: dbContact.id,
+								tags: tags.split(',').map(tag => tag.trim().toLowerCase()),
+							})
+						}
+					}
+
+					if (dbContact.id && eventId) {
+						await tx.guest.upsert({
+							where: {
+								eventId_contactId: {
+									eventId,
+									contactId: dbContact.id,
+								},
+							},
+							create: {
+								eventId,
+								contactId: dbContact.id,
+								channel: Channel.EMAIL,
+								...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
+								reviewStatus: ReviewStatus.APPROVED,
+								reviewedAt: new Date(),
+								reviewedById: user.id,
+							},
+							update: {
+								eventId,
+								contactId: dbContact.id,
+								channel: Channel.EMAIL,
+								...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
+								reviewStatus: ReviewStatus.APPROVED,
+								reviewedAt: new Date(),
+								reviewedById: user.id,
+							},
+						})
+					}
+
+					const parsedCustomFields = mappedCustomFields.map(cf =>
+						CustomFieldDataSchema.parse(cf),
+					)
+					upsertCustomFieldsArgs.push({
+						customFields: parsedCustomFields || [],
+						clientId: client.id,
+						selectCustomFieldValues,
+						dbContactId: dbContact.id,
+					})
 				})
 			}),
 		)

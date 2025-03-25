@@ -1,3 +1,4 @@
+import {type Return} from '@prisma/client/runtime/library'
 import {logger, schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {
@@ -12,6 +13,11 @@ import {
 	deleteFromCloudflare,
 	uploadFromUrlToCloudflare,
 } from '~/utils/providers/cloudflare.server'
+
+export type EnrichTaskResult = Extract<
+	Awaited<Return<typeof enrichTask.triggerAndWait>>,
+	{ok: true}
+>['output']['result']
 
 export const enrichTask = schemaTask({
 	id: 'enrich-task',
@@ -77,8 +83,13 @@ export const enrichTask = schemaTask({
 				email: true,
 				firstName: true,
 				lastName: true,
-				companyName: true,
 				companyPosition: true,
+				company: {
+					select: {
+						id: true,
+						name: true,
+					},
+				},
 				phone: true,
 				linkedinProfileUrl: true,
 				ownerId: true,
@@ -106,7 +117,18 @@ export const enrichTask = schemaTask({
 
 		const firstName = enrichedData?.firstName || fields?.firstName
 		const lastName = enrichedData?.lastName || fields?.lastName
-		const companyName = enrichedData?.companyName || fields?.companyName
+		const companyName = (enrichedData?.companyName || fields?.companyName)
+			?.toLowerCase()
+			?.trim()
+		const companyDomain = enrichedData?.companyDomain?.toLowerCase()?.trim()
+		const companyWebsite = enrichedData?.companyWebsite?.toLowerCase()?.trim()
+		const companyLinkedinUrl = enrichedData?.companyLinkedinUrl
+			?.toLowerCase()
+			?.trim()
+		const companyLogoUrl = enrichedData?.companyLogoUrl?.toLowerCase()?.trim()
+		const companyEmailDomain = enrichedData?.companyEmailDomain
+			?.toLowerCase()
+			?.trim()
 		const email =
 			enrichedData?.primaryEmail || enrichedData?.emails?.[0] || fields?.email
 		const role = enrichedData?.role
@@ -153,8 +175,13 @@ export const enrichTask = schemaTask({
 				firstName: true,
 				lastName: true,
 				email: true,
-				companyName: true,
 				companyPosition: true,
+				company: {
+					select: {
+						id: true,
+						name: true,
+					},
+				},
 				linkedinProfileUrl: true,
 				image: {select: {id: true, cloudflareId: true}},
 			},
@@ -169,6 +196,29 @@ export const enrichTask = schemaTask({
 
 		const {contact, guest} = await prisma.$transaction(async tx => {
 			// First check if there's an existing contact with the enriched email
+			const company = companyName
+				? await tx.company.upsert({
+						where: {name: companyName},
+						create: {
+							name: companyName,
+							domain: companyDomain,
+							websiteUrl: companyWebsite,
+							linkedinUrl: companyLinkedinUrl,
+							logoUrl: companyLogoUrl,
+							emailDomain: companyEmailDomain,
+						},
+						update: {
+							domain: companyDomain,
+							websiteUrl: companyWebsite,
+							linkedinUrl: companyLinkedinUrl,
+							logoUrl: companyLogoUrl,
+							emailDomain: companyEmailDomain,
+						},
+						select: {
+							id: true,
+						},
+					})
+				: null
 			const emailContact = email
 				? await tx.contact.findUnique({
 						where: {
@@ -182,14 +232,24 @@ export const enrichTask = schemaTask({
 							firstName: true,
 							lastName: true,
 							email: true,
-							companyName: true,
 							companyPosition: true,
+							company: {
+								select: {
+									id: true,
+									name: true,
+								},
+							},
 							phone: true,
 							linkedinProfileUrl: true,
 							image: {
 								select: {
 									id: true,
 									cloudflareId: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
 								},
 							},
 						},
@@ -218,7 +278,15 @@ export const enrichTask = schemaTask({
 					data: {
 						firstName: currentContactState.firstName || firstName,
 						lastName: currentContactState.lastName || lastName,
-						companyName: currentContactState.companyName || companyName,
+						...(currentContactState.company?.name ||
+						!companyName ||
+						!company?.id
+							? {}
+							: {
+									company: {
+										connect: {id: company.id},
+									},
+								}),
 						companyPosition: currentContactState.companyPosition || role,
 						linkedinProfileUrl:
 							currentContactState.linkedinProfileUrl || linkedinProfileUrl,
@@ -230,7 +298,12 @@ export const enrichTask = schemaTask({
 						firstName: true,
 						lastName: true,
 						companyPosition: true,
-						companyName: true,
+						company: {
+							select: {
+								id: true,
+								name: true,
+							},
+						},
 						phone: true,
 						linkedinProfileUrl: true,
 						ownerId: true,
@@ -238,6 +311,11 @@ export const enrichTask = schemaTask({
 							select: {
 								id: true,
 								cloudflareId: true,
+								variants: {
+									select: {
+										url: true,
+									},
+								},
 							},
 						},
 					},
@@ -272,11 +350,17 @@ export const enrichTask = schemaTask({
 					data: {
 						firstName: emailContact.firstName || firstName,
 						lastName: emailContact.lastName || lastName,
-						companyName: emailContact.companyName || companyName,
+						...(emailContact.company?.name || !companyName || !company?.id
+							? {}
+							: {
+									company: {
+										connect: {id: company.id},
+									},
+								}),
 						companyPosition: emailContact.companyPosition || role,
-						phone: emailContact.phone || phoneNumber,
 						linkedinProfileUrl:
 							emailContact.linkedinProfileUrl || linkedinProfileUrl,
+						phone: emailContact.phone || phoneNumber,
 					},
 					select: {
 						id: true,
@@ -284,7 +368,12 @@ export const enrichTask = schemaTask({
 						firstName: true,
 						lastName: true,
 						companyPosition: true,
-						companyName: true,
+						company: {
+							select: {
+								id: true,
+								name: true,
+							},
+						},
 						phone: true,
 						linkedinProfileUrl: true,
 						ownerId: true,
@@ -292,6 +381,11 @@ export const enrichTask = schemaTask({
 							select: {
 								id: true,
 								cloudflareId: true,
+								variants: {
+									select: {
+										url: true,
+									},
+								},
 							},
 						},
 					},
@@ -392,8 +486,13 @@ export const enrichTask = schemaTask({
 					firstName: true,
 					lastName: true,
 					email: true,
-					companyName: true,
 					companyPosition: true,
+					company: {
+						select: {
+							id: true,
+							name: true,
+						},
+					},
 					linkedinProfileUrl: true,
 					phone: true,
 				},
@@ -414,7 +513,13 @@ export const enrichTask = schemaTask({
 					firstName,
 					lastName,
 					email,
-					companyName,
+					...(company
+						? {
+								company: {
+									connect: {id: company.id},
+								},
+							}
+						: {}),
 					companyPosition: role,
 					linkedinProfileUrl,
 					phone: phoneNumber,
@@ -426,7 +531,13 @@ export const enrichTask = schemaTask({
 					// If contact has an email, keep it (user may have entered it)
 					email: latestContactState?.email || email,
 					phone: latestContactState?.phone || phoneNumber,
-					companyName: latestContactState?.companyName || companyName,
+					...(latestContactState?.company?.name || !companyName || !company?.id
+						? {}
+						: {
+								company: {
+									connect: {id: company.id},
+								},
+							}),
 					companyPosition: latestContactState?.companyPosition || role,
 					linkedinProfileUrl:
 						latestContactState?.linkedinProfileUrl || linkedinProfileUrl,
@@ -437,7 +548,12 @@ export const enrichTask = schemaTask({
 					firstName: true,
 					lastName: true,
 					companyPosition: true,
-					companyName: true,
+					company: {
+						select: {
+							id: true,
+							name: true,
+						},
+					},
 					phone: true,
 					linkedinProfileUrl: true,
 					ownerId: true,
@@ -445,6 +561,11 @@ export const enrichTask = schemaTask({
 						select: {
 							id: true,
 							cloudflareId: true,
+							variants: {
+								select: {
+									url: true,
+								},
+							},
 						},
 					},
 				},
@@ -603,6 +724,15 @@ export const enrichTask = schemaTask({
 			contactId: contact.id,
 			guestId: guest?.id,
 			hasPhoto: !!enrichedData.photoUrl,
+		})
+
+		logger.info('Enriched company data', {
+			companyName: contact?.company?.name || null,
+			companyDomain: enrichedData?.companyDomain || null,
+			companyWebsite: enrichedData?.companyWebsite || null,
+			companyLinkedinUrl: enrichedData?.companyLinkedinUrl || null,
+			companyLogoUrl: enrichedData?.companyLogoUrl || null,
+			companyEmailDomain: enrichedData?.companyEmailDomain || null,
 		})
 
 		return {

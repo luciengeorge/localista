@@ -185,7 +185,7 @@ export function GuestSheetAbout({
 								</dt>
 								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
 									<p>
-										{contact.companyName || (
+										{contact.company?.name || (
 											<MinusSignIcon className="text-gray-400" />
 										)}
 									</p>

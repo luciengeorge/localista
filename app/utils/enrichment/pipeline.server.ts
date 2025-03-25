@@ -28,6 +28,9 @@ type EnrichmentResult = {
 	companyName: string | null
 	companyDomain: string | null
 	companyWebsite: string | null
+	companyLinkedinUrl: string | null
+	companyLogoUrl: string | null
+	companyEmailDomain: string | null
 	role: string | null
 	photoUrl: string | null
 	enrichmentSources: string[]
@@ -266,7 +269,6 @@ async function verifyPrimaryEmail(
 	return verifiedEmail
 }
 
-// Add this helper function before the enrich function
 /**
  * Finds the first valid image URL from a list of URLs
  * @param photoUrls List of potential photo URLs
@@ -310,6 +312,51 @@ async function findValidPhotoUrl(
 	return Promise.race([validationPromise, timeoutPromise])
 }
 
+// Helper to extract domain from a URL
+function extractDomainFromUrl(url: string): string | null {
+	try {
+		const parsedUrl = new URL(url.startsWith('http') ? url : `https://${url}`)
+		return parsedUrl.hostname.replace(/^www\./, '')
+	} catch (e) {
+		return null
+	}
+}
+
+// Find the best email from the list based on validity
+function findBestEmail(
+	emails: string[],
+	validityMap: Record<string, boolean>,
+): string | undefined {
+	// First, prefer validated emails
+	const validatedEmails = emails.filter(email => validityMap[email] === true)
+	if (validatedEmails.length > 0) return validatedEmails[0]
+
+	// Then, emails without validation info (not explicitly invalid)
+	const unknownEmails = emails.filter(email => validityMap[email] === undefined)
+	if (unknownEmails.length > 0) return unknownEmails[0]
+
+	// Finally, return the first email or undefined
+	return emails[0]
+}
+
+// Get a list of sources that contributed to the enrichment
+function getUsedSources(
+	initialResults: any[],
+	companyResults: any[],
+	linkedinResults: any[],
+	emailResults: any[],
+): string[] {
+	const sources: string[] = []
+
+	if (initialResults.some(Boolean))
+		sources.push('apollo', 'contactout', 'rocketsearch')
+	if (companyResults.some(Boolean)) sources.push('peopledatalabs-company')
+	if (linkedinResults.some(Boolean)) sources.push('linkedin-enrichment')
+	if (emailResults.some(Boolean)) sources.push('email-validation')
+
+	return sources
+}
+
 export async function enrich(
 	data: EnrichmentInput,
 ): Promise<EnrichmentResult | null> {
@@ -320,6 +367,14 @@ export async function enrich(
 	}
 
 	const {firstName, lastName, companyName, email} = data
+
+	// Initialize arrays to collect company information
+	const companyDomains: string[] = []
+	const companyNames: string[] = []
+	const companyLinkedinUrls: string[] = []
+	const companyLogoUrls: string[] = []
+	const companyEmailDomains: string[] = []
+	const companyWebsites: string[] = []
 
 	// Initialize clients
 	const apolloClient = new ApolloClient()
@@ -358,35 +413,110 @@ export async function enrich(
 		initialMerged.profiles?.[0]?.[Object.keys(initialMerged.profiles[0])[0]]
 			?.company
 
-	// Extract all company-related information from initial results
-	const companyDomains = [
-		...(initialMerged.companyDomain || []),
-		...(initialMerged.company?.domain ? [initialMerged.company.domain] : []),
-		...(initialMerged.companyWebsite
-			? [extractDomainFromUrl(initialMerged.companyWebsite)]
-			: []),
-		...(profileCompany?.domain ? [profileCompany.domain] : []),
-		...(profileCompany?.email_domain ? [profileCompany.email_domain] : []),
-		...(profileCompany?.website
-			? [extractDomainFromUrl(profileCompany.website)]
-			: []),
-	].filter(Boolean)
+	// Process each initial result for company information
+	for (const result of initialResults.filter(Boolean)) {
+		// Type-safe access to organization properties
+		if (result && typeof result === 'object') {
+			// Apollo client
+			if ('organization' in result && result.organization) {
+				const org = result.organization as Record<string, any>
+				if (org.name) companyNames.push(org.name as string)
+				if (org.primary_domain)
+					companyDomains.push(org.primary_domain as string)
+				if (org.website_url) companyWebsites.push(org.website_url as string)
+				if (org.linkedin_url)
+					companyLinkedinUrls.push(org.linkedin_url as string)
+				if (org.logo_url) companyLogoUrls.push(org.logo_url as string)
+			}
 
-	const companyNames = [
-		companyName,
-		...(initialMerged.companyName || []),
-		...(initialMerged.company?.name ? [initialMerged.company.name] : []),
-		...(profileCompany?.name ? [profileCompany.name] : []),
-	].filter(Boolean)
+			// ContactOut client
+			if ('profiles' in result && result.profiles) {
+				const profiles =
+					typeof result.profiles === 'object'
+						? Object.values(result.profiles as Record<string, any>)
+						: (result.profiles as any[])
 
-	// Extract company LinkedIn URLs from initial results
-	const companyLinkedinUrls = [
-		...(initialMerged.companyLinkedinUrl || []),
-		...(initialMerged.company?.linkedinUrl
-			? [initialMerged.company.linkedinUrl]
-			: []),
-		...(profileCompany?.url ? [profileCompany.url] : []),
-	].filter(Boolean)
+				for (const profile of profiles) {
+					if (
+						profile &&
+						typeof profile === 'object' &&
+						'company' in profile &&
+						profile.company
+					) {
+						const company = profile.company as Record<string, any>
+						if (company.name) companyNames.push(company.name as string)
+						if (company.domain) companyDomains.push(company.domain as string)
+						if (company.website) companyWebsites.push(company.website as string)
+						if (company.url) companyLinkedinUrls.push(company.url as string)
+						if (company.logo_url)
+							companyLogoUrls.push(company.logo_url as string)
+						if (company.email_domain)
+							companyEmailDomains.push(company.email_domain as string)
+					}
+				}
+			}
+
+			// RocketSearch client
+			if ('current_employer' in result && result.current_employer) {
+				companyNames.push(result.current_employer as string)
+			}
+			if (
+				'current_employer_website' in result &&
+				result.current_employer_website
+			) {
+				companyWebsites.push(result.current_employer_website as string)
+			}
+			if (
+				'current_employer_linkedin_url' in result &&
+				result.current_employer_linkedin_url
+			) {
+				companyLinkedinUrls.push(result.current_employer_linkedin_url as string)
+			}
+
+			// PDL client
+			if ('data' in result && Array.isArray(result.data)) {
+				for (const item of result.data) {
+					if (item && typeof item === 'object') {
+						if ('job_company_name' in item && item.job_company_name) {
+							companyNames.push(item.job_company_name as string)
+						}
+						if ('job_company_website' in item && item.job_company_website) {
+							companyWebsites.push(item.job_company_website as string)
+						}
+						if (
+							'job_company_linkedin_url' in item &&
+							item.job_company_linkedin_url
+						) {
+							companyLinkedinUrls.push(item.job_company_linkedin_url as string)
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// Add company name from input
+	if (companyName) companyNames.push(companyName)
+
+	// Extract domains from website URLs
+	for (const website of companyWebsites) {
+		const domain = extractDomainFromUrl(website)
+		if (domain) companyDomains.push(domain)
+	}
+
+	// Process profileCompany if available
+	if (profileCompany) {
+		if (profileCompany.name) companyNames.push(profileCompany.name)
+		if (profileCompany.domain) companyDomains.push(profileCompany.domain)
+		if (profileCompany.email_domain)
+			companyEmailDomains.push(profileCompany.email_domain)
+		if (profileCompany.website) {
+			companyWebsites.push(profileCompany.website)
+			const domain = extractDomainFromUrl(profileCompany.website)
+			if (domain) companyDomains.push(domain)
+		}
+		if (profileCompany.url) companyLinkedinUrls.push(profileCompany.url)
+	}
 
 	// Step 2: Enrich company information using People Data Labs
 	// console.log('Enriching company information...')
@@ -506,20 +636,17 @@ export async function enrich(
 		if (linkedinMerged?.profile?.[0]?.company) {
 			const company = linkedinMerged.profile[0].company
 
-			// Add domain to the list of domains if available
-			if (company.domain && !companyDomains.includes(company.domain)) {
-				companyDomains.push(company.domain)
-			}
-
-			// Add website to the merged company data if available
+			// Add company data
+			if (company.name) companyNames.push(company.name)
+			if (company.domain) companyDomains.push(company.domain)
 			if (company.website) {
-				if (!companyMerged.website) {
-					companyMerged.website = []
-				}
-				if (!companyMerged.website.includes(company.website)) {
-					companyMerged.website.push(company.website)
-				}
+				companyWebsites.push(company.website)
+				const domain = extractDomainFromUrl(company.website)
+				if (domain) companyDomains.push(domain)
 			}
+			if (company.url) companyLinkedinUrls.push(company.url)
+			if (company.logo_url) companyLogoUrls.push(company.logo_url)
+			if (company.email_domain) companyEmailDomains.push(company.email_domain)
 		}
 
 		// Extract data from PDL results
@@ -528,24 +655,21 @@ export async function enrich(
 
 			// Extract company website
 			if (pdlData.job_company_website) {
-				if (!companyMerged.website) {
-					companyMerged.website = []
-				}
-				companyMerged.website.push(pdlData.job_company_website)
+				companyWebsites.push(pdlData.job_company_website)
 
-				// Extract domain from website if we don't have a domain yet
+				// Extract domain from website
 				const domain = extractDomainFromUrl(pdlData.job_company_website)
-				if (domain && !companyDomains.includes(domain)) {
-					companyDomains.push(domain)
-				}
+				if (domain) companyDomains.push(domain)
 			}
 
 			// Extract company name
-			if (
-				pdlData.job_company_name &&
-				!companyNames.includes(pdlData.job_company_name)
-			) {
+			if (pdlData.job_company_name) {
 				companyNames.push(pdlData.job_company_name)
+			}
+
+			// Extract company LinkedIn URL
+			if (pdlData.job_company_linkedin_url) {
+				companyLinkedinUrls.push(pdlData.job_company_linkedin_url)
 			}
 
 			// Extract professional emails from PDL
@@ -571,51 +695,21 @@ export async function enrich(
 			}
 		}
 
-		// Extract domain and website from PDL response
-		if (linkedinMerged?.data?.[0]?.job_company_website) {
-			const website = linkedinMerged.data[0].job_company_website
-
-			// Add website to company merged data
-			if (!companyMerged.website) {
-				companyMerged.website = []
-			}
-			if (!companyMerged.website.includes(website)) {
-				companyMerged.website.push(website)
-			}
-
-			// Extract domain from website
-			const domain = extractDomainFromUrl(website)
-			if (domain && !companyDomains.includes(domain)) {
-				companyDomains.push(domain)
-			}
-		}
-
-		// Instead of reassigning arrays, use individual deduplication
-		// Add any missing unique values from companyNames to the beginning
-		const uniqueCompanyNames = [...new Set(companyNames)]
-		companyNames.length = 0
-		companyNames.push(...uniqueCompanyNames)
-
-		// Add any missing unique values from companyDomains to the beginning
-		const uniqueCompanyDomains = [...new Set(companyDomains)]
-		companyDomains.length = 0
-		companyDomains.push(...uniqueCompanyDomains)
-
-		// Add any missing unique values from emails to the beginning
-		const dedupedEmails = [...new Set(emails)]
+		// Deduplicate emails
+		const uniqueEmails = [...new Set(emails)]
 		emails.length = 0
-		emails.push(...dedupedEmails)
+		emails.push(...uniqueEmails)
 
 		// Step 4: Validate emails using AnyMailFinder
 		// console.log('Validating emails...')
 		// Combine all emails we've found
 		const allEmails = [...emails, ...(linkedinMerged.email || [])]
-		const uniqueEmails = [...new Set(allEmails)].filter(Boolean) as string[]
+		const validationEmails = [...new Set(allEmails)].filter(Boolean) as string[]
 
 		const emailValidationPromises: Promise<any>[] = []
 
 		// Validate existing emails
-		uniqueEmails.forEach(emailAddr => {
+		validationEmails.forEach(emailAddr => {
 			emailValidationPromises.push(
 				anyMailFinderClient
 					.validateEmail(String(emailAddr))
@@ -660,13 +754,13 @@ export async function enrich(
 		const finalResult: EnrichmentResult = {
 			firstName: initialMerged.firstName?.[0] || firstName || '',
 			lastName: initialMerged.lastName?.[0] || lastName || '',
-			emails: uniqueEmails.filter(
+			emails: validationEmails.filter(
 				(email): email is string =>
 					typeof email === 'string' && emailValidityMap[email] !== false,
 			),
 			primaryEmail:
 				findBestEmail(
-					uniqueEmails.filter((e): e is string => typeof e === 'string'),
+					validationEmails.filter((e): e is string => typeof e === 'string'),
 					emailValidityMap,
 				) || '',
 			phoneNumbers: [
@@ -677,25 +771,30 @@ export async function enrich(
 				]),
 			].filter(Boolean),
 			primaryPhoneNumber:
-				initialMerged.phone?.[0] || linkedinMerged.phone?.[0] || null,
+				initialMerged.phone?.[0] || linkedinMerged?.phone?.[0] || null,
 			linkedinUrls: [
 				...new Set(linkedinUrls.map((url: any) => String(url))),
 			] as string[],
 			primaryLinkedinUrl: linkedinUrls[0] || '',
-			companyName: companyNames[0] || '',
-			companyDomain: companyDomains[0] || '',
-			companyWebsite: companyMerged.website?.[0] || '',
+			companyName: companyNames[0] || null,
+			companyDomain: companyDomains[0] || null,
+			companyWebsite: companyWebsites[0] || null,
+			companyLinkedinUrl: companyLinkedinUrls[0] || null,
+			companyLogoUrl: companyLogoUrls[0] || null,
+			companyEmailDomain: companyEmailDomains[0] || null,
 			role:
-				initialMerged.companyRole?.[0] || linkedinMerged.companyRole?.[0] || '',
+				initialMerged.companyRole?.[0] ||
+				linkedinMerged?.companyRole?.[0] ||
+				'',
 			photoUrl: await findValidPhotoUrl([
 				initialMerged.photoUrl?.[0],
-				linkedinMerged.photoUrl?.[0],
-				linkedinMerged.profile?.[0]?.profile_picture_url,
-				linkedinMerged.data?.[0]?.profile_pic,
-				linkedinMerged.data?.[0]?.profile_image,
-				linkedinMerged.data?.[0]?.picture,
-				linkedinMerged.data?.[0]?.image,
-				linkedinMerged.data?.[0]?.avatar,
+				linkedinMerged?.photoUrl?.[0],
+				linkedinMerged?.profile?.[0]?.profile_picture_url,
+				linkedinMerged?.data?.[0]?.profile_pic,
+				linkedinMerged?.data?.[0]?.profile_image,
+				linkedinMerged?.data?.[0]?.picture,
+				linkedinMerged?.data?.[0]?.image,
+				linkedinMerged?.data?.[0]?.avatar,
 			]),
 			enrichmentSources: getUsedSources(
 				initialResults,
@@ -706,44 +805,9 @@ export async function enrich(
 			rawData: {
 				initial: initialMerged,
 				company: companyMerged,
-				linkedin: linkedinMerged,
+				linkedin: linkedinMerged || {},
 				email: emailMerged,
 			},
-		}
-
-		// Ensure we capture company data from LinkedIn
-		// Extract domain from LinkedIn if available
-		if (
-			linkedinMerged?.profile?.[0]?.company?.domain &&
-			!finalResult.companyDomain
-		) {
-			finalResult.companyDomain = linkedinMerged.profile[0].company.domain
-		}
-
-		// Extract website from LinkedIn if available
-		if (
-			linkedinMerged?.profile?.[0]?.company?.website &&
-			!finalResult.companyWebsite
-		) {
-			finalResult.companyWebsite = linkedinMerged.profile[0].company.website
-		}
-
-		// Extract domain from PDL if available
-		if (linkedinMerged?.data?.[0]?.job_company_website) {
-			// Set website if not already set
-			if (!finalResult.companyWebsite) {
-				finalResult.companyWebsite = linkedinMerged.data[0].job_company_website
-			}
-
-			// Extract domain from website if not already set
-			if (!finalResult.companyDomain) {
-				const domain = extractDomainFromUrl(
-					linkedinMerged.data[0].job_company_website,
-				)
-				if (domain) {
-					finalResult.companyDomain = domain
-				}
-			}
 		}
 
 		// Verify the primary email using more robust search methods
@@ -761,7 +825,14 @@ export async function enrich(
 		return finalResult
 	}
 
-	// Ensure linkedinUrls is typed as string array and cast items to string
+	// Path for no LinkedIn URLs
+	// Type-safe emails array
+	const typedEmails: string[] = (emails || [])
+		.filter((email: any): email is string => typeof email === 'string')
+		.filter(Boolean)
+		.map((email: string) => email)
+
+	// Ensure linkedinUrls is typed as string array
 	const typedLinkedinUrls: string[] = (linkedinUrls || [])
 		.filter(
 			(url: any): url is string =>
@@ -769,12 +840,6 @@ export async function enrich(
 		)
 		.map((url: any) => String(url))
 		.filter((url: string) => url.length > 0)
-
-	// Type-safe emails array
-	const typedEmails: string[] = (emails || [])
-		.filter((email: any): email is string => typeof email === 'string')
-		.filter(Boolean)
-		.map((email: string) => email)
 
 	// Add a final verification for the primary email
 	const verifiedEmail = await verifyPrimaryEmail(
@@ -802,9 +867,12 @@ export async function enrich(
 			initialMerged.phone?.[0] || initialMerged.phoneNumber?.[0] || null,
 		linkedinUrls: [...new Set(typedLinkedinUrls)],
 		primaryLinkedinUrl: typedLinkedinUrls[0] || '',
-		companyName: companyNames[0] || '',
-		companyDomain: companyDomains[0] || '',
-		companyWebsite: companyMerged.website?.[0] || '',
+		companyName: companyNames[0] || null,
+		companyDomain: companyDomains[0] || null,
+		companyWebsite: companyWebsites[0] || null,
+		companyLinkedinUrl: companyLinkedinUrls[0] || null,
+		companyLogoUrl: companyLogoUrls[0] || null,
+		companyEmailDomain: companyEmailDomains[0] || null,
 		role: initialMerged.companyRole?.[0] || '',
 		photoUrl: await findValidPhotoUrl([initialMerged.photoUrl?.[0]]),
 		enrichmentSources: getUsedSources(
@@ -820,49 +888,4 @@ export async function enrich(
 			email: {},
 		},
 	}
-}
-
-// Helper to extract domain from a URL
-function extractDomainFromUrl(url: string): string | null {
-	try {
-		const parsedUrl = new URL(url.startsWith('http') ? url : `https://${url}`)
-		return parsedUrl.hostname.replace(/^www\./, '')
-	} catch (e) {
-		return null
-	}
-}
-
-// Find the best email from the list based on validity
-function findBestEmail(
-	emails: string[],
-	validityMap: Record<string, boolean>,
-): string | undefined {
-	// First, prefer validated emails
-	const validatedEmails = emails.filter(email => validityMap[email] === true)
-	if (validatedEmails.length > 0) return validatedEmails[0]
-
-	// Then, emails without validation info (not explicitly invalid)
-	const unknownEmails = emails.filter(email => validityMap[email] === undefined)
-	if (unknownEmails.length > 0) return unknownEmails[0]
-
-	// Finally, return the first email or undefined
-	return emails[0]
-}
-
-// Get a list of sources that contributed to the enrichment
-function getUsedSources(
-	initialResults: any[],
-	companyResults: any[],
-	linkedinResults: any[],
-	emailResults: any[],
-): string[] {
-	const sources: string[] = []
-
-	if (initialResults.some(Boolean))
-		sources.push('apollo', 'contactout', 'rocketsearch')
-	if (companyResults.some(Boolean)) sources.push('peopledatalabs-company')
-	if (linkedinResults.some(Boolean)) sources.push('linkedin-enrichment')
-	if (emailResults.some(Boolean)) sources.push('email-validation')
-
-	return sources
 }
