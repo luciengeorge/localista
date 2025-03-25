@@ -456,7 +456,12 @@ export function ComboboxField({
 				})
 	}, [query, records])
 
-	const {className: inputClassName, children, ...props} = inputProps
+	const {
+		className: inputClassName,
+		children,
+		onChange: inputOnChange,
+		...props
+	} = inputProps
 	const propsDefaultValue = props.defaultValue
 	const defaultValue: ComboboxRecord[] | undefined = React.useMemo(() => {
 		if (
@@ -524,7 +529,10 @@ export function ComboboxField({
 								)}
 								aria-invalid={errorId ? true : undefined}
 								aria-describedby={errorId}
-								onChange={event => setQuery(event.target.value)}
+								onChange={event => {
+									setQuery(event.target.value)
+									inputOnChange?.(event)
+								}}
 								onFocus={event => event.target.select()}
 								onBlur={() => setQuery('')}
 								// @ts-ignore

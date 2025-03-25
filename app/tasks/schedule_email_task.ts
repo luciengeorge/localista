@@ -1,6 +1,5 @@
 import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds, isAfter, isBefore} from 'date-fns'
-import {format} from 'date-fns-tz'
 import {upsertCommunication} from '~/utils/communication/communication.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {prisma} from '~/utils/data/db.server'
@@ -169,11 +168,7 @@ export const scheduleEmailTask = task({
 							`communicationId:${communication.id}`,
 						],
 						idempotencyKey,
-						delay: new Date(
-							format(sendAt, 'yyyy-MM-dd HH:mm:ssXXXXX', {
-								timeZone: event.timezone,
-							}),
-						),
+						delay: sendAt,
 						ttl:
 							Math.abs(differenceInSeconds(sendAt, new Date())) + 60 * 60 * 24,
 					},

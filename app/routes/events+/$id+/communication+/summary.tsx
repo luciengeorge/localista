@@ -374,7 +374,7 @@ export default function Campaign() {
 					)}
 				</div>
 			</div>
-			{!emailAccount?.email && !isEmailAccountValid ? (
+			{emailAccount?.email && !isEmailAccountValid ? (
 				<Alert variant="destructive">
 					<AlertCircleIcon className="size-4" />
 					<AlertTitle>Reconnect your email account</AlertTitle>
@@ -383,7 +383,7 @@ export default function Campaign() {
 						continue.
 					</AlertDescription>
 				</Alert>
-			) : emailAccount?.email ? (
+			) : !emailAccount?.email ? (
 				<Alert variant="warning">
 					<AlertCircleIcon className="size-4" />
 					<AlertTitle>No email account connected</AlertTitle>

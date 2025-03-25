@@ -2,14 +2,11 @@ import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Relativeness, type TemplateType} from '@prisma/client'
 import {useActionData, useLoaderData} from '@remix-run/react'
-import {format} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
 import {
 	getCommunicationChannel,
 	type loader as templateLoader,
 	type action as templatesAction,
 } from '~/routes/events+/$id+/communication+/$slug'
-import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
 import {EmailTemplateFieldset} from './email_template_fieldset'
 import {Form} from './forms'
@@ -30,9 +27,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			channel: template?.channel ?? getCommunicationChannel(slug),
 			eventId: template?.eventId ?? event.id,
 			relativeness: template?.relativeness ?? Relativeness.NOW,
-			sendAt: template?.sendAt
-				? format(toZonedTime(template.sendAt, event.timezone), DATE_FORMAT)
-				: undefined,
+			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 		},
 		onValidate({formData}) {
