@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type CrmProvider} from '@prisma/client'
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
@@ -126,13 +126,13 @@ export async function action({request}: ActionFunctionArgs) {
 					},
 					{},
 				)
-				let unifiedContact: CrmContact | null = null
+				let unifiedContact: CrmContact | null = null
 
 				try {
-					[unifiedContact] = await unified.crm.listCrmContacts({
+					;[unifiedContact] = await unified.crm.listCrmContacts({
 						connectionId: connectionState.connection.providerId,
 						query: guest.contact.email ?? '',
-					})	
+					})
 
 					if (unifiedContact.id) {
 						if (!guest.contact.crmId) {
@@ -148,9 +148,15 @@ export async function action({request}: ActionFunctionArgs) {
 							guest.contact.crmId = unifiedContact.id
 						}
 					}
-				} catch(error: PrismaClientKnownRequestError | unknown) {
+				} catch (error: PrismaClientKnownRequestError | unknown) {
 					if (error instanceof PrismaClientKnownRequestError) {
-						return redirectWithToast(referrer, {status: 'error', description: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong, pleade tyr again or contact us'})
+						return redirectWithToast(referrer, {
+							status: 'error',
+							description:
+								process.env.NODE_ENV === 'development'
+									? error.message
+									: 'Something went wrong, pleade tyr again or contact us',
+						})
 					}
 				}
 
@@ -202,7 +208,6 @@ export async function action({request}: ActionFunctionArgs) {
 					})
 					return
 				}
-
 
 				if (unifiedContact && unifiedContact.id) {
 					const mail = guest.contact.email?.trim().toLowerCase()
