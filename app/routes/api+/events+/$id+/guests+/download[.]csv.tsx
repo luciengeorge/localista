@@ -171,7 +171,21 @@ export async function loader({request, params}: ActionFunctionArgs) {
 												},
 												reviewStatus: ReviewStatus.REJECTED,
 											}
-										: {}),
+										: parsedTab === TabsSchema.Values.recentlyScanned
+											? {
+													scans: {
+														some: {},
+													},
+												}
+											: parsedTab === TabsSchema.Values.bookedMeetings
+												? {
+														contact: {
+															meetingParticipants: {
+																some: {},
+															},
+														},
+													}
+												: {}),
 		},
 		select: {
 			id: true,
@@ -399,7 +413,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 	return new Response(encodedContent, {
 		headers: {
 			'Content-Type': 'text/csv; charset=utf-8',
-			'Content-Disposition': `attachment; filename="${snakeCase(event.title)}_guests.csv"`,
+			'Content-Disposition': `attachment; filename="${snakeCase(event.title)}_guests_${parsedTab}.csv"`,
 		},
 	})
 }
