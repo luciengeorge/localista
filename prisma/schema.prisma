@@ -52,6 +52,9 @@ model crmFieldsMapped {
 	to	String
 	toValue String
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
 	@@unique([provider, from, to])
 }
 

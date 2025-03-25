@@ -44,6 +44,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 						| 'SALESFORCE'
 						| 'HUBSPOT',
 				},
+				orderBy: {
+					createdAt: 'asc',
+				},
 			}),
 		])
 		return {status: 'success', fields: result[1], total: result[0]} as const
