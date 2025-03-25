@@ -13,5 +13,6 @@ FROM
 JOIN "Event" e ON e."id" = g."eventId"
 WHERE e."clientId" = $1
 AND g."rsvp" <> 'PENDING'
+AND e."cancelledAt" IS NULL
 GROUP BY
 	rsvp;
