@@ -290,6 +290,7 @@ export const action = serverOnly$(async function ({
 	})
 
 	if (submission.status !== 'success') {
+		console.log(submission.reply())
 		return data(
 			{
 				status: 'error',
@@ -555,6 +556,7 @@ export function EventForm({
 	const latitude = useInputControl(address.latitude)
 	const longitude = useInputControl(address.longitude)
 	const placeId = useInputControl(address.placeId)
+	const timezoneField = useInputControl(fields.timezone)
 	const [country, setCountry] = useState(address.country.value)
 	const [timezone, setTimezone] = useState(initialTimezone)
 
@@ -719,7 +721,7 @@ export function EventForm({
 												onSelectedDate(selectedDate, startDate)
 											},
 											dateField: startDate,
-											timezone,
+											timezone: timezoneField.value,
 										}}
 										labelProps={{
 											htmlFor: fields.startDate.id,
@@ -746,7 +748,7 @@ export function EventForm({
 												onSelectedDate(selectedDate, endDate)
 											},
 											dateField: endDate,
-											timezone,
+											timezone: timezoneField.value,
 										}}
 										labelProps={{
 											htmlFor: fields.endDate.id,
@@ -768,6 +770,10 @@ export function EventForm({
 											...getInputProps(fields.timezone, {type: 'text'}),
 											placeholder: 'Select a timezone',
 											className: 'bg-accent border-0 shadow-none shrink',
+											onChange: event => {
+												setTimezone(event.target.value)
+											},
+											value: timezone,
 										}}
 										labelProps={{
 											htmlFor: fields.timezone.id,
@@ -775,10 +781,17 @@ export function EventForm({
 										records={timezones}
 										comboBoxProps={{
 											immediate: true,
-											onChange: selectedValue =>
-												Array.isArray(selectedValue)
-													? setTimezone(selectedValue[0].value)
-													: setTimezone(selectedValue?.value ?? localTimezone),
+											onChange: selectedValue => {
+												if (Array.isArray(selectedValue)) {
+													timezoneField.change(selectedValue[0].value)
+													setTimezone(selectedValue[0].value)
+												} else {
+													timezoneField.change(
+														selectedValue?.value ?? localTimezone,
+													)
+													setTimezone(selectedValue?.value ?? localTimezone)
+												}
+											},
 										}}
 										errorsClassNameWrapper="min-h-0 p-0"
 										className="flex items-center"

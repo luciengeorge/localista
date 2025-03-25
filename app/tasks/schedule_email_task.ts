@@ -96,6 +96,7 @@ export const scheduleEmailTask = task({
 							id: true,
 							cancelledAt: true,
 							campaignSentAt: true,
+							timezone: true,
 						},
 					},
 				},

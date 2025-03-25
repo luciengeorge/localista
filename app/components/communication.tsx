@@ -12,8 +12,8 @@ import {
 import {type JSONContent, Maily} from '@maily-to/render'
 import {useFetcher, useLoaderData} from '@remix-run/react'
 import {camelCase, capitalCase} from 'change-case'
-import {format, isAfter, isBefore} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
+import {isAfter, isBefore} from 'date-fns'
+import {format, toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {
 	type ReactElement,
@@ -294,10 +294,13 @@ export function Communication({
 										{fetcher.data.email?.sentAt ||
 										fetcher.data.communication.sendAt
 											? format(
-													fetcher.data.email?.sentAt ||
-														fetcher.data.communication?.sendAt ||
-														new Date(),
-													"MMM d, yyyy 'at' h:mm aaa",
+													toZonedTime(
+														fetcher.data.email?.sentAt ||
+															fetcher.data.communication?.sendAt ||
+															new Date(),
+														event.timezone,
+													),
+													`MMM d, yyyy 'at' h:mm aaa '${event.timezone}'`,
 												)
 											: 'now'}
 									</Badge>

@@ -236,7 +236,7 @@ export const sendEmailTask = task({
 					address:
 						process.env.NODE_ENV === 'production'
 							? guest.contact.email!
-							: 'contact@localista.ai',
+							: 'hello@localista.club',
 				},
 				from: {
 					name,
