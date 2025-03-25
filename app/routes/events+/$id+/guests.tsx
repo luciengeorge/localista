@@ -225,6 +225,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	) {
 		throw redirect(`/events/${eventId}/guests?tab=invited`)
 	}
+	if (
+		ownedEvent &&
+		(currentTab.data === TabsSchema.Values.bookedMeetings ||
+			currentTab.data === TabsSchema.Values.recentlyScanned)
+	) {
+		throw redirect(`/events/${eventId}/guests?tab=${TabsSchema.Values.invited}`)
+	}
+	if (
+		!ownedEvent &&
+		currentTab.data !== TabsSchema.Values.recentlyScanned &&
+		currentTab.data !== TabsSchema.Values.bookedMeetings
+	) {
+		throw redirect(
+			`/events/${eventId}/guests?tab=${TabsSchema.Values.recentlyScanned}`,
+		)
+	}
 
 	const meetings = prisma.meeting
 		.findMany({

@@ -6,6 +6,7 @@ import {
 } from '@hugeicons/react'
 import {EventType, type Connection, type Event, type User} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
+import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useMemo, useState} from 'react'
 import {
@@ -23,7 +24,7 @@ import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {type action as guestsAction} from '~/routes/api+/guests+/route'
 import {type action as pushToCrmAction} from '~/routes/api+/oauth+/resources'
-import {serialize} from '~/routes/events+/$id+/guests'
+import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc/misc'
 import {
 	Menubar,
@@ -65,6 +66,23 @@ export function GuestsBulkActions({
 	const ownedEvent = event.type === EventType.OWNED
 	const thirdPartyEvent = event.type === EventType.THIRD_PARTY
 	const waitlistEnabled = event.waitlistEnabledAt !== null
+	const tabOptions = TabsSchema.options.filter(tab => {
+		if (event.type === EventType.OWNED && event.waitlistEnabledAt) {
+			return (
+				tab !== TabsSchema.Values.recentlyScanned &&
+				tab !== TabsSchema.Values.bookedMeetings
+			)
+		} else if (event.type === EventType.OWNED) {
+			return (
+				tab !== TabsSchema.Values.waitlist && tab !== TabsSchema.Values.rejected
+			)
+		} else {
+			return (
+				tab === TabsSchema.Values.recentlyScanned ||
+				tab === TabsSchema.Values.bookedMeetings
+			)
+		}
+	})
 
 	const manageSelectedGuests = useCallback(
 		async (intent: 'Approve' | 'Reject' | 'Going' | 'Not-Going' | 'Remove') => {
@@ -305,19 +323,22 @@ export function GuestsBulkActions({
 						</Tooltip>
 					</MenubarMenu>
 					<MenubarMenu>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Link
-									to={`/api/events/${event.id}/guests/download.csv?tab=${currentTab}`}
-									reloadDocument
-									className="cursor-pointer"
-								>
-									<Download04Icon className="size-5" />
-								</Link>
-							</TooltipTrigger>
-							<TooltipContent>Download guests</TooltipContent>
-						</Tooltip>
-						<MenubarTrigger asChild></MenubarTrigger>
+						<MenubarTrigger className="cursor-pointer shrink-0">
+							<Download04Icon className="size-4 mr-2" /> <span>Download</span>
+						</MenubarTrigger>
+						<MenubarContent>
+							{tabOptions.map(option => (
+								<MenubarItem key={option}>
+									<Link
+										to={`/api/events/${event.id}/guests/download.csv?tab=${option}`}
+										reloadDocument
+										className="cursor-pointer"
+									>
+										Export {capitalCase(option)} guests
+									</Link>
+								</MenubarItem>
+							))}
+						</MenubarContent>
 					</MenubarMenu>
 				</Menubar>
 			</div>
