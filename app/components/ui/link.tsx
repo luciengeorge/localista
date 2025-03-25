@@ -23,7 +23,6 @@ export const Link = forwardRef<
 	const toAsString = typeof to === 'string'
 
 	const [existingSearchParams] = useSearchParams()
-
 	let searchParams = searchParamsInUse
 		? preserveParams
 			? existingSearchParams
