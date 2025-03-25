@@ -7,7 +7,7 @@ import {
 import {useEffect} from 'react'
 import {type z} from 'zod'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
-import {type enrichTask} from '~/tasks/enrich-task'
+import {type EnrichTaskResult} from '~/tasks/enrich-task'
 import {type ContactFormSchema} from '~/utils/contacts/schemas'
 import {isFieldHidden} from '~/utils/misc/misc'
 import {Field} from '../forms'
@@ -19,21 +19,23 @@ export function ContactCompanyFieldset({
 }: {
 	config: FieldMetadata<z.infer<typeof ContactFormSchema>['company']>
 	guestListFieldInfos?: LoaderReturnTypeGuest['guestListFieldInfos']
-	enrichmentResult?: Awaited<ReturnType<(typeof enrichTask)['triggerAndWait']>>
+	enrichmentResult?: EnrichTaskResult
 }) {
 	const companyFieldset = config.getFieldset()
+	const companyIdField = useInputControl(companyFieldset.id)
 	const companyNameField = useInputControl(companyFieldset.name)
 
 	useEffect(() => {
-		if (
-			!companyNameField.value &&
-			enrichmentResult?.ok &&
-			enrichmentResult.output.status === 'success' &&
-			enrichmentResult.output.result.companyName
-		) {
-			companyNameField.change(enrichmentResult.output.result.companyName)
+		if (!companyNameField.value && enrichmentResult?.contact?.company?.name) {
+			companyNameField.change(enrichmentResult.contact.company.name)
 		}
 	}, [companyNameField, enrichmentResult])
+
+	useEffect(() => {
+		if (!companyIdField.value && enrichmentResult?.contact?.company?.id) {
+			companyIdField.change(enrichmentResult.contact.company.id)
+		}
+	}, [companyIdField, enrichmentResult])
 
 	return (
 		<fieldset {...getFieldsetProps(config)}>

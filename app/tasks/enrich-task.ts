@@ -1,3 +1,4 @@
+import {type Return} from '@prisma/client/runtime/library'
 import {logger, schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {
@@ -12,6 +13,11 @@ import {
 	deleteFromCloudflare,
 	uploadFromUrlToCloudflare,
 } from '~/utils/providers/cloudflare.server'
+
+export type EnrichTaskResult = Extract<
+	Awaited<Return<typeof enrichTask.triggerAndWait>>,
+	{ok: true}
+>['output']['result']
 
 export const enrichTask = schemaTask({
 	id: 'enrich-task',
@@ -80,6 +86,7 @@ export const enrichTask = schemaTask({
 				companyPosition: true,
 				company: {
 					select: {
+						id: true,
 						name: true,
 					},
 				},
@@ -110,9 +117,18 @@ export const enrichTask = schemaTask({
 
 		const firstName = enrichedData?.firstName || fields?.firstName
 		const lastName = enrichedData?.lastName || fields?.lastName
-		const companyName = enrichedData?.companyName || fields?.companyName
-		const companyDomain = enrichedData?.companyDomain
-		const companyWebsite = enrichedData?.companyWebsite
+		const companyName = (enrichedData?.companyName || fields?.companyName)
+			?.toLowerCase()
+			?.trim()
+		const companyDomain = enrichedData?.companyDomain?.toLowerCase()?.trim()
+		const companyWebsite = enrichedData?.companyWebsite?.toLowerCase()?.trim()
+		const companyLinkedinUrl = enrichedData?.companyLinkedinUrl
+			?.toLowerCase()
+			?.trim()
+		const companyLogoUrl = enrichedData?.companyLogoUrl?.toLowerCase()?.trim()
+		const companyEmailDomain = enrichedData?.companyEmailDomain
+			?.toLowerCase()
+			?.trim()
 		const email =
 			enrichedData?.primaryEmail || enrichedData?.emails?.[0] || fields?.email
 		const role = enrichedData?.role
@@ -162,6 +178,7 @@ export const enrichTask = schemaTask({
 				companyPosition: true,
 				company: {
 					select: {
+						id: true,
 						name: true,
 					},
 				},
@@ -179,6 +196,29 @@ export const enrichTask = schemaTask({
 
 		const {contact, guest} = await prisma.$transaction(async tx => {
 			// First check if there's an existing contact with the enriched email
+			const company = companyName
+				? await tx.company.upsert({
+						where: {name: companyName},
+						create: {
+							name: companyName,
+							domain: companyDomain,
+							websiteUrl: companyWebsite,
+							linkedinUrl: companyLinkedinUrl,
+							logoUrl: companyLogoUrl,
+							emailDomain: companyEmailDomain,
+						},
+						update: {
+							domain: companyDomain,
+							websiteUrl: companyWebsite,
+							linkedinUrl: companyLinkedinUrl,
+							logoUrl: companyLogoUrl,
+							emailDomain: companyEmailDomain,
+						},
+						select: {
+							id: true,
+						},
+					})
+				: null
 			const emailContact = email
 				? await tx.contact.findUnique({
 						where: {
@@ -195,6 +235,7 @@ export const enrichTask = schemaTask({
 							companyPosition: true,
 							company: {
 								select: {
+									id: true,
 									name: true,
 								},
 							},
@@ -237,18 +278,13 @@ export const enrichTask = schemaTask({
 					data: {
 						firstName: currentContactState.firstName || firstName,
 						lastName: currentContactState.lastName || lastName,
-						...(currentContactState.company?.name || !companyName
+						...(currentContactState.company?.name ||
+						!companyName ||
+						!company?.id
 							? {}
 							: {
 									company: {
-										connectOrCreate: {
-											where: {name: companyName},
-											create: {
-												name: companyName,
-												domain: companyDomain,
-												websiteUrl: companyWebsite,
-											},
-										},
+										connect: {id: company.id},
 									},
 								}),
 						companyPosition: currentContactState.companyPosition || role,
@@ -264,6 +300,7 @@ export const enrichTask = schemaTask({
 						companyPosition: true,
 						company: {
 							select: {
+								id: true,
 								name: true,
 							},
 						},
@@ -313,18 +350,11 @@ export const enrichTask = schemaTask({
 					data: {
 						firstName: emailContact.firstName || firstName,
 						lastName: emailContact.lastName || lastName,
-						...(emailContact.company?.name || !companyName
+						...(emailContact.company?.name || !companyName || !company?.id
 							? {}
 							: {
 									company: {
-										connectOrCreate: {
-											where: {name: companyName},
-											create: {
-												name: companyName,
-												domain: companyDomain,
-												websiteUrl: companyWebsite,
-											},
-										},
+										connect: {id: company.id},
 									},
 								}),
 						companyPosition: emailContact.companyPosition || role,
@@ -340,6 +370,7 @@ export const enrichTask = schemaTask({
 						companyPosition: true,
 						company: {
 							select: {
+								id: true,
 								name: true,
 							},
 						},
@@ -458,6 +489,7 @@ export const enrichTask = schemaTask({
 					companyPosition: true,
 					company: {
 						select: {
+							id: true,
 							name: true,
 						},
 					},
@@ -481,25 +513,13 @@ export const enrichTask = schemaTask({
 					firstName,
 					lastName,
 					email,
-					...(companyName
+					...(company
 						? {
 								company: {
-									connectOrCreate: {
-										where: {name: companyName},
-										create: {
-											name: companyName,
-											domain: enrichedData?.companyDomain || undefined,
-											websiteUrl: enrichedData?.companyWebsite || undefined,
-											linkedinUrl:
-												enrichedData?.companyLinkedinUrl || undefined,
-											logoUrl: enrichedData?.companyLogoUrl || undefined,
-											emailDomain:
-												enrichedData?.companyEmailDomain || undefined,
-										},
-									},
+									connect: {id: company.id},
 								},
 							}
-						: {companyName}),
+						: {}),
 					companyPosition: role,
 					linkedinProfileUrl,
 					phone: phoneNumber,
@@ -511,23 +531,11 @@ export const enrichTask = schemaTask({
 					// If contact has an email, keep it (user may have entered it)
 					email: latestContactState?.email || email,
 					phone: latestContactState?.phone || phoneNumber,
-					...(latestContactState?.company?.name || !companyName
+					...(latestContactState?.company?.name || !companyName || !company?.id
 						? {}
 						: {
 								company: {
-									connectOrCreate: {
-										where: {name: companyName},
-										create: {
-											name: companyName,
-											domain: enrichedData?.companyDomain || undefined,
-											websiteUrl: enrichedData?.companyWebsite || undefined,
-											linkedinUrl:
-												enrichedData?.companyLinkedinUrl || undefined,
-											logoUrl: enrichedData?.companyLogoUrl || undefined,
-											emailDomain:
-												enrichedData?.companyEmailDomain || undefined,
-										},
-									},
+									connect: {id: company.id},
 								},
 							}),
 					companyPosition: latestContactState?.companyPosition || role,
@@ -542,6 +550,7 @@ export const enrichTask = schemaTask({
 					companyPosition: true,
 					company: {
 						select: {
+							id: true,
 							name: true,
 						},
 					},

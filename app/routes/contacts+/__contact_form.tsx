@@ -547,6 +547,8 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const companyField = useInputControl(fields.companyPosition)
 	const customFieldsFieldList = fields.customFields.getFieldList()
+	const enrichmentResult =
+		run?.output?.status === 'success' ? run.output.result : undefined
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
@@ -620,31 +622,35 @@ export function ContactForm({
 	}, [form])
 
 	useEffect(() => {
-		if (run?.output?.status === 'success') {
-			const result = run.output.result
-			if (result.firstName && !firstNameField.value) {
-				firstNameField.change(result.firstName)
+		if (enrichmentResult) {
+			if (enrichmentResult.firstName && !firstNameField.value) {
+				firstNameField.change(enrichmentResult.firstName)
 			}
-			if (result.lastName && !lastNameField.value) {
-				lastNameField.change(result.lastName)
+			if (enrichmentResult.lastName && !lastNameField.value) {
+				lastNameField.change(enrichmentResult.lastName)
 			}
-			if (result.contact.email && !emailField.value) {
-				emailField.change(result.contact.email)
+			if (enrichmentResult.contact.email && !emailField.value) {
+				emailField.change(enrichmentResult.contact.email)
 			}
-			if (result.contact.companyPosition && !companyField.value) {
-				companyField.change(result.contact.companyPosition)
+			if (enrichmentResult.contact.companyPosition && !companyField.value) {
+				companyField.change(enrichmentResult.contact.companyPosition)
 			}
-			if (result.enrichedData.photoUrl && !imageUrlField.value) {
-				imageUrlField.change(result.enrichedData.photoUrl)
+			if (enrichmentResult.enrichedData.photoUrl && !imageUrlField.value) {
+				imageUrlField.change(enrichmentResult.enrichedData.photoUrl)
 			}
-			if (result.contact.linkedinProfileUrl && !linkedinProfileUrlField.value) {
-				linkedinProfileUrlField.change(result.contact.linkedinProfileUrl)
+			if (
+				enrichmentResult.contact.linkedinProfileUrl &&
+				!linkedinProfileUrlField.value
+			) {
+				linkedinProfileUrlField.change(
+					enrichmentResult.contact.linkedinProfileUrl,
+				)
 			}
-			if (result.contact.id && !enrichedContactId) {
-				setEnrichedContactId(result.contact.id)
+			if (enrichmentResult.contact.id && !enrichedContactId) {
+				setEnrichedContactId(enrichmentResult.contact.id)
 			}
-			if (result.contact.phone && !phoneField.value) {
-				phoneField.change(result.contact.phone)
+			if (enrichmentResult.contact.phone && !phoneField.value) {
+				phoneField.change(enrichmentResult.contact.phone)
 			}
 		}
 	}, [
@@ -656,7 +662,7 @@ export function ContactForm({
 		linkedinProfileUrlField,
 		phoneField,
 		companyField,
-		run?.output,
+		enrichmentResult,
 	])
 
 	return (
@@ -862,7 +868,10 @@ export function ContactForm({
 									errors={fields.linkedinProfileUrl.errors}
 								/>
 							)}
-							<ContactCompanyFieldset config={fields.company} />
+							<ContactCompanyFieldset
+								config={fields.company}
+								enrichmentResult={enrichmentResult}
+							/>
 							{isFieldHidden(guestListFieldInfos, fields.company.name) ? (
 								<input
 									{...getInputProps(fields.company, {type: 'hidden'})}
