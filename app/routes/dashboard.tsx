@@ -83,14 +83,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const rsvps = await prisma.guest.count({
 		where: {
-			event: {clientId: client.id, draft: false},
+			event: {clientId: client.id, draft: false, cancelledAt: null},
 			OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
 		},
 	})
 
 	const guestCount = await prisma.guest.count({
 		where: {
-			event: {clientId: client.id, draft: false},
+			event: {clientId: client.id, draft: false, cancelledAt: null},
 		},
 	})
 	const rsvpsByResponse = await prisma.$queryRawTyped(
@@ -99,14 +99,14 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const checkins = await prisma.guest.count({
 		where: {
-			event: {clientId: client.id, draft: false},
+			event: {clientId: client.id, draft: false, cancelledAt: null},
 			eventCheckIns: {some: {}},
 		},
 	})
 
 	const noshows = await prisma.guest.count({
 		where: {
-			event: {clientId: client.id, draft: false},
+			event: {clientId: client.id, draft: false, cancelledAt: null},
 			OR: [{rsvp: Rsvp.YES}, {rsvp: Rsvp.MAYBE}],
 			eventCheckIns: {none: {}},
 		},
@@ -114,7 +114,12 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const events = (
 		await prisma.event.findMany({
-			where: {clientId: client.id, endDate: {gte: new Date()}, draft: false},
+			where: {
+				clientId: client.id,
+				endDate: {gte: new Date()},
+				draft: false,
+				cancelledAt: null,
+			},
 			select: {
 				id: true,
 				title: true,
@@ -153,7 +158,12 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	const pastEvents = (
 		await prisma.event.findMany({
-			where: {clientId: client.id, endDate: {lt: new Date()}, draft: false},
+			where: {
+				clientId: client.id,
+				endDate: {lt: new Date()},
+				draft: false,
+				cancelledAt: null,
+			},
 			select: {
 				id: true,
 				title: true,
