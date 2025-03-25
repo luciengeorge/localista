@@ -52,8 +52,8 @@ export function DialogMappingCrmFields({
 
 	const navigation = useNavigation()
 
-	const [map, setMap] = useState<Array<MakeOptional<MapField, 'id'>>>([])
-	const [garbage, setGarbage] = useState<Array<MakeOptional<MapField, 'id'>>>(
+	const [map, setMap] = useState<Array<MakeOptional<MapField, 'id' | 'createdAt' | 'updatedAt'>>>([])
+	const [garbage, setGarbage] = useState<Array<MakeOptional<MapField, 'id' | 'createdAt' | 'updatedAt'>>>(
 		[],
 	)
 	const [fromFields, setFromFields] = useState<
