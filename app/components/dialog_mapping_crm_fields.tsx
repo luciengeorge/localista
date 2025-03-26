@@ -220,7 +220,7 @@ export function DialogMappingCrmFields({
 		newFromFields[fromFieldsPageFetched.current] =
 			fetcherFields.data.fields.map(item => ({
 				value: item.name,
-				label: item.name,
+				label: item.label,
 			}))
 
 		setFromFields(newFromFields)
@@ -378,10 +378,11 @@ export function DialogMappingCrmFields({
 																				.flat()
 																				.findIndex(
 																					item =>
-																						item.label === map[index].from,
+																						item.value === map[index].fromValue,
 																				)
 																		: undefined
 																}
+																isLoading={fetcherFields.state !== 'idle'}
 																onLoadMore={onFromToFields}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(
@@ -412,10 +413,11 @@ export function DialogMappingCrmFields({
 																		? toFields
 																				.flat()
 																				.findIndex(
-																					item => item.label === map[index].to,
+																					item => item.value === map[index].toValue,
 																				)
 																		: undefined
 																}
+																isLoading={fetcherLocalistaFields.state !== 'idle'}
 																onLoadMore={onGetToFields}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(

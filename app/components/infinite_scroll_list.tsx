@@ -20,6 +20,7 @@ export function InfiniteScrollList({
 	itemsDisabled,
 	hasMoreItems,
 	defaultIndexSelected,
+	isLoading,
 	onLoadMore,
 	onValueChange,
 }: {
@@ -29,6 +30,7 @@ export function InfiniteScrollList({
 	btnPlaceholder: string
 	onLoadMore: () => Promise<void>
 	hasMoreItems: boolean
+	isLoading: boolean
 	defaultIndexSelected?: number
 	itemsDisabled?: Set<string>
 	inputPlaceholder?: string
@@ -41,7 +43,6 @@ export function InfiniteScrollList({
 	const [itemSelectedIndex, setItemSelectedIndex] = useState<null | number>(
 		null,
 	)
-	const [loading, setIsLoading] = useState<boolean>(false)
 
 	const containerRef = useRef<HTMLDivElement>(null)
 	const debounceRef = useRef<NodeJS.Timeout | null>(null)
@@ -73,22 +74,19 @@ export function InfiniteScrollList({
 				if (loadingRef.current || !hasMoreItems) return
 
 				loadingRef.current = true
-				setIsLoading(true)
 
 				try {
 					await onLoadMore()
 				} catch (error) {
-					console.error(error)
 				} finally {
 					loadingRef.current = false
-					setIsLoading(false)
 				}
 			}, 300)
 		}
 	}, [hasMoreItems, onLoadMore])
 
 	useEffect(() => {
-		if (defaultIndexSelected !== undefined) {
+		if (defaultIndexSelected !== undefined && defaultIndexSelected !== -1) {
 			setItemSelectedIndex(defaultIndexSelected)
 		}
 
@@ -107,13 +105,10 @@ export function InfiniteScrollList({
 					variant="default"
 					role="combobox"
 					aria-expanded={open}
-					className={cn(
-						'justify-between w-full',
-						!itemSelectedIndex && 'text-muted-foreground',
-					)}
+					className='justify-between w-full'
 				>
-					<span className="truncate">
-						{itemSelectedIndex !== null
+					<span className={cn('truncate', (itemSelectedIndex === null) && 'text-muted-foreground')}>
+						{itemSelectedIndex !== null 
 							? list[itemSelectedIndex].label
 							: btnPlaceholder}
 					</span>
@@ -154,7 +149,7 @@ export function InfiniteScrollList({
 							</CommandGroup>
 						</CommandList>
 					</div>
-					{loading ? (
+					{isLoading ? (
 						<div className="absolute bottom-0 left-0 right-0 top-0 flex inset-0 justify-center items-center bg-background/80 p-2">
 							<Spinner className="h-6 w-6 text-foreground" active={true} />
 						</div>
