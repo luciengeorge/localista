@@ -42,7 +42,7 @@ export function Connection({
 }: {
 	connection: LoaderReturnType['connections'][number]
 	meetingLinks: LoaderReturnType['meetingLinks']
-	fieldsMapped: LoaderReturnType['crmFieldsMapped']
+	fieldsMapped: LoaderReturnType['mappedCrmFields']
 }) {
 	const {isEmailAccountValid} = useLoaderData<typeof integrationsLoader>()
 	const providerName = ProviderNameSchema.parse(connection.providerName)

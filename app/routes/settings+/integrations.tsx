@@ -138,11 +138,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 			}),
 		)
 	).filter(item => item)
-	const crmFieldsMapped = (
+	const mappedCrmFields = (
 		await Promise.all(
 			connections.map(async connection => {
 				if (!connection.providerName) return null
-				const response = await prisma.crmFieldsMapped.findMany({
+				const response = await prisma.mappedCrmField.findMany({
 					where: {
 						AND: [
 							{clientId: client.id},
@@ -269,7 +269,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		meetingLinks,
 		baseFieldNames,
 		customFields,
-		crmFieldsMapped,
+		mappedCrmFields,
 		connections: [
 			...connectionsFiltered,
 			...(emailAccount?.id
@@ -300,7 +300,7 @@ export default function SettingsIndex() {
 		missingProviders,
 		meetingLinks,
 		defaultEmailAccount,
-		crmFieldsMapped,
+		mappedCrmFields,
 		isDefaultEmailAccountValid,
 	} = useLoaderData<typeof loader>()
 
@@ -330,7 +330,7 @@ export default function SettingsIndex() {
 						key={connection.id}
 						connection={connection}
 						meetingLinks={meetingLinks}
-						fieldsMapped={crmFieldsMapped}
+						fieldsMapped={mappedCrmFields}
 					/>
 				))}
 				{missingProviders.map(providerName => (

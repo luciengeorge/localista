@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type crmFieldsMapped} from '@prisma/client'
+import {type MappedCrmField} from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {
 	type ActionFunctionArgs,
@@ -13,7 +13,7 @@ import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
-type MapField = crmFieldsMapped & {isDirty: boolean; isValid: boolean}
+type MapField = MappedCrmField & {isDirty: boolean; isValid: boolean}
 type DataParsedItems = Array<
 	MakeOptional<MapField, 'id' | 'isValid' | 'isDirty'>
 >
@@ -29,7 +29,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		)
 
 		const result = await prisma.$transaction([
-			prisma.crmFieldsMapped.count({
+			prisma.mappedCrmField.count({
 				where: {
 					clientId: client.id,
 					provider: url.searchParams.get('provider') as
@@ -37,7 +37,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 						| 'HUBSPOT',
 				},
 			}),
-			prisma.crmFieldsMapped.findMany({
+			prisma.mappedCrmField.findMany({
 				where: {
 					clientId: client.id,
 					provider: url.searchParams.get('provider') as
@@ -104,19 +104,18 @@ export async function action({request}: ActionFunctionArgs) {
 			{deleted: [], items: []},
 		)
 
-		if (dataParsed.deleted.length) {
-			await prisma.crmFieldsMapped.deleteMany({
-				where: {
-					id: {
-						in: dataParsed.deleted,
+		await prisma.$transaction(async tx => {
+			if (dataParsed.deleted.length) {
+				await tx.mappedCrmField.deleteMany({
+					where: {
+						id: {
+							in: dataParsed.deleted,
+						},
 					},
-				},
-			})
-		}
-
-		if (dataParsed.items.length) {
-			await prisma.$transaction(tx => {
-				return Promise.all(
+				})
+			}
+			if (dataParsed.items.length) {
+				await Promise.all(
 					dataParsed.items.map(item => {
 						if (item.id?.length && !item.isDirty) return Promise.resolve(true)
 
@@ -126,7 +125,7 @@ export async function action({request}: ActionFunctionArgs) {
 							delete item.id
 						}
 
-						return tx.crmFieldsMapped.upsert({
+						return tx.mappedCrmField.upsert({
 							where: {id: item.id || ''},
 							update: {
 								...item,
@@ -139,8 +138,8 @@ export async function action({request}: ActionFunctionArgs) {
 						})
 					}),
 				)
-			})
-		}
+			}
+		})
 		return redirectWithToast('/settings/integrations', {
 			status: 'success',
 			title: 'Success',

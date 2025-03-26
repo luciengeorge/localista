@@ -54,7 +54,7 @@ export async function action({request}: ActionFunctionArgs) {
 				status: 401,
 			})
 
-		const fieldsMapped = await prisma.crmFieldsMapped.findMany({
+		const fieldsMapped = await prisma.mappedCrmField.findMany({
 			where: {
 				clientId: client.id,
 				provider:

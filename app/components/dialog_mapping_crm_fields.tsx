@@ -1,5 +1,5 @@
 import {PlusSignIcon} from '@hugeicons/react'
-import type {crmFieldsMapped} from '@prisma/client'
+import type {MappedCrmField} from '@prisma/client'
 import {useFetcher, useNavigation} from '@remix-run/react'
 import {Trash2} from 'lucide-react'
 import {
@@ -34,7 +34,7 @@ import {Spinner} from './spinner.tsx'
 import {Input} from './ui/input.tsx'
 
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
-type MapField = crmFieldsMapped & {isDirty: boolean; isValid: boolean}
+type MapField = MappedCrmField & {isDirty: boolean; isValid: boolean}
 
 export function DialogMappingCrmFields({
 	providerName,
