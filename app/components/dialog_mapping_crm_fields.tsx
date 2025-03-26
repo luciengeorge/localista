@@ -361,61 +361,69 @@ export function DialogMappingCrmFields({
 													name={`item[${index}].toValue`}
 													value={item.toValue}
 												/>
-												<div className="space-y-2 flex-grow flex flex-col">
+												<div className="space-y-2 flex basis-1/2 flex-col">
 													<Label htmlFor={`source-field-crm-${index}`}>
 														Crm fields
 													</Label>
-													<InfiniteScrollList
-														list={fromFields.flat()}
-														itemsDisabled={keysMapped.current.get('from')}
-														hasMoreItems={hasFromMoreItems}
-														btnPlaceholder="Select CRM field"
-														defaultIndexSelected={
-															map[index].from.length
-																? fromFields
-																		.flat()
-																		.findIndex(
-																			item => item.label === map[index].from,
-																		)
-																: undefined
-														}
-														onLoadMore={onFromToFields}
-														onValueChange={(newValue, oldValue) =>
-															onSelectChange('from', index, newValue, oldValue)
-														}
-													/>
+													<div className="flex items-center w-full">
+														<div className="max-w-64 w-full">
+															<InfiniteScrollList
+																list={fromFields.flat()}
+																itemsDisabled={keysMapped.current.get('from')}
+																hasMoreItems={hasFromMoreItems}
+																btnPlaceholder="Select CRM field"
+																defaultIndexSelected={
+																	map[index].from.length
+																		? fromFields
+																				.flat()
+																				.findIndex(
+																					item => item.label === map[index].from,
+																				)
+																		: undefined
+																}
+																onLoadMore={onFromToFields}
+																onValueChange={(newValue, oldValue) =>
+																	onSelectChange('from', index, newValue, oldValue)
+																}
+															/>
+														</div>
+														<span className="ml-3">→</span>
+													</div>
 												</div>
-												<span>→</span>
-												<div className="space-y-2 flex-grow flex flex-col">
+												<div className="space-y-2 flex basis-1/2 flex-col">
 													<Label htmlFor={`source-field-localista-${index}`}>
 														Localista fields
 													</Label>
-													<InfiniteScrollList
-														list={toFields.flat()}
-														itemsDisabled={keysMapped.current.get('to')}
-														hasMoreItems={hasToMoreItems}
-														btnPlaceholder="Select Localista Field"
-														defaultIndexSelected={
-															map[index].to.length
-																? toFields
-																		.flat()
-																		.findIndex(
-																			item => item.label === map[index].to,
-																		)
-																: undefined
-														}
-														onLoadMore={onGetToFields}
-														onValueChange={(newValue, oldValue) =>
-															onSelectChange('to', index, newValue, oldValue)
-														}
-													/>
+													<div className="flex items-center w-full">
+														<div className="max-w-64 w-full">
+															<InfiniteScrollList
+																list={toFields.flat()}
+																itemsDisabled={keysMapped.current.get('to')}
+																hasMoreItems={hasToMoreItems}
+																btnPlaceholder="Select Localista Field"
+																defaultIndexSelected={
+																	map[index].to.length
+																		? toFields
+																				.flat()
+																				.findIndex(
+																					item => item.label === map[index].to,
+																				)
+																		: undefined
+																}
+																onLoadMore={onGetToFields}
+																onValueChange={(newValue, oldValue) =>
+																	onSelectChange('to', index, newValue, oldValue)
+																}
+															/>
+														</div>
+														<Button variant="ghost" size="icon" type="button" className="ml-2">
+															<Trash2
+																className="w-4 h-4"
+																onClick={() => onDeleteMapp(index)}
+															/>
+														</Button>
+													</div>
 												</div>
-												<Button variant="ghost" size="icon" type="button">
-													<Trash2
-														className="w-4 h-4"
-														onClick={() => onDeleteMapp(index)}
-													/>
-												</Button>
 											</fieldset>
 										)
 									})

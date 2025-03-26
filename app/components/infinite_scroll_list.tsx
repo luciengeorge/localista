@@ -108,13 +108,15 @@ export function InfiniteScrollList({
 					role="combobox"
 					aria-expanded={open}
 					className={cn(
-						'justify-between',
+						'justify-between w-full',
 						!itemSelectedIndex && 'text-muted-foreground',
 					)}
 				>
-					{itemSelectedIndex !== null
-						? list[itemSelectedIndex].label
-						: btnPlaceholder}
+					<span className="truncate">
+						{itemSelectedIndex !== null
+							? list[itemSelectedIndex].label
+							: btnPlaceholder}
+					</span>
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
 			</PopoverTrigger>
