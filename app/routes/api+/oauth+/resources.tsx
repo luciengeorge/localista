@@ -126,7 +126,6 @@ export async function action({request}: ActionFunctionArgs) {
 					},
 					{},
 				)
-				console.log(guest.contact.contactCustomFields, customFields)
 				let unifiedContact: CrmContact | null = null
 
 				try {
