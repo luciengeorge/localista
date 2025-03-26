@@ -36,14 +36,18 @@ export async function loader({request}: LoaderFunctionArgs) {
 			...(queryParams.size && Object.fromEntries(queryParams.entries())),
 		}
 
-		const metadata = await unified.metadata.listMetadataMetadatas(payload)
+		//const metadata = await unified.metadata.listMetadataMetadatas(payload)
+		const {result} = await unified.passthrough.listPassthroughs({connectionId: oauthState.connection.providerId, path: `/crm/v3/properties/contact`})
+		const limit = queryParams.get('limit') || unifiedQueryParamsCommun.limit
+		const startAt = payload.offset ?? 0
+		const endAt = payload.offset ? payload.offset + limit : limit 
+		const hasMore = payload.offset ? (payload.offset + limit < result.results.length) : limit >= result.results.length ? false : true;
+		const fields = result.results.slice(startAt, endAt)
 
 		return {
 			status: 'success',
-			fields: metadata,
-			hasMore:
-				metadata.length >=
-				(queryParams.get('limit') || unifiedQueryParamsCommun.limit),
+			fields,
+			hasMore,
 		} as const
 	} catch (error: Error | PrismaClientKnownRequestError | unknown | SDKError) {
 		if (error instanceof SDKError) {
