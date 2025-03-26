@@ -413,11 +413,14 @@ export function DialogMappingCrmFields({
 																		? toFields
 																				.flat()
 																				.findIndex(
-																					item => item.value === map[index].toValue,
+																					item =>
+																						item.value === map[index].toValue,
 																				)
 																		: undefined
 																}
-																isLoading={fetcherLocalistaFields.state !== 'idle'}
+																isLoading={
+																	fetcherLocalistaFields.state !== 'idle'
+																}
 																onLoadMore={onGetToFields}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(

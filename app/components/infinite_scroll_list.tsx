@@ -105,10 +105,15 @@ export function InfiniteScrollList({
 					variant="default"
 					role="combobox"
 					aria-expanded={open}
-					className='justify-between w-full'
+					className="justify-between w-full"
 				>
-					<span className={cn('truncate', (itemSelectedIndex === null) && 'text-muted-foreground')}>
-						{itemSelectedIndex !== null 
+					<span
+						className={cn(
+							'truncate',
+							itemSelectedIndex === null && 'text-muted-foreground',
+						)}
+					>
+						{itemSelectedIndex !== null
 							? list[itemSelectedIndex].label
 							: btnPlaceholder}
 					</span>
