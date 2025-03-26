@@ -377,13 +377,19 @@ export function DialogMappingCrmFields({
 																		? fromFields
 																				.flat()
 																				.findIndex(
-																					item => item.label === map[index].from,
+																					item =>
+																						item.label === map[index].from,
 																				)
 																		: undefined
 																}
 																onLoadMore={onFromToFields}
 																onValueChange={(newValue, oldValue) =>
-																	onSelectChange('from', index, newValue, oldValue)
+																	onSelectChange(
+																		'from',
+																		index,
+																		newValue,
+																		oldValue,
+																	)
 																}
 															/>
 														</div>
@@ -412,11 +418,21 @@ export function DialogMappingCrmFields({
 																}
 																onLoadMore={onGetToFields}
 																onValueChange={(newValue, oldValue) =>
-																	onSelectChange('to', index, newValue, oldValue)
+																	onSelectChange(
+																		'to',
+																		index,
+																		newValue,
+																		oldValue,
+																	)
 																}
 															/>
 														</div>
-														<Button variant="ghost" size="icon" type="button" className="ml-2">
+														<Button
+															variant="ghost"
+															size="icon"
+															type="button"
+															className="ml-2"
+														>
 															<Trash2
 																className="w-4 h-4"
 																onClick={() => onDeleteMapp(index)}

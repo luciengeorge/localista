@@ -178,7 +178,7 @@ export async function action({request}: ActionFunctionArgs) {
 									...(guest.contact.company?.name && {
 										company: guest.contact.company.name,
 									}),
-									...customFields
+									...customFields,
 								},
 							},
 						})
