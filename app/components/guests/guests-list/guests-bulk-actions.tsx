@@ -281,7 +281,7 @@ export function GuestsBulkActions({
 										>
 											Push to CRM
 											<Spinner
-												className="text-foreground"
+												className="text-primary ml-2"
 												active={pushToCrmFetcher.state !== 'idle'}
 											/>
 										</MenubarTrigger>
