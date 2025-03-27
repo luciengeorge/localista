@@ -1,6 +1,6 @@
 import {PlusSignIcon} from '@hugeicons/react'
 import type {MappedCrmField} from '@prisma/client'
-import {useFetcher, useNavigation} from '@remix-run/react'
+import {useFetcher} from '@remix-run/react'
 import {Trash2} from 'lucide-react'
 import {
 	type Dispatch,
@@ -22,16 +22,18 @@ import {
 import {Label} from '~/components/ui/label'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {type loader as LoaderLocalistaFields} from '~/routes/api+/customFields+/index.tsx'
-import {type loader as LoaderFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
+import {type loader as LoaderFieldsMapped, type action as ActionFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
 import {type loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
 import {type loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
-import {Form} from './forms'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
 import {Spinner} from './spinner.tsx'
 import {Input} from './ui/input.tsx'
+import { toast } from 'sonner'
 
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 type MapField = MappedCrmField & {isDirty: boolean; isValid: boolean}
@@ -45,12 +47,11 @@ export function DialogMappingCrmFields({
 	open: boolean
 	setOpen: Dispatch<SetStateAction<boolean>>
 }) {
+	const fetcherCreateMapping = useFetcher<typeof ActionFieldsMapped>()
 	const fetcherFields = useFetcher<typeof LoaderMetadata>()
 	const fetcherConnection = useFetcher<typeof LoaderConnection>()
 	const fetcherLocalistaFields = useFetcher<typeof LoaderLocalistaFields>()
 	const fetcherFieldsMapped = useFetcher<typeof LoaderFieldsMapped>()
-
-	const navigation = useNavigation()
 
 	const [map, setMap] = useState<
 		Array<MakeOptional<MapField, 'id' | 'createdAt' | 'updatedAt'>>
@@ -84,7 +85,7 @@ export function DialogMappingCrmFields({
 	}, [fetcherConnection])
 
 	const isBtnDisabled = useMemo(() => {
-		if (navigation.state !== 'idle') return true
+		if (fetcherCreateMapping.state !== 'idle') return true
 		if (!fetcherFieldsMapped.data) return true
 		if (fetcherFieldsMapped.data.status === 'error') return true
 
@@ -97,7 +98,7 @@ export function DialogMappingCrmFields({
 		if (garbage.length) return false
 
 		return !map.some(field => field.isDirty)
-	}, [map, garbage, navigation, fetcherFieldsMapped])
+	}, [map, garbage, fetcherCreateMapping, fetcherFieldsMapped])
 
 	const onAddMapping = () => {
 		if (!fetcherConnection.data || fetcherConnection.data.status === 'error')
@@ -275,6 +276,21 @@ export function DialogMappingCrmFields({
 	}, [fetcherConnection])
 
 	useEffect(() => {
+		if (fetcherCreateMapping.state === 'loading' && fetcherCreateMapping.data) {
+			if (fetcherCreateMapping.data.status === 'success') {
+				toast.success('Mapping done')
+
+				if (garbage) {
+					setGarbage([])
+				}
+				return
+			}
+
+			toast.error(fetcherCreateMapping.data.message)
+		}
+	}, [fetcherCreateMapping])
+
+	useEffect(() => {
 		fetcherConnection.load('/api/oauth/connection')
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
@@ -298,8 +314,10 @@ export function DialogMappingCrmFields({
 								Localista form fields
 							</DialogDescription>
 						</DialogHeader>
-						<Form method="post" action={`/api/mappings`}>
-							<ScrollArea className="max-h-[500px]">
+						<fetcherCreateMapping.Form method="post" action={`/api/mappings`}>
+							<HoneypotInputs />
+							<AuthenticityTokenInput />
+							<ScrollArea className="max-h-[500px] pr-0">
 								{garbage.map((deleteItem, index) => (
 									<Input
 										key={deleteItem.id}
@@ -452,14 +470,14 @@ export function DialogMappingCrmFields({
 										value="post"
 									>
 										<Spinner
-											active={navigation.state !== 'idle'}
+											active={fetcherCreateMapping.state !== 'idle'}
 											className="text-black"
 										/>{' '}
 										Save changes
 									</Button>
 								</div>
 							</div>
-						</Form>
+						</fetcherCreateMapping.Form>
 					</>
 				)}
 			</DialogContent>
