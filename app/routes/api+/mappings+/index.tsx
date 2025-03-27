@@ -8,7 +8,6 @@ import {
 } from '@remix-run/node'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 
@@ -140,11 +139,8 @@ export async function action({request}: ActionFunctionArgs) {
 				)
 			}
 		})
-		return redirectWithToast('/settings/integrations', {
-			status: 'success',
-			title: 'Success',
-			description: 'Mapping done !',
-		})
+
+		return {status: 'success'} as const
 	} catch (error: Error | Response | unknown) {
 		let message = 'Oups.. Something wrong happened try again or contact us'
 
@@ -159,10 +155,6 @@ export async function action({request}: ActionFunctionArgs) {
 			message = process.env.NODE_ENV === 'development' ? error.message : message
 		}
 
-		return redirectWithToast('/settings/integrations', {
-			status: 'error',
-			title: 'Error',
-			description: message,
-		})
+		return {status: 'error', message} as const
 	}
 }
