@@ -73,7 +73,6 @@ export async function extractJSONFromBase64Image<
 				},
 			],
 		})
-
 		const response = chatResponse.choices?.[0].message.content
 
 		if (!response) throw new Error('No response from Mistral')

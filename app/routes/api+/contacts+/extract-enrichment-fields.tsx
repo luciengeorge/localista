@@ -9,6 +9,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {extractJSONFromBase64Image} from '~/utils/media/ocr/mistral.server'
+import {ResponseDataSchema} from '~/utils/media/ocr/schemas.server'
 import {getData} from '~/utils/web-http/response.server'
 
 const PROMPT = `You are an expert system designed to parse, analyze, and process text from this image. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Follow these instructions carefully:
@@ -18,6 +19,7 @@ Analyze the text content and identify segments/values that might match the follo
 - lastName
 - companyName
 - email
+- phone number
 
 Provide your response as a JSON object with these fields as keys. If a field is not found in the text, OMIT it from the JSON output. Do NOT include any explanations or additional text in your response.
 
@@ -28,7 +30,8 @@ Your entire response should be valid JSON. For example:
   "firstName": "John",
   "lastName": "Doe",
   "companyName": "Example Company",
-  "email": "john.doe@example.com"
+  "email": "john.doe@example.com",
+  "phoneNumber": "+33769123456"
 }
 </required_output>
 
@@ -44,14 +47,7 @@ The JSON output MUST be complete and valid. Do not wait for further instructions
 
 Think thoroughly about each step, but do NOT include any explanations or comments. Present only the final JSON result as your output.
 
-Important: Do not guess or hallucinate information that is not clearly visible in the image. For email addresses, only extract complete and valid email addresses with @ symbol and domain that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain.`
-
-export const ResponseDataSchema = z.object({
-	firstName: z.string().optional(),
-	lastName: z.string().optional(),
-	companyName: z.string().optional(),
-	email: z.string().optional(),
-})
+Important: Do not guess or hallucinate information that is not clearly visible in the image. For email addresses, only extract complete and valid email addresses with @ symbol and domain that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain. For phone numbers, only extract complete and valid phone numbers that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain. Don't change the phone number format, just extract it as is and remove white spaces.`
 
 const ActionSchema = z.object({
 	base64ImageString: z.string(),
@@ -105,6 +101,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const lastName = data?.lastName
 	const companyName = data?.companyName
 	const email = data?.email?.trim()?.toLowerCase() || undefined
+	const phone = data?.phoneNumber?.trim()?.toLowerCase() || undefined
 
 	if (firstName && lastName) {
 		try {
@@ -121,8 +118,9 @@ export async function action({request}: ActionFunctionArgs) {
 								create: {
 									firstName,
 									lastName,
-									companyName: data.companyName,
-									email: data.email,
+									companyName,
+									email,
+									phone,
 									clientId: client.id,
 								},
 								update: {},
@@ -133,6 +131,7 @@ export async function action({request}: ActionFunctionArgs) {
 									firstName,
 									lastName,
 									companyName,
+									phone,
 									clientId: client.id,
 								},
 								select: {id: true},
@@ -166,6 +165,7 @@ export async function action({request}: ActionFunctionArgs) {
 					lastName,
 					companyName,
 					email,
+					phoneNumber: phone,
 				},
 				clientId: client.id,
 				userId: user.id,

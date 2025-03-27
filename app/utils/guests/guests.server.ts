@@ -63,13 +63,7 @@ export async function getGuests({
 				}
 			: {}),
 		...(isThirdPartyEvent && !showAllLeads
-			? {
-					scans: {
-						some: {
-							userId,
-						},
-					},
-				}
+			? {OR: [{scans: {some: {userId}}}, {contact: {ownerId: userId}}]}
 			: {}),
 		...(tab === TabsSchema.Values.invited
 			? waitlistFilter
@@ -302,7 +296,12 @@ export async function getGuests({
 
 	const recentlyScannedCount = prisma.guest
 		.count({
-			where: {eventId, ...(!showAllLeads ? {scans: {some: {userId}}} : {})},
+			where: {
+				eventId,
+				...(isThirdPartyEvent && !showAllLeads
+					? {OR: [{scans: {some: {userId}}}, {contact: {ownerId: userId}}]}
+					: {}),
+			},
 		})
 		.then(res => res)
 
