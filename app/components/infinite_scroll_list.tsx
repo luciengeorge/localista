@@ -1,5 +1,5 @@
 import {Check, ChevronsUpDown} from 'lucide-react'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState, useMemo} from 'react'
 import {Button} from '~/components/ui/button'
 import {
 	Command,
@@ -31,7 +31,7 @@ export function InfiniteScrollList({
 	onLoadMore: () => Promise<void>
 	hasMoreItems: boolean
 	isLoading: boolean
-	defaultIndexSelected?: number
+	defaultIndexSelected?: number | string
 	itemsDisabled?: Set<string>
 	inputPlaceholder?: string
 	onValueChange?: (
@@ -40,6 +40,7 @@ export function InfiniteScrollList({
 	) => void
 }) {
 	const [open, setOpen] = useState<boolean>(false)
+	const [search, setSearch] = useState<string>('')
 	const [itemSelectedIndex, setItemSelectedIndex] = useState<null | number>(
 		null,
 	)
@@ -60,8 +61,14 @@ export function InfiniteScrollList({
 		setOpen(false)
 	}
 
+	const btnContent = useMemo(() => {
+		if (typeof itemSelectedIndex === 'number') return list[itemSelectedIndex].label
+		if (typeof defaultIndexSelected === 'string') return defaultIndexSelected
+		return btnPlaceholder
+	}, [defaultIndexSelected, itemSelectedIndex, list, btnPlaceholder])
+
 	const handleScroll = useCallback(async () => {
-		if (loadingRef.current || !hasMoreItems || !containerRef.current) return
+		if (loadingRef.current || !hasMoreItems || !containerRef.current || search.length) return
 
 		const {scrollHeight, scrollTop, clientHeight} = containerRef.current
 
@@ -83,10 +90,10 @@ export function InfiniteScrollList({
 				}
 			}, 300)
 		}
-	}, [hasMoreItems, onLoadMore])
+	}, [hasMoreItems, onLoadMore, search])
 
 	useEffect(() => {
-		if (defaultIndexSelected !== undefined && defaultIndexSelected !== -1) {
+		if (typeof defaultIndexSelected === 'number') {
 			setItemSelectedIndex(defaultIndexSelected)
 		}
 
@@ -96,7 +103,7 @@ export function InfiniteScrollList({
 			}
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [])
+	}, [defaultIndexSelected])
 
 	return (
 		<Popover open={open} onOpenChange={setOpen} modal={true}>
@@ -107,22 +114,15 @@ export function InfiniteScrollList({
 					aria-expanded={open}
 					className="justify-between w-full"
 				>
-					<span
-						className={cn(
-							'truncate',
-							itemSelectedIndex === null && 'text-muted-foreground',
-						)}
-					>
-						{itemSelectedIndex !== null
-							? list[itemSelectedIndex].label
-							: btnPlaceholder}
+					<span className={cn('truncate', (defaultIndexSelected === undefined) && 'text-muted-foreground')}>
+						{btnContent}
 					</span>
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="w-full p-0" align="start">
-				<Command value={'test'}>
-					<CommandInput placeholder={inputPlaceholder} className={cn('h-9')} />
+				<Command>
+					<CommandInput placeholder={inputPlaceholder} className={cn('h-9')} value={search} onValueChange={setSearch}/>
 					<div
 						ref={containerRef}
 						className="max-h-60 overflow-auto relative"

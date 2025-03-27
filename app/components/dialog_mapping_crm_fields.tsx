@@ -194,6 +194,16 @@ export function DialogMappingCrmFields({
 		setMap(newMap)
 	}
 
+	const getDefaultItemSelected = (type: 'from' | 'to', index: number) => {
+		if (!map[index][type].length) return;
+
+		const array = type === 'from' ? fromFields : toFields
+		const itemIndex = array.flat().findIndex(item => item.value === map[index][`${type}Value`])
+
+		if (itemIndex !== -1) return itemIndex
+		return map[index][type]
+	}
+
 	useEffect(() => {
 		if (fetcherFieldsMapped.state !== 'idle') return
 		if (!fetcherFieldsMapped.data) return
@@ -372,16 +382,7 @@ export function DialogMappingCrmFields({
 																itemsDisabled={keysMapped.current.get('from')}
 																hasMoreItems={hasFromMoreItems}
 																btnPlaceholder="Select CRM field"
-																defaultIndexSelected={
-																	map[index].from.length
-																		? fromFields
-																				.flat()
-																				.findIndex(
-																					item =>
-																						item.value === map[index].fromValue,
-																				)
-																		: undefined
-																}
+																defaultIndexSelected={getDefaultItemSelected('from', index)}
 																isLoading={fetcherFields.state !== 'idle'}
 																onLoadMore={onFromToFields}
 																onValueChange={(newValue, oldValue) =>
@@ -408,19 +409,8 @@ export function DialogMappingCrmFields({
 																itemsDisabled={keysMapped.current.get('to')}
 																hasMoreItems={hasToMoreItems}
 																btnPlaceholder="Select Localista Field"
-																defaultIndexSelected={
-																	map[index].to.length
-																		? toFields
-																				.flat()
-																				.findIndex(
-																					item =>
-																						item.value === map[index].toValue,
-																				)
-																		: undefined
-																}
-																isLoading={
-																	fetcherLocalistaFields.state !== 'idle'
-																}
+																defaultIndexSelected={getDefaultItemSelected('to', index)}
+																isLoading={fetcherLocalistaFields.state !== 'idle'}
 																onLoadMore={onGetToFields}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(
