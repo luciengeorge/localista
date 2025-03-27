@@ -10,6 +10,9 @@ import {
 	useRef,
 	useState,
 } from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {toast} from 'sonner'
 import {InfiniteScrollList} from '~/components/infinite_scroll_list.tsx'
 import {Button} from '~/components/ui/button'
 import {
@@ -22,18 +25,18 @@ import {
 import {Label} from '~/components/ui/label'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {type loader as LoaderLocalistaFields} from '~/routes/api+/customFields+/index.tsx'
-import {type loader as LoaderFieldsMapped, type action as ActionFieldsMapped} from '~/routes/api+/mappings+/index.tsx'
+import {
+	type action as ActionFieldsMapped,
+	type loader as LoaderFieldsMapped,
+} from '~/routes/api+/mappings+/index.tsx'
 import {type loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
 import {type loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
-import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
 } from './provider_connection_form'
 import {Spinner} from './spinner.tsx'
 import {Input} from './ui/input.tsx'
-import { toast } from 'sonner'
 
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 type MapField = MappedCrmField & {isDirty: boolean; isValid: boolean}
@@ -195,11 +198,13 @@ export function DialogMappingCrmFields({
 		setMap(newMap)
 	}
 
-	const getDefaultItemSelected = (type: 'from' | 'to', index: number) => {
-		if (!map[index][type].length) return;
+	const getDefaultItemSelected = (type: 'from' | 'to', index: number) => {
+		if (!map[index][type].length) return
 
 		const array = type === 'from' ? fromFields : toFields
-		const itemIndex = array.flat().findIndex(item => item.value === map[index][`${type}Value`])
+		const itemIndex = array
+			.flat()
+			.findIndex(item => item.value === map[index][`${type}Value`])
 
 		if (itemIndex !== -1) return itemIndex
 		return map[index][type]
@@ -317,7 +322,11 @@ export function DialogMappingCrmFields({
 						<fetcherCreateMapping.Form method="post" action={`/api/mappings`}>
 							<HoneypotInputs />
 							<AuthenticityTokenInput />
-							<ScrollArea className={'[&>[data-radix-scroll-area-viewport]]:max-h-[500px]'}>
+							<ScrollArea
+								className={
+									'[&>[data-radix-scroll-area-viewport]]:max-h-[500px]'
+								}
+							>
 								{garbage.map((deleteItem, index) => (
 									<Input
 										key={deleteItem.id}
@@ -400,7 +409,10 @@ export function DialogMappingCrmFields({
 																itemsDisabled={keysMapped.current.get('from')}
 																hasMoreItems={hasFromMoreItems}
 																btnPlaceholder="Select CRM field"
-																defaultIndexSelected={getDefaultItemSelected('from', index)}
+																defaultIndexSelected={getDefaultItemSelected(
+																	'from',
+																	index,
+																)}
 																isLoading={fetcherFields.state !== 'idle'}
 																onLoadMore={onFromToFields}
 																onValueChange={(newValue, oldValue) =>
@@ -427,8 +439,13 @@ export function DialogMappingCrmFields({
 																itemsDisabled={keysMapped.current.get('to')}
 																hasMoreItems={hasToMoreItems}
 																btnPlaceholder="Select Localista Field"
-																defaultIndexSelected={getDefaultItemSelected('to', index)}
-																isLoading={fetcherLocalistaFields.state !== 'idle'}
+																defaultIndexSelected={getDefaultItemSelected(
+																	'to',
+																	index,
+																)}
+																isLoading={
+																	fetcherLocalistaFields.state !== 'idle'
+																}
 																onLoadMore={onGetToFields}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(

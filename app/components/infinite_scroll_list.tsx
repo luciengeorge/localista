@@ -1,5 +1,5 @@
 import {Check, ChevronsUpDown} from 'lucide-react'
-import {useCallback, useEffect, useRef, useState, useMemo} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {Button} from '~/components/ui/button'
 import {
 	Command,
@@ -31,7 +31,7 @@ export function InfiniteScrollList({
 	onLoadMore: () => Promise<void>
 	hasMoreItems: boolean
 	isLoading: boolean
-	defaultIndexSelected?: number | string
+	defaultIndexSelected?: number | string
 	itemsDisabled?: Set<string>
 	inputPlaceholder?: string
 	onValueChange?: (
@@ -62,13 +62,20 @@ export function InfiniteScrollList({
 	}
 
 	const btnContent = useMemo(() => {
-		if (typeof itemSelectedIndex === 'number') return list[itemSelectedIndex].label
+		if (typeof itemSelectedIndex === 'number')
+			return list[itemSelectedIndex].label
 		if (typeof defaultIndexSelected === 'string') return defaultIndexSelected
 		return btnPlaceholder
 	}, [defaultIndexSelected, itemSelectedIndex, list, btnPlaceholder])
 
 	const handleScroll = useCallback(async () => {
-		if (loadingRef.current || !hasMoreItems || !containerRef.current || search.length) return
+		if (
+			loadingRef.current ||
+			!hasMoreItems ||
+			!containerRef.current ||
+			search.length
+		)
+			return
 
 		const {scrollHeight, scrollTop, clientHeight} = containerRef.current
 
@@ -114,7 +121,12 @@ export function InfiniteScrollList({
 					aria-expanded={open}
 					className="justify-between w-full"
 				>
-					<span className={cn('truncate', (defaultIndexSelected === undefined) && 'text-muted-foreground')}>
+					<span
+						className={cn(
+							'truncate',
+							defaultIndexSelected === undefined && 'text-muted-foreground',
+						)}
+					>
 						{btnContent}
 					</span>
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
@@ -122,7 +134,12 @@ export function InfiniteScrollList({
 			</PopoverTrigger>
 			<PopoverContent className="w-full p-0" align="start">
 				<Command>
-					<CommandInput placeholder={inputPlaceholder} className={cn('h-9')} value={search} onValueChange={setSearch}/>
+					<CommandInput
+						placeholder={inputPlaceholder}
+						className={cn('h-9')}
+						value={search}
+						onValueChange={setSearch}
+					/>
 					<div
 						ref={containerRef}
 						className="max-h-60 overflow-auto relative"

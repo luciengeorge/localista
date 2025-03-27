@@ -49,7 +49,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 			: limit >= hubspotResponse?.result.results.length
 				? false
 				: true
-		const fields: Array<Record<'label' | 'name', string>> = hubspotResponse?.result.results.slice(startAt, endAt)
+		const fields: Array<Record<'label' | 'name', string>> =
+			hubspotResponse?.result.results.slice(startAt, endAt)
 
 		return {
 			status: 'success',
