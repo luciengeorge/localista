@@ -317,7 +317,7 @@ export function DialogMappingCrmFields({
 						<fetcherCreateMapping.Form method="post" action={`/api/mappings`}>
 							<HoneypotInputs />
 							<AuthenticityTokenInput />
-							<ScrollArea className="max-h-[500px] pr-0">
+							<ScrollArea className={'[&>[data-radix-scroll-area-viewport]]:max-h-[500px]'}>
 								{garbage.map((deleteItem, index) => (
 									<Input
 										key={deleteItem.id}
