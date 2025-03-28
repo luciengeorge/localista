@@ -32,6 +32,7 @@ model Client {
   tags                Tag[]
   verifications       Verification[]
   connections         Connection[]
+  mappedCrmFields     MappedCrmField[]
   usage               Usage
   customerIoRegion    CustomerIoRegion?
   defaultEmailAccount EmailAccount?     @relation(fields: [defaultEmailAccountId], references: [id], onDelete: SetNull, onUpdate: Cascade)
@@ -39,6 +40,24 @@ model Client {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model MappedCrmField {
+  id                String      @id @default(cuid())
+  clientId          String
+  client            Client      @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  provider          CrmProvider
+  unifiedObjectType String
+  from              String
+  fromValue         String
+  type              String
+  to                String
+  toValue           String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, from, to])
 }
 
 model Domain {

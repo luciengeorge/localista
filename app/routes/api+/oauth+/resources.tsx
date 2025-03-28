@@ -1,4 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
+import {type CrmProvider} from '@prisma/client'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
@@ -52,6 +54,14 @@ export async function action({request}: ActionFunctionArgs) {
 				status: 401,
 			})
 
+		const fieldsMapped = await prisma.mappedCrmField.findMany({
+			where: {
+				clientId: client.id,
+				provider:
+					connectionState.connection.providerName.toUpperCase() as CrmProvider,
+			},
+		})
+
 		const {payload, schema} = submission.value
 
 		await Promise.all(
@@ -75,11 +85,17 @@ export async function action({request}: ActionFunctionArgs) {
 								},
 								email: true,
 								crmId: true,
+								contactCustomFields: {
+									select: {
+										customField: true,
+										data: true,
+									},
+								},
 							},
 						},
 					},
 				})
-				const payload = {
+				const payload: CrmContact = {
 					name: `${guest.contact.firstName} ${guest.contact.lastName}`,
 					...(connectionState.connection.providerName.toLowerCase() ===
 						HUBSPOT_PROVIDER_NAME && {user_id: user.hubspotUserId}),
@@ -92,7 +108,57 @@ export async function action({request}: ActionFunctionArgs) {
 					...(guest.contact.phone && {
 						telephones: [{telephone: guest.contact.phone, type: 'OTHER'}],
 					}),
-				} as CrmContact
+				}
+				const customFields = fieldsMapped.reduce<{[key: string]: string}>(
+					(accumulator, nextValue) => {
+						const item = guest.contact.contactCustomFields.find(
+							obj => obj.customField.name === nextValue.toValue,
+						)
+
+						if (item) {
+							if (item.data) {
+								const data = item.data as {value: string}
+								accumulator[nextValue.fromValue.toLowerCase()] = data.value
+							}
+						}
+
+						return accumulator
+					},
+					{},
+				)
+				let unifiedContact: CrmContact | null = null
+
+				try {
+					;[unifiedContact] = await unified.crm.listCrmContacts({
+						connectionId: connectionState.connection.providerId,
+						query: guest.contact.email ?? '',
+					})
+
+					if (unifiedContact.id) {
+						if (!guest.contact.crmId) {
+							await prisma.contact.update({
+								where: {
+									id: guest.contact.id,
+								},
+								data: {
+									crmId: unifiedContact.id,
+								},
+							})
+
+							guest.contact.crmId = unifiedContact.id
+						}
+					}
+				} catch (error: PrismaClientKnownRequestError | unknown) {
+					if (error instanceof PrismaClientKnownRequestError) {
+						return redirectWithToast(referrer, {
+							status: 'error',
+							description:
+								process.env.NODE_ENV === 'development'
+									? error.message
+									: 'Something went wrong, pleade tyr again or contact us',
+						})
+					}
+				}
 
 				if (!guest?.contact.crmId) {
 					if (
@@ -111,6 +177,7 @@ export async function action({request}: ActionFunctionArgs) {
 									...(guest.contact.company?.name && {
 										company: guest.contact.company.name,
 									}),
+									...customFields,
 								},
 							},
 						})
@@ -143,12 +210,7 @@ export async function action({request}: ActionFunctionArgs) {
 					return
 				}
 
-				const unifiedContact = await unified.crm.getCrmContact({
-					connectionId: connectionState.connection.providerId,
-					id: guest.contact.crmId,
-				})
-
-				if (unifiedContact) {
+				if (unifiedContact && unifiedContact.id) {
 					const mail = guest.contact.email?.trim().toLowerCase()
 					const contactPhone = guest.contact.phone?.trim().toLowerCase()
 
@@ -175,6 +237,7 @@ export async function action({request}: ActionFunctionArgs) {
 									...(guest.contact.company?.name && {
 										company: guest.contact.company.name,
 									}),
+									...customFields,
 								},
 							},
 						})
@@ -208,7 +271,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 		return redirectWithToast(safeRedirect(referrer), {
 			status: 'success',
-			description: 'Data pushed to your CRM',
+			description: 'The data has been pushed to your CRM',
 		})
 	} catch (error: Error | Response | SDKError | unknown) {
 		const toastParams: {status: 'error'; description: string; code?: number} = {

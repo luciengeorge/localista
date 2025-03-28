@@ -1,8 +1,9 @@
-import {CheckmarkBadge01Icon} from '@hugeicons/react'
+import {CheckmarkBadge01Icon, Settings02Icon} from '@hugeicons/react'
 import {Await, useLoaderData} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {Suspense, useMemo, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
+import {Badge} from '~/components/ui/badge'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {
 	icons,
@@ -11,6 +12,7 @@ import {
 } from '~/routes/settings+/integrations'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ConnectHubspotMeetingForm} from './connect-hubspot-meeting-form'
+import {DialogMappingCrmFields} from './dialog_mapping_crm_fields'
 import {MeetingLink} from './meeting-link'
 import {
 	EMAIL_PROVIDER_NAME,
@@ -36,13 +38,17 @@ import {Skeleton} from './ui/skeleton'
 export function Connection({
 	connection,
 	meetingLinks,
+	fieldsMapped,
 }: {
 	connection: LoaderReturnType['connections'][number]
 	meetingLinks: LoaderReturnType['meetingLinks']
+	fieldsMapped: LoaderReturnType['mappedCrmFields']
 }) {
 	const {isEmailAccountValid} = useLoaderData<typeof integrationsLoader>()
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const [open, setOpen] = useState(false)
+	const [openDialogCrmMapping, setOpenDialogCrmMapping] =
+		useState<boolean>(false)
 	const Icon = icons[providerName]
 
 	const isPending = useIsPending()
@@ -52,6 +58,13 @@ export function Connection({
 			connection.providerName === SALESFORCE_PROVIDER_NAME ||
 			connection.providerName === HUBSPOT_PROVIDER_NAME,
 		[connection.providerName],
+	)
+	const connectionHasFieldsMapped = useMemo(
+		() =>
+			fieldsMapped.some(
+				field => field?.provider.toLowerCase() === connection.providerName,
+			),
+		[connection, fieldsMapped],
 	)
 
 	return (
@@ -63,6 +76,16 @@ export function Connection({
 						<div>
 							<h3 className="text-lg font-semibold">
 								{connection.providerName}
+								{isProviderOauth ? (
+									<Badge
+										className="ml-2"
+										variant={connectionHasFieldsMapped ? 'success' : 'default'}
+									>
+										{connectionHasFieldsMapped
+											? 'Configured'
+											: 'Not Configured'}
+									</Badge>
+								) : null}
 							</h3>
 							<p className="text-sm text-success flex items-center gap-1">
 								Connected
@@ -72,6 +95,25 @@ export function Connection({
 					</div>
 				</CardHeader>
 				<CardContent className="flex flex-wrap items-center justify-end h-full !pt-2 sm:!pt-3 md:!pt-4 lg:!pt-6">
+					{isProviderOauth ? (
+						<>
+							<DialogMappingCrmFields
+								providerName={
+									(connection.providerName as typeof SALESFORCE_PROVIDER_NAME) ||
+									typeof HUBSPOT_PROVIDER_NAME
+								}
+								open={openDialogCrmMapping}
+								setOpen={setOpenDialogCrmMapping}
+							/>
+							<Button
+								variant="default"
+								onClick={() => setOpenDialogCrmMapping(true)}
+							>
+								<Settings02Icon size="14" />
+								Configure
+							</Button>
+						</>
+					) : null}
 					<ConfirmDeleteDialog
 						id={connection.providerName}
 						open={open}

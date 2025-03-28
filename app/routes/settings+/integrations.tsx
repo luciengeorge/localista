@@ -21,10 +21,12 @@ import {
 } from '~/components/provider_connection_form.tsx'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {H1} from '~/components/ui/heading'
+import {ContactSchema} from '~/routes/import'
 import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {prisma} from '~/utils/data/db.server.ts'
+import {oauthConnectionState} from '~/utils/oauth_connection.server'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -88,6 +90,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		)
 	}
 
+	const oauthState = await oauthConnectionState(client.id)
 	const clientWithCustomerIo = await prisma.client.findUnique({
 		where: {id: client.id},
 		select: {
@@ -99,11 +102,65 @@ export async function loader({request}: LoaderFunctionArgs) {
 		},
 	})
 
-	const connections = await prisma.connection.findMany({
-		where: {
-			OR: [{userId: user.id}, {clientId: client.id}],
-		},
+	const connections = (
+		await prisma.connection.findMany({
+			where: {
+				OR: [{userId: user.id}, {clientId: client.id}],
+			},
+		})
+	).filter(connection => {
+		if (
+			connection.providerName === SALESFORCE_PROVIDER_NAME ||
+			connection.providerName === HUBSPOT_PROVIDER_NAME
+		) {
+			if (!oauthState) return false
+			if (oauthState.status === 'error') return false
+			if (oauthState.connection?.id !== connection.id) return false
+			return true
+		}
+		return true
 	})
+	const baseFieldNames = Object.keys(ContactSchema.shape)
+	const customFields = (
+		await Promise.all(
+			connections.map(async connection => {
+				if (!connection.providerName) return null
+				const response = await prisma.customField.findMany({
+					where: {
+						clientId: client.id,
+					},
+					select: {
+						name: true,
+						label: true,
+					},
+				})
+				return {providerName: connection.providerName, fields: response}
+			}),
+		)
+	).filter(item => item)
+	const mappedCrmFields = (
+		await Promise.all(
+			connections.map(async connection => {
+				if (!connection.providerName) return null
+				const response = await prisma.mappedCrmField.findMany({
+					where: {
+						AND: [
+							{clientId: client.id},
+							{
+								provider: connection.providerName.toUpperCase() as
+									| 'SALESFORCE'
+									| 'HUBSPOT',
+							},
+						],
+					},
+				})
+				return response
+			}),
+		)
+	)
+		.flat()
+		.filter(item => item)
+
 	const connectionsFiltered = connections.filter(
 		connection =>
 			connection.providerName === SALESFORCE_PROVIDER_NAME ||
@@ -210,6 +267,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 		isDefaultEmailAccountValid,
 		defaultEmailAccount,
 		meetingLinks,
+		baseFieldNames,
+		customFields,
+		mappedCrmFields,
 		connections: [
 			...connectionsFiltered,
 			...(emailAccount?.id
@@ -240,6 +300,7 @@ export default function SettingsIndex() {
 		missingProviders,
 		meetingLinks,
 		defaultEmailAccount,
+		mappedCrmFields,
 		isDefaultEmailAccountValid,
 	} = useLoaderData<typeof loader>()
 
@@ -269,6 +330,7 @@ export default function SettingsIndex() {
 						key={connection.id}
 						connection={connection}
 						meetingLinks={meetingLinks}
+						fieldsMapped={mappedCrmFields}
 					/>
 				))}
 				{missingProviders.map(providerName => (

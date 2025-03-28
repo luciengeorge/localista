@@ -252,7 +252,10 @@ export function GuestsBulkActions({
 					</MenubarMenu>
 					<MenubarMenu>
 						<div tabIndex={0} className="shrink-0">
-							<fetcher.Form action="/api/oauth/resources" method="POST">
+							<pushToCrmFetcher.Form
+								action="/api/oauth/resources"
+								method="POST"
+							>
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
 								<input
@@ -278,7 +281,7 @@ export function GuestsBulkActions({
 										>
 											Push to CRM
 											<Spinner
-												className="text-foreground"
+												className="text-primary ml-2"
 												active={pushToCrmFetcher.state !== 'idle'}
 											/>
 										</MenubarTrigger>
@@ -287,7 +290,7 @@ export function GuestsBulkActions({
 										{btnPushCrmContent}
 									</TooltipContent>
 								</Tooltip>
-							</fetcher.Form>
+							</pushToCrmFetcher.Form>
 						</div>
 					</MenubarMenu>
 					<MenubarMenu>
