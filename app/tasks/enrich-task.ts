@@ -9,6 +9,7 @@ import {prisma} from '~/utils/data/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
 import {imageValid} from '~/utils/media/media'
+import {ResponseDataSchema} from '~/utils/media/ocr/schemas.server'
 import {
 	deleteFromCloudflare,
 	uploadFromUrlToCloudflare,
@@ -22,12 +23,7 @@ export type EnrichTaskResult = Extract<
 export const enrichTask = schemaTask({
 	id: 'enrich-task',
 	schema: z.object({
-		fields: z.object({
-			firstName: z.string().optional(),
-			lastName: z.string().optional(),
-			companyName: z.string().optional(),
-			email: z.string().optional(),
-		}),
+		fields: ResponseDataSchema,
 		clientId: z.string(),
 		userId: z.string(),
 		contactId: z.string(),
@@ -62,6 +58,8 @@ export const enrichTask = schemaTask({
 					firstName: fields?.firstName,
 					lastName: fields?.lastName,
 					companyName: fields?.companyName,
+					email: fields?.email,
+					phoneNumber: fields?.phoneNumber,
 				},
 			} as const
 		}
