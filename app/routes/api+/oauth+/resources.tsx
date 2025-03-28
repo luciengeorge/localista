@@ -271,7 +271,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 		return redirectWithToast(safeRedirect(referrer), {
 			status: 'success',
-			description: 'Data pushed to your CRM',
+			description: 'The data has been pushed to your CRM',
 		})
 	} catch (error: Error | Response | SDKError | unknown) {
 		const toastParams: {status: 'error'; description: string; code?: number} = {

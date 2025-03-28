@@ -1,14 +1,15 @@
-import {PlusSignIcon} from '@hugeicons/react'
+import {ConnectIcon, PlusSignIcon} from '@hugeicons/react'
 import type {MappedCrmField} from '@prisma/client'
 import {useFetcher} from '@remix-run/react'
 import {Trash2} from 'lucide-react'
+import pluralize from 'pluralize'
 import {
-	type Dispatch,
-	type SetStateAction,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
+	type Dispatch,
+	type SetStateAction,
 } from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -31,6 +32,7 @@ import {
 } from '~/routes/api+/mappings+/index.tsx'
 import {type loader as LoaderConnection} from '~/routes/api+/oauth+/connection.tsx'
 import {type loader as LoaderMetadata} from '~/routes/api+/oauth+/metadata.tsx'
+import {EmptyState} from './empty-state.tsx'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
@@ -283,7 +285,7 @@ export function DialogMappingCrmFields({
 	useEffect(() => {
 		if (fetcherCreateMapping.state === 'loading' && fetcherCreateMapping.data) {
 			if (fetcherCreateMapping.data.status === 'success') {
-				toast.success('Mapping done')
+				toast.success('Field mapping saved successfully')
 
 				if (garbage) {
 					setGarbage([])
@@ -293,6 +295,7 @@ export function DialogMappingCrmFields({
 
 			toast.error(fetcherCreateMapping.data.message)
 		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [fetcherCreateMapping])
 
 	useEffect(() => {
@@ -311,12 +314,12 @@ export function DialogMappingCrmFields({
 					<>
 						<DialogHeader>
 							<DialogTitle className="text-center">
-								Configure mapping fields for{' '}
-								{fetcherConnection.data?.connection?.providerName}
+								Start by configuring your{' '}
+								{fetcherConnection.data?.connection?.providerName} fields
 							</DialogTitle>
 							<DialogDescription className="text-center">
-								In order to update datas to your CRM you must linked some
-								Localista form fields
+								In order to update the data in your CRM you must first configure
+								the mapping between Localista fields and your CRM fields.
 							</DialogDescription>
 						</DialogHeader>
 						<fetcherCreateMapping.Form method="post" action={`/api/mappings`}>
@@ -337,9 +340,20 @@ export function DialogMappingCrmFields({
 								))}
 								{map.length === 0 ? (
 									<div className="text-lg text-muted-foreground flex justify-center items-center h-full">
-										{garbage.length
-											? `Delete ${garbage.length} items`
-											: 'No mapping, start to add mapping.'}
+										<EmptyState
+											title="Start by adding a mapping"
+											description={
+												garbage.length > 0
+													? `You're about to delete ${pluralize(
+															'item',
+															garbage.length,
+															true,
+														)}`
+													: 'Add a mapping between Localista fields and your CRM fields.'
+											}
+											icons={[ConnectIcon]}
+											className="mb-3"
+										/>
 									</div>
 								) : (
 									map.map((item, index) => {
@@ -486,11 +500,8 @@ export function DialogMappingCrmFields({
 										name="intent"
 										value="post"
 									>
-										<Spinner
-											active={fetcherCreateMapping.state !== 'idle'}
-											className="text-black"
-										/>{' '}
 										Save changes
+										<Spinner active={fetcherCreateMapping.state !== 'idle'} />
 									</Button>
 								</div>
 							</div>
