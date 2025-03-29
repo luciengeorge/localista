@@ -12,10 +12,14 @@ import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?u
 import {EmailTemplateFieldset} from '~/components/email_template_fieldset'
 import {Form} from '~/components/forms'
 import {H2} from '~/components/ui/heading'
+import {useIsMobile} from '~/hooks/use-mobile'
+import {requireUser} from '~/utils/auth/auth.server'
+import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {prisma} from '~/utils/data/db.server'
 import {parseFormSubmission} from '~/utils/events/campaigns/templates/helpers.server'
 import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {cn} from '~/utils/misc/misc'
 import {getData} from '~/utils/web-http/response.server'
 
 export const links: LinksFunction = () => {
@@ -23,6 +27,7 @@ export const links: LinksFunction = () => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
+	const {user} = await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required')
 	const event = await prisma.event.findUnique({
@@ -91,7 +96,27 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return {event, eventId}
+	// TODO get existing blast templates with stats to be able to list meaningfully in list (left col)
+
+	const emailAccount =
+		event.client.defaultEmailAccount ||
+		(await prisma.emailAccount.findUnique({
+			where: {userId: user.id},
+			select: {
+				id: true,
+				email: true,
+				accountId: true,
+				user: {
+					select: {
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
+		}))
+	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
+
+	return {event, emailAccount, isEmailAccountValid}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -135,15 +160,15 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function BlastEmail() {
-	const {eventId} = useLoaderData<typeof loader>()
-
-	// const actionData = useActionData<typeof action>()
+	const {event, emailAccount, isEmailAccountValid} =
+		useLoaderData<typeof loader>()
+	const isMobile = useIsMobile()
 
 	const [form, fields] = useForm({
 		id: 'blast-email',
 		constraint: getZodConstraint(TemplateFormSchema),
 		defaultValue: {
-			eventId: eventId,
+			eventId: event.id,
 			channel: Channel.EMAIL,
 			type: TemplateType.BLAST,
 			relativeness: Relativeness.NOW,
@@ -155,12 +180,25 @@ export default function BlastEmail() {
 
 	return (
 		<div>
-			<H2>Create a blast email</H2>
-			<Form {...getFormProps(form)} method="POST">
-				<div className="flex flex-col gap-6">
-					<EmailTemplateFieldset fields={fields} type={TemplateType.BLAST} />
+			<H2>One-time emails</H2>
+			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
+				<div className="col-span-2 border-r p-6"></div>
+				<div className={cn('col-span-6 p-6')}>
+					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
+						<Form {...getFormProps(form)} method="POST">
+							<div className="flex flex-col gap-6">
+								<EmailTemplateFieldset
+									fields={fields}
+									type={TemplateType.BLAST}
+									event={event}
+									emailAccount={emailAccount}
+									isEmailAccountValid={isEmailAccountValid}
+								/>
+							</div>
+						</Form>
+					</div>
 				</div>
-			</Form>
+			</div>
 		</div>
 	)
 }

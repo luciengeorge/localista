@@ -9,10 +9,10 @@ import {Maily} from '@maily-to/render'
 import {
 	Reference,
 	Relativeness,
+	TemplateType,
 	TimeRelation,
-	type TemplateType,
 } from '@prisma/client'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import {useFetcher} from '@remix-run/react'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -47,7 +47,7 @@ import {
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
 import {cn, QR_CODE_URL} from '~/utils/misc/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
-import {EmailPreview} from './email_preview'
+import {EmailPreviewDialog} from './email_preview'
 import {QrCode} from './emails/qr_code'
 import {
 	CalendarField,
@@ -57,6 +57,7 @@ import {
 } from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Spinner} from './spinner'
+import {TemplateVariables} from './template_variables'
 import {Button, buttonVariants} from './ui/button'
 import HintTooltip from './ui/hint-tooltip'
 import {Input} from './ui/input'
@@ -80,19 +81,25 @@ export const css = `
   path {fill: #EA570C;}
   `
 
+type TemplateLoaderReturnType = Awaited<ReturnType<typeof templateLoader>>
+
 export function EmailTemplateFieldset({
 	fields,
 	type,
 	templateId,
+	event,
+	emailAccount,
+	isEmailAccountValid,
 }: {
 	fields: ReturnType<
 		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
 	>
 	type: TemplateType
 	templateId?: string
+	event: TemplateLoaderReturnType['event']
+	emailAccount: TemplateLoaderReturnType['emailAccount']
+	isEmailAccountValid: TemplateLoaderReturnType['isEmailAccountValid']
 }) {
-	const {event, emailAccount, isEmailAccountValid} =
-		useLoaderData<typeof templateLoader>()
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
 	const [open, setOpen] = useState(false)
@@ -119,7 +126,9 @@ export function EmailTemplateFieldset({
 	const eventId = event.id
 
 	const label = fields.type.initialValue
-		? capitalCase(`${fields.type.initialValue} template`)
+		? fields.type.initialValue === 'BLAST'
+			? 'One-time email template'
+			: capitalCase(`${fields.type.initialValue} template`)
 		: capitalCase('template')
 	const redirectTo = new URLSearchParams({
 		redirectTo: `/events/${event.id}/communication/email?tab=${type}`,
@@ -246,13 +255,16 @@ export function EmailTemplateFieldset({
 				defaultValue={reference.value}
 			/>
 
-			<EmailPreview
-				label={label}
-				previewHtml={previewHtml}
-				variables={variables}
-			/>
+			<div className="flex flex-col">
+				<div className="flex items-center justify-between">
+					<span className="text-xl font-semibold">{label}</span>
+					<EmailPreviewDialog previewHtml={previewHtml} />
+				</div>
+				<TemplateVariables variables={variables} />
+			</div>
 
-			{CAMPAIGN_TEMPLATES.includes(type) ? (
+			{CAMPAIGN_TEMPLATES.includes(type) || type === TemplateType.BLAST ? (
+				// TODO update this conditionall so that the right blast control reqs are met (email select dropdown, segmentation etc)
 				<div className="mt-3">
 					<Label>Schedule email</Label>
 					<div className="flex items-start flex-wrap gap-3 mt-2 py-1">

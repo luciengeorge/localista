@@ -13,8 +13,15 @@ import {Form} from './forms'
 import {TemplateSelectionForm} from './template_selection_form'
 
 export function EmailTemplate({type}: {type: TemplateType}) {
-	const {template, event, slug, templates, skippedTemplateSelection} =
-		useLoaderData<typeof templateLoader>()
+	const {
+		event,
+		emailAccount,
+		isEmailAccountValid,
+		template,
+		slug,
+		templates,
+		skippedTemplateSelection,
+	} = useLoaderData<typeof templateLoader>()
 
 	const actionData = useActionData<typeof templatesAction>()
 	const [form, fields] = useForm({
@@ -44,6 +51,9 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 							fields={fields}
 							type={type}
 							templateId={template?.id}
+							event={event}
+							emailAccount={emailAccount}
+							isEmailAccountValid={isEmailAccountValid}
 						/>
 					</div>
 				</Form>

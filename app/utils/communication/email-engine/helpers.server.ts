@@ -18,7 +18,6 @@ const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
 		? `https://app.localista.ai/auth/email/callback`
 		: 'http://localhost:3000/auth/email/callback'
-
 export async function generateAuthenticationLink({
 	accountId,
 }: {
