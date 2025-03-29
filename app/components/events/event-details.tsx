@@ -26,20 +26,20 @@ import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
-import {CalendarDropdown} from './calendar-dropdown'
-import {ConfirmDeleteDialog} from './confirm_delete_dialog'
-import {EventAddress} from './event-address'
-import {EventCountdown} from './event-countdown'
-import {Badge} from './ui/badge'
-import {Button, buttonVariants} from './ui/button'
+import {CalendarDropdown} from '../calendar-dropdown'
+import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
+import {Badge} from '../ui/badge'
+import {Button, buttonVariants} from '../ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from './ui/dropdown-menu'
-import {H1} from './ui/heading'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+} from '../ui/dropdown-menu'
+import {H1} from '../ui/heading'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
+import {EventAddress} from './event-address'
+import {EventCountdown} from './event-countdown'
 
 type EventProps = Pick<
 	Event,

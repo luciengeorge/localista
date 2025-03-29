@@ -8,7 +8,7 @@ import {
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
-import {EventFloatingMenu} from '~/components/event_floating_menu'
+import {EventFloatingMenu} from '~/components/events/event_floating_menu'
 import {
 	Accordion,
 	AccordionContent,

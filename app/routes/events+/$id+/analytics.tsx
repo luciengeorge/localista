@@ -16,7 +16,7 @@ import SalesLeaderboard, {
 	type SalespersonLeaderboardData,
 } from '~/components/analytics/sales-leaderboard'
 import BarChartCard from '~/components/bar_chart_card'
-import {EventFloatingMenu} from '~/components/event_floating_menu'
+import {EventFloatingMenu} from '~/components/events/event_floating_menu'
 import NumericalMetricCard from '~/components/numerical_metric_card'
 import PieChartCard from '~/components/pie_chart_card'
 import {H2} from '~/components/ui/heading'

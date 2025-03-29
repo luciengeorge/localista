@@ -999,6 +999,7 @@ enum TemplateType {
   WAITLIST
   APPROVED
   REJECTED
+  BLAST
 }
 
 enum CustomFieldDataType {

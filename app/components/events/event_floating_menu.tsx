@@ -1,32 +1,33 @@
+import {ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, NavLink} from '@remix-run/react'
 import {useRef} from 'react'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {cn} from '~/utils/misc/misc'
-import {BroadcastIcon} from './icons/broadcast_icon'
-import {DashboardIcon} from './icons/dashboard_icon'
-import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
-import {LockIcon} from './icons/lock_icon'
-import {MessageBubbleIcon} from './icons/message-bubble-icon'
-import {PageIcon} from './icons/page_icon'
-import {RocketIcon} from './icons/rocket_icon'
-import {TemplateIcon} from './icons/template-icon'
-import {UserCrownIcon} from './icons/user_crown_icon'
+import {BroadcastIcon} from '../icons/broadcast_icon'
+import {DashboardIcon} from '../icons/dashboard_icon'
+import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
+import {LockIcon} from '../icons/lock_icon'
+import {MessageBubbleIcon} from '../icons/message-bubble-icon'
+import {PageIcon} from '../icons/page_icon'
+import {RocketIcon} from '../icons/rocket_icon'
+import {TemplateIcon} from '../icons/template-icon'
+import {UserCrownIcon} from '../icons/user_crown_icon'
 import {
 	Menubar,
 	MenubarContent,
 	MenubarItem,
 	MenubarMenu,
 	MenubarTrigger,
-} from './ui/menubar'
-import {useSidebar} from './ui/sidebar'
+} from '../ui/menubar'
+import {useSidebar} from '../ui/sidebar'
 import {
 	Tooltip,
 	TooltipArrow,
 	TooltipContent,
 	TooltipTrigger,
-} from './ui/tooltip'
+} from '../ui/tooltip'
 
 export function EventFloatingMenu({
 	eventId,
@@ -176,6 +177,16 @@ export function EventFloatingMenu({
 												>
 													<BroadcastIcon className="size-6" /> Manage
 													communication
+												</Link>
+											</MenubarItem>
+											<MenubarItem className="p-0">
+												<Link
+													to={`/events/${eventId}/communication/blast`}
+													prefetch="intent"
+													className="flex items-center gap-3 px-2 py-1.5 w-full"
+												>
+													<ZapIcon className="size-6" /> Send one-time blast
+													emails
 												</Link>
 											</MenubarItem>
 										</MenubarContent>
