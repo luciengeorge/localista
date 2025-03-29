@@ -1,3 +1,4 @@
+import {ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useHydrated} from '~/hooks/use-hydrated'
@@ -217,6 +218,18 @@ export function EventActions() {
 														>
 															<BroadcastIcon className="size-6" /> Manage
 															communication
+														</Link>
+														<Separator />
+														<Link
+															to={`/events/${eventId}/communication/blast`}
+															prefetch="intent"
+															className={cn(
+																buttonVariants({variant: 'ghost'}),
+																'w-full justify-start hover:bg-white h-auto py-4',
+															)}
+														>
+															<ZapIcon className="size-6" /> Manage one-time
+															emails
 														</Link>
 													</AccordionContent>
 												</AccordionItem>
