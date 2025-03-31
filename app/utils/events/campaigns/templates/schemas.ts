@@ -2,6 +2,7 @@ import {
 	Channel,
 	Reference,
 	Relativeness,
+	Segmentation,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
@@ -16,6 +17,7 @@ export const TemplateFormSchema = z.object({
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
 	relativeness: z.nativeEnum(Relativeness).optional(),
+	segmentation: z.nativeEnum(Segmentation).optional(),
 	days: z.number().optional(),
 	timeRelation: z.nativeEnum(TimeRelation).optional(),
 	reference: z.nativeEnum(Reference).optional(),

@@ -4,10 +4,10 @@ import {invariantResponse} from '@epic-web/invariant'
 import {PlusSignIcon} from '@hugeicons/react'
 import {
 	Channel,
-	Event,
+	type Event,
 	Reference,
 	Relativeness,
-	Template,
+	type Template,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
@@ -37,6 +37,10 @@ import {getData} from '~/utils/web-http/response.server'
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: campaignFormStylesheetUrl}]
+}
+
+export const handle = {
+	breadcrumb: 'Blast',
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {

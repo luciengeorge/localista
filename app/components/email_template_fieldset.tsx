@@ -9,6 +9,7 @@ import {Maily} from '@maily-to/render'
 import {
 	Reference,
 	Relativeness,
+	Segmentation,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
@@ -117,6 +118,7 @@ export function EmailTemplateFieldset({
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
 	const timeRelation = useInputControl(fields.timeRelation)
+	const segmentation = useInputControl(fields.segmentation)
 	const relativeness = useInputControl(fields.relativeness)
 	const reference = useInputControl(fields.reference)
 	const sendAt = useInputControl(fields.sendAt)
@@ -233,6 +235,7 @@ export function EmailTemplateFieldset({
 
 	return (
 		<div className="grow">
+			<input {...getInputProps(fields.segmentation, {type: 'hidden'})} />
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
 			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
@@ -267,7 +270,31 @@ export function EmailTemplateFieldset({
 
 			{CAMPAIGN_TEMPLATES.includes(type) || type === TemplateType.BLAST ? (
 				<div className="mt-3 border-b">
+					{type === TemplateType.BLAST ? (
+						<>
+							<Label>Target Audience</Label>
+							<Select
+								value={segmentation.value ?? Segmentation.ALL}
+								onValueChange={segmentation.change}
+							>
+								<SelectTrigger className="w-max min-w-[180px] mt-2">
+									<SelectValue placeholder="Select audience" />
+								</SelectTrigger>
+								<SelectContent>
+									{Object.values(Segmentation).map(rel => (
+										<SelectItem key={rel} value={rel}>
+											{capitalCase(rel)}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+							<InputErrorWrapper>
+								<ErrorList errors={fields.segmentation.errors} />
+							</InputErrorWrapper>
+						</>
+					) : null}
 					<Label>Schedule email</Label>
+
 					<div className="flex items-start flex-wrap gap-3">
 						<div className="w-min">
 							<Select
