@@ -6,14 +6,14 @@ import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {formatLink} from '~/utils/web-http/web'
+import {addProtocolToLink} from '~/utils/web-http/web'
 
 const MarketingConsentBoxEditSchema = z.object({
 	marketingConsentUrl: z
 		.string()
 		.nullable()
 		.optional()
-		.transform(url => (url ? formatLink(url) : '')),
+		.transform(url => (url ? addProtocolToLink(url) : '')),
 	marketingConsentText: z.string().nullable().optional(),
 	marketingConsentRequired: z.string().transform(val => val === 'on'),
 })
