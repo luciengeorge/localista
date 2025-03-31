@@ -57,7 +57,8 @@ export function DialogMappingCrmFields({
 	const fetcherFields = useFetcher<typeof LoaderMetadata>()
 	const fetcherConnection = useFetcher<typeof LoaderConnection>()
 	const fetcherLocalistaFields = useFetcher<typeof LoaderLocalistaFields>()
-	const fetcherLocalistaFieldsFilteres = useFetcher<typeof LoaderLocalistaFields>()
+	const fetcherLocalistaFieldsFilteres =
+		useFetcher<typeof LoaderLocalistaFields>()
 	const fetcherFieldsMapped = useFetcher<typeof LoaderFieldsMapped>()
 
 	const [map, setMap] = useState<
@@ -108,7 +109,11 @@ export function DialogMappingCrmFields({
 	}, [map, garbage, fetcherCreateMapping, fetcherFieldsMapped])
 
 	const listFilteredCrm = useMemo(() => {
-		if (!fetcherCrmFieldsFiltered.data || fetcherCrmFieldsFiltered.data.status === 'error') return []; 
+		if (
+			!fetcherCrmFieldsFiltered.data ||
+			fetcherCrmFieldsFiltered.data.status === 'error'
+		)
+			return []
 		return fetcherCrmFieldsFiltered.data.fields.map(item => ({
 			value: item.name,
 			label: item.label,
@@ -116,8 +121,16 @@ export function DialogMappingCrmFields({
 	}, [fetcherCrmFieldsFiltered])
 
 	const listFileredLocalista = useMemo(() => {
-		if (!fetcherLocalistaFieldsFilteres.data || fetcherLocalistaFieldsFilteres.data.status === 'error') return [];
-		return fetcherLocalistaFieldsFilteres.data.fields.map(item => ({value: item.name, label: item.label, cursorId: item.id}))
+		if (
+			!fetcherLocalistaFieldsFilteres.data ||
+			fetcherLocalistaFieldsFilteres.data.status === 'error'
+		)
+			return []
+		return fetcherLocalistaFieldsFilteres.data.fields.map(item => ({
+			value: item.name,
+			label: item.label,
+			cursorId: item.id,
+		}))
 	}, [fetcherLocalistaFieldsFilteres])
 
 	const onAddMapping = () => {
@@ -155,9 +168,11 @@ export function DialogMappingCrmFields({
 		setMap(newMap)
 	}
 
-	const onInputChange = async (type: 'from' | 'to', value: string) => {
+	const onInputChange = async (type: 'from' | 'to', value: string) => {
 		if (type === 'from') {
-			fetcherCrmFieldsFiltered.load(`/api/oauth/metadata?label=${value.trim().toLowerCase()}`)
+			fetcherCrmFieldsFiltered.load(
+				`/api/oauth/metadata?label=${value.trim().toLowerCase()}`,
+			)
 			return
 		}
 
@@ -437,8 +452,13 @@ export function DialogMappingCrmFields({
 																hasMoreItems={hasFromMoreItems}
 																btnPlaceholder="Select CRM field"
 																defaultItemSelected={item.from}
-																isLoading={fetcherFields.state !== 'idle' || fetcherCrmFieldsFiltered.state !== 'idle'}
-																onInputChange={(value: string) => onInputChange('from', value)}
+																isLoading={
+																	fetcherFields.state !== 'idle' ||
+																	fetcherCrmFieldsFiltered.state !== 'idle'
+																}
+																onInputChange={(value: string) =>
+																	onInputChange('from', value)
+																}
 																onLoadMore={onFromToFields}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(
@@ -467,10 +487,14 @@ export function DialogMappingCrmFields({
 																btnPlaceholder="Select Localista Field"
 																defaultItemSelected={item.to}
 																isLoading={
-																	fetcherLocalistaFields.state !== 'idle' || fetcherLocalistaFieldsFilteres.state !== 'idle'
+																	fetcherLocalistaFields.state !== 'idle' ||
+																	fetcherLocalistaFieldsFilteres.state !==
+																		'idle'
 																}
 																onLoadMore={onGetToFields}
-																onInputChange={(value: string) => onInputChange('to', value)}
+																onInputChange={(value: string) =>
+																	onInputChange('to', value)
+																}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(
 																		'to',

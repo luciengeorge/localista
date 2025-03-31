@@ -28,7 +28,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 			}
 
 			if (key === 'label') {
-				prismaRequestParams.set('where', {clientId: client.id, label: {contains: value, mode: 'insensitive'}})
+				prismaRequestParams.set('where', {
+					clientId: client.id,
+					label: {contains: value, mode: 'insensitive'},
+				})
 				continue
 			}
 

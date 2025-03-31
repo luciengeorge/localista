@@ -22,8 +22,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 		const unifiedQueryParamsCommun: {connectionId: string; limit?: number} = {
 			connectionId: oauthState.connection?.providerId,
 		}
-		let fields:	Array<Record<'label' | 'name', string>> = []
-		let hasMore: boolean;
+		let fields: Array<Record<'label' | 'name', string>> = []
+		let hasMore: boolean
 
 		for (const [key, value] of url.searchParams.entries()) {
 			if (value.match(/^\d+$/)) {
@@ -49,9 +49,17 @@ export async function loader({request}: LoaderFunctionArgs) {
 		})
 
 		if (url.searchParams.has('label')) {
-			fields = fields.concat(hubspotResponse?.result.results.filter((item: {label: string, name: string}) => item.label.trim().toLowerCase().includes(url.searchParams.get('label') ?? '')))
-			console.log(fields, url.searchParams.get('label'));
-			hasMore = false;
+			fields = fields.concat(
+				hubspotResponse?.result.results.filter(
+					(item: {label: string; name: string}) =>
+						item.label
+							.trim()
+							.toLowerCase()
+							.includes(url.searchParams.get('label') ?? ''),
+				),
+			)
+			console.log(fields, url.searchParams.get('label'))
+			hasMore = false
 		} else {
 			const limit = queryParams.get('limit') || unifiedQueryParamsCommun.limit
 			const startAt = payload.offset ?? 0
@@ -61,7 +69,9 @@ export async function loader({request}: LoaderFunctionArgs) {
 				: limit >= hubspotResponse?.result.results.length
 					? false
 					: true
-			fields = fields.concat(hubspotResponse?.result.results.slice(startAt, endAt))
+			fields = fields.concat(
+				hubspotResponse?.result.results.slice(startAt, endAt),
+			)
 		}
 
 		return {

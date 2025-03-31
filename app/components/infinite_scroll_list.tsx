@@ -47,7 +47,9 @@ export function InfiniteScrollList({
 }) {
 	const [open, setOpen] = useState<boolean>(false)
 	const [search, setSearch] = useState<string>('')
-	const [defaultItemSelectedIndex, setDefaultItemSelectedIndex] = useState<number | null>(null)
+	const [defaultItemSelectedIndex, setDefaultItemSelectedIndex] = useState<
+		number | null
+	>(null)
 
 	const containerRef = useRef<HTMLDivElement>(null)
 	const debounceRef = useRef<NodeJS.Timeout | null>(null)
@@ -57,7 +59,9 @@ export function InfiniteScrollList({
 		if (onValueChange) {
 			onValueChange(
 				itemsBatch[index],
-				defaultItemSelectedIndex !== null ? list[defaultItemSelectedIndex] : null,	
+				defaultItemSelectedIndex !== null
+					? list[defaultItemSelectedIndex]
+					: null,
 			)
 		}
 
@@ -70,7 +74,7 @@ export function InfiniteScrollList({
 
 	const itemsBatch = useMemo(() => {
 		if (search.length && listFiltered) return listFiltered
-		return list;
+		return list
 	}, [list, listFiltered, search])
 
 	const handleScroll = useCallback(async () => {
@@ -106,7 +110,9 @@ export function InfiniteScrollList({
 
 	useEffect(() => {
 		if (defaultItemSelected && defaultItemSelected.length) {
-			setDefaultItemSelectedIndex(list.findIndex(item => defaultItemSelected === item.label))
+			setDefaultItemSelectedIndex(
+				list.findIndex(item => defaultItemSelected === item.label),
+			)
 		}
 
 		return () => {
@@ -123,7 +129,7 @@ export function InfiniteScrollList({
 		const handler = setTimeout(async () => {
 			try {
 				await onInputChange(search)
-			} catch(error) {}
+			} catch (error) {}
 		}, 300)
 
 		return () => {
@@ -143,10 +149,13 @@ export function InfiniteScrollList({
 					<span
 						className={cn(
 							'truncate',
-							defaultItemSelected === undefined || defaultItemSelected.length === 0 && 'text-muted-foreground',
+							defaultItemSelected === undefined ||
+								(defaultItemSelected.length === 0 && 'text-muted-foreground'),
 						)}
 					>
-						{defaultItemSelected && defaultItemSelected.length ? defaultItemSelected : btnPlaceholder}
+						{defaultItemSelected && defaultItemSelected.length
+							? defaultItemSelected
+							: btnPlaceholder}
 					</span>
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
@@ -180,7 +189,7 @@ export function InfiniteScrollList({
 										<Check
 											className={cn(
 												'ml-auto',
-												 item.label === defaultItemSelected 
+												item.label === defaultItemSelected
 													? 'opacity-100'
 													: 'opacity-0',
 											)}
