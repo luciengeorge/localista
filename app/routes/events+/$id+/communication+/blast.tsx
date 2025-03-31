@@ -1,22 +1,35 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Channel, Relativeness, TemplateType} from '@prisma/client'
+import {PlusSignIcon} from '@hugeicons/react'
+import {
+	Channel,
+	Event,
+	Reference,
+	Relativeness,
+	Template,
+	TemplateType,
+	TimeRelation,
+} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
+import {add, sub} from 'date-fns'
+import {useQueryState} from 'nuqs'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplateFieldset} from '~/components/email_template_fieldset'
 import {Form} from '~/components/forms'
 import {H2} from '~/components/ui/heading'
+import {Link} from '~/components/ui/link'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {prisma} from '~/utils/data/db.server'
-import {parseFormSubmission} from '~/utils/events/campaigns/templates/helpers.server'
+import {formatDateTime} from '~/utils/date-time/date-time'
+import {parseEmailTemplateData} from '~/utils/events/campaigns/templates/helpers.server'
 import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {cn} from '~/utils/misc/misc'
@@ -96,7 +109,53 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	// TODO get existing blast templates with stats to be able to list meaningfully in list (left col)
+	function getSendAt(
+		template: Pick<
+			Template,
+			| 'sendAt'
+			| 'relativeness'
+			| 'reference'
+			| 'timeRelation'
+			| 'days'
+			| 'createdAt'
+		>,
+		ev: Pick<Event, 'startDate' | 'endDate'>,
+	) {
+		const {
+			sendAt: rawSendAt,
+			relativeness,
+			reference,
+			timeRelation,
+			days,
+			createdAt,
+		} = template
+		let sendAt = null
+		if (relativeness === Relativeness.ON && rawSendAt) {
+			sendAt = rawSendAt
+		} else if (relativeness === Relativeness.NOW) {
+			sendAt = createdAt
+		} else if (relativeness === Relativeness.IN && days) {
+			let baseDate
+			if (reference === Reference.EVENT_START) {
+				baseDate = ev.startDate
+			} else if (reference === Reference.EVENT_END) {
+				baseDate = ev.endDate
+			}
+			if (baseDate && timeRelation === TimeRelation.BEFORE) {
+				sendAt = sub(baseDate, {days})
+			} else if (baseDate && timeRelation === TimeRelation.AFTER) {
+				sendAt = add(baseDate, {days})
+			}
+		}
+
+		return sendAt
+	}
+
+	const templates = (
+		await prisma.template.findMany({
+			where: {eventId, type: TemplateType.BLAST},
+		})
+	).map(e => ({...e, computedSendAt: getSendAt(e, event)}))
 
 	const emailAccount =
 		event.client.defaultEmailAccount ||
@@ -115,8 +174,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		}))
 	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
-
-	return {event, emailAccount, isEmailAccountValid}
+	return {event, emailAccount, isEmailAccountValid, templates}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -143,7 +201,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const submission = await parseFormSubmission(formData, event)
+	const submission = await parseEmailTemplateData(formData, event)
 
 	if (submission.status !== 'success') {
 		return await getData({
@@ -156,22 +214,61 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 	}
 
-	return {status: 'error', result: submission.value}
+	const data = submission.value
+
+	const searchParams = new URLSearchParams(request.url.split('?')[1])
+	const templateId = searchParams.get('templateId')
+	if (templateId) {
+		const template = await prisma.template.findUnique({
+			where: {id: templateId},
+		})
+		invariantResponse(template, 'Template not found', {status: 404})
+		prisma.template.update({
+			where: {id: templateId},
+			data,
+		})
+	} else {
+		await prisma.template.create({
+			data: {
+				...data,
+				eventId: event.id,
+				type: TemplateType.BLAST,
+			},
+		})
+	}
+	return await getData({
+		status: 'success',
+		result: data,
+		toast: {description: 'One-time email '},
+	})
 }
 
 export default function BlastEmail() {
-	const {event, emailAccount, isEmailAccountValid} =
+	const {event, emailAccount, isEmailAccountValid, templates} =
 		useLoaderData<typeof loader>()
 	const isMobile = useIsMobile()
+	const [templateId] = useQueryState('templateId')
+	const template = templates.find(t => t.id === templateId)
+	const sent =
+		!!template?.computedSendAt &&
+		new Date().getTime() > template.computedSendAt.getTime()
 
 	const [form, fields] = useForm({
-		id: 'blast-email',
+		id: `blast-email-${templateId}`,
 		constraint: getZodConstraint(TemplateFormSchema),
 		defaultValue: {
 			eventId: event.id,
 			channel: Channel.EMAIL,
 			type: TemplateType.BLAST,
-			relativeness: Relativeness.NOW,
+			relativeness: template?.relativeness || Relativeness.NOW,
+			days: template?.days || 0,
+			timeRelation: template?.timeRelation || TimeRelation.BEFORE,
+			reference: template?.reference || Reference.EVENT_START,
+			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
+			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
+			body: template?.body || '',
+			subject: template?.subject || '',
+			previewText: template?.previewText || '',
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})
@@ -182,7 +279,43 @@ export default function BlastEmail() {
 		<div>
 			<H2>One-time emails</H2>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
-				<div className="col-span-2 border-r p-6"></div>
+				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
+					{templates.map(t => (
+						<Link
+							key={t.id}
+							to={`/events/${event.id}/communication/blast?templateId=${t.id}`}
+							className={cn('flex flex-col justify-between p-3 border w-full', {
+								'border-primary': templateId === t.id,
+							})}
+						>
+							<div>
+								<span className="font-semibold">{t.subject}</span>
+							</div>
+							{t.computedSendAt ? (
+								<span className="flex flex-col items-center text-xs text-muted-foreground">
+									<span className="text-inherit !font-bold">
+										{new Date().getTime() > t.computedSendAt.getTime()
+											? 'Sent at'
+											: 'Scheduled for'}
+									</span>
+									<span className="text-inherit">
+										{formatDateTime(t.computedSendAt)}
+									</span>
+								</span>
+							) : null}
+						</Link>
+					))}
+					<Link
+						to={`/events/${event.id}/communication/blast?templateId=new`}
+						variant="default"
+						className={cn('flex items-center justify-center p-3', {
+							'!border-primary': templateId === 'new',
+						})}
+					>
+						<PlusSignIcon className="size-6" />
+						New
+					</Link>
+				</div>
 				<div className={cn('col-span-6 p-6')}>
 					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
 						<Form {...getFormProps(form)} method="POST">
@@ -193,6 +326,8 @@ export default function BlastEmail() {
 									event={event}
 									emailAccount={emailAccount}
 									isEmailAccountValid={isEmailAccountValid}
+									templateId={template?.id}
+									locked={sent}
 								/>
 							</div>
 						</Form>

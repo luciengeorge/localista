@@ -32,7 +32,7 @@ import {
 } from '~/utils/cookies/template.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
-import {parseFormSubmission} from '~/utils/events/campaigns/templates/helpers.server'
+import {parseEmailTemplateData} from '~/utils/events/campaigns/templates/helpers.server'
 import {
 	SlugSchema,
 	TemplateTypeSchema,
@@ -323,7 +323,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const submission = await parseFormSubmission(formData, event)
+	const submission = await parseEmailTemplateData(formData, event)
 
 	if (submission.status !== 'success') {
 		return data(

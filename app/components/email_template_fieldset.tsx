@@ -3,7 +3,7 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {Cancel01Icon, Link01Icon} from '@hugeicons/react'
+import {Cancel01Icon, Link01Icon, LockedIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {
@@ -90,6 +90,7 @@ export function EmailTemplateFieldset({
 	event,
 	emailAccount,
 	isEmailAccountValid,
+	locked,
 }: {
 	fields: ReturnType<
 		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
@@ -99,6 +100,7 @@ export function EmailTemplateFieldset({
 	event: TemplateLoaderReturnType['event']
 	emailAccount: TemplateLoaderReturnType['emailAccount']
 	isEmailAccountValid: TemplateLoaderReturnType['isEmailAccountValid']
+	locked?: boolean
 }) {
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
@@ -264,10 +266,9 @@ export function EmailTemplateFieldset({
 			</div>
 
 			{CAMPAIGN_TEMPLATES.includes(type) || type === TemplateType.BLAST ? (
-				// TODO update this conditionall so that the right blast control reqs are met (email select dropdown, segmentation etc)
-				<div className="mt-3">
+				<div className="mt-3 border-b">
 					<Label>Schedule email</Label>
-					<div className="flex items-start flex-wrap gap-3 mt-2 py-1">
+					<div className="flex items-start flex-wrap gap-3">
 						<div className="w-min">
 							<Select
 								value={relativeness.value}
@@ -497,65 +498,70 @@ export function EmailTemplateFieldset({
 				}))}
 			/>
 			{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
-
 			<div className="mt-3 flex gap-3 justify-end">
-				{templateId ? (
-					<>
-						<Button
-							type="button"
-							variant="link-destructive"
-							onClick={() => setOpen(true)}
-						>
-							<Cancel01Icon className="size-4" /> clear template
-						</Button>
-						<ConfirmDeleteDialog
-							id={templateId}
-							resource="template"
-							action="delete"
-							path={`/api/templates/${templateId}`}
-							open={open}
-							setOpen={setOpen}
-							reloadDocument
-						/>
-					</>
-				) : null}
-				{emailAccount?.id && isEmailAccountValid ? (
-					<Button
-						type="button"
-						variant="default"
-						onClick={sendTestEmail}
-						disabled={isPending}
-					>
-						<span>Send test email</span>
-						<Spinner
-							active={isLoading}
-							className="[&>path]:fill-gray-400 size-4"
-						/>
-					</Button>
+				{locked ? (
+					<LockedIcon className="size-6 text-muted-foreground" />
 				) : (
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<Link
-								to={integrationsPath}
-								className={cn(
-									buttonVariants({variant: 'default'}),
-									'flex gap-3',
-								)}
+					<>
+						{templateId ? (
+							<>
+								<Button
+									type="button"
+									variant="link-destructive"
+									onClick={() => setOpen(true)}
+								>
+									<Cancel01Icon className="size-4" /> clear template
+								</Button>
+								<ConfirmDeleteDialog
+									id={templateId}
+									resource="template"
+									action="delete"
+									path={`/api/templates/${templateId}`}
+									open={open}
+									setOpen={setOpen}
+									reloadDocument
+								/>
+							</>
+						) : null}
+						{emailAccount?.id && isEmailAccountValid ? (
+							<Button
+								type="button"
+								variant="default"
+								onClick={sendTestEmail}
+								disabled={isPending}
 							>
-								{!emailAccount ? 'Connect' : 'Reconnect'} account{' '}
-								<Link01Icon className="size-4" />
-							</Link>
-						</TooltipTrigger>
-						<TooltipContent>
-							{!emailAccount
-								? 'Connect an email account to send test emails'
-								: 'Reconnect your email account'}
-						</TooltipContent>
-					</Tooltip>
+								<span>Send test email</span>
+								<Spinner
+									active={isLoading}
+									className="[&>path]:fill-gray-400 size-4"
+								/>
+							</Button>
+						) : (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Link
+										to={integrationsPath}
+										className={cn(
+											buttonVariants({variant: 'default'}),
+											'flex gap-3',
+										)}
+									>
+										{!emailAccount ? 'Connect' : 'Reconnect'} account{' '}
+										<Link01Icon className="size-4" />
+									</Link>
+								</TooltipTrigger>
+								<TooltipContent>
+									{!emailAccount
+										? 'Connect an email account to send test emails'
+										: 'Reconnect your email account'}
+								</TooltipContent>
+							</Tooltip>
+						)}
+						<Button type="submit" disabled={isFormPending}>
+							Save <Spinner active={isFormLoading} />
+						</Button>
+					</>
 				)}
-				<Button type="submit" disabled={isFormPending}>
-					Save <Spinner active={isFormLoading} />
-				</Button>
 			</div>
 		</div>
 	)

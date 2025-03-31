@@ -69,7 +69,7 @@ export function calculateTemplateSendAt({
 	return null
 }
 
-export async function parseFormSubmission(
+export async function parseEmailTemplateData(
 	formData: FormData,
 	event: Pick<Event, 'id' | 'timezone' | 'startDate' | 'endDate'> & {
 		templates: Pick<
