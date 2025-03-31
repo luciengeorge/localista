@@ -1097,6 +1097,8 @@ export default function Guests() {
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
+						searchParams.delete('accessToken')
+						searchParams.delete('runId')
 						navigate(`/events/${event.id}/guests?${searchParams.toString()}`, {
 							preventScrollReset: true,
 						})

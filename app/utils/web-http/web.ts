@@ -1,4 +1,4 @@
-export function formatLink(link: string) {
+export function addProtocolToLink(link: string) {
 	if (link) {
 		const externalLink =
 			link.startsWith('https://') || link.startsWith('http://')
@@ -10,6 +10,10 @@ export function formatLink(link: string) {
 	} else {
 		return ''
 	}
+}
+
+export function removeProtocolFromLink(url: string) {
+	return url.replace(/^((http|https):\/\/)?(www\.)?/, '')
 }
 
 export function isValidUrl(locationString: string | null): boolean {
