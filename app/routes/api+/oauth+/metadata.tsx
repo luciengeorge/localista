@@ -22,10 +22,16 @@ export async function loader({request}: LoaderFunctionArgs) {
 		const unifiedQueryParamsCommun: {connectionId: string; limit?: number} = {
 			connectionId: oauthState.connection?.providerId,
 		}
+		let fields:	Array<Record<'label' | 'name'>> = []
+		let hasMore: boolean;
 
 		for (const [key, value] of url.searchParams.entries()) {
 			if (value.match(/^\d+$/)) {
 				queryParams.set(key, parseInt(value))
+				continue
+			}
+
+			if (key === 'label') {
 				continue
 			}
 
@@ -41,16 +47,22 @@ export async function loader({request}: LoaderFunctionArgs) {
 			connectionId: oauthState.connection.providerId,
 			path: `/crm/v3/properties/contact`,
 		})
-		const limit = queryParams.get('limit') || unifiedQueryParamsCommun.limit
-		const startAt = payload.offset ?? 0
-		const endAt = payload.offset ? payload.offset + limit : limit
-		const hasMore = payload.offset
-			? payload.offset + limit < hubspotResponse?.result.results.length
-			: limit >= hubspotResponse?.result.results.length
-				? false
-				: true
-		const fields: Array<Record<'label' | 'name', string>> =
-			hubspotResponse?.result.results.slice(startAt, endAt)
+
+		if (url.searchParams.has('label')) {
+			fields = fields.concat(hubspotResponse?.result.results.filter((item: {label: string, name: string}) => item.label.trim().toLowerCase().includes(url.searchParams.get('label') ?? '')))
+			console.log(fields, url.searchParams.get('label'));
+			hasMore = false;
+		} else {
+			const limit = queryParams.get('limit') || unifiedQueryParamsCommun.limit
+			const startAt = payload.offset ?? 0
+			const endAt = payload.offset ? payload.offset + limit : limit
+			hasMore = payload.offset
+				? payload.offset + limit < hubspotResponse?.result.results.length
+				: limit >= hubspotResponse?.result.results.length
+					? false
+					: true
+			fields = fields.concat(hubspotResponse?.result.results.slice(startAt, endAt))
+		}
 
 		return {
 			status: 'success',

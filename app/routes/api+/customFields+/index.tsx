@@ -8,6 +8,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		const {client} = await requireUser(request)
 		const url = new URL(request.url)
 		const prismaRequestParams = new Map()
+		prismaRequestParams.set('where', {clientId: client.id})
 
 		for (const [key, value] of url.searchParams.entries()) {
 			if (value.match(/^\d+$/)) {
@@ -26,17 +27,18 @@ export async function loader({request}: LoaderFunctionArgs) {
 				continue
 			}
 
+			if (key === 'label') {
+				prismaRequestParams.set('where', {clientId: client.id, label: {contains: value, mode: 'insensitive'}})
+				continue
+			}
+
 			prismaRequestParams.set(key, value)
 		}
 
 		const result = await prisma.$transaction([
 			prisma.customField.count({where: {clientId: client.id}}),
 			prisma.customField.findMany({
-				...(prismaRequestParams.size &&
-					Object.fromEntries(prismaRequestParams.entries())),
-				where: {
-					clientId: client.id,
-				},
+				...Object.fromEntries(prismaRequestParams.entries()),
 			}),
 		])
 
