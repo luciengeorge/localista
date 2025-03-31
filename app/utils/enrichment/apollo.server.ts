@@ -16,7 +16,7 @@ export class ApolloClient {
 			queryParams.append('reveal_phone_number', 'true')
 			queryParams.append(
 				'webhook_url',
-				`https://localista.ngrok.app/api/webhooks/${APOLLO_PROVIDER_NAME}`,
+				`https://app.localista.ai/api/webhooks/${APOLLO_PROVIDER_NAME}`,
 			)
 			if (input.firstName) queryParams.append('first_name', input.firstName)
 			if (input.lastName) queryParams.append('last_name', input.lastName)
@@ -44,16 +44,7 @@ export class ApolloClient {
 			}
 
 			const data = await response.json()
-			const result = ApolloResponseSchema.parse(data)
-			return {
-				firstName: result.person.first_name,
-				lastName: result.person.last_name,
-				email: result.person.email,
-				linkedinUrl: result.person.linkedin_url,
-				photoUrl: result.person.photo_url,
-				companyName: result.organization?.name,
-				companyRole: result.person.title,
-			}
+			return ApolloResponseSchema.parse(data)
 		} catch (error) {
 			sendAppsignalError(error, {
 				input,

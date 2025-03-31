@@ -24,21 +24,22 @@ export const ApolloResponseSchema = z
 				facebook_url: z.string().nullable(),
 				github_url: z.string().nullable(),
 				photo_url: z.string().nullable(),
+				personal_emails: z.array(z.string()).optional(),
+				organization: z
+					.object({
+						id: z.string(),
+						name: z.string(),
+						website_url: z.string().nullable(),
+						linkedin_url: z.string().nullable(),
+						logo_url: z.string().nullable(),
+						primary_domain: z.string().nullable(),
+						country: z.string().nullable(),
+						estimated_num_employees: z.number().nullable(),
+					})
+					.passthrough()
+					.optional(),
 			})
 			.passthrough(),
-		organization: z
-			.object({
-				id: z.string(),
-				name: z.string(),
-				website_url: z.string().nullable(),
-				linkedin_url: z.string().nullable(),
-				logo_url: z.string().nullable(),
-				primary_domain: z.string().nullable(),
-				country: z.string().nullable(),
-			})
-			.passthrough()
-			.optional(),
-		personal_emails: z.array(z.string()).optional(),
 	})
 	.passthrough()
 
@@ -95,6 +96,8 @@ export const ContactOutResponseSchema = z.object({
 						domain: z.string().nullable(),
 						email_domain: z.string().nullable(),
 						overview: z.string(),
+						logo_url: z.string().nullable(),
+						size: z.number().nullable(),
 						website: z.string().nullable(),
 					})
 					.passthrough(),
@@ -141,6 +144,9 @@ export const PeopleDataLabsResponseSchema = z
 				mobile_phone: z.string().nullable(),
 				job_title: z.string().nullable(),
 				job_company_name: z.string().nullable(),
+				job_company_website: z.string().nullable(),
+				job_company_size: z.string().nullable(),
+				job_company_linkedin_url: z.string().nullable(),
 				phone_numbers: z.array(z.string()),
 				emails: z.array(
 					z.object({
@@ -305,6 +311,11 @@ const PeopleDataLabsEnrichCompanyInputSchema = z
 			linkedInUrl: z.string().optional(),
 		}),
 	)
+	.or(
+		z.object({
+			companyName: z.string(),
+		}),
+	)
 
 export const PeopleDataLabsEnrichCompanyResponseSchema = z
 	.object({
@@ -375,6 +386,7 @@ export const RocketSearchResponseSchema = z
 		current_title: z.string().nullable(),
 		current_employer: z.string().nullable(),
 		current_employer_id: z.number().nullable(),
+		current_employer_domain: z.string().nullable(),
 		current_employer_website: z.string().nullable(),
 		current_employer_linkedin_url: z.string().nullable(),
 		emails: z.array(

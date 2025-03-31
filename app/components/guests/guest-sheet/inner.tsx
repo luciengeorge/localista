@@ -232,12 +232,47 @@ export function GuestSheetInner({
 												: 'text-lg',
 										)}
 									>
-										<CorporateIcon
-											className={cn(collapseHeader ? 'size-4' : 'size-6')}
-											strokeWidth={2}
-										/>
+										{contact.company?.logoUrl ? (
+											<img
+												src={contact.company?.logoUrl}
+												alt={contact.company?.name}
+												className={cn(
+													'rounded-lg',
+													collapseHeader ? 'size-4' : 'size-6',
+												)}
+											/>
+										) : (
+											<CorporateIcon
+												className={cn(collapseHeader ? 'size-4' : 'size-6')}
+												strokeWidth={2}
+											/>
+										)}
+
 										<span className="text-inherit">
-											{contact.company?.name}
+											{contact.company?.websiteUrl ? (
+												<Link
+													to={contact.company?.websiteUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													{contact.company?.name}
+												</Link>
+											) : contact.company?.linkedinUrl ? (
+												<Link
+													to={contact.company?.linkedinUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													{contact.company?.name}
+												</Link>
+											) : (
+												contact.company?.name
+											)}
+											{contact.company?.size ? (
+												<span className="ml-2 text-muted-foreground">
+													({contact.company?.size})
+												</span>
+											) : null}
 										</span>
 									</p>
 								) : null}

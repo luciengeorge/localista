@@ -141,6 +141,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 						select: {
 							id: true,
 							name: true,
+							size: true,
+							logoUrl: true,
+							websiteUrl: true,
+							linkedinUrl: true,
 						},
 					},
 				},

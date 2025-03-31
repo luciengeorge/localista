@@ -8,7 +8,6 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {isEnoughData} from '~/utils/enrichment/helpers.server'
 import {enrich} from '~/utils/enrichment/pipeline.server'
-import {imageValid} from '~/utils/media/media'
 import {ResponseDataSchema} from '~/utils/media/ocr/schemas.server'
 import {
 	deleteFromCloudflare,
@@ -69,8 +68,8 @@ export const enrichTask = schemaTask({
 		const enrichedData = await enrich(fields)
 		logger.info('Enrichment completed', {
 			success: !!enrichedData,
-			hasEmail: !!enrichedData?.primaryEmail,
-			hasPhoto: !!enrichedData?.photoUrl,
+			hasEmail: !!enrichedData?.emails.length,
+			hasPhoto: !!enrichedData?.photoUrls.length,
 		})
 
 		// Now get current contact state to detect user changes
@@ -108,32 +107,32 @@ export const enrichTask = schemaTask({
 				result: {
 					firstName: enrichedData?.firstName || fields?.firstName,
 					lastName: enrichedData?.lastName || fields?.lastName,
-					companyName: enrichedData?.companyName || fields?.companyName,
+					companyName: enrichedData?.company?.name || fields?.companyName,
 				},
 			} as const
 		}
 
 		const firstName = enrichedData?.firstName || fields?.firstName
 		const lastName = enrichedData?.lastName || fields?.lastName
-		const companyName = (enrichedData?.companyName || fields?.companyName)
+		const companyName = (enrichedData?.company?.name || fields?.companyName)
 			?.toLowerCase()
 			?.trim()
-		const companyDomain = enrichedData?.companyDomain?.toLowerCase()?.trim()
-		const companyWebsite = enrichedData?.companyWebsite?.toLowerCase()?.trim()
-		const companyLinkedinUrl = enrichedData?.companyLinkedinUrl
+		const companyDomain = enrichedData?.company?.domain?.toLowerCase()?.trim()
+		const companyWebsite = enrichedData?.company?.website?.toLowerCase()?.trim()
+		const companyLinkedinUrl = enrichedData?.company?.linkedinUrl
 			?.toLowerCase()
 			?.trim()
-		const companyLogoUrl = enrichedData?.companyLogoUrl?.toLowerCase()?.trim()
-		const companyEmailDomain = enrichedData?.companyEmailDomain
+		const companyLogoUrl = enrichedData?.company?.logo?.toLowerCase()?.trim()
+		const companyEmailDomain = enrichedData?.company?.emailDomain
 			?.toLowerCase()
 			?.trim()
-		const email =
-			enrichedData?.primaryEmail || enrichedData?.emails?.[0] || fields?.email
+		const companySize = enrichedData?.company?.size
+		const email = enrichedData?.emails?.[0]?.email || fields?.email
 		const role = enrichedData?.role
-		const linkedinProfileUrl =
-			enrichedData?.primaryLinkedinUrl || enrichedData?.linkedinUrls?.[0]
-		const phoneNumber =
-			enrichedData?.primaryPhoneNumber || enrichedData?.phoneNumbers?.[0]
+		const linkedinUrls = enrichedData?.linkedinUrls?.values()
+		const linkedinProfileUrl = linkedinUrls?.next()?.value
+		const phoneNumber = enrichedData?.phoneNumbers?.[0]
+		const photoUrl = enrichedData?.photoUrls?.[0]
 
 		// Record if the user has already modified the contact
 		const hasUserModifiedContact =
@@ -157,9 +156,9 @@ export const enrichTask = schemaTask({
 				status: 'error',
 				message: 'No information was found to create a contact',
 				result: {
-					firstName: enrichedData?.firstName || fields?.firstName,
-					lastName: enrichedData?.lastName || fields?.lastName,
-					companyName: enrichedData?.companyName || fields?.companyName,
+					firstName,
+					lastName,
+					companyName,
 				},
 			} as const
 		}
@@ -167,7 +166,7 @@ export const enrichTask = schemaTask({
 		const existingContact = await findExistingContact({
 			clientId,
 			contactId,
-			email: enrichedData?.primaryEmail || enrichedData?.emails?.[0],
+			email,
 			select: {
 				id: true,
 				firstName: true,
@@ -192,8 +191,7 @@ export const enrichTask = schemaTask({
 			})
 		}
 
-		const {contact, guest} = await prisma.$transaction(async tx => {
-			// First check if there's an existing contact with the enriched email
+		const {contact, guest, company} = await prisma.$transaction(async tx => {
 			const company = companyName
 				? await tx.company.upsert({
 						where: {name: companyName},
@@ -204,6 +202,7 @@ export const enrichTask = schemaTask({
 							linkedinUrl: companyLinkedinUrl,
 							logoUrl: companyLogoUrl,
 							emailDomain: companyEmailDomain,
+							size: companySize,
 						},
 						update: {
 							domain: companyDomain,
@@ -211,9 +210,17 @@ export const enrichTask = schemaTask({
 							linkedinUrl: companyLinkedinUrl,
 							logoUrl: companyLogoUrl,
 							emailDomain: companyEmailDomain,
+							size: companySize,
 						},
 						select: {
 							id: true,
+							name: true,
+							domain: true,
+							websiteUrl: true,
+							linkedinUrl: true,
+							logoUrl: true,
+							emailDomain: true,
+							size: true,
 						},
 					})
 				: null
@@ -330,7 +337,7 @@ export const enrichTask = schemaTask({
 					guestId: guest?.id,
 				})
 
-				return {contact: updatedContact, guest}
+				return {contact: updatedContact, guest, company}
 			}
 
 			// If we found a different contact with the same email, we need to merge
@@ -642,13 +649,13 @@ export const enrichTask = schemaTask({
 			}
 
 			// Handle image upload
-			if (enrichedData?.photoUrl && (await imageValid(enrichedData.photoUrl))) {
+			if (photoUrl) {
 				logger.info('Uploading contact photo from enrichment', {
 					contactId: contact.id,
 					hasExistingImage: !!contact.image,
 				})
 
-				const result = await uploadFromUrlToCloudflare(enrichedData.photoUrl)
+				const result = await uploadFromUrlToCloudflare(photoUrl)
 
 				if (result.success && result.data.result) {
 					const {id, uploaded, variants, filename, requireSignedURLs} =
@@ -721,16 +728,16 @@ export const enrichTask = schemaTask({
 		logger.info('Enrichment completed successfully', {
 			contactId: contact.id,
 			guestId: guest?.id,
-			hasPhoto: !!enrichedData.photoUrl,
+			hasPhoto: !!photoUrl,
 		})
 
 		logger.info('Enriched company data', {
 			companyName: contact?.company?.name || null,
-			companyDomain: enrichedData?.companyDomain || null,
-			companyWebsite: enrichedData?.companyWebsite || null,
-			companyLinkedinUrl: enrichedData?.companyLinkedinUrl || null,
-			companyLogoUrl: enrichedData?.companyLogoUrl || null,
-			companyEmailDomain: enrichedData?.companyEmailDomain || null,
+			companyDomain: companyDomain || null,
+			companyWebsite: companyWebsite || null,
+			companyLinkedinUrl: companyLinkedinUrl || null,
+			companyLogoUrl: companyLogoUrl || null,
+			companyEmailDomain: companyEmailDomain || null,
 		})
 
 		return {
@@ -738,6 +745,7 @@ export const enrichTask = schemaTask({
 			result: {
 				contact,
 				guest,
+				company,
 				enrichedData,
 			},
 		} as const

@@ -221,3 +221,7 @@ export function getParsedPhoneNumber(phone?: string | null) {
 		throw error
 	}
 }
+
+export function formatUrl(url: string) {
+	return url.replace(/((http|https):\/\/)?(www\.)?/, '')
+}

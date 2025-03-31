@@ -635,8 +635,11 @@ export function ContactForm({
 			if (enrichmentResult.contact.companyPosition && !companyField.value) {
 				companyField.change(enrichmentResult.contact.companyPosition)
 			}
-			if (enrichmentResult.enrichedData.photoUrl && !imageUrlField.value) {
-				imageUrlField.change(enrichmentResult.enrichedData.photoUrl)
+			if (
+				enrichmentResult.enrichedData.photoUrls?.[0] &&
+				!imageUrlField.value
+			) {
+				imageUrlField.change(enrichmentResult.enrichedData.photoUrls[0])
 			}
 			if (
 				enrichmentResult.contact.linkedinProfileUrl &&

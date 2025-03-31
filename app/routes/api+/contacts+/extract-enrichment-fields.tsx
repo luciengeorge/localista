@@ -12,20 +12,24 @@ import {extractJSONFromBase64Image} from '~/utils/media/ocr/mistral.server'
 import {ResponseDataSchema} from '~/utils/media/ocr/schemas.server'
 import {getData} from '~/utils/web-http/response.server'
 
-const PROMPT = `You are an expert system designed to parse, analyze, and process text from this image. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields or custom field types. Follow these instructions carefully:
+const PROMPT = `You are an expert system designed to parse, analyze, and process text from an image. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields. Follow these instructions carefully:
+
+Here is the text content extracted from the image:
+<image_text>
+{{IMAGE_TEXT}}
+</image_text>
 
 Analyze the text content and identify segments/values that might match the following fields:
 - firstName
 - lastName
 - companyName
 - email
-- phone number
+- phoneNumber
 
 Provide your response as a JSON object with these fields as keys. If a field is not found in the text, OMIT it from the JSON output. Do NOT include any explanations or additional text in your response.
 
 Your entire response should be valid JSON. For example:
 
-<required_output>
 {
   "firstName": "John",
   "lastName": "Doe",
@@ -33,21 +37,20 @@ Your entire response should be valid JSON. For example:
   "email": "john.doe@example.com",
   "phoneNumber": "+33769123456"
 }
-</required_output>
 
-Capitalise values where you deem suitable
+Capitalize values where you deem suitable. If a value is fully uppercase, please downcase and capitalize it.
 
-If a value is fully uppercase, please downcase and capitalise it
+Allow yourself to use your best judgment to correct errors that you deem likely, for example in an email value, swap .corn for .com (OCR sometimes confuses 'm' with 'rn').
 
-Allow yourself to your best judement to correct errors that you deem likely, for example in an email value, swap .corn for .com (OCR sometimes confuses 'm' with 'rn')
+Do NOT make up any values, only use values that are explicitly stated in the text.
 
-do NOT make up any values, only use values that are explicitly stated in the text.
+Important: Do not guess or hallucinate information that is not clearly visible in the image. For email addresses, only extract complete and valid email addresses with @ symbol and domain that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain.
+
+For phone numbers, only extract complete and valid phone numbers that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain. Don't change the phone number format, just extract it as is and remove white spaces. Phone numbers might be written with spaces, dashes, dots, etc.
 
 The JSON output MUST be complete and valid. Do not wait for further instructions or confirmation. Do not include any additional text or comments in the JSON output.
 
-Think thoroughly about each step, but do NOT include any explanations or comments. Present only the final JSON result as your output.
-
-Important: Do not guess or hallucinate information that is not clearly visible in the image. For email addresses, only extract complete and valid email addresses with @ symbol and domain that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain. For phone numbers, only extract complete and valid phone numbers that you can read with high confidence. Leave fields empty if the information is not clearly visible or if you're uncertain. Don't change the phone number format, just extract it as is and remove white spaces.`
+Present only the final JSON result as your output.`
 
 const ActionSchema = z.object({
 	base64ImageString: z.string(),
