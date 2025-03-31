@@ -22,7 +22,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		const unifiedQueryParamsCommun: {connectionId: string; limit?: number} = {
 			connectionId: oauthState.connection?.providerId,
 		}
-		let fields:	Array<Record<'label' | 'name'>> = []
+		let fields:	Array<Record<'label' | 'name', string>> = []
 		let hasMore: boolean;
 
 		for (const [key, value] of url.searchParams.entries()) {
