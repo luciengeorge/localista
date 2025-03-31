@@ -923,6 +923,7 @@ model Template {
   previewText  String?
   channel      Channel
   segments     Segment[]     @default([ALL])
+  segmentation Segmentation? @default(ALL)
   relativeness Relativeness? @default(NOW)
   days         Int?
   timeRelation TimeRelation?
@@ -1000,6 +1001,16 @@ enum TemplateType {
   APPROVED
   REJECTED
   BLAST
+}
+
+enum Segmentation {
+  ALL
+  CHECKED_IN
+  NO_SHOW
+  WAITLIST
+  GOING
+  NOT_GOING
+  MAYBE
 }
 
 enum CustomFieldDataType {
