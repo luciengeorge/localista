@@ -13,7 +13,7 @@ export function addProtocolToLink(link: string) {
 }
 
 export function removeProtocolFromLink(url: string) {
-	return url.replace(/((http|https):\/\/)?(www\.)?/, '')
+	return url.replace(/^((http|https):\/\/)?(www\.)?/, '')
 }
 
 export function isValidUrl(locationString: string | null): boolean {
