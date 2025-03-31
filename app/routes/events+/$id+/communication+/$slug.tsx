@@ -112,7 +112,10 @@ export const links: LinksFunction = () => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		user,
+		client: {id: clientId},
+	} = await requireUser(request)
 
 	const slug = params.slug
 	invariantResponse(slug, 'Slug is required', {status: 400})
@@ -267,10 +270,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
-	const emailAccount =
-		event.client.defaultEmailAccount ||
-		(await prisma.emailAccount.findUnique({
-			where: {userId: user.id},
+	const emailAccounts = (
+		await prisma.emailAccount.findMany({
+			where: {client: {id: clientId}},
 			select: {
 				id: true,
 				email: true,
@@ -282,8 +284,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					},
 				},
 			},
-		}))
-	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
+		})
+	).filter(async e => await isAccountValid(e.accountId))
+	const defaultEmailAccountId = event.client.defaultEmailAccount?.accountId
 
 	return {
 		slug: result.data,
@@ -293,8 +296,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tab: tabResult.data,
 		templates,
 		skippedTemplateSelection,
-		emailAccount,
-		isEmailAccountValid,
+		emailAccounts,
+		defaultEmailAccountId,
 	}
 }
 

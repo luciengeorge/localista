@@ -15,8 +15,8 @@ import {TemplateSelectionForm} from './template_selection_form'
 export function EmailTemplate({type}: {type: TemplateType}) {
 	const {
 		event,
-		emailAccount,
-		isEmailAccountValid,
+		emailAccounts,
+		defaultEmailAccountId,
 		template,
 		slug,
 		templates,
@@ -52,8 +52,8 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 							type={type}
 							templateId={template?.id}
 							event={event}
-							emailAccount={emailAccount}
-							isEmailAccountValid={isEmailAccountValid}
+							emailAccounts={emailAccounts}
+							defaultEmailAccountId={defaultEmailAccountId}
 						/>
 					</div>
 				</Form>

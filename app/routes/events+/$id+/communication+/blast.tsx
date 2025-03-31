@@ -1,7 +1,7 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {PlusSignIcon} from '@hugeicons/react'
+import {CheckmarkBadge01Icon, PlusSignIcon} from '@hugeicons/react'
 import {
 	Channel,
 	type Event,
@@ -24,6 +24,7 @@ import {EmailTemplateFieldset} from '~/components/email_template_fieldset'
 import {Form} from '~/components/forms'
 import {H2} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
+import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
@@ -44,7 +45,9 @@ export const handle = {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		client: {id: clientId},
+	} = await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required')
 	const event = await prisma.event.findUnique({
@@ -161,10 +164,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		})
 	).map(e => ({...e, computedSendAt: getSendAt(e, event)}))
 
-	const emailAccount =
-		event.client.defaultEmailAccount ||
-		(await prisma.emailAccount.findUnique({
-			where: {userId: user.id},
+	const emailAccounts = (
+		await prisma.emailAccount.findMany({
+			where: {user: {clientId}},
 			select: {
 				id: true,
 				email: true,
@@ -176,9 +178,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					},
 				},
 			},
-		}))
-	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
-	return {event, emailAccount, isEmailAccountValid, templates}
+		})
+	).filter(async e => await isAccountValid(e.accountId))
+	const defaultEmailAccountId = event.client.defaultEmailAccount?.accountId
+	return {event, defaultEmailAccountId, emailAccounts, templates}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -248,31 +251,36 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function BlastEmail() {
-	const {event, emailAccount, isEmailAccountValid, templates} =
+	const {event, emailAccounts, defaultEmailAccountId, templates} =
 		useLoaderData<typeof loader>()
 	const isMobile = useIsMobile()
 	const [templateId] = useQueryState('templateId')
-	const template = templates.find(t => t.id === templateId)
-	const sent =
-		!!template?.computedSendAt &&
-		new Date().getTime() > template.computedSendAt.getTime()
+	const focusedTemplate = templates.find(t => t.id === templateId)
+	const focusedTemplateSent =
+		!!focusedTemplate?.computedSendAt &&
+		new Date().getTime() > focusedTemplate.computedSendAt.getTime()
 
 	const [form, fields] = useForm({
-		id: `blast-email-${templateId}`,
+		id: `blast-email-${focusedTemplate?.id ?? 'new'}`,
 		constraint: getZodConstraint(TemplateFormSchema),
 		defaultValue: {
 			eventId: event.id,
 			channel: Channel.EMAIL,
 			type: TemplateType.BLAST,
-			relativeness: template?.relativeness || Relativeness.NOW,
-			days: template?.days || 0,
-			timeRelation: template?.timeRelation || TimeRelation.BEFORE,
-			reference: template?.reference || Reference.EVENT_START,
-			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
-			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
-			body: template?.body || '',
-			subject: template?.subject || '',
-			previewText: template?.previewText || '',
+			emailAccountId: focusedTemplate?.emailAccountId || defaultEmailAccountId,
+			relativeness: focusedTemplate?.relativeness || Relativeness.NOW,
+			days: focusedTemplate?.days || 0,
+			timeRelation: focusedTemplate?.timeRelation || TimeRelation.BEFORE,
+			reference: focusedTemplate?.reference || Reference.EVENT_START,
+			sendAt: focusedTemplate?.sendAt
+				? focusedTemplate.sendAt.toISOString()
+				: undefined,
+			rawBody: focusedTemplate?.rawBody
+				? JSON.stringify(focusedTemplate.rawBody)
+				: undefined,
+			body: focusedTemplate?.body || '',
+			subject: focusedTemplate?.subject || '',
+			previewText: focusedTemplate?.previewText || '',
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})
@@ -284,31 +292,49 @@ export default function BlastEmail() {
 			<H2>One-time emails</H2>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
-					{templates.map(t => (
-						<Link
-							key={t.id}
-							to={`/events/${event.id}/communication/blast?templateId=${t.id}`}
-							className={cn('flex flex-col justify-between p-3 border w-full', {
-								'border-primary': templateId === t.id,
-							})}
-						>
-							<div>
-								<span className="font-semibold">{t.subject}</span>
-							</div>
-							{t.computedSendAt ? (
-								<span className="flex flex-col items-center text-xs text-muted-foreground">
-									<span className="text-inherit !font-bold">
-										{new Date().getTime() > t.computedSendAt.getTime()
-											? 'Sent at'
-											: 'Scheduled for'}
+					{templates.map(t => {
+						const sent =
+							!!t.computedSendAt &&
+							new Date().getTime() > t.computedSendAt.getTime()
+						return (
+							<Link
+								key={t.id}
+								to={`/events/${event.id}/communication/blast?templateId=${t.id}`}
+								className={cn(
+									'relative flex flex-col justify-between p-3 border w-full',
+									{
+										'border-primary': templateId === t.id,
+									},
+								)}
+							>
+								{sent ? (
+									<Tooltip>
+										<TooltipTrigger asChild>
+											<CheckmarkBadge01Icon
+												className="size-6 text-emerald-600 absolute top-3 right-3"
+												variant="solid"
+											/>
+										</TooltipTrigger>
+										<TooltipContent>This email has been sent</TooltipContent>
+									</Tooltip>
+								) : null}
+
+								<div>
+									<span className="font-semibold">{t.subject}</span>
+								</div>
+								{t.computedSendAt ? (
+									<span className="flex flex-col items-center text-xs text-muted-foreground">
+										<span className="text-inherit !font-bold">
+											{sent ? 'Sent at' : 'Scheduled for'}
+										</span>
+										<span className="text-inherit">
+											{formatDateTime(t.computedSendAt)}
+										</span>
 									</span>
-									<span className="text-inherit">
-										{formatDateTime(t.computedSendAt)}
-									</span>
-								</span>
-							) : null}
-						</Link>
-					))}
+								) : null}
+							</Link>
+						)
+					})}
 					<Link
 						to={`/events/${event.id}/communication/blast?templateId=new`}
 						variant="default"
@@ -328,10 +354,10 @@ export default function BlastEmail() {
 									fields={fields}
 									type={TemplateType.BLAST}
 									event={event}
-									emailAccount={emailAccount}
-									isEmailAccountValid={isEmailAccountValid}
-									templateId={template?.id}
-									locked={sent}
+									emailAccounts={emailAccounts}
+									defaultEmailAccountId={defaultEmailAccountId}
+									templateId={focusedTemplate?.id}
+									locked={focusedTemplateSent}
 								/>
 							</div>
 						</Form>

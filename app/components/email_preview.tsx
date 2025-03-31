@@ -1,6 +1,5 @@
 import {ViewIcon} from '@hugeicons/react'
-import {cn} from '~/utils/misc/misc'
-import {buttonVariants} from './ui/button'
+import {Button} from './ui/button'
 import {
 	Dialog,
 	DialogContent,
@@ -13,8 +12,15 @@ import {
 export function EmailPreviewDialog({previewHtml}: {previewHtml?: string}) {
 	return (
 		<Dialog>
-			<DialogTrigger className={cn(buttonVariants({variant: 'ghost'}))}>
-				preview <ViewIcon />
+			<DialogTrigger asChild>
+				<Button
+					type="button"
+					variant="ghost"
+					className="absolute top-1 right-1"
+				>
+					<span>Preview</span>
+					<ViewIcon />
+				</Button>
 			</DialogTrigger>
 			<DialogContent className="max-w-screen-md">
 				<div className="sm:flex sm:items-center">

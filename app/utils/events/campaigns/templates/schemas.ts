@@ -14,6 +14,7 @@ export const TemplateFormSchema = z.object({
 	rawBody: z.string(),
 	subject: z.string().transform(value => value.trim()),
 	previewText: z.string().transform(value => value.trim()),
+	emailAccountId: z.string(),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
 	relativeness: z.nativeEnum(Relativeness).optional(),

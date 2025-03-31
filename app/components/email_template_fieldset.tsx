@@ -3,7 +3,12 @@ import {
 	useInputControl,
 	type FieldMetadata,
 } from '@conform-to/react'
-import {Cancel01Icon, Link01Icon, LockedIcon} from '@hugeicons/react'
+import {
+	Cancel01Icon,
+	Link01Icon,
+	LockedIcon,
+	MailEdit02Icon,
+} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
 import {
@@ -61,7 +66,6 @@ import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
 import {Button, buttonVariants} from './ui/button'
 import HintTooltip from './ui/hint-tooltip'
-import {Input} from './ui/input'
 import {Label} from './ui/label'
 import {Link} from './ui/link'
 import {
@@ -88,19 +92,21 @@ export function EmailTemplateFieldset({
 	fields,
 	type,
 	templateId,
+	label: customLabel,
 	event,
-	emailAccount,
-	isEmailAccountValid,
+	emailAccounts,
+	defaultEmailAccountId,
 	locked,
 }: {
 	fields: ReturnType<
 		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
 	>
 	type: TemplateType
+	label?: string
 	templateId?: string
 	event: TemplateLoaderReturnType['event']
-	emailAccount: TemplateLoaderReturnType['emailAccount']
-	isEmailAccountValid: TemplateLoaderReturnType['isEmailAccountValid']
+	emailAccounts: TemplateLoaderReturnType['emailAccounts']
+	defaultEmailAccountId?: string
 	locked?: boolean
 }) {
 	const csrfToken = useAuthenticityToken()
@@ -117,6 +123,7 @@ export function EmailTemplateFieldset({
 
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
+	const emailAccountId = useInputControl(fields.emailAccountId)
 	const timeRelation = useInputControl(fields.timeRelation)
 	const segmentation = useInputControl(fields.segmentation)
 	const relativeness = useInputControl(fields.relativeness)
@@ -129,11 +136,13 @@ export function EmailTemplateFieldset({
 	const isLoading = useSpinDelay(isPending)
 	const eventId = event.id
 
-	const label = fields.type.initialValue
-		? fields.type.initialValue === 'BLAST'
-			? 'One-time email template'
-			: capitalCase(`${fields.type.initialValue} template`)
-		: capitalCase('template')
+	const label =
+		customLabel || fields.type.initialValue
+			? fields.type.initialValue === 'BLAST'
+				? 'One-time email template'
+				: capitalCase(`${fields.type.initialValue} template`)
+			: capitalCase('template')
+
 	const redirectTo = new URLSearchParams({
 		redirectTo: `/events/${event.id}/communication/email?tab=${type}`,
 	})
@@ -146,6 +155,7 @@ export function EmailTemplateFieldset({
 		const formData = new FormData()
 		formData.append('csrf', csrfToken)
 		formData.append('eventId', eventId)
+		formData.append('emailAccountId', emailAccountId.value || '')
 		formData.append('json', rawBody.value || '{}')
 		if (subject) {
 			formData.append('subject', subject)
@@ -158,7 +168,15 @@ export function EmailTemplateFieldset({
 			action: '/api/emails/test',
 			encType: 'multipart/form-data',
 		})
-	}, [csrfToken, eventId, fetcher, previewText, rawBody.value, subject])
+	}, [
+		csrfToken,
+		eventId,
+		fetcher,
+		previewText,
+		rawBody.value,
+		subject,
+		emailAccountId.value,
+	])
 
 	const variables = useMemo(() => {
 		const startDate = toZonedTime(event.startDate, event.timezone)
@@ -234,338 +252,359 @@ export function EmailTemplateFieldset({
 	}, [variables, rawBody.value])
 
 	return (
-		<div className="grow">
-			<input {...getInputProps(fields.segmentation, {type: 'hidden'})} />
-			<input {...getInputProps(fields.type, {type: 'hidden'})} />
-			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
-			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
-			<input
-				{...getInputProps(fields.body, {type: 'hidden'})}
-				defaultValue={body.value}
-			/>
-			<input
-				{...getInputProps(fields.rawBody, {type: 'hidden'})}
-				defaultValue={rawBody.value}
-			/>
-			<input
-				{...getInputProps(fields.timeRelation, {type: 'hidden'})}
-				defaultValue={timeRelation.value}
-			/>
-			<input
-				{...getInputProps(fields.relativeness, {type: 'hidden'})}
-				defaultValue={relativeness.value}
-			/>
-			<input
-				{...getInputProps(fields.reference, {type: 'hidden'})}
-				defaultValue={reference.value}
-			/>
+		<div className="grow relative">
+			<MailEdit02Icon className="z-0 h-[80%] w-auto aspect-square text-accent absolute-center" />
+			<EmailPreviewDialog previewHtml={previewHtml} />
 
-			<div className="flex flex-col">
-				<div className="flex items-center justify-between">
-					<span className="text-xl font-semibold">{label}</span>
-					<EmailPreviewDialog previewHtml={previewHtml} />
-				</div>
-				<TemplateVariables variables={variables} />
-			</div>
-
-			{CAMPAIGN_TEMPLATES.includes(type) || type === TemplateType.BLAST ? (
-				<div className="mt-3 border-b">
-					{type === TemplateType.BLAST ? (
-						<>
-							<Label>Target Audience</Label>
-							<Select
-								value={segmentation.value ?? Segmentation.ALL}
-								onValueChange={segmentation.change}
-							>
-								<SelectTrigger className="w-max min-w-[180px] mt-2">
-									<SelectValue placeholder="Select audience" />
-								</SelectTrigger>
-								<SelectContent>
-									{Object.values(Segmentation).map(rel => (
-										<SelectItem key={rel} value={rel}>
-											{capitalCase(rel)}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-							<InputErrorWrapper>
-								<ErrorList errors={fields.segmentation.errors} />
-							</InputErrorWrapper>
-						</>
-					) : null}
-					<Label>Schedule email</Label>
-
-					<div className="flex items-start flex-wrap gap-3">
-						<div className="w-min">
-							<Select
-								value={relativeness.value}
-								onValueChange={relativeness.change}
-							>
-								<SelectTrigger className="w-max min-w-[180px] mt-2">
-									<SelectValue placeholder="Select a time frame" />
-								</SelectTrigger>
-								<SelectContent>
-									{Object.values(Relativeness).map(rel => (
-										<SelectItem key={rel} value={rel}>
-											{capitalCase(rel)}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-							<InputErrorWrapper>
-								<ErrorList errors={fields.relativeness.errors} />
-							</InputErrorWrapper>
-						</div>
-						{match(relativeness.value)
-							.with(Relativeness.NOW, () => null)
-							.with(Relativeness.IN, () => (
-								<>
-									<Field
-										inputProps={{
-											...getInputProps(fields.days, {
-												type: 'number',
-											}),
-											placeholder: 'Days',
-										}}
-										labelProps={{
-											htmlFor: fields.days.id,
-										}}
-										inputWrapperClassName="px-1 mt-2 flex"
-										suffix="days"
-										errors={fields.days.errors}
-										errorWrapperClassName="p-0 min-h-0"
-									/>
-									<div className="mt-2">
-										<Select
-											value={timeRelation.value}
-											onValueChange={timeRelation.change}
-										>
-											<SelectTrigger className="w-max min-w-[180px]">
-												<SelectValue placeholder="Select time relation" />
-											</SelectTrigger>
-											<SelectContent>
-												{Object.values(TimeRelation).map(timeRelation => (
-													<SelectItem key={timeRelation} value={timeRelation}>
-														{capitalCase(timeRelation)}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-
-										<ErrorList errors={fields.timeRelation.errors} />
-									</div>
-									<div className="mt-2">
-										<Select
-											value={reference.value}
-											onValueChange={reference.change}
-										>
-											<SelectTrigger className="w-max min-w-[180px]">
-												<SelectValue placeholder="Select reference" />
-											</SelectTrigger>
-											<SelectContent>
-												{Object.values(Reference).map(reference => (
-													<SelectItem key={reference} value={reference}>
-														{capitalCase(reference)}
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-
-										<ErrorList errors={fields.reference.errors} />
-									</div>
-								</>
-							))
-							.with(Relativeness.ON, () =>
-								isHydrated ? (
-									<>
-										<CalendarField
-											inputProps={{
-												...getInputProps(fields.sendAt, {type: 'hidden'}),
-												defaultValue: sendAt.value,
-											}}
-											calendarProps={{
-												mode: 'single',
-												selected: sendAt.value
-													? toZonedTime(new Date(sendAt.value), event.timezone)
-													: undefined,
-												onSelect: date => {
-													onSelectedDate(date, sendAt)
-												},
-												dateField: sendAt,
-												timezone: event.timezone,
-											}}
-											labelProps={{
-												htmlFor: fields.sendAt.id,
-											}}
-										/>
-										<span className="h-9 flex items-center mt-2 text-muted-foreground">
-											{event.timezone}
-										</span>
-									</>
-								) : (
-									<>
-										<input
-											{...getInputProps(fields.sendAt, {type: 'hidden'})}
-											disabled
-										/>
-										<Skeleton className="w-40 h-9 mt-2" />
-									</>
-								),
-							)
-							.otherwise(() => null)}
-					</div>
-					{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
-						<ErrorList errors={fields.sendAt.errors} />
-					) : null}
-				</div>
-			) : null}
 			<div
-				className={cn('grid grid-cols-[auto_1fr]', {
-					'mt-3': AUTOMATED_TEMPLATES.includes(type),
+				className={cn('w-full relative z-10', {
+					'opacity-50 pointer-events-none touch-none': locked,
 				})}
 			>
-				<Field
-					inputProps={{
-						...getInputProps(fields.subject, {
-							type: 'text',
-						}),
-						className:
-							'bg-white focus:bg-accent border-0 focus:border shadow-none',
-						placeholder: 'Subject line',
-						value: subject,
-						onChange: e => setSubject(e.target.value),
-					}}
-					labelProps={{
-						children: 'Subject',
-						htmlFor: fields.subject.id,
-					}}
-					className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
-					labelWrapperClassName="flex items-baseline"
-					inputWrapperClassName="flex mt-0"
-					errorWrapperClassName="!min-h-0 !p-0"
-					errors={fields.subject.errors}
+				<input {...getInputProps(fields.emailAccountId, {type: 'hidden'})} />
+				<input {...getInputProps(fields.segmentation, {type: 'hidden'})} />
+				<input {...getInputProps(fields.type, {type: 'hidden'})} />
+				<input {...getInputProps(fields.channel, {type: 'hidden'})} />
+				<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
+				<input
+					{...getInputProps(fields.body, {type: 'hidden'})}
+					defaultValue={body.value}
+				/>
+				<input
+					{...getInputProps(fields.rawBody, {type: 'hidden'})}
+					defaultValue={rawBody.value}
+				/>
+				<input
+					{...getInputProps(fields.timeRelation, {type: 'hidden'})}
+					defaultValue={timeRelation.value}
+				/>
+				<input
+					{...getInputProps(fields.relativeness, {type: 'hidden'})}
+					defaultValue={relativeness.value}
+				/>
+				<input
+					{...getInputProps(fields.reference, {type: 'hidden'})}
+					defaultValue={reference.value}
 				/>
 
-				<div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
-					<Label>
-						From <abbr className="text-lg text-primary">*</abbr>
-					</Label>
-					<Input
-						type="text"
-						value={
-							emailAccount
-								? `${capitalCase(emailAccount.user.firstName)} ${capitalCase(emailAccount.user.lastName)} <${emailAccount.email}>`
-								: 'Please connect an email account'
-						}
-						disabled
-						className="border-0"
-					/>
+				<div className="flex flex-col">
+					<div className="flex items-center justify-between">
+						<span className="text-xl font-semibold">{label}</span>
+					</div>
+					<TemplateVariables variables={variables} />
 				</div>
 
-				<Field
-					inputProps={{
-						...getInputProps(fields.previewText, {
-							type: 'text',
-						}),
-						className:
-							'bg-white focus:bg-accent border-0 focus:border shadow-none',
-						placeholder: 'Preview text',
-						onChange: e => setPreviewText(e.target.value),
-						value: previewText,
-					}}
-					labelProps={{
-						children: 'Preview text',
-						htmlFor: fields.previewText.id,
-					}}
-					suffix={
-						<HintTooltip
-							text={
-								'Preview text is a short summary that appears next to the subject line in your inbox, giving you a quick glimpse of what the email is about before opening it.'
-							}
-						/>
-					}
-					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
-					labelWrapperClassName="flex items-baseline"
-					inputWrapperClassName="flex mt-0"
-					errors={fields.previewText.errors}
-					errorWrapperClassName="!min-h-0 !p-0"
-				/>
-			</div>
-			<Editor
-				contentJson={JSON.parse(
-					rawBody.value ??
-						JSON.stringify({
-							type: 'doc',
-							content: [
-								{
-									type: 'paragraph',
-									content: [],
-								},
-							],
-						}),
-				)}
-				onCreate={editor => {
-					editorRef.current = editor
-				}}
-				onUpdate={editor => {
-					if (!editorRef.current) return
-					body.change(editor?.getHTML() ?? '')
-					rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
-				}}
-				config={{
-					hasMenuBar: false,
-					wrapClassName:
-						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
-					bodyClassName: '[&_img]:!object-contain [&_img]:!object-center',
-					contentClassName: '[&_img]:!object-contain [&_img]:!object-center',
-				}}
-				variables={Object.keys(variables).map(name => ({
-					name,
-					required: false,
-				}))}
-			/>
-			{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
-			<div className="mt-3 flex gap-3 justify-end">
-				{locked ? (
-					<LockedIcon className="size-6 text-muted-foreground" />
-				) : (
-					<>
-						{templateId ? (
+				{CAMPAIGN_TEMPLATES.includes(type) || type === TemplateType.BLAST ? (
+					<div className="mt-3 border-b">
+						{type === TemplateType.BLAST ? (
 							<>
-								<Button
-									type="button"
-									variant="link-destructive"
-									onClick={() => setOpen(true)}
+								<Label>Target Audience</Label>
+								<Select
+									value={segmentation.value ?? Segmentation.ALL}
+									onValueChange={segmentation.change}
 								>
-									<Cancel01Icon className="size-4" /> clear template
-								</Button>
-								<ConfirmDeleteDialog
-									id={templateId}
-									resource="template"
-									action="delete"
-									path={`/api/templates/${templateId}`}
-									open={open}
-									setOpen={setOpen}
-									reloadDocument
-								/>
+									<SelectTrigger className="w-max min-w-[180px] mt-2">
+										<SelectValue placeholder="Select audience" />
+									</SelectTrigger>
+									<SelectContent>
+										{Object.values(Segmentation).map(rel => (
+											<SelectItem key={rel} value={rel}>
+												{capitalCase(rel)}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								<InputErrorWrapper>
+									<ErrorList errors={fields.segmentation.errors} />
+								</InputErrorWrapper>
 							</>
 						) : null}
-						{emailAccount?.id && isEmailAccountValid ? (
-							<Button
-								type="button"
-								variant="default"
-								onClick={sendTestEmail}
-								disabled={isPending}
+						<Label>Schedule email</Label>
+						<div className="flex items-start flex-wrap gap-3">
+							<div className="w-min">
+								<Select
+									value={relativeness.value}
+									onValueChange={relativeness.change}
+								>
+									<SelectTrigger className="w-max min-w-[180px] mt-2">
+										<SelectValue placeholder="Select a time frame" />
+									</SelectTrigger>
+									<SelectContent>
+										{Object.values(Relativeness).map(rel => (
+											<SelectItem key={rel} value={rel}>
+												{capitalCase(rel)}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								<InputErrorWrapper>
+									<ErrorList errors={fields.relativeness.errors} />
+								</InputErrorWrapper>
+							</div>
+							{match(relativeness.value)
+								.with(Relativeness.NOW, () => null)
+								.with(Relativeness.IN, () => (
+									<>
+										<Field
+											inputProps={{
+												...getInputProps(fields.days, {
+													type: 'number',
+												}),
+												placeholder: 'Days',
+											}}
+											labelProps={{
+												htmlFor: fields.days.id,
+											}}
+											inputWrapperClassName="px-1 mt-2 flex"
+											suffix="days"
+											errors={fields.days.errors}
+											errorWrapperClassName="p-0 min-h-0"
+										/>
+										<div className="mt-2">
+											<Select
+												value={timeRelation.value}
+												onValueChange={timeRelation.change}
+											>
+												<SelectTrigger className="w-max min-w-[180px]">
+													<SelectValue placeholder="Select time relation" />
+												</SelectTrigger>
+												<SelectContent>
+													{Object.values(TimeRelation).map(timeRelation => (
+														<SelectItem key={timeRelation} value={timeRelation}>
+															{capitalCase(timeRelation)}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+
+											<ErrorList errors={fields.timeRelation.errors} />
+										</div>
+										<div className="mt-2">
+											<Select
+												value={reference.value}
+												onValueChange={reference.change}
+											>
+												<SelectTrigger className="w-max min-w-[180px]">
+													<SelectValue placeholder="Select reference" />
+												</SelectTrigger>
+												<SelectContent>
+													{Object.values(Reference).map(reference => (
+														<SelectItem key={reference} value={reference}>
+															{capitalCase(reference)}
+														</SelectItem>
+													))}
+												</SelectContent>
+											</Select>
+
+											<ErrorList errors={fields.reference.errors} />
+										</div>
+									</>
+								))
+								.with(Relativeness.ON, () =>
+									isHydrated ? (
+										<>
+											<CalendarField
+												inputProps={{
+													...getInputProps(fields.sendAt, {type: 'hidden'}),
+													defaultValue: sendAt.value,
+												}}
+												calendarProps={{
+													mode: 'single',
+													selected: sendAt.value
+														? toZonedTime(
+																new Date(sendAt.value),
+																event.timezone,
+															)
+														: undefined,
+													onSelect: date => {
+														onSelectedDate(date, sendAt)
+													},
+													dateField: sendAt,
+													timezone: event.timezone,
+												}}
+												labelProps={{
+													htmlFor: fields.sendAt.id,
+												}}
+											/>
+											<span className="h-9 flex items-center mt-2 text-muted-foreground">
+												{event.timezone}
+											</span>
+										</>
+									) : (
+										<>
+											<input
+												{...getInputProps(fields.sendAt, {type: 'hidden'})}
+												disabled
+											/>
+											<Skeleton className="w-40 h-9 mt-2" />
+										</>
+									),
+								)
+								.otherwise(() => null)}
+						</div>
+						{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
+							<ErrorList errors={fields.sendAt.errors} />
+						) : null}
+					</div>
+				) : null}
+				<div
+					className={cn('grid grid-cols-[auto_1fr]', {
+						'mt-3': AUTOMATED_TEMPLATES.includes(type),
+					})}
+				>
+					<Field
+						inputProps={{
+							...getInputProps(fields.subject, {
+								type: 'text',
+							}),
+							className:
+								'bg-white focus:bg-accent border-0 focus:border shadow-none',
+							placeholder: 'Subject line',
+							value: subject,
+							onChange: e => setSubject(e.target.value),
+						}}
+						labelProps={{
+							children: 'Subject',
+							htmlFor: fields.subject.id,
+						}}
+						className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
+						labelWrapperClassName="flex items-baseline"
+						inputWrapperClassName="flex mt-0"
+						errorWrapperClassName="!min-h-0 !p-0"
+						errors={fields.subject.errors}
+					/>
+					<div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
+						<Label>
+							From <abbr className="text-lg text-primary">*</abbr>
+						</Label>
+						{emailAccounts && emailAccounts.length > 0 ? (
+							<Select
+								value={emailAccountId.value}
+								onValueChange={id => emailAccountId.change(id)}
 							>
-								<span>Send test email</span>
-								<Spinner
-									active={isLoading}
-									className="[&>path]:fill-gray-400 size-4"
-								/>
-							</Button>
+								<SelectTrigger className="w-full">
+									<SelectValue placeholder="Select an email account" />
+								</SelectTrigger>
+								<SelectContent>
+									{emailAccounts.map(account => (
+										<SelectItem key={account.id} value={account.id}>
+											{`${capitalCase(account.user.firstName)} ${capitalCase(account.user.lastName)} <${account.email}>`}
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
 						) : (
-							<Tooltip>
-								<TooltipTrigger asChild>
+							<div className="p-2 text-muted-foreground border rounded">
+								Please connect an email account
+							</div>
+						)}
+					</div>
+					{/* <div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
+						<Label>
+							From <abbr className="text-lg text-primary">*</abbr>
+						</Label>
+						<Input
+							type="text"
+							value={
+								emailAccount
+									? `${capitalCase(emailAccount.user.firstName)} ${capitalCase(emailAccount.user.lastName)} <${emailAccount.email}>`
+									: 'Please connect an email account'
+							}
+							disabled
+							className="border-0"
+						/>
+					</div> */}
+					<Field
+						inputProps={{
+							...getInputProps(fields.previewText, {
+								type: 'text',
+							}),
+							className:
+								'bg-white focus:bg-accent border-0 focus:border shadow-none',
+							placeholder: 'Preview text',
+							onChange: e => setPreviewText(e.target.value),
+							value: previewText,
+						}}
+						labelProps={{
+							children: 'Preview text',
+							htmlFor: fields.previewText.id,
+						}}
+						suffix={
+							<HintTooltip
+								text={
+									'Preview text is a short summary that appears next to the subject line in your inbox, giving you a quick glimpse of what the email is about before opening it.'
+								}
+							/>
+						}
+						className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
+						labelWrapperClassName="flex items-baseline"
+						inputWrapperClassName="flex mt-0"
+						errors={fields.previewText.errors}
+						errorWrapperClassName="!min-h-0 !p-0"
+					/>
+				</div>
+				<Editor
+					contentJson={JSON.parse(
+						rawBody.value ??
+							JSON.stringify({
+								type: 'doc',
+								content: [
+									{
+										type: 'paragraph',
+										content: [],
+									},
+								],
+							}),
+					)}
+					onCreate={editor => {
+						editorRef.current = editor
+					}}
+					onUpdate={editor => {
+						if (!editorRef.current) return
+						body.change(editor?.getHTML() ?? '')
+						rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
+					}}
+					config={{
+						hasMenuBar: false,
+						wrapClassName:
+							'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
+						bodyClassName: '[&_img]:!object-contain [&_img]:!object-center',
+						contentClassName: '[&_img]:!object-contain [&_img]:!object-center',
+					}}
+					variables={Object.keys(variables).map(name => ({
+						name,
+						required: false,
+					}))}
+				/>
+				{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
+				<div className="mt-3 flex gap-3 justify-end">
+					{locked ? (
+						<LockedIcon className="size-6 text-muted-foreground" />
+					) : (
+						<>
+							{templateId ? (
+								<>
+									<Button
+										type="button"
+										variant="link-destructive"
+										onClick={() => setOpen(true)}
+									>
+										<Cancel01Icon className="size-4" /> clear template
+									</Button>
+									<ConfirmDeleteDialog
+										id={templateId}
+										resource="template"
+										action="delete"
+										path={`/api/templates/${templateId}`}
+										open={open}
+										setOpen={setOpen}
+										reloadDocument
+									/>
+								</>
+							) : null}
+							{emailAccounts.length === 0 ? (
+								<>
+									<p className="text-xs">No email accounts connected</p>
 									<Link
 										to={integrationsPath}
 										className={cn(
@@ -573,22 +612,37 @@ export function EmailTemplateFieldset({
 											'flex gap-3',
 										)}
 									>
-										{!emailAccount ? 'Connect' : 'Reconnect'} account{' '}
+										Connect an email account
 										<Link01Icon className="size-4" />
 									</Link>
-								</TooltipTrigger>
-								<TooltipContent>
-									{!emailAccount
-										? 'Connect an email account to send test emails'
-										: 'Reconnect your email account'}
-								</TooltipContent>
-							</Tooltip>
-						)}
-						<Button type="submit" disabled={isFormPending}>
-							Save <Spinner active={isFormLoading} />
-						</Button>
-					</>
-				)}
+								</>
+							) : (
+								<Tooltip>
+									<TooltipTrigger>
+										<Button
+											type="button"
+											variant="default"
+											onClick={sendTestEmail}
+											disabled={isPending || !emailAccountId.value}
+										>
+											Send test email
+											<Spinner
+												active={isLoading}
+												className="[&>path]:fill-gray-400 size-4"
+											/>
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent hidden={!!emailAccountId.value}>
+										Select an email account to send a test email
+									</TooltipContent>
+								</Tooltip>
+							)}
+							<Button type="submit" disabled={isFormPending}>
+								Save <Spinner active={isFormLoading} />
+							</Button>
+						</>
+					)}
+				</div>
 			</div>
 		</div>
 	)
