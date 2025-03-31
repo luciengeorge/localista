@@ -27,7 +27,7 @@ import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {formatDate} from '~/utils/date-time/date-time'
 import {type getGuestlistFieldInfos} from '~/utils/guests/guests.server'
-import {cn} from '~/utils/misc/misc'
+import {cn, formatUrl} from '~/utils/misc/misc'
 import {ResponsiveSheetFooter} from '../../ui/responsive-sheet'
 
 interface GuestAboutProps {
@@ -221,7 +221,7 @@ export function GuestSheetAbout({
 											className="text-sm text-gray-500"
 										>
 											<span className="w-full text-ellipsis overflow-hidden whitespace-nowrap">
-												{contact.linkedinProfileUrl}
+												{formatUrl(contact.linkedinProfileUrl)}
 											</span>
 										</Link>
 									) : (

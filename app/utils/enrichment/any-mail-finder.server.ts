@@ -9,14 +9,17 @@ import {
 export class AnyMailFinderClient {
 	async findPersonEmail(input: FindPersonEmailInput) {
 		try {
-			const response = await fetch('https://api.anymailfinder.com/v1/email', {
-				method: 'POST',
-				body: JSON.stringify(input),
-				headers: {
-					'Content-Type': 'application/json',
-					Authorization: `Bearer ${process.env.ANY_MAIL_FINDER_API_KEY}`,
+			const response = await fetch(
+				'https://api.anymailfinder.com/v5.0/search/person.json',
+				{
+					method: 'POST',
+					body: JSON.stringify(input),
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: `Bearer ${process.env.ANY_MAIL_FINDER_API_KEY}`,
+					},
 				},
-			})
+			)
 
 			if (!response.ok) {
 				throw new Error(

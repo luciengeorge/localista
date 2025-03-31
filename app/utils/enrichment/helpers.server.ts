@@ -26,3 +26,24 @@ export function isEnoughData(
 	}
 	return false
 }
+
+export function isPersonalEmail(email: string) {
+	const personalEmailDomains = [
+		'hotmail',
+		'gmail',
+		'yahoo',
+		'outlook',
+		'icloud',
+		'msn',
+		'live',
+		'aol',
+		'mail',
+		'inbox',
+		'zoho',
+		'yandex',
+		'mailinator',
+		'trashmail',
+	]
+	const emailDomain = email.split('@')[1]
+	return personalEmailDomains.some(domain => emailDomain.includes(domain))
+}

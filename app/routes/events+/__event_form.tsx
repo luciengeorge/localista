@@ -71,8 +71,8 @@ import {
 } from '~/components/ui/command'
 import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
-import MultiChoiceInput from '~/components/ui/multichoice_input'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
 import {Switch} from '~/components/ui/switch'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
@@ -662,22 +662,30 @@ export function EventForm({
 					{...getInputProps(fields.description, {type: 'hidden'})}
 					defaultValue={description.value}
 				/>
+				<input
+					{...getInputProps(fields.type, {type: 'hidden'})}
+					defaultValue={type.value}
+				/>
 				<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
 					<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
-						<MultiChoiceInput
-							label="Event Type"
-							value={type.value}
-							onValueChange={newValue => {
-								if (newValue === EventType.THIRD_PARTY)
-									waitlistEnabled.change('false')
-								type.change(newValue)
-							}}
-							inputProps={getInputProps(fields.type, {type: 'hidden'})}
-							options={[
-								{value: EventType.OWNED, label: 'Owned'},
-								{value: EventType.THIRD_PARTY, label: 'Third Party'},
-							]}
-						/>
+						<Label>Is this an owned or third party event?</Label>
+						<RadioGroup
+							defaultValue={EventType.OWNED}
+							onValueChange={type.change}
+							className="flex mt-2"
+						>
+							<div className="flex items-center space-x-2 group">
+								<RadioGroupItem value={EventType.OWNED} id={EventType.OWNED} />
+								<Label htmlFor={EventType.OWNED}>Owned</Label>
+							</div>
+							<div className="flex items-center space-x-2 group">
+								<RadioGroupItem
+									value={EventType.THIRD_PARTY}
+									id={EventType.THIRD_PARTY}
+								/>
+								<Label htmlFor={EventType.THIRD_PARTY}>Third Party</Label>
+							</div>
+						</RadioGroup>
 						<Field
 							inputProps={{
 								...getInputProps(fields.title, {type: 'text'}),
