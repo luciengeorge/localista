@@ -19,8 +19,10 @@ export function InfiniteScrollList({
 	inputPlaceholder = 'Search',
 	itemsDisabled,
 	hasMoreItems,
-	defaultIndexSelected,
+	defaultItemSelected,
 	isLoading,
+	listFiltered,
+	onInputChange,
 	onLoadMore,
 	onValueChange,
 }: {
@@ -31,9 +33,13 @@ export function InfiniteScrollList({
 	onLoadMore: () => Promise<void>
 	hasMoreItems: boolean
 	isLoading: boolean
-	defaultIndexSelected?: number | string
+	listFiltered?: Array<
+		{value: string; label: string; cursorId?: string} & Record<string, unknown>
+	>
+	defaultItemSelected?: string
 	itemsDisabled?: Set<string>
 	inputPlaceholder?: string
+	onInputChange?: (value: string) => Promise<void>
 	onValueChange?: (
 		newValue: (typeof list)[number],
 		oldValue: (typeof list)[number] | null,
@@ -41,32 +47,31 @@ export function InfiniteScrollList({
 }) {
 	const [open, setOpen] = useState<boolean>(false)
 	const [search, setSearch] = useState<string>('')
-	const [itemSelectedIndex, setItemSelectedIndex] = useState<null | number>(
-		null,
-	)
+	const [defaultItemSelectedIndex, setDefaultItemSelectedIndex] = useState<number | null>(null)
 
 	const containerRef = useRef<HTMLDivElement>(null)
 	const debounceRef = useRef<NodeJS.Timeout | null>(null)
 	const loadingRef = useRef<boolean>(false)
 
-	const onSelect = (itemIndex: number) => {
-		setItemSelectedIndex(itemIndex)
+	const onSelect = (index: number) => {
 		if (onValueChange) {
 			onValueChange(
-				list[itemIndex],
-				itemSelectedIndex !== null ? list[itemSelectedIndex] : null,
+				itemsBatch[index],
+				defaultItemSelectedIndex !== null ? list[defaultItemSelectedIndex] : null,	
 			)
+		}
+
+		if (search.length) {
+			setSearch('')
 		}
 
 		setOpen(false)
 	}
 
-	const btnContent = useMemo(() => {
-		if (typeof itemSelectedIndex === 'number')
-			return list[itemSelectedIndex].label
-		if (typeof defaultIndexSelected === 'string') return defaultIndexSelected
-		return btnPlaceholder
-	}, [defaultIndexSelected, itemSelectedIndex, list, btnPlaceholder])
+	const itemsBatch = useMemo(() => {
+		if (search.length && listFiltered) return listFiltered
+		return list;
+	}, [list, listFiltered, search])
 
 	const handleScroll = useCallback(async () => {
 		if (
@@ -100,8 +105,8 @@ export function InfiniteScrollList({
 	}, [hasMoreItems, onLoadMore, search])
 
 	useEffect(() => {
-		if (typeof defaultIndexSelected === 'number') {
-			setItemSelectedIndex(defaultIndexSelected)
+		if (defaultItemSelected && defaultItemSelected.length) {
+			setDefaultItemSelectedIndex(list.findIndex(item => defaultItemSelected === item.label))
 		}
 
 		return () => {
@@ -110,7 +115,21 @@ export function InfiniteScrollList({
 			}
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [defaultIndexSelected])
+	}, [defaultItemSelected])
+
+	useEffect(() => {
+		if (!search.length || !onInputChange) return
+
+		const handler = setTimeout(async () => {
+			try {
+				await onInputChange(search)
+			} catch(error) {}
+		}, 300)
+
+		return () => {
+			clearTimeout(handler)
+		}
+	}, [search])
 
 	return (
 		<Popover open={open} onOpenChange={setOpen} modal={true}>
@@ -124,16 +143,16 @@ export function InfiniteScrollList({
 					<span
 						className={cn(
 							'truncate',
-							defaultIndexSelected === undefined && 'text-muted-foreground',
+							defaultItemSelected === undefined || defaultItemSelected.length === 0 && 'text-muted-foreground',
 						)}
 					>
-						{btnContent}
+						{defaultItemSelected && defaultItemSelected.length ? defaultItemSelected : btnPlaceholder}
 					</span>
 					<ChevronsUpDown className="opacity-50 h-4 w-4" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="w-full p-0" align="start">
-				<Command>
+				<Command shouldFilter={onInputChange ? false : true}>
 					<CommandInput
 						placeholder={inputPlaceholder}
 						className={cn('h-9')}
@@ -148,7 +167,7 @@ export function InfiniteScrollList({
 						<CommandList>
 							<CommandEmpty>No items found..</CommandEmpty>
 							<CommandGroup>
-								{list.map((item, index) => (
+								{itemsBatch.map((item, index) => (
 									<CommandItem
 										key={`${item.value}-${index}`}
 										value={item.value}
@@ -161,7 +180,7 @@ export function InfiniteScrollList({
 										<Check
 											className={cn(
 												'ml-auto',
-												itemSelectedIndex === index
+												 item.label === defaultItemSelected 
 													? 'opacity-100'
 													: 'opacity-0',
 											)}
@@ -172,11 +191,11 @@ export function InfiniteScrollList({
 						</CommandList>
 					</div>
 					{isLoading ? (
-						<div className="absolute bottom-0 left-0 right-0 top-0 flex inset-0 justify-center items-center bg-background/80 p-2">
+						<div className="absolute bottom-0 left-0 right-0 top-[3rem] flex inset-0 justify-center items-center bg-background/80 p-2">
 							<Spinner className="h-6 w-6 text-foreground" active={true} />
 						</div>
 					) : null}
-					{!hasMoreItems && list.length > 0 && (
+					{!hasMoreItems && list.length > 0 && search.length === 0 && (
 						<div className="text-center py-2 text-sm text-muted-foreground">
 							No more items to load
 						</div>

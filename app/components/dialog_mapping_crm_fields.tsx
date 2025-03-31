@@ -53,9 +53,11 @@ export function DialogMappingCrmFields({
 	setOpen: Dispatch<SetStateAction<boolean>>
 }) {
 	const fetcherCreateMapping = useFetcher<typeof ActionFieldsMapped>()
+	const fetcherCrmFieldsFiltered = useFetcher<typeof LoaderMetadata>()
 	const fetcherFields = useFetcher<typeof LoaderMetadata>()
 	const fetcherConnection = useFetcher<typeof LoaderConnection>()
 	const fetcherLocalistaFields = useFetcher<typeof LoaderLocalistaFields>()
+	const fetcherLocalistaFieldsFilteres = useFetcher<typeof LoaderLocalistaFields>()
 	const fetcherFieldsMapped = useFetcher<typeof LoaderFieldsMapped>()
 
 	const [map, setMap] = useState<
@@ -105,6 +107,19 @@ export function DialogMappingCrmFields({
 		return !map.some(field => field.isDirty)
 	}, [map, garbage, fetcherCreateMapping, fetcherFieldsMapped])
 
+	const listFilteredCrm = useMemo(() => {
+		if (!fetcherCrmFieldsFiltered.data || fetcherCrmFieldsFiltered.data.status === 'error') return []; 
+		return fetcherCrmFieldsFiltered.data.fields.map(item => ({
+			value: item.name,
+			label: item.label,
+		}))
+	}, [fetcherCrmFieldsFiltered])
+
+	const listFileredLocalista = useMemo(() => {
+		if (!fetcherLocalistaFieldsFilteres.data || fetcherLocalistaFieldsFilteres.data.status === 'error') return [];
+		return fetcherLocalistaFieldsFilteres.data.fields.map(item => ({value: item.name, label: item.label, cursorId: item.id}))
+	}, [fetcherLocalistaFieldsFilteres])
+
 	const onAddMapping = () => {
 		if (!fetcherConnection.data || fetcherConnection.data.status === 'error')
 			return
@@ -138,6 +153,15 @@ export function DialogMappingCrmFields({
 		}
 
 		setMap(newMap)
+	}
+
+	const onInputChange = async (type: 'from' | 'to', value: string) => {
+		if (type === 'from') {
+			fetcherCrmFieldsFiltered.load(`/api/oauth/metadata?label=${value.trim().toLowerCase()}`)
+			return
+		}
+
+		fetcherLocalistaFieldsFilteres.load(`/api/customFields?label=${value}`)
 	}
 
 	const onFromToFields = async () => {
@@ -198,18 +222,6 @@ export function DialogMappingCrmFields({
 			newMap[childIndex].from && newMap[childIndex].to ? true : false
 
 		setMap(newMap)
-	}
-
-	const getDefaultItemSelected = (type: 'from' | 'to', index: number) => {
-		if (!map[index][type].length) return
-
-		const array = type === 'from' ? fromFields : toFields
-		const itemIndex = array
-			.flat()
-			.findIndex(item => item.value === map[index][`${type}Value`])
-
-		if (itemIndex !== -1) return itemIndex
-		return map[index][type]
 	}
 
 	useEffect(() => {
@@ -420,14 +432,13 @@ export function DialogMappingCrmFields({
 														<div className="max-w-64 w-full">
 															<InfiniteScrollList
 																list={fromFields.flat()}
+																listFiltered={listFilteredCrm}
 																itemsDisabled={keysMapped.current.get('from')}
 																hasMoreItems={hasFromMoreItems}
 																btnPlaceholder="Select CRM field"
-																defaultIndexSelected={getDefaultItemSelected(
-																	'from',
-																	index,
-																)}
-																isLoading={fetcherFields.state !== 'idle'}
+																defaultItemSelected={item.from}
+																isLoading={fetcherFields.state !== 'idle' || fetcherCrmFieldsFiltered.state !== 'idle'}
+																onInputChange={(value: string) => onInputChange('from', value)}
 																onLoadMore={onFromToFields}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(
@@ -450,17 +461,16 @@ export function DialogMappingCrmFields({
 														<div className="max-w-64 w-full">
 															<InfiniteScrollList
 																list={toFields.flat()}
+																listFiltered={listFileredLocalista}
 																itemsDisabled={keysMapped.current.get('to')}
 																hasMoreItems={hasToMoreItems}
 																btnPlaceholder="Select Localista Field"
-																defaultIndexSelected={getDefaultItemSelected(
-																	'to',
-																	index,
-																)}
+																defaultItemSelected={item.to}
 																isLoading={
-																	fetcherLocalistaFields.state !== 'idle'
+																	fetcherLocalistaFields.state !== 'idle' || fetcherLocalistaFieldsFilteres.state !== 'idle'
 																}
 																onLoadMore={onGetToFields}
+																onInputChange={(value: string) => onInputChange('to', value)}
 																onValueChange={(newValue, oldValue) =>
 																	onSelectChange(
 																		'to',
