@@ -353,7 +353,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const guests = await prisma.guest.findMany({
 		where: {
 			eventId,
-
 			OR: [
 				{
 					event: {waitlistEnabledAt: {not: null}},

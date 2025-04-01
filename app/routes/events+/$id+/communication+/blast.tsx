@@ -7,12 +7,16 @@ import {
 	type Event,
 	Reference,
 	Relativeness,
+	ReviewStatus,
+	Rsvp,
+	Segmentation,
 	type Template,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
 import {
 	type ActionFunctionArgs,
+	data,
 	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
@@ -26,14 +30,19 @@ import {H2} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
+import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
+import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
+import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {formatDateTime} from '~/utils/date-time/date-time'
 import {parseEmailTemplateData} from '~/utils/events/campaigns/templates/helpers.server'
 import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 import {getData} from '~/utils/web-http/response.server'
 
 export const links: LinksFunction = () => {
@@ -221,32 +230,114 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 	}
 
-	const data = submission.value
+	const templateData = submission.value
+	const guests = await prisma.guest.findMany({
+		where: {
+			eventId,
+		},
+		select: {
+			id: true,
+			channel: true,
+			eventCheckIns: {
+				select: {
+					id: true,
+				},
+			},
+			rsvp: true,
+			reviewStatus: true,
+		},
+	})
 
-	const searchParams = new URLSearchParams(request.url.split('?')[1])
-	const templateId = searchParams.get('templateId')
-	if (templateId) {
-		const template = await prisma.template.findUnique({
-			where: {id: templateId},
-		})
-		invariantResponse(template, 'Template not found', {status: 404})
-		prisma.template.update({
-			where: {id: templateId},
-			data,
-		})
-	} else {
-		await prisma.template.create({
-			data: {
-				...data,
-				eventId: event.id,
-				type: TemplateType.BLAST,
+	try {
+		const template = await prisma.template.upsert({
+			where: {id: templateData.id || '__new_template__'},
+			create: templateData,
+			update: templateData,
+			select: {
+				id: true,
+				channel: true,
+				type: true,
 			},
 		})
+
+		type guestType = (typeof guests)[number]
+		const segmentation = templateData.segmentation || Segmentation.ALL
+		function filterGuestsBySegmentation(
+			guests: guestType[],
+			segmentation: Segmentation,
+		) {
+			switch (segmentation) {
+				case Segmentation.ALL:
+					return guests
+				case Segmentation.CHECKED_IN:
+					return guests.filter(guest => guest.eventCheckIns.length > 0)
+
+				case Segmentation.NO_SHOW:
+					return guests.filter(
+						guest =>
+							guest.eventCheckIns.length === 0 && guest.rsvp === Rsvp.YES,
+					)
+
+				case Segmentation.WAITLIST:
+					return guests.filter(
+						guest => guest.reviewStatus === ReviewStatus.PENDING,
+					)
+
+				case Segmentation.GOING:
+					return guests.filter(guest => guest.rsvp === Rsvp.YES)
+
+				case Segmentation.NOT_GOING:
+					return guests.filter(guest => guest.rsvp === Rsvp.NO)
+
+				case Segmentation.MAYBE:
+					return guests.filter(guest => guest.rsvp === Rsvp.MAYBE)
+			}
+		}
+		const filteredGuests = filterGuestsBySegmentation(guests, segmentation)
+
+		if (filteredGuests.length > 0) {
+			const guestChunks = chunk<(typeof filteredGuests)[number]>(
+				filteredGuests,
+				TRIGGER_BATCH_SIZE_LIMIT,
+			)
+			for (const guestChunk of guestChunks) {
+				await upsertCommunicationTask.batchTrigger(
+					guestChunk
+						.filter(guest => guest.channel === template.channel)
+						.map(guest => ({
+							payload: {
+								guestId: guest.id,
+								templateId: template.id,
+							},
+						})),
+				)
+			}
+		}
+	} catch (e) {
+		setAppsignalError(e)
+		return data(
+			{
+				status: 'error',
+				result: submission.reply(),
+			} as const,
+			{
+				status: 400,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'Failed to save template',
+				}),
+			},
+		)
 	}
-	return await getData({
-		status: 'success',
-		result: data,
-		toast: {description: 'One-time email '},
+
+	return data({status: 'success', result: submission.value} as const, {
+		status: 201,
+		headers: await createToastHeaders({
+			status: 'success',
+			title: 'Templates saved',
+			description: 'Your template was saved successfully',
+		}),
 	})
 }
 

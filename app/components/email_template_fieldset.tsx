@@ -483,7 +483,13 @@ export function EmailTemplateFieldset({
 								onValueChange={id => emailAccountId.change(id)}
 							>
 								<SelectTrigger className="w-full">
-									<SelectValue placeholder="Select an email account" />
+									<SelectValue>
+										{emailAccountId.value
+											? emailAccounts.find(
+													account => account.id === emailAccountId.value,
+												)?.email
+											: 'Select an email account'}
+									</SelectValue>
 								</SelectTrigger>
 								<SelectContent>
 									{emailAccounts.map(account => (
@@ -618,7 +624,7 @@ export function EmailTemplateFieldset({
 								</>
 							) : (
 								<Tooltip>
-									<TooltipTrigger>
+									<TooltipTrigger asChild>
 										<Button
 											type="button"
 											variant="default"
