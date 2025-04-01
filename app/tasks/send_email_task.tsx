@@ -161,6 +161,14 @@ export const sendEmailTask = task({
 									subject: true,
 									previewText: true,
 									rawBody: true,
+									emailAccount: {
+										select: {
+											id: true,
+											accountId: true,
+											email: true,
+											user: {select: {firstName: true, lastName: true}},
+										},
+									},
 								},
 							},
 						},
@@ -177,6 +185,9 @@ export const sendEmailTask = task({
 			if (skipEmail) return
 
 			const template = communication.template
+			const emailAccount =
+				communication.template.emailAccount ?? event.client.defaultEmailAccount
+			const emailAccountName = `${emailAccount.user.firstName} ${emailAccount.user.lastName}`
 			const templateBody = (communication.rawBody ||
 				template.rawBody ||
 				{}) as JSONContent
@@ -229,7 +240,6 @@ export const sendEmailTask = task({
 			const previewText =
 				communication.previewText || template.previewText || undefined
 			const rawBody = communication.rawBody || template.rawBody || undefined
-			const name = `${event.client.defaultEmailAccount.user.firstName} ${event.client.defaultEmailAccount.user.lastName}`
 			const response = await sendEmail({
 				to: {
 					name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
@@ -239,14 +249,14 @@ export const sendEmailTask = task({
 							: 'hello@localista.club',
 				},
 				from: {
-					name,
-					address: event.client.defaultEmailAccount.email,
+					name: emailAccountName,
+					address: emailAccount.email,
 				},
 				subject,
 				text: renderedText,
 				html: renderedHtml,
 				previewText,
-				accountId: event.client.defaultEmailAccount.accountId,
+				accountId: emailAccount.accountId,
 				headers: {
 					'X-Communication-ID': communication.id,
 					'X-Event-ID': event.id,
