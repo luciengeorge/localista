@@ -126,15 +126,20 @@ export async function action({request}: ActionFunctionArgs) {
 					},
 					{},
 				)
-				let unifiedContact: CrmContact | null = null
+				let unifiedContact: CrmContact | undefined = undefined 
 
 				try {
-					;[unifiedContact] = await unified.crm.listCrmContacts({
+					const result = await unified.crm.listCrmContacts({
 						connectionId: connectionState.connection.providerId,
-						query: guest.contact.email ?? '',
+						query: guest.contact.email ?? `${guest.contact.firstName} ${guest.contact.lastName}`,
+					})
+					unifiedContact = result.find(item => {
+						if (item.emails?.length && guest.contact.email)
+							return item.emails.findIndex(email => email.email === guest.contact.email)
+						return item.name?.trim().toLowerCase().replace(/\s+/g, '') === guest.contact.firstName.trim().toLowerCase() + guest.contact.lastName.trim().toLowerCase()
 					})
 
-					if (unifiedContact.id) {
+					if (unifiedContact?.id) {
 						if (!guest.contact.crmId) {
 							await prisma.contact.update({
 								where: {
@@ -274,6 +279,7 @@ export async function action({request}: ActionFunctionArgs) {
 			description: 'The data has been pushed to your CRM',
 		})
 	} catch (error: Error | Response | SDKError | unknown) {
+		console.error(error);
 		const toastParams: {status: 'error'; description: string; code?: number} = {
 			status: 'error',
 			description: '',
