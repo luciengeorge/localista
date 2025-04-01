@@ -28,7 +28,6 @@ type SendEmailTaskPayload = {
 
 export const SEND_EMAIL_TASK_ID = 'send-email'
 
-// ! Marker
 export const sendEmailTask = task({
 	id: SEND_EMAIL_TASK_ID,
 	retry: {

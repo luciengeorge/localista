@@ -13,7 +13,6 @@ export type ScheduleEmailTaskPayload = {
 
 export const SCHEDULE_EMAIL_TASK_ID = 'schedule-email'
 
-// ! Marker
 export const scheduleEmailTask = task({
 	id: SCHEDULE_EMAIL_TASK_ID,
 	run: async ({guestId, eventId}: ScheduleEmailTaskPayload) => {
