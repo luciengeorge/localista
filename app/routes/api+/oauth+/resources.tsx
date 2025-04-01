@@ -279,7 +279,6 @@ export async function action({request}: ActionFunctionArgs) {
 			description: 'The data has been pushed to your CRM',
 		})
 	} catch (error: Error | Response | SDKError | unknown) {
-		console.error(error);
 		const toastParams: {status: 'error'; description: string; code?: number} = {
 			status: 'error',
 			description: '',
