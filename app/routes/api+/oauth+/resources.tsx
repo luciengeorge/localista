@@ -5,7 +5,7 @@ import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
 import {safeRedirect} from 'remix-utils/safe-redirect'
-import {z} from 'zod'
+import {z, ZodError} from 'zod'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -164,6 +164,10 @@ export async function action({request}: ActionFunctionArgs) {
 					if (
 						connectionState.connection.providerName === HUBSPOT_PROVIDER_NAME
 					) {
+						if (guest.contact.email) {
+							z.string().email().parse(guest.contact.email)
+						}
+
 						const result = await unified.passthrough.createPassthroughJson({
 							connectionId: connectionState.connection.providerId,
 							path: '/crm/v3/objects/contacts',
@@ -273,7 +277,7 @@ export async function action({request}: ActionFunctionArgs) {
 			status: 'success',
 			description: 'The data has been pushed to your CRM',
 		})
-	} catch (error: Error | Response | SDKError | unknown) {
+	} catch (error: Error | Response | SDKError | ZodError | unknown) {
 		const toastParams: {status: 'error'; description: string; code?: number} = {
 			status: 'error',
 			description: '',
@@ -298,6 +302,11 @@ export async function action({request}: ActionFunctionArgs) {
 
 			toastParams.description = error.message
 			toastParams.code = 500
+		}
+
+		if (error instanceof ZodError) {
+			toastParams.description = 'Email invalid'
+			toastParams.code = 400
 		}
 
 		return redirectWithToast(
