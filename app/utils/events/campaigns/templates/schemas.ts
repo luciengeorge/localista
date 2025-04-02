@@ -9,20 +9,20 @@ import {
 import {z} from 'zod'
 
 export const TemplateFormSchema = z.object({
-	type: z.nativeEnum(TemplateType),
 	body: z.string(),
-	rawBody: z.string(),
-	subject: z.string().transform(value => value.trim()),
-	previewText: z.string().transform(value => value.trim()),
-	emailAccountId: z.string(),
 	channel: z.nativeEnum(Channel),
+	days: z.number().optional(),
+	emailAccountId: z.string(),
 	eventId: z.string(),
+	previewText: z.string().transform(value => value.trim()),
+	rawBody: z.string(),
+	reference: z.nativeEnum(Reference).optional(),
 	relativeness: z.nativeEnum(Relativeness).optional(),
 	segmentation: z.nativeEnum(Segmentation).optional(),
-	days: z.number().optional(),
-	timeRelation: z.nativeEnum(TimeRelation).optional(),
-	reference: z.nativeEnum(Reference).optional(),
 	sendAt: z.date().optional(),
+	subject: z.string().transform(value => value.trim()),
+	timeRelation: z.nativeEnum(TimeRelation).optional(),
+	type: z.nativeEnum(TemplateType),
 })
 
 export const sampleData = {
