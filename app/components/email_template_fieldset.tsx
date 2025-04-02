@@ -40,10 +40,7 @@ import {useHydrated} from '~/hooks/use-hydrated'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
 import {type loader as templateLoader} from '~/routes/events+/$id+/communication+/$slug'
-import {
-	AUTOMATED_TEMPLATES,
-	CAMPAIGN_TEMPLATES,
-} from '~/utils/communication/emails/schemas'
+import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {preserveTime} from '~/utils/date-time/timepicker'
 import {
@@ -137,11 +134,12 @@ export function EmailTemplateFieldset({
 	const eventId = event.id
 
 	const label =
-		customLabel || fields.type.initialValue
+		customLabel ||
+		(fields.type.initialValue
 			? fields.type.initialValue === 'BLAST'
 				? 'One-time email template'
 				: capitalCase(`${fields.type.initialValue} template`)
-			: capitalCase('template')
+			: capitalCase('template'))
 
 	const redirectTo = new URLSearchParams({
 		redirectTo: `/events/${event.id}/communication/email?tab=${type}`,
@@ -253,7 +251,7 @@ export function EmailTemplateFieldset({
 
 	return (
 		<div className="grow relative">
-			<MailEdit02Icon className="z-0 h-[80%] w-auto aspect-square text-accent absolute-center" />
+			<MailEdit02Icon className="z-0 w-1/2 h-auto aspect-square text-accent absolute top-3 left-1/2 -translate-x-1/2" />
 			<EmailPreviewDialog previewHtml={previewHtml} />
 
 			<div
@@ -447,49 +445,20 @@ export function EmailTemplateFieldset({
 						) : null}
 					</div>
 				) : null}
-				<div
-					className={cn('grid grid-cols-[auto_1fr]', {
-						'mt-3': AUTOMATED_TEMPLATES.includes(type),
-					})}
-				>
-					<Field
-						inputProps={{
-							...getInputProps(fields.subject, {
-								type: 'text',
-							}),
-							className:
-								'bg-white focus:bg-accent border-0 focus:border shadow-none',
-							placeholder: 'Subject line',
-							value: subject,
-							onChange: e => setSubject(e.target.value),
-						}}
-						labelProps={{
-							children: 'Subject',
-							htmlFor: fields.subject.id,
-						}}
-						className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
-						labelWrapperClassName="flex items-baseline"
-						inputWrapperClassName="flex mt-0"
-						errorWrapperClassName="!min-h-0 !p-0"
-						errors={fields.subject.errors}
-					/>
-					<div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
+				<div className={cn('grid grid-cols-[auto_1fr] gap-2 my-2')}>
+					<div className="grid grid-cols-subgrid col-span-full justify-start align-baseline">
 						<Label>
 							From <abbr className="text-lg text-primary">*</abbr>
 						</Label>
-						{emailAccounts && emailAccounts.length > 0 ? (
+						{emailAccounts.length > 0 ? (
 							<Select
-								value={emailAccountId.value}
+								value={
+									emailAccountId.value || fields.emailAccountId.initialValue
+								}
 								onValueChange={id => emailAccountId.change(id)}
 							>
-								<SelectTrigger className="w-full">
-									<SelectValue>
-										{emailAccountId.value
-											? emailAccounts.find(
-													account => account.id === emailAccountId.value,
-												)?.email
-											: 'Select an email account'}
-									</SelectValue>
+								<SelectTrigger className="w-full bg-accent/25 backdrop-blur-sm">
+									<SelectValue placeholder="Select an email account" />
 								</SelectTrigger>
 								<SelectContent>
 									{emailAccounts.map(account => (
@@ -505,28 +474,32 @@ export function EmailTemplateFieldset({
 							</div>
 						)}
 					</div>
-					{/* <div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
-						<Label>
-							From <abbr className="text-lg text-primary">*</abbr>
-						</Label>
-						<Input
-							type="text"
-							value={
-								emailAccount
-									? `${capitalCase(emailAccount.user.firstName)} ${capitalCase(emailAccount.user.lastName)} <${emailAccount.email}>`
-									: 'Please connect an email account'
-							}
-							disabled
-							className="border-0"
-						/>
-					</div> */}
+					<Field
+						inputProps={{
+							...getInputProps(fields.subject, {
+								type: 'text',
+							}),
+							className: 'bg-accent/25 backdrop-blur-sm',
+							placeholder: 'Subject line',
+							value: subject,
+							onChange: e => setSubject(e.target.value),
+						}}
+						labelProps={{
+							children: 'Subject',
+							htmlFor: fields.subject.id,
+						}}
+						className="grid grid-cols-subgrid col-span-full justify-start align-baseline mb-1"
+						labelWrapperClassName="flex items-baseline"
+						inputWrapperClassName="flex mt-0"
+						errorWrapperClassName="!min-h-0 !p-0"
+						errors={fields.subject.errors}
+					/>
 					<Field
 						inputProps={{
 							...getInputProps(fields.previewText, {
 								type: 'text',
 							}),
-							className:
-								'bg-white focus:bg-accent border-0 focus:border shadow-none',
+							className: 'bg-accent/25 backdrop-blur-sm',
 							placeholder: 'Preview text',
 							onChange: e => setPreviewText(e.target.value),
 							value: previewText,
@@ -542,7 +515,7 @@ export function EmailTemplateFieldset({
 								}
 							/>
 						}
-						className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
+						className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-b pb-2"
 						labelWrapperClassName="flex items-baseline"
 						inputWrapperClassName="flex mt-0"
 						errors={fields.previewText.errors}

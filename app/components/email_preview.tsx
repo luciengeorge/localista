@@ -16,7 +16,7 @@ export function EmailPreviewDialog({previewHtml}: {previewHtml?: string}) {
 				<Button
 					type="button"
 					variant="ghost"
-					className="absolute top-1 right-1"
+					className="absolute top-1 right-1 z-20"
 				>
 					<span>Preview</span>
 					<ViewIcon />

@@ -446,6 +446,7 @@ export default function BlastEmail() {
 									type={TemplateType.BLAST}
 									event={event}
 									emailAccounts={emailAccounts}
+									label={templateId === 'new' ? 'Create new email' : 'Email'}
 									defaultEmailAccountId={defaultEmailAccountId}
 									templateId={focusedTemplate?.id}
 									locked={focusedTemplateSent}
