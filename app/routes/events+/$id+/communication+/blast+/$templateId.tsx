@@ -27,7 +27,7 @@ export const links: LinksFunction = () => {
 }
 
 export const handle = {
-	breadcrumb: 'Blast',
+	breadcrumb: 'Edit',
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
