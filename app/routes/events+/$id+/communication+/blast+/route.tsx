@@ -1,9 +1,6 @@
-import {getFormProps, useForm} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {CheckmarkBadge01Icon, PlusSignIcon} from '@hugeicons/react'
 import {
-	Channel,
 	type Event,
 	Reference,
 	Relativeness,
@@ -20,12 +17,9 @@ import {
 	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {Outlet, useLoaderData} from '@remix-run/react'
 import {add, sub} from 'date-fns'
-import {useQueryState} from 'nuqs'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
-import {EmailTemplateFieldset} from '~/components/email_template_fieldset'
-import {Form} from '~/components/forms'
 import {H2} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -33,12 +27,10 @@ import {useIsMobile} from '~/hooks/use-mobile'
 import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
-import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {formatDateTime} from '~/utils/date-time/date-time'
 import {parseEmailTemplateData} from '~/utils/events/campaigns/templates/helpers.server'
-import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
@@ -54,9 +46,7 @@ export const handle = {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {
-		client: {id: clientId},
-	} = await requireUser(request)
+	await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required')
 	const event = await prisma.event.findUnique({
@@ -171,26 +161,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		await prisma.template.findMany({
 			where: {eventId, type: TemplateType.BLAST},
 		})
-	).map(e => ({...e, computedSendAt: getSendAt(e, event)}))
+	).map(t => ({...t, computedSendAt: getSendAt(t, event)}))
 
-	const emailAccounts = (
-		await prisma.emailAccount.findMany({
-			where: {user: {clientId}},
-			select: {
-				id: true,
-				email: true,
-				accountId: true,
-				user: {
-					select: {
-						firstName: true,
-						lastName: true,
-					},
-				},
-			},
-		})
-	).filter(async e => await isAccountValid(e.accountId))
-	const defaultEmailAccountId = event.client.defaultEmailAccount?.accountId
-	return {event, defaultEmailAccountId, emailAccounts, templates}
+	return {event, templates, templateId: params.templateId}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -342,47 +315,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 }
 
 export default function BlastEmail() {
-	const {event, emailAccounts, defaultEmailAccountId, templates} =
-		useLoaderData<typeof loader>()
+	const {event, templates, templateId} = useLoaderData<typeof loader>()
 	const isMobile = useIsMobile()
-	const [templateId] = useQueryState('templateId')
-	const focusedTemplate = templates.find(t => t.id === templateId)
-	const focusedTemplateSent =
-		!!focusedTemplate?.computedSendAt &&
-		new Date().getTime() > focusedTemplate.computedSendAt.getTime()
-
-	const [form, fields] = useForm({
-		id: `blast-email-${focusedTemplate?.id ?? 'new'}`,
-		constraint: getZodConstraint(TemplateFormSchema),
-		defaultValue: {
-			eventId: event.id,
-			channel: Channel.EMAIL,
-			type: TemplateType.BLAST,
-			emailAccountId: focusedTemplate?.emailAccountId || defaultEmailAccountId,
-			relativeness: focusedTemplate?.relativeness || Relativeness.NOW,
-			days: focusedTemplate?.days || 0,
-			timeRelation: focusedTemplate?.timeRelation || TimeRelation.BEFORE,
-			reference: focusedTemplate?.reference || Reference.EVENT_START,
-			sendAt: focusedTemplate?.sendAt
-				? focusedTemplate.sendAt.toISOString()
-				: undefined,
-			rawBody: focusedTemplate?.rawBody
-				? JSON.stringify(focusedTemplate.rawBody)
-				: undefined,
-			body: focusedTemplate?.body || '',
-			subject: focusedTemplate?.subject || '',
-			previewText: focusedTemplate?.previewText || '',
-		},
-		onValidate({formData}) {
-			return parseWithZod(formData, {schema: TemplateFormSchema})
-		},
-	})
 
 	return (
 		<div>
 			<H2>One-time emails</H2>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
+					<Link
+						to={`/events/${event.id}/communication/blast/new`}
+						variant="default"
+						className={cn(
+							'flex items-center justify-center p-3 hover:shadow-md shadow-primary/20',
+							{
+								'!border-primary': templateId === 'new',
+							},
+						)}
+					>
+						<PlusSignIcon className="size-6" />
+						New
+					</Link>
 					{templates.map(t => {
 						const sent =
 							!!t.computedSendAt &&
@@ -390,7 +343,7 @@ export default function BlastEmail() {
 						return (
 							<Link
 								key={t.id}
-								to={`/events/${event.id}/communication/blast?templateId=${t.id}`}
+								to={`/events/${event.id}/communication/blast/${t.id}`}
 								className={cn(
 									'relative flex flex-col justify-between p-3 border w-full',
 									{
@@ -426,33 +379,10 @@ export default function BlastEmail() {
 							</Link>
 						)
 					})}
-					<Link
-						to={`/events/${event.id}/communication/blast?templateId=new`}
-						variant="default"
-						className={cn('flex items-center justify-center p-3', {
-							'!border-primary': templateId === 'new',
-						})}
-					>
-						<PlusSignIcon className="size-6" />
-						New
-					</Link>
 				</div>
 				<div className={cn('col-span-6 p-6')}>
 					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
-						<Form {...getFormProps(form)} method="POST">
-							<div className="flex flex-col gap-6">
-								<EmailTemplateFieldset
-									fields={fields}
-									type={TemplateType.BLAST}
-									event={event}
-									emailAccounts={emailAccounts}
-									label={templateId === 'new' ? 'Create new email' : 'Email'}
-									defaultEmailAccountId={defaultEmailAccountId}
-									templateId={focusedTemplate?.id}
-									locked={focusedTemplateSent}
-								/>
-							</div>
-						</Form>
+						<Outlet />
 					</div>
 				</div>
 			</div>
