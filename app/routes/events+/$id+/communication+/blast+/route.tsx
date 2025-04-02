@@ -223,9 +223,28 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	try {
+		const highestBlastIndex = await prisma.template.findFirst({
+			where: {
+				eventId: templateData.eventId,
+				channel: templateData.channel,
+				blastIndex: {not: null},
+				type: 'BLAST',
+			},
+			orderBy: {
+				blastIndex: 'desc',
+			},
+			select: {
+				blastIndex: true,
+			},
+		})
+
+		const nextBlastIndex = highestBlastIndex
+			? highestBlastIndex.blastIndex! + 1
+			: 1
+
 		const template = await prisma.template.upsert({
 			where: {id: templateData.id || '__new_template__'},
-			create: templateData,
+			create: {...templateData, blastIndex: nextBlastIndex},
 			update: templateData,
 			select: {
 				id: true,
