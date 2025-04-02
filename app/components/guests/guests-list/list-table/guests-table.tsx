@@ -1,20 +1,139 @@
 import {useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
 import {useQueryState} from 'nuqs'
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState, useMemo} from 'react'
+import {
+	AlertCircleIcon,
+	CancelCircleIcon,
+	CheckmarkCircle01Icon,
+	Clock01Icon,
+} from '@hugeicons/react'
 import {
 	TabsSchema,
 	type loader as guestsLoader,
 } from '~/routes/events+/$id+/guests'
 import {computeNewIds} from '~/utils/misc/misc'
+import {DataTable, CellHeaderSortable} from '~/components/data_table'
 import {
 	Table,
 	TableBody,
 	TableHead,
 	TableHeader,
 	TableRow,
+	TableCell,
 } from '../../../ui/table'
+import {Badge} from '~/components/ui/badge'
+import {Checkbox} from '~/components/checkbox'
+import {Avatar, AvatarFallback} from '~/components/ui/avatar'
 import {GuestRow} from './guest-row'
+import { ColumnDef } from '@tanstack/react-table'
+import { Guest } from '@prisma/client'
+
+export function NewGuestTable({
+}: {}) {
+	const {event, guests} = useLoaderData<typeof guestsLoader>()
+	const columns = useMemo<ColumnDef<Guest, any>>(() => ([
+		{
+			id: 'select',
+			header: ({table}) => <Checkbox aria-label="select all" checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && "indeterminate")
+        }
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}/>,
+			cell: ({row}) => <Checkbox aria-label="select row" checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(!!value)}/>
+		},
+		{
+			id: 'avatar',
+			accessorFn: (row) => `${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`,
+			header: null,
+			cell: ({getValue}) => <Avatar><AvatarFallback>{getValue()}</AvatarFallback></Avatar>
+		},
+		{
+			id: 'rsvp',
+			accessorKey: 'rsvp',
+			enableSorting: true,
+			sortingFn: 'textCaseSensitive',
+			header: ({column}) => <CellHeaderSortable column={column} title={column.id.toUpperCase()}/>,
+			cell: ({row, getValue}) => {
+				const rsvpMapping = {
+					PENDING: {
+						Icon: Clock01Icon,
+						badgeVariant: 'default',
+					},
+					YES: {
+						Icon: CheckmarkCircle01Icon,
+						badgeVariant: 'success',
+					},
+					MAYBE: {
+						Icon: AlertCircleIcon,
+						badgeVariant: 'warning',
+					},
+					NO: {
+						Icon: CancelCircleIcon,
+						badgeVariant: 'destructive',
+					},
+				} as const
+				const {Icon, badgeVariant} = rsvpMapping[row.original.rsvp]
+
+				return <Badge variant={badgeVariant} className="gap-2">
+					<Icon className="size-3"/>
+					{getValue()}
+				</Badge>
+			},
+		},
+		{
+			id: 'channel',
+			accessorKey: 'channel',
+			enableSorting: true,
+			sortingFn: 'textCaseSensitive',
+			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
+			cell: ({getValue}) => getValue()
+		},
+		{
+			id: 'firstname',
+			accessorKey: 'contact.firstName',
+			enableSorting: true,
+			sortingFn: 'textCaseSensitive',
+			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
+			cell: ({getValue}) => getValue()
+		},
+		{
+			id: 'lastname',
+			accessorKey: 'contact.lastName',
+			enableSorting: true,
+			sortingFn: 'textCaseSensitive',
+			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
+			cell: ({getValue}) => getValue()
+		},
+		{
+			id: 'email',
+			accessorKey: 'contact.email',
+			enableSorting: true,
+			sortingFn: 'textCaseSensitive',
+			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
+			cell: ({getValue}) => getValue()
+		},
+		{
+			id: 'instagram',
+			accessorKey: 'contact.instagramHandle',
+			enableSorting: true,
+			sortingFn: 'textCaseSensitive',
+			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
+			cell: ({getValue}) => getValue() ?? '-'
+		},
+		{
+			id: 'phone',
+			accessorKey: 'contact.phone',
+			enableSorting: true,
+			sortingFn: 'textCaseSensitive',
+			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
+			cell: ({getValue}) => getValue() ?? '-'
+		},
+	]), [])
+
+	return <DataTable columns={columns} data={guests} />
+}
 
 export function GuestsTable({
 	selectedGuestIds,

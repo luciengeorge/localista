@@ -50,7 +50,7 @@ import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin
 import {GuestsBulkActions} from '~/components/guests/guests-list/guests-bulk-actions'
 import {EnrichmentCard} from '~/components/guests/guests-list/list-table/enrichment-card'
 import {GuestCard} from '~/components/guests/guests-list/list-table/guest-card'
-import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-table'
+import {GuestsTable, NewGuestTable} from '~/components/guests/guests-list/list-table/guests-table'
 import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
@@ -671,10 +671,13 @@ function GuestsInner({
 			) : guests.length > 0 ? (
 				<>
 					{!isMobile && crmView === ViewSchema.Values.list ? (
-						<GuestsTable
-							selectedGuestIds={selectedGuestIds}
-							setSelectedGuestIds={setSelectedGuestIds}
-						/>
+						<>
+							<GuestsTable
+								selectedGuestIds={selectedGuestIds}
+								setSelectedGuestIds={setSelectedGuestIds}
+							/>
+							<NewGuestTable />
+						</>
 					) : (
 						<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 							{enrichments.map(enrichment => (

@@ -51,6 +51,8 @@ interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[]
 	data: TData[]
 	isFetching: boolean
+	shouldManagePagination?: boolean
+	skeletonItemsLength?: number
 	onSubmitted?: boolean
 	pagination?: PaginationState
 	columnVisibility?: VisibilityState
@@ -136,6 +138,8 @@ export function DataTable<TData, TValue>({
 	isFetching,
 	rowSelected,
 	pagination,
+	shouldManagePagination = false,
+	skeletonItemsLength,
 	onSubmitted,
 	onPaginationChange,
 	onRowSelectionChange,
@@ -146,7 +150,7 @@ export function DataTable<TData, TValue>({
 		columns,
 		getCoreRowModel: getCoreRowModel(),
 		getSortedRowModel: getSortedRowModel(),
-		manualPagination: true,
+		manualPagination: shouldManagePagination,
 		...(onRowSelectionChange && {onRowSelectionChange}),
 		...(onColumnVisibilityChange && {onColumnVisibilityChange}),
 		...(onPaginationChange && {onPaginationChange}),
@@ -160,7 +164,7 @@ export function DataTable<TData, TValue>({
 	let componentTableBody
 
 	if (isFetching) {
-		componentTableBody = Array(15)
+		componentTableBody = Array(skeletonItemsLength ?? 15)
 			.fill(0)
 			.map((_, i) => (
 				<TableRow key={i}>
