@@ -17,7 +17,7 @@ import {
 	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Outlet, useLoaderData} from '@remix-run/react'
+import {Outlet, useLoaderData, useLocation} from '@remix-run/react'
 import {add, sub} from 'date-fns'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {H2} from '~/components/ui/heading'
@@ -317,6 +317,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function BlastEmail() {
 	const {event, templates, templateId} = useLoaderData<typeof loader>()
 	const isMobile = useIsMobile()
+	const location = useLocation()
 
 	return (
 		<div>
@@ -329,7 +330,7 @@ export default function BlastEmail() {
 						className={cn(
 							'flex items-center justify-center p-3 hover:shadow-md shadow-primary/20',
 							{
-								'!border-primary': templateId === 'new',
+								'!border-primary': location.pathname.includes('/new'),
 							},
 						)}
 					>
