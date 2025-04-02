@@ -176,18 +176,17 @@ export const sendEmailTask = task({
 				},
 			)
 			if (!communication) throw new Error('Communication not found')
-			const skipEmail = await shouldSkipEmail({
-				guest,
-				event,
-				communication,
-				accountId: event.client.defaultEmailAccount.accountId,
-			})
-			if (skipEmail) return
-
 			const template = communication.template
 			const emailAccount =
 				communication.template.emailAccount ?? event.client.defaultEmailAccount
 			const emailAccountName = `${emailAccount.user.firstName} ${emailAccount.user.lastName}`
+			const skipEmail = await shouldSkipEmail({
+				guest,
+				event,
+				communication,
+				accountId: emailAccount.accountId,
+			})
+			if (skipEmail) return
 			const templateBody = (communication.rawBody ||
 				template.rawBody ||
 				{}) as JSONContent

@@ -115,7 +115,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			},
 		})
 	).filter(async e => await isAccountValid(e.accountId))
-	const defaultEmailAccountId = event.client.defaultEmailAccount?.accountId
+	const defaultEmailAccountId = event.client.defaultEmailAccount?.id
 
 	return {
 		event,

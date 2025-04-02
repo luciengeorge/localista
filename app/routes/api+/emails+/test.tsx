@@ -123,7 +123,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {
-			id: emailAccountId,
+			accountId: emailAccountId,
 		},
 		select: {
 			id: true,

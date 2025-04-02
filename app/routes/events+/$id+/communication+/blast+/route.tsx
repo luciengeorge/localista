@@ -193,6 +193,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const submission = await parseEmailTemplateData(formData, event)
 
 	if (submission.status !== 'success') {
+		console.log(submission.reply())
 		return await getData({
 			status: 'error',
 			statusCode: 400,

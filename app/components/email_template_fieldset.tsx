@@ -455,17 +455,14 @@ export function EmailTemplateFieldset({
 								value={
 									emailAccountId.value || fields.emailAccountId.initialValue
 								}
-								onValueChange={id => emailAccountId.change(id)}
+								onValueChange={emailAccountId.change}
 							>
 								<SelectTrigger className="w-full bg-accent/25 backdrop-blur-sm">
 									<SelectValue placeholder="Select an email account" />
 								</SelectTrigger>
 								<SelectContent>
 									{emailAccounts.map(account => (
-										<SelectItem
-											key={account.accountId}
-											value={account.accountId}
-										>
+										<SelectItem key={account.id} value={account.id}>
 											{`${capitalCase(account.user.firstName)} ${capitalCase(account.user.lastName)} <${account.email}>`}
 										</SelectItem>
 									))}
@@ -620,7 +617,12 @@ export function EmailTemplateFieldset({
 								</Tooltip>
 							)}
 							<Button type="submit" disabled={isFormPending}>
-								Save <Spinner active={isFormLoading} />
+								{type === TemplateType.BLAST
+									? relativeness.value === Relativeness.NOW
+										? 'Send'
+										: 'Schedule'
+									: 'Save'}{' '}
+								<Spinner active={isFormLoading} />
 							</Button>
 						</>
 					)}

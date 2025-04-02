@@ -932,13 +932,14 @@ model Template {
   timeRelation TimeRelation?
   reference    Reference?
   sendAt       DateTime?
+  blastIndex   Int?
 
   communications Communication[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([eventId, type, channel])
+  @@unique([eventId, type, blastIndex, channel])
 }
 
 model Message {
