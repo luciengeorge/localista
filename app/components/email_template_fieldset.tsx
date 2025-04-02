@@ -462,7 +462,10 @@ export function EmailTemplateFieldset({
 								</SelectTrigger>
 								<SelectContent>
 									{emailAccounts.map(account => (
-										<SelectItem key={account.id} value={account.id}>
+										<SelectItem
+											key={account.accountId}
+											value={account.accountId}
+										>
 											{`${capitalCase(account.user.firstName)} ${capitalCase(account.user.lastName)} <${account.email}>`}
 										</SelectItem>
 									))}

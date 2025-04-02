@@ -916,7 +916,7 @@ model Template {
   eventId String?
   event   Event?  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   emailAccountId String?
-  emailAccount EmailAccount?  @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  emailAccount EmailAccount?  @relation(fields: [emailAccountId], references: [accountId], onDelete: Cascade, onUpdate: Cascade)
 
   name         String?
   type         TemplateType?
