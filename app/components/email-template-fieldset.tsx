@@ -5,6 +5,7 @@ import {
 	type FormMetadata,
 } from '@conform-to/react'
 import {
+	Alert01Icon,
 	Cancel01Icon,
 	Link01Icon,
 	LockedIcon,
@@ -62,7 +63,17 @@ import {
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
+import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 import {Button, buttonVariants} from './ui/button'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from './ui/dialog'
 import HintTooltip from './ui/hint-tooltip'
 import {Label} from './ui/label'
 import {Link} from './ui/link'
@@ -483,9 +494,13 @@ export function EmailTemplateFieldset({
 								</SelectContent>
 							</Select>
 						) : (
-							<div className="p-2 text-muted-foreground border rounded">
-								Please connect an email account
-							</div>
+							<Alert variant="warning">
+								<Alert01Icon />
+								<AlertTitle>No valid email accounts connected</AlertTitle>
+								<AlertDescription>
+									Please connect an email account to send emails
+								</AlertDescription>
+							</Alert>
 						)}
 					</div>
 					<Field
@@ -639,7 +654,7 @@ export function EmailTemplateFieldset({
 											Send test email
 											<Spinner
 												active={isLoading}
-												className="[&>path]:fill-gray-400 size-4"
+												className="text-secondary size-4"
 											/>
 										</Button>
 									</TooltipTrigger>
@@ -649,17 +664,49 @@ export function EmailTemplateFieldset({
 								</Tooltip>
 							)}
 							{templateType === TemplateType.BLAST ? (
-								<Button
-									type="submit"
-									disabled={isFormPending}
-									name="intent"
-									value={templateType === TemplateType.BLAST ? 'send' : 'save'}
-								>
-									{relativeness.value === Relativeness.NOW
-										? 'Send'
-										: 'Schedule'}{' '}
-									<Spinner active={isFormLoading} />
-								</Button>
+								<Dialog>
+									<DialogTrigger asChild>
+										<Button type="button">
+											{relativeness.value === Relativeness.NOW
+												? 'send'
+												: 'schedule'}
+										</Button>
+									</DialogTrigger>
+									<DialogContent>
+										<DialogHeader>
+											<DialogTitle>
+												Are you sure you want to{' '}
+												{relativeness.value === Relativeness.NOW
+													? 'send'
+													: 'schedule'}{' '}
+												this email?
+											</DialogTitle>
+											<DialogDescription>
+												You're about to send this email to your guests. This
+												action cannot be undone.
+											</DialogDescription>
+										</DialogHeader>
+										<DialogFooter>
+											<Button type="button" variant="default">
+												Cancel
+											</Button>
+											<Button
+												type="submit"
+												form={form.id}
+												disabled={isFormPending}
+												name="intent"
+												value={
+													templateType === TemplateType.BLAST ? 'send' : 'save'
+												}
+											>
+												{relativeness.value === Relativeness.NOW
+													? 'Send'
+													: 'Schedule'}{' '}
+												<Spinner active={isFormLoading} />
+											</Button>
+										</DialogFooter>
+									</DialogContent>
+								</Dialog>
 							) : (
 								<Button
 									type="submit"

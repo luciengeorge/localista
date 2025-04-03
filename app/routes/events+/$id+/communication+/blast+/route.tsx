@@ -1,12 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	CheckmarkBadge01Icon,
-	Clock01Icon,
-	MailOpenIcon,
-	SentIcon,
-	UserGroupIcon,
-	ZapIcon,
-} from '@hugeicons/react'
+import {CheckmarkBadge01Icon, Clock01Icon, SentIcon} from '@hugeicons/react'
 import {
 	Relativeness,
 	ReviewStatus,
@@ -25,7 +18,6 @@ import diff from 'arr-diff'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
-import {EmptyState} from '~/components/empty-state'
 import {Badge} from '~/components/ui/badge'
 import {buttonVariants} from '~/components/ui/button'
 import {
@@ -45,7 +37,10 @@ import {
 	setAppsignalError,
 } from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {
 	calculateTemplateSendAt,
@@ -265,15 +260,15 @@ export async function action({request, params}: ActionFunctionArgs) {
 			template.communications.map(communication => communication.guestId),
 			guests.map(guest => guest.id),
 		)
-		if (guests.length > 0) {
-			await prisma.communication.deleteMany({
-				where: {
-					templateId: template.id,
-					guestId: {
-						in: guestIdsToExclude,
-					},
+		await prisma.communication.deleteMany({
+			where: {
+				templateId: template.id,
+				guestId: {
+					in: guestIdsToExclude,
 				},
-			})
+			},
+		})
+		if (guests.length > 0) {
 			const guestChunks = chunk<(typeof guests)[number]>(
 				guests,
 				TRIGGER_BATCH_SIZE_LIMIT,
@@ -312,6 +307,17 @@ export async function action({request, params}: ActionFunctionArgs) {
 				}
 			}
 		}
+		return await redirectWithToast(
+			`/events/${eventId}/communication/blast/${template.id}`,
+			{
+				status: 'success',
+				title: intent === 'send' ? 'Emails are being sent' : 'Templates saved',
+				description:
+					intent === 'send'
+						? 'Your emails will be sent shortly'
+						: 'Your template was saved successfully',
+			},
+		)
 	} catch (e) {
 		setAppsignalError(e)
 		return data(
@@ -329,18 +335,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		)
 	}
-
-	return data({status: 'success', result: submission.value} as const, {
-		status: 201,
-		headers: await createToastHeaders({
-			status: 'success',
-			title: intent === 'send' ? 'Emails are being sent' : 'Templates saved',
-			description:
-				intent === 'send'
-					? 'Your emails will be sent shortly'
-					: 'Your template was saved successfully',
-		}),
-	})
 }
 
 export default function BlastEmail() {
@@ -352,14 +346,13 @@ export default function BlastEmail() {
 			<H2>Blast emails</H2>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
-					{templates.length > 0 ? (
-						<Link
-							to={`/events/${event.id}/communication/blast/new`}
-							className={cn(buttonVariants({variant: 'default'}))}
-						>
-							Create blast email
-						</Link>
-					) : null}
+					<Link
+						to={`/events/${event.id}/communication/blast/new`}
+						className={cn(buttonVariants({variant: 'default'}))}
+					>
+						Create blast email
+					</Link>
+
 					{templates.map(template => {
 						return (
 							<Card
@@ -423,20 +416,6 @@ export default function BlastEmail() {
 							</Card>
 						)
 					})}
-					{templates.length === 0 ? (
-						<EmptyState
-							title="No blast emails"
-							description="Create a new blast email to send to your guests"
-							className="p-3"
-							icons={[MailOpenIcon, ZapIcon, UserGroupIcon]}
-							action={{
-								type: 'link',
-								to: './new',
-								label: 'Create blast email',
-								className: 'h-auto text-wrap',
-							}}
-						/>
-					) : null}
 				</div>
 				<div className={cn('col-span-6 p-6')}>
 					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
