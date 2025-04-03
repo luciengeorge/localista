@@ -335,16 +335,20 @@ export async function parseEmailTemplateData(
 				}
 			}
 
-			const existingTemplate = await prisma.template.findUnique({
-				where: {
-					eventId_type_channel: {
-						eventId: event.id,
-						channel: data.channel,
-						type: data.type,
-					},
-				},
-				select: {id: true},
-			})
+			const existingTemplate =
+				data.type === 'BLAST'
+					? undefined
+					: await prisma.template.findUnique({
+							where: {
+								eventId_type_blastIndex_channel: {
+									eventId: event.id,
+									channel: data.channel,
+									type: data.type,
+									blastIndex: 0,
+								},
+							},
+							select: {id: true},
+						})
 
 			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
 			const body = DomPurify.sanitize(data.body.trim().replace(/\n/g, ''), {

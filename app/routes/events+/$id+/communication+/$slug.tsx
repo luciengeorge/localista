@@ -226,10 +226,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const template = await prisma.template.findUnique({
 		where: {
-			eventId_type_channel: {
+			eventId_type_blastIndex_channel: {
 				channel: getCommunicationChannel(result.data),
 				eventId,
 				type: tabResult.data,
+				blastIndex: 0,
 			},
 		},
 		select: {

@@ -932,7 +932,7 @@ model Template {
   timeRelation TimeRelation?
   reference    Reference?
   sendAt       DateTime?
-  blastIndex   Int?
+  blastIndex   Int? @default(0)
 
   communications Communication[]
 

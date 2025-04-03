@@ -636,10 +636,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		const template = await prisma.template.findUnique({
 			where: {
-				eventId_type_channel: {
+				eventId_type_blastIndex_channel: {
 					eventId: event.id,
 					type: TemplateType.WAITLIST,
 					channel: Channel.EMAIL,
+					blastIndex: 0,
 				},
 			},
 			select: {

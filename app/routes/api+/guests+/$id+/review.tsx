@@ -129,13 +129,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 		if (client.defaultEmailAccount?.email) {
 			const template = await prisma.template.findUnique({
 				where: {
-					eventId_type_channel: {
+					eventId_type_blastIndex_channel: {
 						eventId: event.id,
 						type:
 							reviewStatus === 'approved'
 								? TemplateType.APPROVED
 								: TemplateType.REJECTED,
 						channel: Channel.EMAIL,
+						blastIndex: 0,
 					},
 				},
 				select: {
