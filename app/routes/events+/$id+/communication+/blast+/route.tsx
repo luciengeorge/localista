@@ -160,6 +160,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const templates = (
 		await prisma.template.findMany({
 			where: {eventId, type: TemplateType.BLAST},
+			orderBy: {createdAt: 'desc'},
 		})
 	).map(t => ({...t, computedSendAt: getSendAt(t, event)}))
 
