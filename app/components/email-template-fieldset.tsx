@@ -9,7 +9,6 @@ import {
 	Cancel01Icon,
 	Link01Icon,
 	LockedIcon,
-	MailEdit02Icon,
 } from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {Maily} from '@maily-to/render'
@@ -263,7 +262,6 @@ export function EmailTemplateFieldset({
 
 	return (
 		<div className="grow relative">
-			<MailEdit02Icon className="z-0 w-1/2 h-auto aspect-square text-accent absolute top-3 left-1/2 -translate-x-1/2" />
 			<EmailPreviewDialog previewHtml={previewHtml} />
 
 			<div className="w-full relative z-10">

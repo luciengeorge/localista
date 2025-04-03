@@ -1,4 +1,5 @@
 import {
+	DatabaseSync01Icon,
 	Download04Icon,
 	UserAdd01Icon,
 	UserEdit01Icon,
@@ -283,7 +284,7 @@ export function GuestsBulkActions({
 											type="submit"
 											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 										>
-											Push to CRM
+											<DatabaseSync01Icon className="size-4 mr-2" /> Push to CRM
 											<Spinner
 												className="text-primary ml-2"
 												active={pushToCrmFetcher.state !== 'idle'}
@@ -304,7 +305,7 @@ export function GuestsBulkActions({
 									disabled={
 										selectedGuestIds.length === 0 || fetcher.state !== 'idle'
 									}
-									className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+									className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
 									asChild
 								>
 									<button
@@ -318,7 +319,7 @@ export function GuestsBulkActions({
 													fetcher.state === 'idle',
 											})}
 										/>
-										<span className="sr-only">Remove selected guests</span>
+										Remove guests
 									</button>
 								</MenubarTrigger>
 							</TooltipTrigger>
