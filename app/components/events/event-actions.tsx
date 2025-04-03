@@ -1,32 +1,33 @@
+import {ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc/misc'
-import {BroadcastIcon} from './icons/broadcast_icon'
-import {DashboardIcon} from './icons/dashboard_icon'
-import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
-import {LockIcon} from './icons/lock_icon'
-import {MessageBubbleIcon} from './icons/message-bubble-icon'
-import {PageIcon} from './icons/page_icon'
-import {RocketIcon} from './icons/rocket_icon'
-import {TemplateIcon} from './icons/template-icon'
+import {BroadcastIcon} from '../icons/broadcast_icon'
+import {DashboardIcon} from '../icons/dashboard_icon'
+import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
+import {LockIcon} from '../icons/lock_icon'
+import {MessageBubbleIcon} from '../icons/message-bubble-icon'
+import {PageIcon} from '../icons/page_icon'
+import {RocketIcon} from '../icons/rocket_icon'
+import {TemplateIcon} from '../icons/template-icon'
 import {
 	Accordion,
 	AccordionContent,
 	AccordionItem,
 	AccordionTrigger,
-} from './ui/accordion'
-import {buttonVariants} from './ui/button'
-import {Card} from './ui/card'
-import {Separator} from './ui/separator'
+} from '../ui/accordion'
+import {buttonVariants} from '../ui/button'
+import {Card} from '../ui/card'
+import {Separator} from '../ui/separator'
 import {
 	Tooltip,
 	TooltipArrow,
 	TooltipContent,
 	TooltipTrigger,
-} from './ui/tooltip'
+} from '../ui/tooltip'
 
 export function EventActions() {
 	const {event} = useLoaderData<typeof eventLoader>()
@@ -217,6 +218,17 @@ export function EventActions() {
 														>
 															<BroadcastIcon className="size-6" /> Manage
 															communication
+														</Link>
+														<Separator />
+														<Link
+															to={`/events/${eventId}/communication/blast`}
+															prefetch="intent"
+															className={cn(
+																buttonVariants({variant: 'ghost'}),
+																'w-full justify-start hover:bg-white h-auto py-4',
+															)}
+														>
+															<ZapIcon className="size-6" /> Blast your guests
 														</Link>
 													</AccordionContent>
 												</AccordionItem>

@@ -44,6 +44,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const authenticationLink = emailAccount?.accountId
 			? await generateAuthenticationLink({accountId: emailAccount.accountId})
 			: await generateAuthenticationLink()
+
 		if (!authenticationLink.url) {
 			throw await redirectWithToast('/settings/integrations', {
 				title: 'Error',

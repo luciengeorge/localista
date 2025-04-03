@@ -4,7 +4,7 @@ import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {chunk} from '~/utils/misc/array'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
-import {scheduleEmailTask} from './schedule_email_task'
+import {scheduleEmailTask} from './schedule-email-task'
 
 export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
 

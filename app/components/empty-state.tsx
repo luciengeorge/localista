@@ -30,11 +30,13 @@ interface EmptyStateProps {
 				label: string
 				to: string
 				type: 'link'
+				className?: string
 		  }
 		| {
 				label: string
 				onClick: () => void
 				type: 'button'
+				className?: string
 		  }
 	className?: string
 }
@@ -95,6 +97,7 @@ export function EmptyState({
 						buttonVariants({variant: 'default'}),
 						'mt-4',
 						'shadow-sm active:shadow-none',
+						action.className,
 					)}
 				>
 					{action.label}
@@ -103,7 +106,7 @@ export function EmptyState({
 				<Button
 					onClick={action.onClick}
 					variant="default"
-					className="mt-4 shadow-sm active:shadow-none"
+					className={cn('mt-4 shadow-sm active:shadow-none', action.className)}
 				>
 					{action.label}
 				</Button>

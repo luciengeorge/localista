@@ -1,4 +1,5 @@
 import {
+	DatabaseSync01Icon,
 	Download04Icon,
 	UserAdd01Icon,
 	UserEdit01Icon,
@@ -228,6 +229,7 @@ export function GuestsBulkActions({
 							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link
 									to={`/events/${event.id}/guests/new${serialize({tab, q})}`}
+									className="!ring-0"
 								>
 									Add Manually
 								</Link>
@@ -235,15 +237,18 @@ export function GuestsBulkActions({
 							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link
 									to={`/events/${event.id}/guests${thirdPartyEvent ? '' : '/new'}${serialize({tab, q, scan: true})}`}
+									className="!ring-0"
 								>
 									Add from Scan
 								</Link>
 							</MenubarItem>
 							<MenubarItem className="!block  cursor-pointer" asChild>
-								<Link to={contactsPath}>Add from contacts</Link>
+								<Link to={contactsPath} className="!ring-0">
+									Add from contacts
+								</Link>
 							</MenubarItem>
 							<MenubarItem className="!block  cursor-pointer" asChild>
-								<Link to={`/import?eventId=${event.id}`}>
+								<Link to={`/import?eventId=${event.id}`} className="!ring-0">
 									Add from CSV File
 								</Link>
 							</MenubarItem>
@@ -279,7 +284,7 @@ export function GuestsBulkActions({
 											type="submit"
 											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 										>
-											Push to CRM
+											<DatabaseSync01Icon className="size-4 mr-2" /> Push to CRM
 											<Spinner
 												className="text-primary ml-2"
 												active={pushToCrmFetcher.state !== 'idle'}
@@ -300,7 +305,7 @@ export function GuestsBulkActions({
 									disabled={
 										selectedGuestIds.length === 0 || fetcher.state !== 'idle'
 									}
-									className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+									className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
 									asChild
 								>
 									<button
@@ -314,7 +319,7 @@ export function GuestsBulkActions({
 													fetcher.state === 'idle',
 											})}
 										/>
-										<span className="sr-only">Remove selected guests</span>
+										Remove guests
 									</button>
 								</MenubarTrigger>
 							</TooltipTrigger>

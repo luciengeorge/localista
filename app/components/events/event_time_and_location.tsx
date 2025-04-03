@@ -7,9 +7,9 @@ import {
 } from '~/routes/events+/p.$id+'
 import {formatAddress} from '~/utils/events/events'
 import {cn} from '~/utils/misc/misc'
-import {CalendarDropdown} from './calendar-dropdown'
+import {CalendarDropdown} from '../calendar-dropdown'
+import {AspectRatio} from '../ui/aspect-ratio'
 import {EventAddress} from './event-address'
-import {AspectRatio} from './ui/aspect-ratio'
 
 export function EventTimeAndLocation({className}: {className?: string}) {
 	const {event, apiKey} = useLoaderData<typeof eventLoader>()

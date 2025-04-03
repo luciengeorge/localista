@@ -3,7 +3,7 @@ import {isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useEffect} from 'react'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
-import {AspectRatio} from './ui/aspect-ratio'
+import {AspectRatio} from '../ui/aspect-ratio'
 
 export function EventCountdown({
 	timezone,

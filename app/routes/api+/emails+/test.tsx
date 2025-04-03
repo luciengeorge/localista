@@ -23,6 +23,7 @@ const SendEmailSchema = z.object({
 	json: z.string(),
 	subject: z.string().optional(),
 	previewText: z.string().optional(),
+	emailAccountId: z.string(),
 	eventId: z.string(),
 })
 
@@ -56,28 +57,6 @@ export async function action({request}: ActionFunctionArgs) {
 			},
 		},
 	})
-	const emailAccount =
-		client?.defaultEmailAccount ||
-		(await prisma.emailAccount.findUnique({
-			where: {
-				userId: user.id,
-			},
-			select: {
-				id: true,
-				accountId: true,
-				email: true,
-			},
-		}))
-	if (!emailAccount?.accountId) {
-		return data({status: 'error', message: 'No email account found'} as const, {
-			status: 400,
-			headers: await createToastHeaders({
-				title: 'Error',
-				description: 'You must connect your email account first',
-				status: 'error',
-			}),
-		})
-	}
 
 	const submission = await parseWithZod(formData, {
 		schema: SendEmailSchema.transform(async (data, ctx) => {
@@ -140,7 +119,30 @@ export async function action({request}: ActionFunctionArgs) {
 		})
 	}
 
-	const {json, subject, previewText, event} = submission.value
+	const {emailAccountId, json, subject, previewText, event} = submission.value
+
+	const emailAccount = await prisma.emailAccount.findUnique({
+		where: {
+			id: emailAccountId,
+		},
+		select: {
+			id: true,
+			accountId: true,
+			email: true,
+		},
+	})
+
+	if (!emailAccount?.accountId) {
+		return data({status: 'error', message: 'No email account found'} as const, {
+			status: 400,
+			headers: await createToastHeaders({
+				title: 'Error',
+				description: 'You must connect your email account first',
+				status: 'error',
+			}),
+		})
+	}
+
 	const maily = new Maily(JSON.parse(json || '{}'))
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)

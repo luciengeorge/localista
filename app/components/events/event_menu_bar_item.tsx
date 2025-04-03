@@ -6,7 +6,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as guestsAction} from '~/routes/events+/$id+/guests'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc/misc'
-import {MenubarItem, MenubarSeparator} from './ui/menubar'
+import {MenubarItem, MenubarSeparator} from '../ui/menubar'
 
 type EventType = Pick<Event, 'id' | 'title'>
 

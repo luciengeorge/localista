@@ -193,8 +193,9 @@ model EmailAccount {
   type      EmailAccountType
   state     EmailAccountState?
 
-  emails Email[]
-  client Client?
+  emails    Email[]
+  templates Template[]
+  client    Client?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -912,8 +913,10 @@ model ContactTag {
 model Template {
   id String @id @default(cuid())
 
-  eventId String?
-  event   Event?  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId        String?
+  event          Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  emailAccountId String?
+  emailAccount   EmailAccount? @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   name         String?
   type         TemplateType?
@@ -922,19 +925,20 @@ model Template {
   subject      String?
   previewText  String?
   channel      Channel
-  segments     Segment[]     @default([ALL])
+  segmentation Segmentation? @default(ALL)
   relativeness Relativeness? @default(NOW)
   days         Int?
   timeRelation TimeRelation?
   reference    Reference?
   sendAt       DateTime?
+  blastSentAt  DateTime?
 
   communications Communication[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([eventId, type, channel])
+  @@index([eventId, type, channel])
 }
 
 model Message {
@@ -999,6 +1003,17 @@ enum TemplateType {
   WAITLIST
   APPROVED
   REJECTED
+  BLAST
+}
+
+enum Segmentation {
+  ALL
+  CHECKED_IN
+  NO_SHOW
+  WAITLIST
+  GOING
+  NOT_GOING
+  MAYBE
 }
 
 enum CustomFieldDataType {

@@ -69,7 +69,7 @@ export function calculateTemplateSendAt({
 	return null
 }
 
-export async function parseFormSubmission(
+export async function parseEmailTemplateData(
 	formData: FormData,
 	event: Pick<Event, 'id' | 'timezone' | 'startDate' | 'endDate'> & {
 		templates: Pick<
@@ -83,7 +83,7 @@ export async function parseFormSubmission(
 			if (data.relativeness === Relativeness.ON && !data.sendAt) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: 'Send at is required',
+					message: 'A date must be selected',
 					path: ['sendAt'],
 				})
 				return z.NEVER
@@ -95,7 +95,7 @@ export async function parseFormSubmission(
 			) {
 				ctx.addIssue({
 					code: z.ZodIssueCode.custom,
-					message: 'Send at cannot be in the past',
+					message: 'Date cannot be in the past',
 					path: ['sendAt'],
 				})
 				return z.NEVER
@@ -335,16 +335,31 @@ export async function parseFormSubmission(
 				}
 			}
 
-			const existingTemplate = await prisma.template.findUnique({
-				where: {
-					eventId_type_channel: {
-						eventId: event.id,
-						channel: data.channel,
-						type: data.type,
-					},
-				},
-				select: {id: true},
-			})
+			const existingTemplate =
+				data.type === TemplateType.BLAST
+					? await prisma.template.findUnique({
+							where: {
+								id: data.id || '__new_template__',
+							},
+							select: {id: true, blastSentAt: true},
+						})
+					: await prisma.template.findFirst({
+							where: {
+								eventId: event.id,
+								channel: data.channel,
+								type: data.type,
+							},
+							select: {id: true, blastSentAt: true},
+						})
+
+			if (data.type === TemplateType.BLAST && existingTemplate?.blastSentAt) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: 'Template already sent',
+					path: [''],
+				})
+				return z.NEVER
+			}
 
 			const rawBody = data.rawBody ? JSON.parse(data.rawBody) : undefined
 			const body = DomPurify.sanitize(data.body.trim().replace(/\n/g, ''), {

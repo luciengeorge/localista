@@ -5,7 +5,7 @@ import {createMapLink} from 'create-map-link'
 import {formatAddress} from '~/utils/events/events'
 import {lightenHexColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
-import {buttonVariants} from './ui/button'
+import {buttonVariants} from '../ui/button'
 
 interface EventAddressProps {
 	address: Pick<

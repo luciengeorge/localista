@@ -18,7 +18,7 @@ import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
+import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
@@ -32,7 +32,7 @@ import {
 } from '~/utils/cookies/template.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
-import {parseFormSubmission} from '~/utils/events/campaigns/templates/helpers.server'
+import {parseEmailTemplateData} from '~/utils/events/campaigns/templates/helpers.server'
 import {
 	SlugSchema,
 	TemplateTypeSchema,
@@ -112,7 +112,10 @@ export const links: LinksFunction = () => {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {user} = await requireUser(request)
+	const {
+		user,
+		client: {id: clientId},
+	} = await requireUser(request)
 
 	const slug = params.slug
 	invariantResponse(slug, 'Slug is required', {status: 400})
@@ -221,13 +224,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const tabResult = TemplateTypeSchema.safeParse(tab)
 	invariantResponse(tabResult.success, 'Invalid tab', {status: 400})
 
-	const template = await prisma.template.findUnique({
+	const template = await prisma.template.findFirst({
 		where: {
-			eventId_type_channel: {
-				channel: getCommunicationChannel(result.data),
-				eventId,
-				type: tabResult.data,
-			},
+			channel: getCommunicationChannel(result.data),
+			eventId,
+			type: tabResult.data,
 		},
 		select: {
 			id: true,
@@ -243,6 +244,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			timeRelation: true,
 			reference: true,
 			sendAt: true,
+			emailAccountId: true,
 		},
 	})
 
@@ -267,23 +269,34 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
-	const emailAccount =
-		event.client.defaultEmailAccount ||
-		(await prisma.emailAccount.findUnique({
-			where: {userId: user.id},
-			select: {
-				id: true,
-				email: true,
-				accountId: true,
-				user: {
-					select: {
-						firstName: true,
-						lastName: true,
-					},
+	const allEmailAccounts = await prisma.emailAccount.findMany({
+		where: {user: {clientId}},
+		select: {
+			id: true,
+			email: true,
+			accountId: true,
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
 				},
 			},
-		}))
-	const isEmailAccountValid = await isAccountValid(emailAccount?.accountId)
+		},
+	})
+
+	const emailAccounts = await Promise.all(
+		allEmailAccounts.map(async account => ({
+			account,
+			isValid: await isAccountValid(account.accountId),
+		})),
+	).then(results =>
+		results.filter(({isValid}) => isValid).map(({account}) => account),
+	)
+
+	const defaultEmailAccount = event.client.defaultEmailAccount
+	const isDefaultEmailAccountValid = await isAccountValid(
+		defaultEmailAccount?.accountId,
+	)
 
 	return {
 		slug: result.data,
@@ -293,8 +306,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tab: tabResult.data,
 		templates,
 		skippedTemplateSelection,
-		emailAccount,
-		isEmailAccountValid,
+		emailAccounts,
+		defaultEmailAccountId: isDefaultEmailAccountValid
+			? defaultEmailAccount?.id
+			: emailAccounts[0]?.id,
 	}
 }
 
@@ -323,7 +338,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const submission = await parseFormSubmission(formData, event)
+	const submission = await parseEmailTemplateData(formData, event)
 
 	if (submission.status !== 'success') {
 		return data(
@@ -342,7 +357,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const templateData = submission.value
+	const {intent: _intent, ...templateData} = submission.value
 	const slug = params.slug
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
@@ -350,7 +365,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const guests = await prisma.guest.findMany({
 		where: {
 			eventId,
-
 			OR: [
 				{
 					event: {waitlistEnabledAt: {not: null}},

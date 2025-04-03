@@ -2,24 +2,29 @@ import {
 	Channel,
 	Reference,
 	Relativeness,
+	Segmentation,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
 import {z} from 'zod'
 
 export const TemplateFormSchema = z.object({
-	type: z.nativeEnum(TemplateType),
+	id: z.string().optional(),
 	body: z.string(),
-	rawBody: z.string(),
-	subject: z.string().transform(value => value.trim()),
-	previewText: z.string().transform(value => value.trim()),
 	channel: z.nativeEnum(Channel),
-	eventId: z.string(),
-	relativeness: z.nativeEnum(Relativeness).optional(),
 	days: z.number().optional(),
-	timeRelation: z.nativeEnum(TimeRelation).optional(),
+	emailAccountId: z.string(),
+	eventId: z.string(),
+	previewText: z.string().transform(value => value.trim()),
+	rawBody: z.string(),
 	reference: z.nativeEnum(Reference).optional(),
+	relativeness: z.nativeEnum(Relativeness).optional(),
+	segmentation: z.nativeEnum(Segmentation).optional(),
 	sendAt: z.date().optional(),
+	subject: z.string().transform(value => value.trim()),
+	timeRelation: z.nativeEnum(TimeRelation).optional(),
+	type: z.nativeEnum(TemplateType),
+	intent: z.enum(['save', 'send']).optional(),
 })
 
 export const sampleData = {

@@ -4,13 +4,14 @@ import {add, isEqual, sub} from 'date-fns'
 import {
 	SCHEDULE_EMAIL_TASK_ID,
 	scheduleEmailTask,
-} from '~/tasks/schedule_email_task'
+} from '~/tasks/schedule-email-task'
 import {
 	sendAppsignalError,
 	setAppsignalError,
 } from '../analytics/appsignal.server'
 import {prisma} from '../data/db.server'
 import {computeSendAt} from '../events/campaigns/campaigns.server'
+import {CAMPAIGN_TEMPLATES} from './emails/schemas'
 
 export async function computeTaskDelay(templateId: string) {
 	const template = await prisma.template.findUnique({
@@ -83,6 +84,7 @@ export async function upsertCommunication({
 			id: true,
 			channel: true,
 			event: {select: {id: true, campaignSentAt: true}},
+			type: true,
 		},
 	})
 
@@ -140,7 +142,11 @@ export async function upsertCommunication({
 			category: 'upsertCommunication',
 		})
 	}
-	if (template.event?.campaignSentAt) {
+	if (
+		template.event?.campaignSentAt &&
+		template.type &&
+		CAMPAIGN_TEMPLATES.includes(template.type)
+	) {
 		const idempotencyKey = await idempotencyKeys.create(
 			[guestId, template.event.id, SCHEDULE_EMAIL_TASK_ID],
 			{scope: 'global'},
