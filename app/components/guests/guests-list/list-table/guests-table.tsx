@@ -20,7 +20,6 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-	TableCell,
 } from '../../../ui/table'
 import {Badge} from '~/components/ui/badge'
 import {Checkbox} from '~/components/checkbox'
@@ -32,7 +31,7 @@ import { Guest } from '@prisma/client'
 export function NewGuestTable({
 }: {}) {
 	const {event, guests} = useLoaderData<typeof guestsLoader>()
-	const columns = useMemo<ColumnDef<Guest, any>>(() => ([
+	const columns = useMemo<ColumnDef<Guest>[]>(() => ([
 		{
 			id: 'select',
 			header: ({table}) => <Checkbox aria-label="select all" checked={
@@ -41,13 +40,19 @@ export function NewGuestTable({
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}/>,
 			cell: ({row}) => <Checkbox aria-label="select row" checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}/>
+        onCheckedChange={(value) => row.toggleSelected(!!value)}/>,
+			enableResizing: false,
+			size: 49,
+			maxSize: 49,
 		},
 		{
 			id: 'avatar',
 			accessorFn: (row) => `${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`,
 			header: null,
-			cell: ({getValue}) => <Avatar><AvatarFallback>{getValue()}</AvatarFallback></Avatar>
+			cell: ({getValue}) => <div className="flex justify-center"><Avatar><AvatarFallback>{getValue<string>()}</AvatarFallback></Avatar></div>,
+			enableResizing: false,
+			maxSize: 70,
+			size: 70,
 		},
 		{
 			id: 'rsvp',
@@ -78,9 +83,12 @@ export function NewGuestTable({
 
 				return <Badge variant={badgeVariant} className="gap-2">
 					<Icon className="size-3"/>
-					{getValue()}
+					{getValue<string>()}
 				</Badge>
 			},
+			enableResizing: true,
+			minSize: 200,
+			size: 200,
 		},
 		{
 			id: 'channel',
@@ -88,23 +96,32 @@ export function NewGuestTable({
 			enableSorting: true,
 			sortingFn: 'textCaseSensitive',
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue()
+			cell: ({getValue}) => getValue(),
+			enableResizing: true,
+			minSize: 200,
+			size: 200,
 		},
 		{
-			id: 'firstname',
+			id: 'First name',
 			accessorKey: 'contact.firstName',
 			enableSorting: true,
 			sortingFn: 'textCaseSensitive',
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue()
+			cell: ({getValue}) => getValue(),
+			enableResizing: true,
+			size: 200,
+			minSize: 200,
 		},
 		{
-			id: 'lastname',
+			id: 'Last name',
 			accessorKey: 'contact.lastName',
 			enableSorting: true,
 			sortingFn: 'textCaseSensitive',
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue()
+			cell: ({getValue}) => getValue(),
+			enableResizing: true,
+			size: 200,
+			minSize: 200,
 		},
 		{
 			id: 'email',
@@ -112,7 +129,10 @@ export function NewGuestTable({
 			enableSorting: true,
 			sortingFn: 'textCaseSensitive',
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue()
+			cell: ({getValue}) => getValue(),
+			enableResizing: true,
+			size: 200,
+			minSize: 200,
 		},
 		{
 			id: 'instagram',
@@ -120,7 +140,10 @@ export function NewGuestTable({
 			enableSorting: true,
 			sortingFn: 'textCaseSensitive',
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue() ?? '-'
+			cell: ({getValue}) => getValue() ?? '-',
+			enableResizing: true,
+			size: 200,
+			minSize: 200,
 		},
 		{
 			id: 'phone',
@@ -128,11 +151,14 @@ export function NewGuestTable({
 			enableSorting: true,
 			sortingFn: 'textCaseSensitive',
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue() ?? '-'
+			cell: ({getValue}) => getValue() ?? '-',
+			enableResizing: true,
+			size: 200,
+			minSize: 200,
 		},
 	]), [])
 
-	return <DataTable columns={columns} data={guests} />
+	return <DataTable columns={columns} data={guests} columnResizeMode="onChange"/>
 }
 
 export function GuestsTable({

@@ -1,4 +1,5 @@
 import {
+    ColumnResizeMode,
 	flexRender,
 	getCoreRowModel,
 	getSortedRowModel,
@@ -9,7 +10,7 @@ import {
 	type RowSelectionState,
 	type VisibilityState,
 } from '@tanstack/react-table'
-import {useEffect, type Dispatch, type SetStateAction} from 'react'
+import {useEffect, useMemo, type Dispatch, type SetStateAction} from 'react'
 
 import {
 	ArrowDown,
@@ -46,6 +47,7 @@ import {
 import {Skeleton} from './ui/skeleton'
 
 import {Button} from './ui/button'
+import { cn } from '~/utils/misc/misc'
 
 interface DataTableProps<TData, TValue> {
 	columns: ColumnDef<TData, TValue>[]
@@ -54,6 +56,7 @@ interface DataTableProps<TData, TValue> {
 	shouldManagePagination?: boolean
 	skeletonItemsLength?: number
 	onSubmitted?: boolean
+	columnResizeMode?: ColumnResizeMode
 	pagination?: PaginationState
 	columnVisibility?: VisibilityState
 	rowSelected?: RowSelectionState
@@ -141,6 +144,7 @@ export function DataTable<TData, TValue>({
 	shouldManagePagination = false,
 	skeletonItemsLength,
 	onSubmitted,
+	columnResizeMode,
 	onPaginationChange,
 	onRowSelectionChange,
 	onColumnVisibilityChange,
@@ -154,6 +158,7 @@ export function DataTable<TData, TValue>({
 		...(onRowSelectionChange && {onRowSelectionChange}),
 		...(onColumnVisibilityChange && {onColumnVisibilityChange}),
 		...(onPaginationChange && {onPaginationChange}),
+		...(columnResizeMode && {columnResizeMode}),
 		state: {
 			...(rowSelected && {rowSelection: rowSelected}),
 			...(columnVisibility && {columnVisibility: columnVisibility}),
@@ -179,7 +184,7 @@ export function DataTable<TData, TValue>({
 		componentTableBody = table.getRowModel().rows.map(row => (
 			<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
 				{row.getVisibleCells().map(cell => (
-					<TableCell key={cell.id}>
+					<TableCell key={cell.id} className="text-center">
 						{flexRender(cell.column.columnDef.cell, cell.getContext())}
 					</TableCell>
 				))}
@@ -195,6 +200,19 @@ export function DataTable<TData, TValue>({
 		)
 	}
 
+	const columnSizeVars = useMemo(() => {
+		if (!columnResizeMode) return {}
+
+    const headers = table.getFlatHeaders()
+    const colSizes: { [key: string]: number } = {}
+    for (let i = 0; i < headers.length; i++) {
+      const header = headers[i]!
+      colSizes[`--header-${header.id}-size`] = header.getSize()
+      colSizes[`--col-${header.column.id}-size`] = header.column.getSize()
+    }
+    return colSizes
+  }, [columnResizeMode, table.getState().columnSizingInfo, table.getState().columnSizing])
+
 	useEffect(() => {
 		table.toggleAllPageRowsSelected(false)
 		// eslint-disable-next-line
@@ -209,33 +227,51 @@ export function DataTable<TData, TValue>({
 
 	return (
 		<>
-			<div className="rounded-md border">
-				<Table>
-					<TableHeader>
-						{table.getHeaderGroups().map(headerGroup => (
-							<TableRow key={headerGroup.id}>
-								{headerGroup.headers.map(header => {
-									return (
-										<TableHead
-											key={header.id}
-											className={
-												(header.column.columnDef.meta as any)?.align || ''
-											}
-										>
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext(),
-													)}
-										</TableHead>
-									)
-								})}
-							</TableRow>
-						))}
-					</TableHeader>
-					<TableBody>{componentTableBody}</TableBody>
-				</Table>
+			<div className="inline-block min-w-full align-middle table-wrapper h-full">
+					<Table style={{...columnSizeVars, width: table.getTotalSize()}} className="caption-bottom text-sm border-separate border-spacing-0">
+						<TableHeader>
+							{table.getHeaderGroups().map(headerGroup => (
+								<TableRow key={headerGroup.id}>
+									{headerGroup.headers.map(header => {
+										return (
+											<TableHead
+												key={header.id}
+												className={cn(
+													(header.column.columnDef.meta as any)?.align || '',
+													'relative text-center border-b groupe',
+												)}
+												scope='col'
+												style={{width: `calc(var(--header-${header?.id}-size) * 1px)`}}
+											>
+												{header.isPlaceholder
+													? null
+													: flexRender(
+															header.column.columnDef.header,
+															header.getContext(),
+														)}
+												{
+													columnResizeMode === 'onChange' && header.column.columnDef.enableResizing &&
+														<div
+															{...{
+																onDoubleClick: () => header.column.resetSize(),
+																onMouseDown: header.getResizeHandler(),
+																onTouchStart: header.getResizeHandler(),
+																className: `absolute top-0 right-0 h-full w-1.5 cursor-col-resize select-none touch-auto z-10 ${
+																	header.column.getIsResizing() ? 'bg-primary/50' : 'bg-transparent hover:bg-primary/20'
+																}`,
+															}}
+														>
+															<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
+														</div>
+												}
+											</TableHead>
+										)
+									})}
+								</TableRow>
+							))}
+						</TableHeader>
+						<TableBody>{componentTableBody}</TableBody>
+					</Table>
 			</div>
 			{pagination ? (
 				<div className="flex items-center justify-end space-x-2 py-">
