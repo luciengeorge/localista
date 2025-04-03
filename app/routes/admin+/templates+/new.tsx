@@ -1,7 +1,13 @@
 import {ArrowLeft01Icon} from '@hugeicons/react'
+import mailyStylesheet from '@maily-to/core/style.css?url'
+import type {LinksFunction} from '@remix-run/node'
 import {Link} from '@remix-run/react'
 import {H1} from '~/components/ui/heading'
 import {TemplateForm, action} from './__template_form'
+
+export const links: LinksFunction = () => {
+	return [{rel: 'stylesheet', href: mailyStylesheet}]
+}
 
 export {action}
 

@@ -6,8 +6,12 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Editor} from '@maily-to/core'
+import {
+	ImageUploadExtension,
+	VariableExtension,
+	getVariableSuggestions,
+} from '@maily-to/core/extensions'
 import {useFetcher, useLoaderData} from '@remix-run/react'
-import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -26,6 +30,7 @@ import {
 } from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {sampleData} from '~/utils/events/campaigns/templates/schemas'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
+import {uploadImage} from '~/utils/media/media.client'
 import {Field} from './forms'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
@@ -171,7 +176,21 @@ export function EditGuestCommunicationForm({
 							],
 						}),
 				)}
-				extensions={[DragHandle]}
+				extensions={[
+					VariableExtension.configure({
+						suggestion: getVariableSuggestions('@'),
+						variables: Object.keys(data).map(name => ({
+							name,
+							required: name === 'eventLink',
+						})),
+					}),
+					ImageUploadExtension.configure({
+						onImageUpload: async file => {
+							const url = await uploadImage(file)
+							return url ?? ''
+						},
+					}),
+				]}
 				onCreate={setEditor}
 				onUpdate={editor => {
 					body.change(editor?.getHTML() ?? '')
@@ -182,10 +201,6 @@ export function EditGuestCommunicationForm({
 					wrapClassName:
 						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
 				}}
-				variables={Object.keys(data).map(name => ({
-					name,
-					required: name === 'eventLink',
-				}))}
 			/>
 			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
 			<div className="flex items-center justify-end gap-2 my-4">
