@@ -9,6 +9,7 @@ import {
 import {z} from 'zod'
 
 export const TemplateFormSchema = z.object({
+	id: z.string().optional(),
 	body: z.string(),
 	channel: z.nativeEnum(Channel),
 	days: z.number().optional(),
@@ -23,6 +24,7 @@ export const TemplateFormSchema = z.object({
 	subject: z.string().transform(value => value.trim()),
 	timeRelation: z.nativeEnum(TimeRelation).optional(),
 	type: z.nativeEnum(TemplateType),
+	intent: z.enum(['save', 'send']).optional(),
 })
 
 export const sampleData = {

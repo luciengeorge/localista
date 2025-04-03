@@ -8,7 +8,7 @@ import {
 	type action as templatesAction,
 } from '~/routes/events+/$id+/communication+/$slug'
 import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
-import {EmailTemplateFieldset} from './email_template_fieldset'
+import {EmailTemplateFieldset} from './email-template-fieldset'
 import {Form} from './forms'
 import {TemplateSelectionForm} from './template_selection_form'
 
@@ -16,11 +16,11 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 	const {
 		event,
 		emailAccounts,
-		defaultEmailAccountId,
 		template,
 		slug,
 		templates,
 		skippedTemplateSelection,
+		defaultEmailAccountId,
 	} = useLoaderData<typeof templateLoader>()
 
 	const actionData = useActionData<typeof templatesAction>()
@@ -30,6 +30,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		defaultValue: {
 			...template,
+			emailAccountId: template?.emailAccountId ?? defaultEmailAccountId,
 			type: template?.type ?? type,
 			channel: template?.channel ?? getCommunicationChannel(slug),
 			eventId: template?.eventId ?? event.id,
@@ -49,11 +50,11 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 					<div className="flex flex-col gap-6">
 						<EmailTemplateFieldset
 							fields={fields}
+							form={form}
 							type={type}
 							templateId={template?.id}
 							event={event}
 							emailAccounts={emailAccounts}
-							defaultEmailAccountId={defaultEmailAccountId}
 						/>
 					</div>
 				</Form>

@@ -1,15 +1,18 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {CheckmarkBadge01Icon, PlusSignIcon} from '@hugeicons/react'
 import {
-	type Event,
-	Reference,
+	CheckmarkBadge01Icon,
+	Clock01Icon,
+	MailOpenIcon,
+	SentIcon,
+	UserGroupIcon,
+	ZapIcon,
+} from '@hugeicons/react'
+import {
 	Relativeness,
 	ReviewStatus,
 	Rsvp,
 	Segmentation,
-	type Template,
 	TemplateType,
-	TimeRelation,
 } from '@prisma/client'
 import {
 	type ActionFunctionArgs,
@@ -17,25 +20,41 @@ import {
 	type LinksFunction,
 	type LoaderFunctionArgs,
 } from '@remix-run/node'
-import {Outlet, useLoaderData, useLocation} from '@remix-run/react'
-import {add, sub} from 'date-fns'
+import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import diff from 'arr-diff'
+import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
+import {EmptyState} from '~/components/empty-state'
+import {Badge} from '~/components/ui/badge'
+import {buttonVariants} from '~/components/ui/button'
+import {
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '~/components/ui/card'
 import {H2} from '~/components/ui/heading'
-import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {scheduleBlastEmailTask} from '~/tasks/schedule-blast-email-task'
+import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
+import {
+	sendAppsignalError,
+	setAppsignalError,
+} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
-import {formatDateTime} from '~/utils/date-time/date-time'
-import {parseEmailTemplateData} from '~/utils/events/campaigns/templates/helpers.server'
+import {
+	calculateTemplateSendAt,
+	parseEmailTemplateData,
+} from '~/utils/events/campaigns/templates/helpers.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
-import {getData} from '~/utils/web-http/response.server'
 
 export const links: LinksFunction = () => {
 	return [{rel: 'stylesheet', href: campaignFormStylesheetUrl}]
@@ -63,6 +82,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			templates: {
 				select: {
 					type: true,
+					sendAt: true,
+					days: true,
+					timeRelation: true,
+					reference: true,
+					relativeness: true,
 				},
 			},
 			image: {
@@ -115,64 +139,26 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	function getSendAt(
-		template: Pick<
-			Template,
-			| 'sendAt'
-			| 'relativeness'
-			| 'reference'
-			| 'timeRelation'
-			| 'days'
-			| 'createdAt'
-		>,
-		ev: Pick<Event, 'startDate' | 'endDate'>,
-	) {
-		const {
-			sendAt: rawSendAt,
-			relativeness,
-			reference,
-			timeRelation,
-			days,
-			createdAt,
-		} = template
-		let sendAt = null
-		if (relativeness === Relativeness.ON && rawSendAt) {
-			sendAt = rawSendAt
-		} else if (relativeness === Relativeness.NOW) {
-			sendAt = createdAt
-		} else if (relativeness === Relativeness.IN && days) {
-			let baseDate
-			if (reference === Reference.EVENT_START) {
-				baseDate = ev.startDate
-			} else if (reference === Reference.EVENT_END) {
-				baseDate = ev.endDate
-			}
-			if (baseDate && timeRelation === TimeRelation.BEFORE) {
-				sendAt = sub(baseDate, {days})
-			} else if (baseDate && timeRelation === TimeRelation.AFTER) {
-				sendAt = add(baseDate, {days})
-			}
-		}
-
-		return sendAt
-	}
-
 	const templates = (
 		await prisma.template.findMany({
 			where: {eventId, type: TemplateType.BLAST},
 			orderBy: {createdAt: 'desc'},
 		})
-	).map(t => ({...t, computedSendAt: getSendAt(t, event)}))
+	).map(template => ({
+		...template,
+		computedSendAt: calculateTemplateSendAt({template, event}),
+	}))
 
 	return {event, templates, templateId: params.templateId}
 }
 
 export async function action({request, params}: ActionFunctionArgs) {
+	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
 	const event = await prisma.event.findUnique({
-		where: {id: eventId},
+		where: {id: eventId, clientId: client.id},
 		select: {
 			id: true,
 			timezone: true,
@@ -192,23 +178,58 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 	const submission = await parseEmailTemplateData(formData, event)
-
 	if (submission.status !== 'success') {
-		console.log(submission.reply())
-		return await getData({
-			status: 'error',
-			statusCode: 400,
-			result: submission.reply(),
-			toast: {
-				description: 'There was an error creating your one time email',
+		return data(
+			{
+				status: 'error',
+				result: submission.reply(),
+			} as const,
+			{
+				status: submission.status === 'error' ? 400 : 200,
+				headers: await createToastHeaders({
+					status: submission.status,
+					title: 'Failed to save template',
+					description: 'Please check the form for errors and try again',
+				}),
 			},
-		})
+		)
 	}
 
-	const templateData = submission.value
+	const {intent, ...templateData} = submission.value
 	const guests = await prisma.guest.findMany({
 		where: {
 			eventId,
+			...(templateData.segmentation === Segmentation.ALL
+				? {}
+				: templateData.segmentation === Segmentation.CHECKED_IN
+					? {
+							eventCheckIns: {
+								some: {},
+							},
+						}
+					: templateData.segmentation === Segmentation.GOING
+						? {rsvp: Rsvp.YES}
+						: templateData.segmentation === Segmentation.MAYBE
+							? {rsvp: Rsvp.MAYBE}
+							: templateData.segmentation === Segmentation.NOT_GOING
+								? {rsvp: Rsvp.NO}
+								: templateData.segmentation === Segmentation.NO_SHOW
+									? {
+											rsvp: Rsvp.YES,
+											eventCheckIns: {
+												none: {},
+											},
+										}
+									: templateData.segmentation === Segmentation.WAITLIST
+										? {
+												event: {
+													waitlistEnabledAt: {not: null},
+												},
+												reviewedAt: null,
+												reviewedById: null,
+												reviewStatus: ReviewStatus.PENDING,
+											}
+										: {}),
 		},
 		select: {
 			id: true,
@@ -224,74 +245,37 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	try {
-		const highestBlastIndex = await prisma.template.findFirst({
-			where: {
-				eventId: templateData.eventId,
-				channel: templateData.channel,
-				blastIndex: {not: null},
-				type: 'BLAST',
-			},
-			orderBy: {
-				blastIndex: 'desc',
-			},
-			select: {
-				blastIndex: true,
-			},
-		})
-
-		const nextBlastIndex = highestBlastIndex
-			? highestBlastIndex.blastIndex! + 1
-			: 1
-
 		const template = await prisma.template.upsert({
 			where: {id: templateData.id || '__new_template__'},
-			create: {...templateData, blastIndex: nextBlastIndex},
+			create: templateData,
 			update: templateData,
 			select: {
 				id: true,
 				channel: true,
 				type: true,
+				blastSentAt: true,
+				communications: {
+					select: {
+						guestId: true,
+					},
+				},
 			},
 		})
-
-		type guestType = (typeof guests)[number]
-		const segmentation = templateData.segmentation || Segmentation.ALL
-		function filterGuestsBySegmentation(
-			guests: guestType[],
-			segmentation: Segmentation,
-		) {
-			switch (segmentation) {
-				case Segmentation.ALL:
-					return guests
-				case Segmentation.CHECKED_IN:
-					return guests.filter(guest => guest.eventCheckIns.length > 0)
-
-				case Segmentation.NO_SHOW:
-					return guests.filter(
-						guest =>
-							guest.eventCheckIns.length === 0 && guest.rsvp === Rsvp.YES,
-					)
-
-				case Segmentation.WAITLIST:
-					return guests.filter(
-						guest => guest.reviewStatus === ReviewStatus.PENDING,
-					)
-
-				case Segmentation.GOING:
-					return guests.filter(guest => guest.rsvp === Rsvp.YES)
-
-				case Segmentation.NOT_GOING:
-					return guests.filter(guest => guest.rsvp === Rsvp.NO)
-
-				case Segmentation.MAYBE:
-					return guests.filter(guest => guest.rsvp === Rsvp.MAYBE)
-			}
-		}
-		const filteredGuests = filterGuestsBySegmentation(guests, segmentation)
-
-		if (filteredGuests.length > 0) {
-			const guestChunks = chunk<(typeof filteredGuests)[number]>(
-				filteredGuests,
+		const guestIdsToExclude = diff(
+			template.communications.map(communication => communication.guestId),
+			guests.map(guest => guest.id),
+		)
+		if (guests.length > 0) {
+			await prisma.communication.deleteMany({
+				where: {
+					templateId: template.id,
+					guestId: {
+						in: guestIdsToExclude,
+					},
+				},
+			})
+			const guestChunks = chunk<(typeof guests)[number]>(
+				guests,
 				TRIGGER_BATCH_SIZE_LIMIT,
 			)
 			for (const guestChunk of guestChunks) {
@@ -305,6 +289,27 @@ export async function action({request, params}: ActionFunctionArgs) {
 							},
 						})),
 				)
+			}
+			if (intent === 'send') {
+				await prisma.template.update({
+					where: {id: template.id},
+					data: {blastSentAt: new Date()},
+				})
+				try {
+					for (const guestChunk of guestChunks) {
+						await scheduleBlastEmailTask.batchTrigger(
+							guestChunk.map(guest => ({
+								payload: {
+									eventId,
+									guestId: guest.id,
+									templateId: template.id,
+								},
+							})),
+						)
+					}
+				} catch (error) {
+					sendAppsignalError(error)
+				}
 			}
 		}
 	} catch (e) {
@@ -329,8 +334,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 		status: 201,
 		headers: await createToastHeaders({
 			status: 'success',
-			title: 'Templates saved',
-			description: 'Your template was saved successfully',
+			title: intent === 'send' ? 'Emails are being sent' : 'Templates saved',
+			description:
+				intent === 'send'
+					? 'Your emails will be sent shortly'
+					: 'Your template was saved successfully',
 		}),
 	})
 }
@@ -338,42 +346,70 @@ export async function action({request, params}: ActionFunctionArgs) {
 export default function BlastEmail() {
 	const {event, templates, templateId} = useLoaderData<typeof loader>()
 	const isMobile = useIsMobile()
-	const location = useLocation()
 
 	return (
 		<div>
-			<H2>One-time emails</H2>
+			<H2>Blast emails</H2>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
-					<Link
-						to={`/events/${event.id}/communication/blast/new`}
-						variant="default"
-						className={cn(
-							'flex items-center justify-center p-3 hover:shadow-md shadow-primary/20',
-							{
-								'!border-primary': location.pathname.includes('/new'),
-							},
-						)}
-					>
-						<PlusSignIcon className="size-6" />
-						New
-					</Link>
-					{templates.map(t => {
-						const sent =
-							!!t.computedSendAt &&
-							new Date().getTime() > t.computedSendAt.getTime()
+					{templates.length > 0 ? (
+						<Link
+							to={`/events/${event.id}/communication/blast/new`}
+							className={cn(buttonVariants({variant: 'default'}))}
+						>
+							Create blast email
+						</Link>
+					) : null}
+					{templates.map(template => {
 						return (
-							<Link
-								key={t.id}
-								to={`/events/${event.id}/communication/blast/${t.id}`}
-								className={cn(
-									'relative flex flex-col justify-between p-3 border w-full',
-									{
-										'border-primary': templateId === t.id,
-									},
-								)}
+							<Card
+								key={template.id}
+								className={cn('relative isolate', {
+									'border-primary': templateId === template.id,
+								})}
 							>
-								{sent ? (
+								<CardHeader className="!pb-0 !px-3 !pt-3">
+									<CardTitle>
+										<Link
+											to={`/events/${event.id}/communication/blast/${template.id}`}
+											className="text-inherit"
+											prefetch="intent"
+											reloadDocument
+										>
+											<span className="absolute inset-0" />
+											{template.subject}
+										</Link>
+									</CardTitle>
+								</CardHeader>
+								<CardContent className="!px-3 !py-0">
+									{template.previewText}
+								</CardContent>
+								<CardFooter className="!p-3 flex justify-end">
+									{template.blastSentAt ? (
+										<Badge className="gap-2" variant="success">
+											<SentIcon className="size-5" />
+											{format(
+												toZonedTime(template.blastSentAt, event.timezone),
+												`MMM d, yyyy 'at' h:mm aaa '${event.timezone}'`,
+											)}
+										</Badge>
+									) : null}
+									{template.computedSendAt && !template.blastSentAt ? (
+										<Badge className="gap-2">
+											<Clock01Icon className="size-5" />
+											{template.relativeness === Relativeness.NOW
+												? 'now'
+												: format(
+														toZonedTime(
+															template.computedSendAt,
+															event.timezone,
+														),
+														`MMM d, yyyy 'at' h:mm aaa '${event.timezone}'`,
+													)}
+										</Badge>
+									) : null}
+								</CardFooter>
+								{template.blastSentAt ? (
 									<Tooltip>
 										<TooltipTrigger asChild>
 											<CheckmarkBadge01Icon
@@ -384,23 +420,23 @@ export default function BlastEmail() {
 										<TooltipContent>This email has been sent</TooltipContent>
 									</Tooltip>
 								) : null}
-
-								<div>
-									<span className="font-semibold">{t.subject}</span>
-								</div>
-								{t.computedSendAt ? (
-									<span className="flex flex-col items-center text-xs text-muted-foreground">
-										<span className="text-inherit !font-bold">
-											{sent ? 'Sent at' : 'Scheduled for'}
-										</span>
-										<span className="text-inherit">
-											{formatDateTime(t.computedSendAt)}
-										</span>
-									</span>
-								) : null}
-							</Link>
+							</Card>
 						)
 					})}
+					{templates.length === 0 ? (
+						<EmptyState
+							title="No blast emails"
+							description="Create a new blast email to send to your guests"
+							className="p-3"
+							icons={[MailOpenIcon, ZapIcon, UserGroupIcon]}
+							action={{
+								type: 'link',
+								to: './new',
+								label: 'Create blast email',
+								className: 'h-auto text-wrap',
+							}}
+						/>
+					) : null}
 				</div>
 				<div className={cn('col-span-6 p-6')}>
 					<div className="col-span-1 lg:col-span-5 lg:col-start-2">

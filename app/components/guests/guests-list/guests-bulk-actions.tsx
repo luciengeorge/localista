@@ -228,6 +228,7 @@ export function GuestsBulkActions({
 							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link
 									to={`/events/${event.id}/guests/new${serialize({tab, q})}`}
+									className="!ring-0"
 								>
 									Add Manually
 								</Link>
@@ -235,15 +236,18 @@ export function GuestsBulkActions({
 							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link
 									to={`/events/${event.id}/guests${thirdPartyEvent ? '' : '/new'}${serialize({tab, q, scan: true})}`}
+									className="!ring-0"
 								>
 									Add from Scan
 								</Link>
 							</MenubarItem>
 							<MenubarItem className="!block  cursor-pointer" asChild>
-								<Link to={contactsPath}>Add from contacts</Link>
+								<Link to={contactsPath} className="!ring-0">
+									Add from contacts
+								</Link>
 							</MenubarItem>
 							<MenubarItem className="!block  cursor-pointer" asChild>
-								<Link to={`/import?eventId=${event.id}`}>
+								<Link to={`/import?eventId=${event.id}`} className="!ring-0">
 									Add from CSV File
 								</Link>
 							</MenubarItem>

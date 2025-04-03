@@ -193,9 +193,9 @@ model EmailAccount {
   type      EmailAccountType
   state     EmailAccountState?
 
-  emails Email[]
+  emails    Email[]
   templates Template[]
-  client Client?
+  client    Client?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -913,10 +913,10 @@ model ContactTag {
 model Template {
   id String @id @default(cuid())
 
-  eventId String?
-  event   Event?  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  eventId        String?
+  event          Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   emailAccountId String?
-  emailAccount EmailAccount?  @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  emailAccount   EmailAccount? @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   name         String?
   type         TemplateType?
@@ -925,21 +925,20 @@ model Template {
   subject      String?
   previewText  String?
   channel      Channel
-  segments     Segment[]     @default([ALL])
   segmentation Segmentation? @default(ALL)
   relativeness Relativeness? @default(NOW)
   days         Int?
   timeRelation TimeRelation?
   reference    Reference?
   sendAt       DateTime?
-  blastIndex   Int? @default(0)
+  blastSentAt  DateTime?
 
   communications Communication[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([eventId, type, blastIndex, channel])
+  @@index([eventId, type, channel])
 }
 
 model Message {

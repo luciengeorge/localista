@@ -6,15 +6,16 @@ import {
 	type Event,
 	Reference,
 	Relativeness,
+	Segmentation,
 	type Template,
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
 import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {useActionData, useLoaderData} from '@remix-run/react'
 import {add, sub} from 'date-fns'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
-import {EmailTemplateFieldset} from '~/components/email_template_fieldset'
+import {EmailTemplateFieldset} from '~/components/email-template-fieldset'
 import {Form} from '~/components/forms'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
@@ -37,7 +38,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required')
 	const event = await prisma.event.findUnique({
-		where: {id: eventId},
+		where: {id: eventId, clientId},
 		select: {
 			id: true,
 			title: true,
@@ -105,6 +106,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const templateRaw = await prisma.template.findUnique({
 		where: {
 			id: params.templateId,
+			eventId: event.id,
 		},
 		select: {
 			id: true,
@@ -122,6 +124,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			subject: true,
 			previewText: true,
 			segmentation: true,
+			blastSentAt: true,
 		},
 	})
 	invariantResponse(templateRaw, 'Template not found', {status: 404})
@@ -129,9 +132,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		...templateRaw,
 		computedSendAt: getSendAt(templateRaw, event),
 	}
-	const templateSent =
-		!!template?.computedSendAt &&
-		new Date().getTime() > template.computedSendAt.getTime()
 
 	function getSendAt(
 		template: Pick<
@@ -175,51 +175,67 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		return sendAt
 	}
 
-	const emailAccounts = (
-		await prisma.emailAccount.findMany({
-			where: {user: {clientId}},
-			select: {
-				id: true,
-				email: true,
-				accountId: true,
-				user: {
-					select: {
-						firstName: true,
-						lastName: true,
-					},
+	const allEmailAccounts = await prisma.emailAccount.findMany({
+		where: {user: {clientId}},
+		select: {
+			id: true,
+			email: true,
+			accountId: true,
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
 				},
 			},
-		})
-	).filter(async e => await isAccountValid(e.accountId))
-	const defaultEmailAccountId = event.client.defaultEmailAccount?.id
+		},
+	})
+
+	const emailAccounts = await Promise.all(
+		allEmailAccounts.map(async account => ({
+			account,
+			isValid: await isAccountValid(account.accountId),
+		})),
+	).then(results =>
+		results.filter(({isValid}) => isValid).map(({account}) => account),
+	)
+
+	const defaultEmailAccount = event.client.defaultEmailAccount
+	const isDefaultEmailAccountValid = await isAccountValid(
+		defaultEmailAccount?.accountId,
+	)
 
 	return {
 		event,
-		defaultEmailAccountId,
+		defaultEmailAccountId: isDefaultEmailAccountValid
+			? defaultEmailAccount?.id
+			: emailAccounts[0]?.id,
 		emailAccounts,
 		template,
-		templateSent,
 	}
 }
 
 export {action}
 
 export default function BlastEmail() {
-	const {event, emailAccounts, defaultEmailAccountId, template, templateSent} =
+	const {event, emailAccounts, defaultEmailAccountId, template} =
 		useLoaderData<typeof loader>()
+	const actionData = useActionData<typeof action>()
 
 	const [form, fields] = useForm({
 		id: `blast-email-${template.id}`,
 		constraint: getZodConstraint(TemplateFormSchema),
+		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		defaultValue: {
 			eventId: event.id,
 			channel: Channel.EMAIL,
 			type: TemplateType.BLAST,
+			id: template.id,
 			emailAccountId: template?.emailAccountId || defaultEmailAccountId,
 			relativeness: template?.relativeness || Relativeness.NOW,
 			days: template?.days || 0,
 			timeRelation: template?.timeRelation || TimeRelation.BEFORE,
 			reference: template?.reference || Reference.EVENT_START,
+			segmentation: template?.segmentation || Segmentation.ALL,
 			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 			body: template?.body || '',
@@ -236,13 +252,13 @@ export default function BlastEmail() {
 			<div className="flex flex-col gap-6">
 				<EmailTemplateFieldset
 					fields={fields}
+					form={form}
 					type={TemplateType.BLAST}
 					event={event}
 					emailAccounts={emailAccounts}
 					label={'Email'}
-					defaultEmailAccountId={defaultEmailAccountId}
 					templateId={template.id}
-					locked={templateSent}
+					locked={!!template.blastSentAt}
 				/>
 			</div>
 		</Form>

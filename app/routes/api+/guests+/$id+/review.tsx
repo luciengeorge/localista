@@ -2,7 +2,7 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
-import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
+import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
@@ -127,17 +127,14 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const event = guest.event
 		const client = event.client
 		if (client.defaultEmailAccount?.email) {
-			const template = await prisma.template.findUnique({
+			const template = await prisma.template.findFirst({
 				where: {
-					eventId_type_blastIndex_channel: {
-						eventId: event.id,
-						type:
-							reviewStatus === 'approved'
-								? TemplateType.APPROVED
-								: TemplateType.REJECTED,
-						channel: Channel.EMAIL,
-						blastIndex: 0,
-					},
+					eventId: event.id,
+					type:
+						reviewStatus === 'approved'
+							? TemplateType.APPROVED
+							: TemplateType.REJECTED,
+					channel: Channel.EMAIL,
 				},
 				select: {
 					id: true,

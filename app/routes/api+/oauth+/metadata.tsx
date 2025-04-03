@@ -58,7 +58,6 @@ export async function loader({request}: LoaderFunctionArgs) {
 							.includes(url.searchParams.get('label') ?? ''),
 				),
 			)
-			console.log(fields, url.searchParams.get('label'))
 			hasMore = false
 		} else {
 			const limit = queryParams.get('limit') || unifiedQueryParamsCommun.limit

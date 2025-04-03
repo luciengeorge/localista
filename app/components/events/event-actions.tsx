@@ -228,8 +228,7 @@ export function EventActions() {
 																'w-full justify-start hover:bg-white h-auto py-4',
 															)}
 														>
-															<ZapIcon className="size-6" /> Manage one-time
-															emails
+															<ZapIcon className="size-6" /> Blast your guests
 														</Link>
 													</AccordionContent>
 												</AccordionItem>

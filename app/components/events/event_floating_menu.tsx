@@ -185,7 +185,7 @@ export function EventFloatingMenu({
 													prefetch="intent"
 													className="flex items-center gap-3 px-2 py-1.5 w-full"
 												>
-													<ZapIcon className="size-6" /> Manage one-time emails
+													<ZapIcon className="size-6" /> Blast your guests
 												</Link>
 											</MenubarItem>
 										</MenubarContent>

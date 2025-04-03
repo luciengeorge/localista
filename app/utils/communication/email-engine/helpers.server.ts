@@ -61,6 +61,8 @@ export async function fetchAccount(accountId: string) {
 			},
 		})
 		const data = await response.json()
+		if (!response.ok) return null
+
 		const result = FullAccountInfoSchema.safeParse(data)
 		if (!result.success) throw new Error(JSON.stringify(result.error))
 
@@ -76,27 +78,16 @@ export async function isAccountValid(accountId: string | undefined) {
 
 	const account = await fetchAccount(accountId)
 	if (!account) return false
+
 	if (
 		account.state === EmailAccountState.authenticationError ||
 		account.state === EmailAccountState.connectError ||
 		account.state === EmailAccountState.disconnected ||
 		account.state === EmailAccountState.unset
-	)
+	) {
 		return false
-	// if (
-	// 	(account.type === EmailAccountType.gmail ||
-	// 		account.type === EmailAccountType.outlook) &&
-	// 	account.oauth2?.expires &&
-	// 	isBefore(new Date(account.oauth2.expires), new Date())
-	// )
-	// 	return false
-	// if (
-	// 	(account.type === EmailAccountType.gmail ||
-	// 		account.type === EmailAccountType.outlook) &&
-	// 	account.oauth2?.userFlag
-	// )
-	// 	return false
-	// if (account.lastError) return false
+	}
+
 	return true
 }
 

@@ -2,6 +2,7 @@ import {
 	getInputProps,
 	useInputControl,
 	type FieldMetadata,
+	type FormMetadata,
 } from '@conform-to/react'
 import {
 	Cancel01Icon,
@@ -87,23 +88,23 @@ type TemplateLoaderReturnType = Awaited<ReturnType<typeof templateLoader>>
 
 export function EmailTemplateFieldset({
 	fields,
-	type,
+	form,
+	type: templateType,
 	templateId,
 	label: customLabel,
 	event,
 	emailAccounts,
-	defaultEmailAccountId,
 	locked,
 }: {
 	fields: ReturnType<
 		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
 	>
+	form: FormMetadata<z.infer<typeof TemplateFormSchema>>
 	type: TemplateType
 	label?: string
 	templateId?: string
 	event: TemplateLoaderReturnType['event']
 	emailAccounts: TemplateLoaderReturnType['emailAccounts']
-	defaultEmailAccountId?: string
 	locked?: boolean
 }) {
 	const csrfToken = useAuthenticityToken()
@@ -136,13 +137,13 @@ export function EmailTemplateFieldset({
 	const label =
 		customLabel ||
 		(fields.type.initialValue
-			? fields.type.initialValue === 'BLAST'
-				? 'One-time email template'
+			? fields.type.initialValue === TemplateType.BLAST
+				? 'Blast your guests'
 				: capitalCase(`${fields.type.initialValue} template`)
 			: capitalCase('template'))
 
 	const redirectTo = new URLSearchParams({
-		redirectTo: `/events/${event.id}/communication/email?tab=${type}`,
+		redirectTo: `/events/${event.id}/communication/email?tab=${templateType}`,
 	})
 	const integrationsPath = [
 		'/settings/integrations',
@@ -254,16 +255,21 @@ export function EmailTemplateFieldset({
 			<MailEdit02Icon className="z-0 w-1/2 h-auto aspect-square text-accent absolute top-3 left-1/2 -translate-x-1/2" />
 			<EmailPreviewDialog previewHtml={previewHtml} />
 
-			<div
-				className={cn('w-full relative z-10', {
-					'opacity-50 pointer-events-none touch-none': locked,
-				})}
-			>
-				<input {...getInputProps(fields.emailAccountId, {type: 'hidden'})} />
-				<input {...getInputProps(fields.segmentation, {type: 'hidden'})} />
+			<div className="w-full relative z-10">
+				{templateType === TemplateType.BLAST && fields.id.initialValue ? (
+					<input {...getInputProps(fields.id, {type: 'hidden'})} />
+				) : null}
 				<input {...getInputProps(fields.type, {type: 'hidden'})} />
 				<input {...getInputProps(fields.channel, {type: 'hidden'})} />
 				<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
+				<input
+					{...getInputProps(fields.emailAccountId, {type: 'hidden'})}
+					defaultValue={emailAccountId.value}
+				/>
+				<input
+					{...getInputProps(fields.segmentation, {type: 'hidden'})}
+					defaultValue={segmentation.value}
+				/>
 				<input
 					{...getInputProps(fields.body, {type: 'hidden'})}
 					defaultValue={body.value}
@@ -292,14 +298,16 @@ export function EmailTemplateFieldset({
 					<TemplateVariables variables={variables} />
 				</div>
 
-				{CAMPAIGN_TEMPLATES.includes(type) || type === TemplateType.BLAST ? (
+				{CAMPAIGN_TEMPLATES.includes(templateType) ||
+				templateType === TemplateType.BLAST ? (
 					<div className="mt-3 border-b">
-						{type === TemplateType.BLAST ? (
+						{templateType === TemplateType.BLAST ? (
 							<>
 								<Label>Target Audience</Label>
 								<Select
 									value={segmentation.value ?? Segmentation.ALL}
 									onValueChange={segmentation.change}
+									disabled={locked}
 								>
 									<SelectTrigger className="w-max min-w-[180px] mt-2">
 										<SelectValue placeholder="Select audience" />
@@ -323,6 +331,7 @@ export function EmailTemplateFieldset({
 								<Select
 									value={relativeness.value}
 									onValueChange={relativeness.change}
+									disabled={locked}
 								>
 									<SelectTrigger className="w-max min-w-[180px] mt-2">
 										<SelectValue placeholder="Select a time frame" />
@@ -349,6 +358,7 @@ export function EmailTemplateFieldset({
 													type: 'number',
 												}),
 												placeholder: 'Days',
+												disabled: locked,
 											}}
 											labelProps={{
 												htmlFor: fields.days.id,
@@ -362,6 +372,7 @@ export function EmailTemplateFieldset({
 											<Select
 												value={timeRelation.value}
 												onValueChange={timeRelation.change}
+												disabled={locked}
 											>
 												<SelectTrigger className="w-max min-w-[180px]">
 													<SelectValue placeholder="Select time relation" />
@@ -381,6 +392,7 @@ export function EmailTemplateFieldset({
 											<Select
 												value={reference.value}
 												onValueChange={reference.change}
+												disabled={locked}
 											>
 												<SelectTrigger className="w-max min-w-[180px]">
 													<SelectValue placeholder="Select reference" />
@@ -405,6 +417,7 @@ export function EmailTemplateFieldset({
 												inputProps={{
 													...getInputProps(fields.sendAt, {type: 'hidden'}),
 													defaultValue: sendAt.value,
+													disabled: locked,
 												}}
 												calendarProps={{
 													mode: 'single',
@@ -445,7 +458,7 @@ export function EmailTemplateFieldset({
 						) : null}
 					</div>
 				) : null}
-				<div className={cn('grid grid-cols-[auto_1fr] gap-2 my-2')}>
+				<div className={cn('grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 my-3')}>
 					<div className="grid grid-cols-subgrid col-span-full justify-start align-baseline">
 						<Label>
 							From <abbr className="text-lg text-primary">*</abbr>
@@ -456,6 +469,7 @@ export function EmailTemplateFieldset({
 									emailAccountId.value || fields.emailAccountId.initialValue
 								}
 								onValueChange={emailAccountId.change}
+								disabled={locked}
 							>
 								<SelectTrigger className="w-full bg-accent/25 backdrop-blur-sm">
 									<SelectValue placeholder="Select an email account" />
@@ -479,16 +493,18 @@ export function EmailTemplateFieldset({
 							...getInputProps(fields.subject, {
 								type: 'text',
 							}),
-							className: 'bg-accent/25 backdrop-blur-sm',
+							className:
+								'bg-white focus:bg-accent border-0 focus:border shadow-none',
 							placeholder: 'Subject line',
 							value: subject,
 							onChange: e => setSubject(e.target.value),
+							disabled: locked,
 						}}
 						labelProps={{
 							children: 'Subject',
 							htmlFor: fields.subject.id,
 						}}
-						className="grid grid-cols-subgrid col-span-full justify-start align-baseline mb-1"
+						className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
 						labelWrapperClassName="flex items-baseline"
 						inputWrapperClassName="flex mt-0"
 						errorWrapperClassName="!min-h-0 !p-0"
@@ -499,10 +515,12 @@ export function EmailTemplateFieldset({
 							...getInputProps(fields.previewText, {
 								type: 'text',
 							}),
-							className: 'bg-accent/25 backdrop-blur-sm',
+							className:
+								'bg-white focus:bg-accent border-0 focus:border shadow-none',
 							placeholder: 'Preview text',
 							onChange: e => setPreviewText(e.target.value),
 							value: previewText,
+							disabled: locked,
 						}}
 						labelProps={{
 							children: 'Preview text',
@@ -515,7 +533,7 @@ export function EmailTemplateFieldset({
 								}
 							/>
 						}
-						className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-b pb-2"
+						className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
 						labelWrapperClassName="flex items-baseline"
 						inputWrapperClassName="flex mt-0"
 						errors={fields.previewText.errors}
@@ -539,7 +557,7 @@ export function EmailTemplateFieldset({
 						editorRef.current = editor
 					}}
 					onUpdate={editor => {
-						if (!editorRef.current) return
+						if (!editorRef.current || locked) return
 						body.change(editor?.getHTML() ?? '')
 						rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
 					}}
@@ -550,12 +568,14 @@ export function EmailTemplateFieldset({
 						bodyClassName: '[&_img]:!object-contain [&_img]:!object-center',
 						contentClassName: '[&_img]:!object-contain [&_img]:!object-center',
 					}}
+					editable={!locked}
 					variables={Object.keys(variables).map(name => ({
 						name,
 						required: false,
 					}))}
 				/>
 				{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
+				{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
 				<div className="mt-3 flex gap-3 justify-end">
 					{locked ? (
 						<LockedIcon className="size-6 text-muted-foreground" />
@@ -580,6 +600,18 @@ export function EmailTemplateFieldset({
 										reloadDocument
 									/>
 								</>
+							) : null}
+							{templateType === TemplateType.BLAST ? (
+								<Button
+									type="submit"
+									disabled={isFormPending}
+									name="intent"
+									value="save"
+									variant="ghost"
+								>
+									save for later
+									<Spinner active={isFormLoading} className="text-primary" />
+								</Button>
 							) : null}
 							{emailAccounts.length === 0 ? (
 								<>
@@ -616,14 +648,29 @@ export function EmailTemplateFieldset({
 									</TooltipContent>
 								</Tooltip>
 							)}
-							<Button type="submit" disabled={isFormPending}>
-								{type === TemplateType.BLAST
-									? relativeness.value === Relativeness.NOW
+							{templateType === TemplateType.BLAST ? (
+								<Button
+									type="submit"
+									disabled={isFormPending}
+									name="intent"
+									value={templateType === TemplateType.BLAST ? 'send' : 'save'}
+								>
+									{relativeness.value === Relativeness.NOW
 										? 'Send'
-										: 'Schedule'
-									: 'Save'}{' '}
-								<Spinner active={isFormLoading} />
-							</Button>
+										: 'Schedule'}{' '}
+									<Spinner active={isFormLoading} />
+								</Button>
+							) : (
+								<Button
+									type="submit"
+									disabled={isFormPending}
+									name="intent"
+									value="save"
+								>
+									Save
+									<Spinner active={isFormLoading} />
+								</Button>
+							)}
 						</>
 					)}
 				</div>

@@ -18,7 +18,7 @@ import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {upsertCommunicationTask} from '~/tasks/upsert_communication_task'
+import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
@@ -224,14 +224,11 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const tabResult = TemplateTypeSchema.safeParse(tab)
 	invariantResponse(tabResult.success, 'Invalid tab', {status: 400})
 
-	const template = await prisma.template.findUnique({
+	const template = await prisma.template.findFirst({
 		where: {
-			eventId_type_blastIndex_channel: {
-				channel: getCommunicationChannel(result.data),
-				eventId,
-				type: tabResult.data,
-				blastIndex: 0,
-			},
+			channel: getCommunicationChannel(result.data),
+			eventId,
+			type: tabResult.data,
 		},
 		select: {
 			id: true,
@@ -247,6 +244,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			timeRelation: true,
 			reference: true,
 			sendAt: true,
+			emailAccountId: true,
 		},
 	})
 
@@ -271,23 +269,34 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templateSession.get(channelKey) === getCommunicationChannel(result.data) &&
 		templateSession.get(typeKey) === tabResult.data
 
-	const emailAccounts = (
-		await prisma.emailAccount.findMany({
-			where: {client: {id: clientId}},
-			select: {
-				id: true,
-				email: true,
-				accountId: true,
-				user: {
-					select: {
-						firstName: true,
-						lastName: true,
-					},
+	const allEmailAccounts = await prisma.emailAccount.findMany({
+		where: {user: {clientId}},
+		select: {
+			id: true,
+			email: true,
+			accountId: true,
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
 				},
 			},
-		})
-	).filter(async e => await isAccountValid(e.accountId))
-	const defaultEmailAccountId = event.client.defaultEmailAccount?.accountId
+		},
+	})
+
+	const emailAccounts = await Promise.all(
+		allEmailAccounts.map(async account => ({
+			account,
+			isValid: await isAccountValid(account.accountId),
+		})),
+	).then(results =>
+		results.filter(({isValid}) => isValid).map(({account}) => account),
+	)
+
+	const defaultEmailAccount = event.client.defaultEmailAccount
+	const isDefaultEmailAccountValid = await isAccountValid(
+		defaultEmailAccount?.accountId,
+	)
 
 	return {
 		slug: result.data,
@@ -298,7 +307,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		templates,
 		skippedTemplateSelection,
 		emailAccounts,
-		defaultEmailAccountId,
+		defaultEmailAccountId: isDefaultEmailAccountValid
+			? defaultEmailAccount?.id
+			: emailAccounts[0]?.id,
 	}
 }
 
@@ -346,7 +357,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		)
 	}
 
-	const templateData = submission.value
+	const {intent: _intent, ...templateData} = submission.value
 	const slug = params.slug
 	const result = SlugSchema.safeParse(slug)
 	invariantResponse(result.success, 'Invalid slug', {status: 400})
