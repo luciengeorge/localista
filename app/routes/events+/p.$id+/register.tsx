@@ -337,7 +337,22 @@ export async function action({request, params}: ActionFunctionArgs) {
 					longitude: true,
 				},
 			},
-			_count: {select: {guests: {where: {rsvp: Rsvp.YES}}}},
+			_count: {
+				select: {
+					guests: {
+						where: {
+							OR: [
+								{
+									event: {waitlistEnabledAt: {not: null}},
+									rsvp: Rsvp.YES,
+									reviewStatus: ReviewStatus.APPROVED,
+								},
+								{event: {waitlistEnabledAt: null}, rsvp: Rsvp.YES},
+							],
+						},
+					},
+				},
+			},
 			client: {
 				select: {
 					id: true,
