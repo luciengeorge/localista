@@ -5,15 +5,16 @@ import {
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider_connection_form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
 
 export const ContactZodSchema = z.array(
 	z.object({
-		email: z.string().email(),
-		firstName: z.string(),
-		lastName: z.string(),
+		email: EmailSchema,
+		firstName: NameSchema,
+		lastName: NameSchema,
 		crmId: z.string(),
 		crmProvider: z.enum([SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME]),
 		crmModule: z.enum(['member', 'lead', 'contact']),

@@ -1,9 +1,8 @@
-import {Camera01Icon} from '@hugeicons/react'
+import {Camera01Icon, FocusPointIcon} from '@hugeicons/react'
 import {ScanLineIcon} from 'lucide-react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {getDeviceMediaStream} from '~/utils/media/media'
-import {ScannerFrameIcon} from '../icons/scanner_frame_icon'
+import Webcam from 'react-webcam'
 import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {
@@ -33,9 +32,7 @@ export function DocumentScanner({
 	description,
 	hideButton,
 }: DocumentScannerProps) {
-	const stream = useRef<MediaStream | null>(null)
-	const videoEl = useRef<HTMLVideoElement | null>(null)
-	const fullResVideoEl = useRef<HTMLVideoElement | null>(null)
+	const webcamRef = useRef<Webcam>(null)
 
 	const [scanMode, setScanMode] = useQueryState('scan', parseAsBoolean)
 	const [localOpen, localSetOpen] = useState(false)
@@ -54,59 +51,19 @@ export function DocumentScanner({
 		}
 	}
 
-	const disconnectMediaStream = useCallback(() => {
-		if (stream.current) {
-			stream.current.getTracks().forEach(track => track.stop())
-			if (videoEl.current) videoEl.current.srcObject = null
-			if (fullResVideoEl.current) fullResVideoEl.current.srcObject = null
-			stream.current = null
-		}
-	}, [videoEl, fullResVideoEl, stream])
-
 	const resetScanner = useCallback(() => {
 		setImageUrl('')
 		setScanning(false)
-		disconnectMediaStream()
-	}, [disconnectMediaStream])
+	}, [])
 
 	function captureImage() {
-		if (stream.current) {
-			const videoTrack = stream.current.getVideoTracks()[0]
-			const settings = videoTrack.getSettings()
-
-			const canvas = document.createElement('canvas')
-			const width = settings.width || 1000
-			const height = settings.height || 1000
-			canvas.width = width
-			canvas.height = height
-
-			const ctx = canvas.getContext('2d')
-			if (ctx && fullResVideoEl.current) {
-				ctx.drawImage(fullResVideoEl.current, 0, 0, width, height)
-
-				const imageDataUrl = canvas.toDataURL('image/png')
-				setImageUrl(imageDataUrl)
+		if (webcamRef.current) {
+			const imageSrc = webcamRef.current.getScreenshot()
+			if (imageSrc) {
+				setImageUrl(imageSrc)
 			}
 		}
 	}
-
-	const startMediaStream = useCallback(
-		async function () {
-			await new Promise(function (res) {
-				setTimeout(res, 100)
-			})
-
-			if (videoEl.current && fullResVideoEl.current) {
-				const deviceStream = await getDeviceMediaStream({
-					audio: false,
-				})
-				stream.current = deviceStream
-				videoEl.current.srcObject = deviceStream
-				fullResVideoEl.current.srcObject = deviceStream
-			}
-		},
-		[videoEl, fullResVideoEl],
-	)
 
 	useEffect(() => {
 		if (scanMode) {
@@ -119,30 +76,23 @@ export function DocumentScanner({
 	}, [open, setScanMode])
 
 	useEffect(() => {
-		if (open) {
-			startMediaStream()
-		} else {
-			resetScanner()
-		}
-	}, [open, resetScanner, startMediaStream])
-
-	useEffect(() => {
 		return () => {
 			resetScanner()
 		}
 	}, [resetScanner])
 
+	// Reset scanner when drawer closes
 	useEffect(() => {
-		if (
-			!imageUrl &&
-			stream.current &&
-			videoEl.current &&
-			fullResVideoEl.current
-		) {
-			videoEl.current.srcObject = stream.current
-			fullResVideoEl.current.srcObject = stream.current
+		if (!open) {
+			resetScanner()
 		}
-	}, [stream, imageUrl, videoEl, fullResVideoEl])
+	}, [open, resetScanner])
+
+	const videoConstraints = {
+		width: 1280,
+		height: 720,
+		facingMode: 'environment',
+	}
 
 	return (
 		<>
@@ -177,7 +127,7 @@ export function DocumentScanner({
 						</DrawerDescription>
 					</DrawerHeader>
 					<div
-						className="relative w-auto h-auto grow max-w-[300px] mt-4 mx-auto  rounded-3xl overflow-hidden"
+						className="relative w-auto h-auto grow max-w-[300px] mt-4 mx-auto rounded-3xl overflow-hidden"
 						style={{aspectRatio: '3/4'}}
 					>
 						{imageUrl ? (
@@ -199,27 +149,26 @@ export function DocumentScanner({
 						) : (
 							<>
 								<div className="absolute left-0 top-0 w-full h-full p-4 opacity-75 z-10">
-									<ScannerFrameIcon
-										className="w-full h-full stroke-primary"
+									<FocusPointIcon
+										className="w-full h-full [&>path]:!stroke-[0.5px] [&>path:last-child]:stroke-transparent animate-focus-point-pulse"
+										type="sharp"
+										variant="stroke"
 										preserveAspectRatio="none"
 									/>
 								</div>
-								<video
-									ref={videoEl}
-									autoPlay
-									playsInline
+								<Webcam
+									audio={false}
+									ref={webcamRef}
+									imageSmoothing
+									forceScreenshotSourceSize
+									screenshotQuality={1}
+									videoConstraints={videoConstraints}
 									className="w-full h-full object-cover animate-bg-pulse z-0"
+									style={{aspectRatio: '3/4'}}
 								/>
 							</>
 						)}
 					</div>
-					<video
-						ref={fullResVideoEl}
-						autoPlay
-						playsInline
-						className="absolute w-[100vw] h-auto opacity-0 pointer-events-none touch-none z-[-1]"
-						style={{aspectRatio: '3/4'}}
-					/>
 
 					<DrawerFooter className="max-w-md mx-auto grid grid-cols-2 gap-2 mt-6">
 						{imageUrl ? (

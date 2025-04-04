@@ -15,18 +15,24 @@ import {
 	type Guest,
 } from '@prisma/client'
 import {type ActionFunctionArgs} from '@remix-run/node'
-import {Link, data, useFetcher, useLocation, useParams} from '@remix-run/react'
-import {AnimatePresence, motion} from 'motion/react'
-import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
-import {useCallback, useEffect, useState} from 'react'
-import {isValidPhoneNumber} from 'react-phone-number-input'
-import {useSpinDelay} from 'spin-delay'
-
+import {
+	Link,
+	data,
+	useFetcher,
+	useLocation,
+	useParams,
+	useSearchParams,
+} from '@remix-run/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import IntlTelInput from 'intl-tel-input/react'
+import {AnimatePresence, motion} from 'motion/react'
+import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
+import {useCallback, useEffect, useState} from 'react'
+import {isValidPhoneNumber} from 'react-phone-number-input'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ContactCompanyFieldset} from '~/components/contacts/company-fieldset'
@@ -215,13 +221,14 @@ export const action = serverOnly$(async function ({
 			phone_full,
 			imageUrl,
 			company,
+			enrichmentId,
 			...rest
 		} = submission.value
 
 		const {
 			status: prismaStatus,
 			error: prismaError,
-			guestId,
+			guest,
 			contact,
 		} = await prisma.$transaction(async tx => {
 			try {
@@ -313,11 +320,10 @@ export const action = serverOnly$(async function ({
 					}
 				}
 
-				const guestId = await upsertGuest({
+				const guest = await upsertGuest({
 					tx,
 					eventId: event?.id,
 					contactId: contact.id,
-					userId: user.id,
 					rating,
 					reviewedById: user.id,
 					shouldCheckIn,
@@ -334,6 +340,40 @@ export const action = serverOnly$(async function ({
 								eventId: event.id,
 								contactId: existingContact.id,
 							},
+						},
+					})
+				}
+
+				const enrichment = enrichmentId
+					? await tx.enrichment.findUnique({
+							where: {
+								id: enrichmentId,
+							},
+							select: {
+								id: true,
+								notes: true,
+							},
+						})
+					: null
+				if (enrichment?.id && guest?.id) {
+					await tx.guestScan.update({
+						where: {
+							enrichmentId: enrichment.id,
+						},
+						data: {
+							guestId: guest.id,
+						},
+					})
+
+					await tx.guest.update({
+						where: {
+							id: guest.id,
+						},
+						data: {
+							notes: [...new Set([enrichment.notes, guest.notes])]
+								.filter(Boolean)
+								.join('\n')
+								.trim(),
 						},
 					})
 				}
@@ -358,7 +398,7 @@ export const action = serverOnly$(async function ({
 						})
 					}),
 				)
-				return {contact, guestId, status: 'success'}
+				return {contact, guest, status: 'success'}
 			} catch (error) {
 				if (
 					error instanceof Prisma.PrismaClientKnownRequestError ||
@@ -395,8 +435,8 @@ export const action = serverOnly$(async function ({
 			referrerUrl?.pathname?.includes('/edit') &&
 			referrerUrl?.pathname?.includes('/sessions')
 				? referrerUrl?.pathname.replace(/\/edit\/?/, '')
-				: guestId
-					? `/events/${eventId}/guests/${guestId}`
+				: guest?.id
+					? `/events/${eventId}/guests/${guest.id}`
 					: contact?.id
 						? `/contacts/${contact.id}`
 						: '/contacts'
@@ -456,6 +496,8 @@ export function ContactForm({
 		'showAllLeads',
 		parseAsBoolean.withDefault(false),
 	)
+	const [searchParams] = useSearchParams()
+	const enrichmentId = searchParams.get('enrichmentId')
 	const [detailsTab] = useQueryState('detailsTab')
 	const {run} = useRealtimeRun<typeof enrichTask>(runId, {
 		accessToken,
@@ -479,20 +521,24 @@ export function ContactForm({
 		defaultValue: {
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
-			email: contact?.email,
-			firstName: contact?.firstName,
-			lastName: contact?.lastName,
+			email: contact?.email || searchParams.get('email'),
+			enrichmentId,
+			firstName: contact?.firstName || searchParams.get('firstName'),
+			lastName: contact?.lastName || searchParams.get('lastName'),
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
 			description: contact?.description,
+			linkedinProfileUrl:
+				contact?.linkedinProfileUrl || searchParams.get('linkedinProfileUrl'),
 			rating: guest?.rating,
-			phone: contact?.phone,
+			phone: contact?.phone || searchParams.get('phone'),
 			instagramHandle: contact?.instagramHandle?.startsWith('@')
 				? contact.instagramHandle.substring(1)
 				: contact?.instagramHandle,
-			companyPosition: contact?.companyPosition,
+			companyPosition:
+				contact?.companyPosition || searchParams.get('companyPosition'),
 			company: {
 				id: contact?.company?.id,
-				name: contact?.company?.name,
+				name: contact?.company?.name || searchParams.get('companyName'),
 			},
 			customFields:
 				clientCustomFields?.map(customField => {
@@ -683,15 +729,6 @@ export function ContactForm({
 					<GuestPlusOneForm guestId={postEnrichmentGuestId} />
 				) : null}
 				<ContactAutofillScanner onMatches={populateFormFromMatches} />
-				{fieldsAutoFilledCount > 0 ? (
-					<p className="text-sm">
-						<span className="text-success">
-							{fieldsAutoFilledCount}{' '}
-							{pluralize('field', fieldsAutoFilledCount)}
-						</span>{' '}
-						auto filled from scan
-					</p>
-				) : null}
 			</div>
 			<fetcher.Form
 				method="POST"
@@ -738,6 +775,12 @@ export function ContactForm({
 								<input
 									{...getInputProps(fields.eventId, {type: 'hidden'})}
 									defaultValue={eventId}
+								/>
+							) : null}
+							{enrichmentId ? (
+								<input
+									{...getInputProps(fields.enrichmentId, {type: 'hidden'})}
+									defaultValue={enrichmentId}
 								/>
 							) : null}
 							{fieldsAutoFilledCount > 0 ? (

@@ -361,7 +361,6 @@ export async function upsertGuest({
 	eventId,
 	contactId,
 	rating,
-	userId,
 	reviewedById,
 	shouldCheckIn,
 }: {
@@ -371,7 +370,6 @@ export async function upsertGuest({
 	>
 	eventId: string | undefined
 	contactId: string
-	userId: string
 	rating: number | undefined
 	reviewedById: string
 	shouldCheckIn: boolean
@@ -403,6 +401,7 @@ export async function upsertGuest({
 		},
 		select: {
 			id: true,
+			notes: true,
 			eventCheckIns: {
 				select: {checkedInAt: true, checkedOutAt: true},
 			},
@@ -443,5 +442,5 @@ export async function upsertGuest({
 			})),
 		)
 	}
-	return guest.id
+	return guest
 }

@@ -14,6 +14,7 @@ import {sendEmail} from '~/utils/communication/email-engine/helpers.server'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {prisma} from '~/utils/data/db.server'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
+import {EMAILS_QUEUE} from '~/utils/providers/trigger.server'
 
 export const SEND_BLAST_EMAIL_TASK_ID = 'send-blast-email-task'
 
@@ -24,6 +25,9 @@ type SendBlastEmailTaskPayload = {
 
 export const sendBlastEmailTask = task({
 	id: SEND_BLAST_EMAIL_TASK_ID,
+	queue: {
+		name: EMAILS_QUEUE,
+	},
 	run: async ({guestId, communicationId}: SendBlastEmailTaskPayload) => {
 		try {
 			const guest = await logger.trace('fetch-guest', async function (span) {

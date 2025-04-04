@@ -42,14 +42,12 @@ export function GuestsBulkActions({
 	user,
 	connection,
 	event,
-	currentTab,
 	crmView,
 	selectedGuestIds,
 	clearSelectedGuestIds,
 }: {
 	user: Partial<User>
 	event: Pick<Event, 'id' | 'waitlistEnabledAt' | 'type'>
-	currentTab: string | null
 	crmView: 'list' | 'grid'
 	selectedGuestIds: string[]
 	clearSelectedGuestIds: () => void

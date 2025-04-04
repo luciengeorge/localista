@@ -1,9 +1,21 @@
 import {z} from 'zod'
+import {EmailSchema, NameSchema} from '../auth/auth-schemas'
 
 export type FindPersonEmailInput = z.infer<typeof FindPersonEmailInputSchema>
 export type PeopleDataLabsEnrichCompanyInput = z.infer<
 	typeof PeopleDataLabsEnrichCompanyInputSchema
 >
+
+export const EnrichmentFormSchema = z.object({
+	firstName: NameSchema.optional(),
+	lastName: NameSchema.optional(),
+	email: EmailSchema.optional(),
+	companyName: z.string().optional(),
+	companyPosition: z.string().optional(),
+	phoneNumber: z.string().optional(),
+	linkedinProfileUrl: z.string().optional(),
+	notes: z.string().optional(),
+})
 
 export const ApolloResponseSchema = z
 	.object({

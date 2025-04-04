@@ -14,6 +14,7 @@ import {shouldSkipEmail} from '~/utils/communication/emails/helpers.server'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {prisma} from '~/utils/data/db.server'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
+import {EMAILS_QUEUE} from '~/utils/providers/trigger.server'
 
 type SendEmailTaskPayload = {
 	guestId: string
@@ -25,6 +26,9 @@ export const SEND_EMAIL_TASK_ID = 'send-email'
 
 export const sendEmailTask = task({
 	id: SEND_EMAIL_TASK_ID,
+	queue: {
+		name: EMAILS_QUEUE,
+	},
 	retry: {
 		maxAttempts: 1,
 	},

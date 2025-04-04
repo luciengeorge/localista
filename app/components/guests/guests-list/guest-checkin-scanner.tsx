@@ -1,17 +1,17 @@
 import {useFetcher} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef, useState} from 'react'
-import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
-import {getDeviceMediaStream} from '~/utils/media/media'
 import {
 	Drawer,
 	DrawerContent,
 	DrawerDescription,
 	DrawerHeader,
 	DrawerTitle,
-} from '../../ui/drawer'
-import {Label} from '../../ui/label'
-import {Switch} from '../../ui/switch'
+} from '~/components/ui/drawer'
+import {Label} from '~/components/ui/label'
+import {Switch} from '~/components/ui/switch'
+import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
+import {getDeviceMediaStream} from '~/utils/media/media'
 
 export function GuestCheckInScanner({
 	open,

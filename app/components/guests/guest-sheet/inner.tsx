@@ -10,7 +10,6 @@ import {
 	Video02Icon,
 } from '@hugeicons/react'
 import {ContactLeadType, EventType, ReviewStatus} from '@prisma/client'
-// import {ReviewStatus} from '@prisma/client'
 import {Await, useNavigate, useNavigation} from '@remix-run/react'
 import {motion} from 'motion/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'

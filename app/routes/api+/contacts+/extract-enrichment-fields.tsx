@@ -1,11 +1,9 @@
 import {parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {auth} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {enrichTask} from '~/tasks/enrich-task'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {extractJSONFromBase64Image} from '~/utils/media/ocr/mistral.server'
@@ -23,6 +21,7 @@ Analyze the text content and identify segments/values that might match the follo
 - firstName
 - lastName
 - companyName
+- companyPosition (job title, role or position in the company)
 - email
 - phoneNumber
 
@@ -34,6 +33,7 @@ Your entire response should be valid JSON. For example:
   "firstName": "John",
   "lastName": "Doe",
   "companyName": "Example Company",
+  "companyPosition": "Marketing Director",
   "email": "john.doe@example.com",
   "phoneNumber": "+33769123456"
 }
@@ -92,120 +92,75 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {base64ImageString, eventId} = submission.value
 
-	const data = await extractJSONFromBase64Image<typeof ResponseDataSchema>(
+	const imageData = await extractJSONFromBase64Image<typeof ResponseDataSchema>(
 		base64ImageString,
 		{
 			prompt: PROMPT,
 			schema: ResponseDataSchema,
 		},
 	)
-
-	const firstName = data?.firstName
-	const lastName = data?.lastName
-	const companyName = data?.companyName
-	const email = data?.email?.trim()?.toLowerCase() || undefined
-	const phone = data?.phoneNumber?.trim()?.toLowerCase() || undefined
+	console.log(imageData)
+	const firstName = imageData?.firstName
+	const lastName = imageData?.lastName
+	const companyName = imageData?.companyName
+	const companyPosition = imageData?.companyPosition
+	const email = imageData?.email?.trim()?.toLowerCase() || undefined
+	const phoneNumber = imageData?.phoneNumber?.trim()?.toLowerCase() || undefined
 
 	if (firstName && lastName) {
-		try {
-			const {contact, guest, newRecord} = await prisma.$transaction(
-				async tx => {
-					const contact = email
-						? await tx.contact.upsert({
-								where: {
-									clientId_email: {
-										clientId: client.id,
-										email,
-									},
-								},
-								create: {
-									firstName,
-									lastName,
-									companyName,
-									email,
-									phone,
-									clientId: client.id,
-								},
-								update: {},
-								select: {id: true, email: true},
-							})
-						: await tx.contact.create({
-								data: {
-									firstName,
-									lastName,
-									companyName,
-									phone,
-									clientId: client.id,
-								},
-								select: {id: true},
-							})
-					const guest = await tx.guest.upsert({
-						where: {
-							eventId_contactId: {
-								contactId: contact.id,
-								eventId,
-							},
-						},
+		const {enrichment, run} = await prisma.$transaction(async tx => {
+			const enrichment = await tx.enrichment.create({
+				data: {
+					eventId,
+					firstName,
+					lastName,
+					companyName,
+					companyPosition,
+					email,
+					phone: phoneNumber,
+					guestScan: {
 						create: {
-							contactId: contact.id,
-							eventId,
+							userId: user.id,
+							scannedAt: new Date(),
 						},
-						update: {},
-						select: {
-							id: true,
-						},
-					})
-					await tx.guestScan.create({
-						data: {guestId: guest.id, userId: user.id, scannedAt: new Date()},
-					})
-					return {contact, newRecord: !!contact && !email, guest}
+					},
 				},
-			)
-
-			const result = await enrichTask.trigger({
+				select: {id: true},
+			})
+			const run = await enrichTask.trigger({
 				fields: {
 					firstName,
 					lastName,
 					companyName,
+					companyPosition,
 					email,
-					phoneNumber: phone,
+					phoneNumber,
 				},
 				clientId: client.id,
 				userId: user.id,
-				contactId: contact.id,
-				guestId: guest.id,
-				eventId,
-				newRecord,
+				enrichmentId: enrichment.id,
 			})
-			const accessToken = result
-				? await auth.createPublicToken({
-						scopes: {read: {runs: [result.id]}},
-					})
-				: null
-			const searchParams = new URLSearchParams({
-				accessToken: accessToken ?? '',
-				runId: result.id,
-			})
-			return await redirectWithToast(
-				`/events/${eventId}/guests/${guest.id}/edit?${searchParams.toString()}`,
-				{
-					status: 'success',
-					description: 'Guest scanned successfully',
-				},
-			)
-		} catch (error) {
-			sendAppsignalError(error)
-			return await getData({
-				status: 'error',
-				statusCode: 400,
-				data,
-			})
-		}
+			return {enrichment, run}
+		})
+		const accessToken = run
+			? await auth.createPublicToken({
+					scopes: {read: {runs: [run.id]}},
+				})
+			: null
+		const searchParams = new URLSearchParams({
+			accessToken: accessToken ?? '',
+			runId: run.id,
+		})
+		return data({
+			status: 'success',
+			data: imageData,
+			redirectTo: `/events/${eventId}/guests/enrichments/${enrichment.id}?${searchParams.toString()}`,
+		} as const)
 	} else {
 		return await getData({
 			status: 'error',
 			statusCode: 400,
-			data,
+			data: imageData,
 		})
 	}
 }
