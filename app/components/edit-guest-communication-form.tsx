@@ -20,8 +20,10 @@ import {
 	CommunicationSchema,
 	type action as editCommunicationAction,
 } from '~/routes/api+/communications+/$id'
-import {type loader as campaignLoader} from '~/routes/events+/$id+/communication+/summary'
-import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary.$guestId'
+import {
+	type LoaderReturnType,
+	type loader as campaignLoader,
+} from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {sampleData} from '~/utils/events/campaigns/templates/schemas'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
 import {Field} from './forms'

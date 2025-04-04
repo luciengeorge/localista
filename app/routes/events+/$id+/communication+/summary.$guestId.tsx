@@ -290,6 +290,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			checkedOut,
 			pending: !checkedIn && !checkedOut,
 		},
+		user,
 		event,
 		emailAccount,
 		qrCodeUrl,
