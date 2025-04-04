@@ -7,11 +7,15 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ViewIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
+import {
+	getVariableSuggestions,
+	ImageUploadExtension,
+	VariableExtension,
+} from '@maily-to/core/extensions'
 import {Maily} from '@maily-to/render'
 import {Channel, type Template} from '@prisma/client'
 import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {useActionData} from '@remix-run/react'
-import DragHandle from '@tiptap-pro/extension-drag-handle'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {useEffect, useState} from 'react'
 import {useSpinDelay} from 'spin-delay'
@@ -43,6 +47,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {sampleData} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {uploadImage} from '~/utils/media/media.client'
 import {cn} from '~/utils/misc/misc'
 
 const TemplateSchema = z.object({
@@ -180,7 +185,21 @@ export function TemplateForm({
 									],
 								}),
 						)}
-						extensions={[DragHandle]}
+						extensions={[
+							VariableExtension.configure({
+								suggestion: getVariableSuggestions('@'),
+								variables: Object.keys(sampleData).map(name => ({
+									name,
+									required: name === 'eventLink',
+								})),
+							}),
+							ImageUploadExtension.configure({
+								onImageUpload: async file => {
+									const url = await uploadImage(file)
+									return url ?? ''
+								},
+							}),
+						]}
 						onCreate={setEditor}
 						onUpdate={editor => {
 							body.change(editor?.getHTML() ?? '')
@@ -191,10 +210,6 @@ export function TemplateForm({
 							wrapClassName:
 								'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
 						}}
-						variables={Object.keys(sampleData).map(name => ({
-							name,
-							required: name === 'eventLink',
-						}))}
 					/>
 					{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
 					<InputErrorWrapper>

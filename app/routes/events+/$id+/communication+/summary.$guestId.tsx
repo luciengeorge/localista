@@ -1,7 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Alert01Icon, Cancel01Icon, MinusSignIcon} from '@hugeicons/react'
+import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, Rsvp, TemplateType} from '@prisma/client'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData, useRouteError} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import * as QrCode from 'qrcode'
@@ -33,10 +34,10 @@ import {upsertCommunication} from '~/utils/communication/communication.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {prisma} from '~/utils/data/db.server'
 import {formatDate} from '~/utils/date-time/date-time'
-import {
-	GDI_LIVE_EVENT_ID,
-	REMINDER_LIVE_EVENT_ID,
-} from '~/utils/events/events.server'
+
+export const links: LinksFunction = () => {
+	return [{rel: 'stylesheet', href: mailyStylesheet}]
+}
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -258,24 +259,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			defaultData: true,
 		},
 	})
-	const actualGuest =
-		eventId === REMINDER_LIVE_EVENT_ID
-			? await prisma.guest.findUnique({
-					where: {
-						eventId_contactId: {
-							eventId: GDI_LIVE_EVENT_ID,
-							contactId: guest.contact.id,
-						},
-						rsvp: Rsvp.YES,
-					},
-					select: {id: true},
-				})
-			: null
-	const qrCodeUrl = await QrCode.toDataURL(
-		eventId === REMINDER_LIVE_EVENT_ID && actualGuest?.id
-			? actualGuest.id
-			: guest.id,
-	)
+
+	const qrCodeUrl = await QrCode.toDataURL(guest.id)
 	const checkedIn = guest.eventCheckIns.find(
 		checkIn => checkIn.checkedInAt && !checkIn.checkedOutAt,
 	)
@@ -363,7 +348,7 @@ export default function SummaryGuestCommunication() {
 			<ResponsiveSheetContent className="height-95 md:!h-auto flex flex-col">
 				<ResponsiveSheetHeader className="text-left">
 					<ResponsiveSheetTitle className="flex items-center gap-3">
-						{contact?.firstName} {contact.lastName}
+						{contact.firstName} {contact.lastName}
 					</ResponsiveSheetTitle>
 					<ResponsiveSheetDescription>
 						About the contact

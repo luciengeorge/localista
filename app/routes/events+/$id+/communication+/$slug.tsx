@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {AlertCircleIcon} from '@hugeicons/react'
+import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
@@ -108,7 +109,10 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 }
 
 export const links: LinksFunction = () => {
-	return [{rel: 'stylesheet', href: campaignFormStylesheetUrl}]
+	return [
+		{rel: 'stylesheet', href: campaignFormStylesheetUrl},
+		{rel: 'stylesheet', href: mailyStylesheet},
+	]
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {

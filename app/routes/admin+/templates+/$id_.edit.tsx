@@ -1,10 +1,15 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import mailyStylesheet from '@maily-to/core/style.css?url'
+import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {H1} from '~/components/ui/heading'
 import {prisma} from '~/utils/data/db.server'
 import {TemplateForm, action} from './__template_form'
+
+export const links: LinksFunction = () => {
+	return [{rel: 'stylesheet', href: mailyStylesheet}]
+}
 
 export {action}
 

@@ -10,3 +10,14 @@ export function getAudioWavRecorder(stream: MediaStream) {
 		disableLogs: true,
 	})
 }
+
+export async function uploadImage(file: Blob) {
+	const formData = new FormData()
+	formData.append('file', file)
+	const response = await fetch('/api/image/upload', {
+		method: 'POST',
+		body: formData,
+	})
+	const data = await response.json()
+	return data.url as string | undefined
+}

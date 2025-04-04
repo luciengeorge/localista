@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {CheckmarkBadge01Icon, Clock01Icon, SentIcon} from '@hugeicons/react'
+import mailyStylesheet from '@maily-to/core/style.css?url'
 import {
 	Relativeness,
 	ReviewStatus,
@@ -52,7 +53,10 @@ import {cn} from '~/utils/misc/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 
 export const links: LinksFunction = () => {
-	return [{rel: 'stylesheet', href: campaignFormStylesheetUrl}]
+	return [
+		{rel: 'stylesheet', href: campaignFormStylesheetUrl},
+		{rel: 'stylesheet', href: mailyStylesheet},
+	]
 }
 
 export const handle = {

@@ -11,6 +11,11 @@ import {
 	LockedIcon,
 } from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
+import {
+	getVariableSuggestions,
+	ImageUploadExtension,
+	VariableExtension,
+} from '@maily-to/core/extensions'
 import {Maily} from '@maily-to/render'
 import {
 	Reference,
@@ -49,6 +54,7 @@ import {
 	type TemplateFormSchema,
 } from '~/utils/events/campaigns/templates/schemas'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
+import {uploadImage} from '~/utils/media/media.client'
 import {cn, QR_CODE_URL} from '~/utils/misc/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EmailPreviewDialog} from './email_preview'
@@ -500,6 +506,9 @@ export function EmailTemplateFieldset({
 								</AlertDescription>
 							</Alert>
 						)}
+						<InputErrorWrapper>
+							<ErrorList errors={fields.emailAccountId.errors} />
+						</InputErrorWrapper>
 					</div>
 					<Field
 						inputProps={{
@@ -582,10 +591,21 @@ export function EmailTemplateFieldset({
 						contentClassName: '[&_img]:!object-contain [&_img]:!object-center',
 					}}
 					editable={!locked}
-					variables={Object.keys(variables).map(name => ({
-						name,
-						required: false,
-					}))}
+					extensions={[
+						VariableExtension.configure({
+							suggestion: getVariableSuggestions('@'),
+							variables: Object.keys(variables).map(name => ({
+								name,
+								required: false,
+							})),
+						}),
+						ImageUploadExtension.configure({
+							onImageUpload: async file => {
+								const url = await uploadImage(file)
+								return url ?? ''
+							},
+						}),
+					]}
 				/>
 				{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
 				{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
@@ -628,7 +648,6 @@ export function EmailTemplateFieldset({
 							) : null}
 							{emailAccounts.length === 0 ? (
 								<>
-									<p className="text-xs">No email accounts connected</p>
 									<Link
 										to={integrationsPath}
 										className={cn(
