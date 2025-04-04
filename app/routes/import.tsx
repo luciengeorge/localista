@@ -372,6 +372,7 @@ export async function action({request}: ActionFunctionArgs) {
 								select: {id: true},
 							})
 						: null
+
 					const dbContact = await upsertContact({
 						tx,
 						clientId: client.id,

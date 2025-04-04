@@ -1,14 +1,14 @@
 import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
+import {Form} from '~/components/forms'
+import {Spinner} from '~/components/spinner'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {TextArea} from '~/components/ui/textarea'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {type action as EditNotesAction} from '~/routes/api+/guests+/$id+/notes'
 import {type LoaderReturnType} from '~/routes/api+/guests+/$id+/route'
 import {cn} from '~/utils/misc/misc'
-import {Form} from '../../../forms'
-import {Spinner} from '../../../spinner'
-import {ScrollArea} from '../../../ui/scroll-area'
 import NoteTranscriber from './transcriber/index'
 
 interface GuestNotesProps {
@@ -68,14 +68,14 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 					scrollbarClassName="!pr-0 opacity-50"
 					className={cn(
 						'relative w-full h-full z-10 !pr-0 border rounded-md bg-accent',
-						focused ? 'border-primary border-2' : 'border-border',
+						focused ? 'border-primary' : 'border-border',
 					)}
 					onClick={() => textAreaRef.current?.focus()}
 				>
 					<TextArea
 						ref={textAreaRef}
 						id={`${guestId}-note`}
-						className="py-4 !shadow-none bg-transparent !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent"
+						className="py-4 !shadow-none bg-transparent !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent !resize-none"
 						name="body"
 						placeholder="Add some notes here..."
 						defaultValue={notes ?? ''}
@@ -85,7 +85,6 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 							setEditSubmitQueued(true)
 							debouncedEditSubmit()
 						}}
-						style={{resize: 'none'}}
 					/>
 
 					<div className="absolute top-0 right-0 p-1 flex items-center gap-2">

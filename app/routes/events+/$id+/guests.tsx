@@ -11,7 +11,12 @@ import {
 	ViewIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
-import {Channel, EventType, ReviewStatus} from '@prisma/client'
+import {
+	Channel,
+	EnrichmentStatus,
+	EventType,
+	ReviewStatus,
+} from '@prisma/client'
 import {
 	type ActionFunctionArgs,
 	type LinksFunction,
@@ -43,12 +48,13 @@ import {EmptyState} from '~/components/empty-state'
 import {EventFloatingMenu} from '~/components/events/event_floating_menu'
 import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
 import {GuestsBulkActions} from '~/components/guests/guests-list/guests-bulk-actions'
+import {EnrichmentCard} from '~/components/guests/guests-list/list-table/enrichment-card'
 import {GuestCard} from '~/components/guests/guests-list/list-table/guest-card'
 import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-table'
 import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
-import {CreateEnrichedGuestScanner} from '~/components/ocr/create_enriched_guest_scanner'
+import {CreateEnrichedGuestScanner} from '~/components/ocr/create-enriched-guest-scanner'
 import {SearchForm} from '~/components/search_form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -331,6 +337,30 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		isThirdPartyEvent: !ownedEvent,
 	})
 
+	const enrichments =
+		event.type === EventType.THIRD_PARTY
+			? await prisma.enrichment.findMany({
+					where: {
+						eventId: event.id,
+						guestScan: {
+							guestId: null,
+						},
+						status: {
+							in: [EnrichmentStatus.PENDING, EnrichmentStatus.FAILED],
+						},
+					},
+					select: {
+						id: true,
+						firstName: true,
+						lastName: true,
+						companyName: true,
+						companyPosition: true,
+						eventId: true,
+						status: true,
+					},
+				})
+			: []
+
 	const crmView = getCrmViewCookieValue?.(request)
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 
@@ -403,6 +433,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		tabs,
 		ownedEvent,
 		meetings,
+		enrichments,
 	}
 }
 
@@ -583,7 +614,7 @@ function GuestsInner({
 	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, event, user, meetings} = loaderData
+	const {guests, event, user, meetings, enrichments} = loaderData
 	const isMobile = useIsMobile()
 	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	function toggleShowAllLeads() {
@@ -646,6 +677,12 @@ function GuestsInner({
 						/>
 					) : (
 						<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+							{enrichments.map(enrichment => (
+								<EnrichmentCard
+									key={`enrichment-${enrichment.id}`}
+									enrichment={enrichment}
+								/>
+							))}
 							{guests.map(guest => (
 								<GuestCard
 									key={`guest-card-${guest.id}`}
@@ -767,6 +804,7 @@ export default function Guests() {
 	const [searchParams, setSearchParams] = useSearchParams()
 	const query = searchParams.get('q')
 	const currentTab = searchParams.get('tab') ?? defaultTab
+	const showAllLeads = searchParams.get('showAllLeads')
 
 	const updateSearchParams = useCallback(
 		(params: Record<string, string | null>) => {
@@ -898,7 +936,6 @@ export default function Guests() {
 							connection={connections}
 							event={event}
 							crmView={crmView}
-							currentTab={currentTab}
 							selectedGuestIds={selectedGuestIds}
 							clearSelectedGuestIds={() => setSelectedGuestIds([])}
 						/>
@@ -1097,11 +1134,16 @@ export default function Guests() {
 				open={open}
 				onOpenChange={open => {
 					if (!open) {
-						searchParams.delete('accessToken')
-						searchParams.delete('runId')
-						navigate(`/events/${event.id}/guests?${searchParams.toString()}`, {
-							preventScrollReset: true,
-						})
+						navigate(
+							`/events/${event.id}/guests?${serialize({
+								q: query,
+								tab: currentTab,
+								showAllLeads: showAllLeads === 'true',
+							})}`,
+							{
+								preventScrollReset: true,
+							},
+						)
 					}
 				}}
 			>

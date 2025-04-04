@@ -4,6 +4,7 @@ import {differenceInSeconds} from 'date-fns'
 import {upsertCommunication} from '~/utils/communication/communication.server'
 import {prisma} from '~/utils/data/db.server'
 import {computeSendAt} from '~/utils/events/campaigns/campaigns.server'
+import {EMAILS_QUEUE} from '~/utils/providers/trigger.server'
 import {
 	SEND_BLAST_EMAIL_TASK_ID,
 	sendBlastEmailTask,
@@ -16,6 +17,9 @@ type ScheduleBlastEmailTaskPayload = {
 }
 export const scheduleBlastEmailTask = task({
 	id: 'schedule-blast-email',
+	queue: {
+		name: EMAILS_QUEUE,
+	},
 	run: async ({
 		eventId,
 		templateId,

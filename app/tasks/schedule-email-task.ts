@@ -4,6 +4,7 @@ import {upsertCommunication} from '~/utils/communication/communication.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {prisma} from '~/utils/data/db.server'
 import {computeSendAt} from '~/utils/events/campaigns/campaigns.server'
+import {EMAILS_QUEUE} from '~/utils/providers/trigger.server'
 import {SEND_EMAIL_TASK_ID, sendEmailTask} from './send-email-task'
 
 export type ScheduleEmailTaskPayload = {
@@ -15,6 +16,9 @@ export const SCHEDULE_EMAIL_TASK_ID = 'schedule-email'
 
 export const scheduleEmailTask = task({
 	id: SCHEDULE_EMAIL_TASK_ID,
+	queue: {
+		name: EMAILS_QUEUE,
+	},
 	run: async ({guestId, eventId}: ScheduleEmailTaskPayload) => {
 		const guestCommunications = await logger.trace(
 			'count-guest-communications',

@@ -3,13 +3,19 @@ import {logger, task} from '@trigger.dev/sdk/v3'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {chunk} from '~/utils/misc/array'
-import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
+import {
+	EMAILS_QUEUE,
+	TRIGGER_BATCH_SIZE_LIMIT,
+} from '~/utils/providers/trigger.server'
 import {scheduleEmailTask} from './schedule-email-task'
 
 export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
 
 export const launchCampaignTask = task({
 	id: LAUNCH_CAMPAIGN_TASK_ID,
+	queue: {
+		name: EMAILS_QUEUE,
+	},
 	run: async ({eventId}: {eventId: string}) => {
 		const event = await prisma.event.findUnique({
 			where: {id: eventId},

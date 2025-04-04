@@ -25,7 +25,8 @@
     "start": "cross-env NODE_ENV=production node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
     "typecheck": "tsc --noEmit",
-    "prepare": "husky"
+    "prepare": "husky",
+    "data-migration:create-company-model": "tsx prisma/migrations/20250325132622_create_company_model/data-migration.ts"
   },
   "eslintConfig": {
     "extends": [
@@ -186,6 +187,7 @@
     "react-dropzone-esm": "^15.0.1",
     "react-intl": "^6.6.8",
     "react-phone-number-input": "^3.4.12",
+    "react-webcam": "^7.2.0",
     "recharts": "^2.13.3",
     "recordrtc": "^5.6.2",
     "remix-auth": "^3.7.0",
@@ -193,7 +195,7 @@
     "remix-flat-routes": "^0.6.5",
     "remix-sitemap": "^3.2.0",
     "remix-utils": "^7.6.0",
-    "sonner": "^1.4.41",
+    "sonner": "^2.0.3",
     "source-map-support": "^0.5.21",
     "spin-delay": "^2.0.0",
     "string-similarity": "^4.0.4",

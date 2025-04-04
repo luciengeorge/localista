@@ -113,19 +113,7 @@ export function EnrichmentProgress({
 	}, [activeIndex, inProgress, services.length])
 
 	if (error) {
-		return (
-			<Alert variant="destructive" className="my-3">
-				<AlertTitle>
-					<div className="flex items-center gap-2">
-						<Cancel01Icon className="size-4 text-destructive" />
-						<span className="font-medium">Connection Error</span>
-					</div>
-				</AlertTitle>
-				<AlertDescription>
-					{error.message || "Couldn't connect to enrichment service"}
-				</AlertDescription>
-			</Alert>
-		)
+		return null
 	}
 
 	return (

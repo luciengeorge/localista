@@ -580,6 +580,7 @@ model Event {
   eventWorkshops        Workshop[]
   miniGuestForms        MiniGuestForm[]
   meetingLinks          MeetingLink[]
+  enrichments           Enrichment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -752,13 +753,36 @@ model Guest {
   @@unique([eventId, contactId])
 }
 
+model Enrichment {
+  id String @id @default(cuid())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  firstName          String?
+  lastName           String?
+  email              String?
+  companyName        String?
+  companyPosition    String?
+  phone              String?
+  linkedinProfileUrl String?
+  notes              String?
+  status             EnrichmentStatus @default(PENDING)
+  guestScan          GuestScan?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model GuestScan {
   id String @id @default(cuid())
 
-  guestId String
-  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  userId  String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  enrichmentId String?     @unique
+  enrichment   Enrichment? @relation(fields: [enrichmentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestId      String?
+  guest        Guest?      @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   scannedAt DateTime
 
@@ -1150,4 +1174,10 @@ enum ReviewStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum EnrichmentStatus {
+  PENDING
+  COMPLETED
+  FAILED
 }

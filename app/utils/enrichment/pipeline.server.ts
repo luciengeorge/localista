@@ -1,4 +1,5 @@
 import {type z} from 'zod'
+import {EmailSchema} from '../auth/auth-schemas'
 import {AnyMailFinderClient} from './any-mail-finder.server'
 import {ApolloClient} from './apollo.server'
 import {ContactOutClient} from './contactout.server'
@@ -59,7 +60,8 @@ async function mergeApolloData(
 	const anyMailFinderClient = new AnyMailFinderClient()
 	if (
 		apolloResult.person.email_status === 'verified' &&
-		apolloResult.person.email
+		apolloResult.person.email &&
+		EmailSchema.safeParse(apolloResult.person.email).success
 	) {
 		merged.emails.push({
 			email: apolloResult.person.email,
@@ -69,6 +71,9 @@ async function mergeApolloData(
 		})
 	}
 	for (const email of apolloResult.person.personal_emails || []) {
+		const result = EmailSchema.safeParse(email)
+		if (!result.success) continue
+
 		const anyMailFinderResult = await anyMailFinderClient.validateEmail(email)
 		merged.emails.push({
 			email,
@@ -164,27 +169,31 @@ async function mergeContactOutData(
 		}
 		const workEmailStatus = profile.contact_info.work_email_status
 		merged.emails.push(
-			...profile.contact_info.emails.map(email => ({
-				email,
-				source: 'contactout',
-				verified: !Array.isArray(workEmailStatus)
-					? workEmailStatus[email] === 'Verified'
-					: false,
-				isPersonal: isPersonalEmail(email),
-			})),
+			...profile.contact_info.emails
+				.filter(email => EmailSchema.safeParse(email).success)
+				.map(email => ({
+					email,
+					source: 'contactout',
+					verified: !Array.isArray(workEmailStatus)
+						? workEmailStatus[email] === 'Verified'
+						: false,
+					isPersonal: isPersonalEmail(email),
+				})),
 			...(await Promise.all(
-				profile.contact_info.personal_emails.map(async email => {
-					const anyMailFinderResult =
-						await anyMailFinderClient.validateEmail(email)
-					return {
-						email,
-						source: 'contactout',
-						verified: anyMailFinderResult?.success
-							? anyMailFinderResult.validation === 'valid'
-							: false,
-						isPersonal: isPersonalEmail(email),
-					}
-				}),
+				profile.contact_info.personal_emails
+					.filter(email => EmailSchema.safeParse(email).success)
+					.map(async email => {
+						const anyMailFinderResult =
+							await anyMailFinderClient.validateEmail(email)
+						return {
+							email,
+							source: 'contactout',
+							verified: anyMailFinderResult?.success
+								? anyMailFinderResult.validation === 'valid'
+								: false,
+							isPersonal: isPersonalEmail(email),
+						}
+					}),
 			)),
 		)
 	}
@@ -198,7 +207,11 @@ function mergeRocketSearchResult(
 
 	merged.emails.push(
 		...rocketSearchResult.emails
-			.filter(email => email.smtp_valid === 'valid')
+			.filter(
+				email =>
+					email.smtp_valid === 'valid' &&
+					EmailSchema.safeParse(email.email).success,
+			)
 			.map(email => ({
 				email: email.email,
 				source: 'rocketsearch',
@@ -268,20 +281,26 @@ async function mergePeopleDataLabsResult(
 		data.work_email &&
 		!merged.emails.find(email => email.email === data.work_email)
 	) {
-		const anyMailFinderResult = await anyMailFinderClient.validateEmail(
-			data.work_email,
-		)
-		merged.emails.push({
-			email: data.work_email,
-			source: 'peopledatalabs',
-			verified: anyMailFinderResult?.success
-				? anyMailFinderResult.validation === 'valid'
-				: false,
-			isPersonal: isPersonalEmail(data.work_email),
-		})
+		const result = EmailSchema.safeParse(data.work_email)
+		if (result.success) {
+			const anyMailFinderResult = await anyMailFinderClient.validateEmail(
+				data.work_email,
+			)
+			merged.emails.push({
+				email: data.work_email,
+				source: 'peopledatalabs',
+				verified: anyMailFinderResult?.success
+					? anyMailFinderResult.validation === 'valid'
+					: false,
+				isPersonal: isPersonalEmail(data.work_email),
+			})
+		}
 	}
 
 	for (const email of data.emails) {
+		const result = EmailSchema.safeParse(email.address)
+		if (!result.success) continue
+
 		const anyMailFinderResult = await anyMailFinderClient.validateEmail(
 			email.address,
 		)
@@ -339,13 +358,9 @@ async function mergeResults({
 		},
 	}
 	await mergeApolloData(merged, apolloResult)
-	console.log(merged.company.logo)
 	await mergeContactOutData(merged, contactoutResult)
-	console.log(merged.company.logo)
 	mergeRocketSearchResult(merged, rocketSearchResult)
-	console.log(merged.company.logo)
 	await mergePeopleDataLabsResult(merged, peopleDataLabsResult)
-	console.log(merged.company.logo)
 
 	merged.emails = merged.emails
 		.filter(email => email.verified)
@@ -405,6 +420,11 @@ export async function enrich(data: EnrichmentInput) {
 		peopleDataLabsResult: peopleDataLabsResult as z.infer<
 			typeof PeopleDataLabsResponseSchema
 		> | null,
+	})
+
+	mergedResults.emails = mergedResults.emails.filter(email => {
+		const result = EmailSchema.safeParse(email.email)
+		return result.success
 	})
 
 	if (!mergedResults.company.name && data.companyName) {
