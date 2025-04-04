@@ -704,9 +704,11 @@ export function EmailTemplateFieldset({
 											</DialogDescription>
 										</DialogHeader>
 										<DialogFooter>
-											<Button type="button" variant="default">
-												Cancel
-											</Button>
+											<DialogTrigger asChild>
+												<Button type="button" variant="default">
+													Cancel
+												</Button>
+											</DialogTrigger>
 											<Button
 												type="submit"
 												form={form.id}
