@@ -1,16 +1,12 @@
 import {
-    ColumnResizeMode,
 	flexRender,
 	getCoreRowModel,
-	getSortedRowModel,
 	useReactTable,
+	type TableOptions,
 	type Column,
-	type ColumnDef,
-	type PaginationState,
-	type RowSelectionState,
-	type VisibilityState,
+    RowData,
 } from '@tanstack/react-table'
-import {useEffect, useMemo, type Dispatch, type SetStateAction} from 'react'
+import {CSSProperties, useCallback, useEffect, useMemo} from 'react'
 
 import {
 	ArrowDown,
@@ -49,20 +45,11 @@ import {Skeleton} from './ui/skeleton'
 import {Button} from './ui/button'
 import { cn } from '~/utils/misc/misc'
 
-interface DataTableProps<TData, TValue> {
-	columns: ColumnDef<TData, TValue>[]
-	data: TData[]
+type DataTableProps =  Omit<TableOptions<RowData>, 'getCoreRowModel'> & {
 	isFetching: boolean
 	shouldManagePagination?: boolean
 	skeletonItemsLength?: number
 	onSubmitted?: boolean
-	columnResizeMode?: ColumnResizeMode
-	pagination?: PaginationState
-	columnVisibility?: VisibilityState
-	rowSelected?: RowSelectionState
-	onPaginationChange?: Dispatch<SetStateAction<PaginationState>>
-	onRowSelectionChange?: Dispatch<SetStateAction<RowSelectionState>>
-	onColumnVisibilityChange?: Dispatch<SetStateAction<VisibilityState>>
 }
 
 export function CellHeaderSortable({
@@ -134,37 +121,54 @@ export function CellRowWithTooltip({values}: {values: Array<string>}) {
 	)
 }
 
-export function DataTable<TData, TValue>({
-	columns,
-	data,
-	columnVisibility,
+export function DataTable({
 	isFetching,
-	rowSelected,
-	pagination,
 	shouldManagePagination = false,
 	skeletonItemsLength,
 	onSubmitted,
-	columnResizeMode,
-	onPaginationChange,
-	onRowSelectionChange,
-	onColumnVisibilityChange,
-}: DataTableProps<TData, TValue>) {
+	...rest
+}: DataTableProps) {
 	const table = useReactTable({
-		data,
-		columns,
 		getCoreRowModel: getCoreRowModel(),
-		getSortedRowModel: getSortedRowModel(),
-		manualPagination: shouldManagePagination,
-		...(onRowSelectionChange && {onRowSelectionChange}),
-		...(onColumnVisibilityChange && {onColumnVisibilityChange}),
-		...(onPaginationChange && {onPaginationChange}),
-		...(columnResizeMode && {columnResizeMode}),
-		state: {
-			...(rowSelected && {rowSelection: rowSelected}),
-			...(columnVisibility && {columnVisibility: columnVisibility}),
-			...(pagination && {pagination: pagination}),
-		},
+		...rest,
 	})
+
+	const columnSizeVars = useMemo(() => {
+		if (!rest.columnResizeMode) return {}
+
+    const headers = table.getFlatHeaders()
+    const colSizes: { [key: string]: number } = {}
+    for (let i = 0; i < headers.length; i++) {
+      const header = headers[i]!
+      colSizes[`--header-${header.id}-size`] = header.getSize()
+      colSizes[`--col-${header.column.id}-size`] = header.column.getSize()
+    }
+    return colSizes
+  }, [rest.columnResizeMode, table.getState().columnSizingInfo, table.getState().columnSizing])
+
+	const getCommonPinningStyles = useCallback((column: Column<RowData>): CSSProperties => {
+		const isPinned = column.getIsPinned()
+
+		return {
+			left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
+			right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+			position: isPinned ? 'sticky' : 'relative',
+			width: column.getSize(),
+			zIndex: isPinned ? 10 : 0,
+		}
+	}, [])
+
+	useEffect(() => {
+		table.toggleAllPageRowsSelected(false)
+		// eslint-disable-next-line
+	}, [rest.state?.pagination])
+
+	useEffect(() => {
+		if (onSubmitted) {
+			table.toggleAllPageRowsSelected(false)
+		}
+		// eslint-disable-next-line
+	}, [onSubmitted])
 
 	let componentTableBody
 
@@ -184,7 +188,7 @@ export function DataTable<TData, TValue>({
 		componentTableBody = table.getRowModel().rows.map(row => (
 			<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
 				{row.getVisibleCells().map(cell => (
-					<TableCell key={cell.id} className="text-center">
+					<TableCell key={cell.id} className="text-center transition-colors group-hover:bg-accent" style={{...getCommonPinningStyles(cell.column)}}>
 						{flexRender(cell.column.columnDef.cell, cell.getContext())}
 					</TableCell>
 				))}
@@ -193,37 +197,12 @@ export function DataTable<TData, TValue>({
 	} else {
 		componentTableBody = (
 			<TableRow>
-				<TableCell colSpan={columns.length} className="h-4 text-center">
+				<TableCell className="h-4 text-center">
 					No results
 				</TableCell>
 			</TableRow>
 		)
 	}
-
-	const columnSizeVars = useMemo(() => {
-		if (!columnResizeMode) return {}
-
-    const headers = table.getFlatHeaders()
-    const colSizes: { [key: string]: number } = {}
-    for (let i = 0; i < headers.length; i++) {
-      const header = headers[i]!
-      colSizes[`--header-${header.id}-size`] = header.getSize()
-      colSizes[`--col-${header.column.id}-size`] = header.column.getSize()
-    }
-    return colSizes
-  }, [columnResizeMode, table.getState().columnSizingInfo, table.getState().columnSizing])
-
-	useEffect(() => {
-		table.toggleAllPageRowsSelected(false)
-		// eslint-disable-next-line
-	}, [pagination])
-
-	useEffect(() => {
-		if (onSubmitted) {
-			table.toggleAllPageRowsSelected(false)
-		}
-		// eslint-disable-next-line
-	}, [onSubmitted])
 
 	return (
 		<>
@@ -241,7 +220,7 @@ export function DataTable<TData, TValue>({
 													'relative text-center border-b groupe',
 												)}
 												scope='col'
-												style={{width: `calc(var(--header-${header?.id}-size) * 1px)`}}
+												style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...getCommonPinningStyles(header.column)}}
 											>
 												{header.isPlaceholder
 													? null
@@ -250,7 +229,7 @@ export function DataTable<TData, TValue>({
 															header.getContext(),
 														)}
 												{
-													columnResizeMode === 'onChange' && header.column.columnDef.enableResizing &&
+													rest.columnResizeMode === 'onChange' && header.column.columnDef.enableResizing &&
 														<div
 															{...{
 																onDoubleClick: () => header.column.resetSize(),
@@ -273,10 +252,10 @@ export function DataTable<TData, TValue>({
 						<TableBody>{componentTableBody}</TableBody>
 					</Table>
 			</div>
-			{pagination ? (
+			{rest.state?.pagination ? (
 				<div className="flex items-center justify-end space-x-2 py-">
 					<Button
-						disabled={!pagination.pageIndex || isFetching}
+						disabled={!rest.state?.pagination.pageIndex || isFetching}
 						variant="ghost"
 						size="sm"
 						className="flex justify-between items-center"
@@ -290,7 +269,7 @@ export function DataTable<TData, TValue>({
 						Previous
 					</Button>
 					<Button
-						disabled={data.length < pagination.pageSize || isFetching}
+						disabled={rest.data.length < rest.state?.pagination.pageSize || isFetching}
 						variant="ghost"
 						size="sm"
 						className="flex justify-between items-center"

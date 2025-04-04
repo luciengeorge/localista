@@ -25,12 +25,17 @@ import {Badge} from '~/components/ui/badge'
 import {Checkbox} from '~/components/checkbox'
 import {Avatar, AvatarFallback} from '~/components/ui/avatar'
 import {GuestRow} from './guest-row'
-import { ColumnDef } from '@tanstack/react-table'
+import { ColumnDef, ColumnPinningState, getSortedRowModel } from '@tanstack/react-table'
 import { Guest } from '@prisma/client'
 
 export function NewGuestTable({
 }: {}) {
 	const {event, guests} = useLoaderData<typeof guestsLoader>()
+	const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({
+		left: [],
+		right: ['actions']
+	})
+
 	const columns = useMemo<ColumnDef<Guest>[]>(() => ([
 		{
 			id: 'select',
@@ -156,9 +161,17 @@ export function NewGuestTable({
 			size: 200,
 			minSize: 200,
 		},
+		{
+			id: 'actions',
+			header: null,
+			enableSorting: false,
+			cell: 'Action',
+			size: 120,
+			maxSize: 120,
+		},
 	]), [])
 
-	return <DataTable columns={columns} data={guests} columnResizeMode="onChange"/>
+	return <DataTable columns={columns} data={guests} columnResizeMode="onChange" getSortedRowModel={getSortedRowModel()} state={{columnPinning}}/>
 }
 
 export function GuestsTable({
