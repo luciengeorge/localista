@@ -99,7 +99,6 @@ export async function action({request}: ActionFunctionArgs) {
 			schema: ResponseDataSchema,
 		},
 	)
-	console.log(imageData)
 	const firstName = imageData?.firstName
 	const lastName = imageData?.lastName
 	const companyName = imageData?.companyName
