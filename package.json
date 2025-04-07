@@ -116,7 +116,7 @@
     "@trigger.dev/react-hooks": "3.3.17",
     "@trigger.dev/sdk": "3.3.17",
     "@unified-api/react-directory": "^1.1.18",
-    "@unified-api/typescript-sdk": "^2.9.19",
+    "@unified-api/typescript-sdk": "^2.38.0",
     "address": "^2.0.3",
     "ai": "^4.1.54",
     "ansi-styles": "^6.2.1",
