@@ -30,7 +30,7 @@ import { Guest } from '@prisma/client'
 
 export function NewGuestTable({
 }: {}) {
-	const {event, guests} = useLoaderData<typeof guestsLoader>()
+	const {guests} = useLoaderData<typeof guestsLoader>()
 	const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({
 		left: [],
 		right: ['actions']
@@ -49,6 +49,9 @@ export function NewGuestTable({
 			enableResizing: false,
 			size: 49,
 			maxSize: 49,
+			meta: {
+				isDraggable: false,
+			},
 		},
 		{
 			id: 'avatar',
@@ -58,6 +61,9 @@ export function NewGuestTable({
 			enableResizing: false,
 			maxSize: 70,
 			size: 70,
+			meta: {
+				isDraggable: false,
+			},
 		},
 		{
 			id: 'rsvp',
@@ -92,8 +98,8 @@ export function NewGuestTable({
 				</Badge>
 			},
 			enableResizing: true,
-			minSize: 200,
-			size: 200,
+			minSize: 150,
+			size: 150,
 		},
 		{
 			id: 'channel',
@@ -103,8 +109,8 @@ export function NewGuestTable({
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
 			cell: ({getValue}) => getValue(),
 			enableResizing: true,
-			minSize: 200,
-			size: 200,
+			minSize: 150,
+			size: 150,
 		},
 		{
 			id: 'First name',
@@ -114,8 +120,8 @@ export function NewGuestTable({
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
 			cell: ({getValue}) => getValue(),
 			enableResizing: true,
-			size: 200,
-			minSize: 200,
+			minSize: 150,
+			size: 150,
 		},
 		{
 			id: 'Last name',
@@ -125,8 +131,8 @@ export function NewGuestTable({
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
 			cell: ({getValue}) => getValue(),
 			enableResizing: true,
-			size: 200,
-			minSize: 200,
+			minSize: 150,
+			size: 150,
 		},
 		{
 			id: 'email',
@@ -136,8 +142,8 @@ export function NewGuestTable({
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
 			cell: ({getValue}) => getValue(),
 			enableResizing: true,
-			size: 200,
-			minSize: 200,
+			minSize: 150,
+			size: 150,
 		},
 		{
 			id: 'instagram',
@@ -147,8 +153,8 @@ export function NewGuestTable({
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
 			cell: ({getValue}) => getValue() ?? '-',
 			enableResizing: true,
-			size: 200,
-			minSize: 200,
+			minSize: 150,
+			size: 150,
 		},
 		{
 			id: 'phone',
@@ -158,16 +164,19 @@ export function NewGuestTable({
 			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
 			cell: ({getValue}) => getValue() ?? '-',
 			enableResizing: true,
-			size: 200,
-			minSize: 200,
+			minSize: 150,
+			size: 150,
 		},
 		{
 			id: 'actions',
 			header: null,
 			enableSorting: false,
 			cell: 'Action',
-			size: 120,
-			maxSize: 120,
+			minSize: 150,
+			size: 150,
+			meta: {
+				isDraggable: false,
+			},
 		},
 	]), [])
 

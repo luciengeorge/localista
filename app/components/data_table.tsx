@@ -6,7 +6,32 @@ import {
 	type Column,
     RowData,
 } from '@tanstack/react-table'
-import {CSSProperties, useCallback, useEffect, useMemo} from 'react'
+
+import { GripVertical } from "lucide-react"
+
+import {CSSProperties, useCallback, useEffect, useMemo, useState} from 'react'
+
+import {
+  DndContext,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  type DragEndEvent,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+
+import { restrictToHorizontalAxis } from '@dnd-kit/modifiers'
+
+import {
+  arrayMove,
+  SortableContext,
+  horizontalListSortingStrategy,
+	useSortable
+} from '@dnd-kit/sortable'
+
+import { CSS } from '@dnd-kit/utilities'
 
 import {
 	ArrowDown,
@@ -121,6 +146,81 @@ export function CellRowWithTooltip({values}: {values: Array<string>}) {
 	)
 }
 
+function HeaderCell({
+	header,
+	columnResizeMode,
+	customStyle
+}: {
+	header: object,
+	columnResizeMode?: DataTableProps['columnResizeMode']
+	customStyle?: CSSProperties,
+}) {
+	const { attributes, isDragging, listeners, setNodeRef, transform } =
+		useSortable({
+			id: header.column.id,
+		})
+
+  const style: CSSProperties = {
+    opacity: isDragging ? 0.8 : 1,
+    position: 'relative',
+    transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
+    transition: 'width transform 0.2s ease-in-out',
+    whiteSpace: 'nowrap',
+    width: header.column.getSize(),
+    zIndex: isDragging ? 1 : 0,
+		...(customStyle && { ...customStyle })
+  }
+
+	return (
+		<TableHead
+			key={header.id}
+			className={cn(
+				(header.column.columnDef.meta as any)?.align || '',
+				'relative text-center border-b groupe',
+			)}
+			scope='col'
+			style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...style}}
+			ref={setNodeRef}
+		>
+			{
+				header.column.columnDef.meta?.isDraggable ?? true ? (
+					<div className="flex items-center gap-2" {...attributes} {...listeners}>
+						<GripVertical className="h-4 w-4 cursor-grab text-muted-foreground" />
+						{header.isPlaceholder
+							? null
+							: flexRender(
+									header.column.columnDef.header,
+									header.getContext(),
+								)}
+					</div>
+				) : 
+				header.isPlaceholder
+					? null
+					: flexRender(
+							header.column.columnDef.header,
+							header.getContext(),
+						)
+				
+			}
+			{
+				columnResizeMode === 'onChange' && header.column.columnDef.enableResizing &&
+					<div
+						{...{
+							onDoubleClick: () => header.column.resetSize(),
+							onMouseDown: header.getResizeHandler(),
+							onTouchStart: header.getResizeHandler(),
+							className: `absolute top-0 right-0 h-full w-1.5 cursor-col-resize select-none touch-auto z-10 ${
+								header.column.getIsResizing() ? 'bg-primary/50' : 'bg-transparent hover:bg-primary/20'
+							}`,
+						}}
+					>
+						<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
+					</div>
+			}
+		</TableHead>
+	);
+}
+
 export function DataTable({
 	isFetching,
 	shouldManagePagination = false,
@@ -128,16 +228,42 @@ export function DataTable({
 	onSubmitted,
 	...rest
 }: DataTableProps) {
+	const [columnOrder, setColumnOrder] = useState<string[]>(() =>
+    rest.columns.map(c => c.id!)
+  )
+
+	function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event
+    if (active && over && active.id !== over.id) {
+      setColumnOrder(columnOrder => {
+        const oldIndex = columnOrder.indexOf(active.id as string)
+        const newIndex = columnOrder.indexOf(over.id as string)
+        return arrayMove(columnOrder, oldIndex, newIndex) //this is just a splice util
+      })
+    }
+  }
+
+	const sensors = useSensors(
+    useSensor(MouseSensor, {}),
+    useSensor(TouchSensor, {}),
+    useSensor(KeyboardSensor, {})
+  )
+
 	const table = useReactTable({
 		getCoreRowModel: getCoreRowModel(),
 		...rest,
+		state: {
+			...rest.state,
+			columnOrder,
+		},
+		onColumnOrderChange: setColumnOrder,
 	})
 
 	const columnSizeVars = useMemo(() => {
 		if (!rest.columnResizeMode) return {}
 
     const headers = table.getFlatHeaders()
-    const colSizes: { [key: string]: number } = {}
+		const colSizes: { [key: string]: number } = {}
     for (let i = 0; i < headers.length; i++) {
       const header = headers[i]!
       colSizes[`--header-${header.id}-size`] = header.getSize()
@@ -206,52 +332,26 @@ export function DataTable({
 
 	return (
 		<>
-			<div className="inline-block min-w-full align-middle table-wrapper h-full">
-					<Table style={{...columnSizeVars, width: table.getTotalSize()}} className="caption-bottom text-sm border-separate border-spacing-0">
-						<TableHeader>
-							{table.getHeaderGroups().map(headerGroup => (
-								<TableRow key={headerGroup.id}>
-									{headerGroup.headers.map(header => {
-										return (
-											<TableHead
-												key={header.id}
-												className={cn(
-													(header.column.columnDef.meta as any)?.align || '',
-													'relative text-center border-b groupe',
-												)}
-												scope='col'
-												style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...getCommonPinningStyles(header.column)}}
-											>
-												{header.isPlaceholder
-													? null
-													: flexRender(
-															header.column.columnDef.header,
-															header.getContext(),
-														)}
-												{
-													rest.columnResizeMode === 'onChange' && header.column.columnDef.enableResizing &&
-														<div
-															{...{
-																onDoubleClick: () => header.column.resetSize(),
-																onMouseDown: header.getResizeHandler(),
-																onTouchStart: header.getResizeHandler(),
-																className: `absolute top-0 right-0 h-full w-1.5 cursor-col-resize select-none touch-auto z-10 ${
-																	header.column.getIsResizing() ? 'bg-primary/50' : 'bg-transparent hover:bg-primary/20'
-																}`,
-															}}
-														>
-															<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
-														</div>
-												}
-											</TableHead>
-										)
-									})}
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody>{componentTableBody}</TableBody>
-					</Table>
-			</div>
+			<DndContext 
+				collisionDetection={closestCenter}
+				modifiers={[restrictToHorizontalAxis]}
+				onDragEnd={handleDragEnd}
+				sensors={sensors}>
+					<div className="inline-block min-w-full align-middle table-wrapper h-full">
+						<Table style={{...columnSizeVars, width: table.getTotalSize()}} className="caption-bottom text-sm border-separate border-spacing-0">
+							<TableHeader>
+								{table.getHeaderGroups().map(headerGroup => (
+									<TableRow key={headerGroup.id}>
+										<SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+											{headerGroup.headers.map(header => <HeaderCell key={header.id} header={header} customStyle={{...getCommonPinningStyles(header.column)}} columnResizeMode={rest.columnResizeMode}/>)}
+										</SortableContext>
+									</TableRow>
+								))}
+							</TableHeader>
+							<TableBody>{componentTableBody}</TableBody>
+						</Table>
+					</div>
+			</DndContext>
 			{rest.state?.pagination ? (
 				<div className="flex items-center justify-end space-x-2 py-">
 					<Button
