@@ -125,59 +125,69 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 		const event = guest.event
-		const client = event.client
-		if (client.defaultEmailAccount?.email) {
-			const template = await prisma.template.findFirst({
-				where: {
-					eventId: event.id,
-					type:
-						reviewStatus === 'approved'
-							? TemplateType.APPROVED
-							: TemplateType.REJECTED,
-					channel: Channel.EMAIL,
-				},
-				select: {
-					id: true,
-					body: true,
-					rawBody: true,
-					subject: true,
-					previewText: true,
-					type: true,
-				},
-			})
-			if (template && !!event.waitlistEnabledAt) {
-				const {
-					response,
-					rawBody,
-					renderedHtml,
-					subject,
-					previewText,
-					communicationId,
-				} = await sendWaitlistAutomatedEmail({
-					template,
-					event,
-					guest,
-				})
-				if (response && 'error' in response) {
-					return data({status: 'error', result: response.error} as const, {
-						headers: await createToastHeaders({
-							title: 'Error sending email',
-							description:
-								'Please try again later or contact support if the problem persists.',
-						}),
-					})
-				} else if (response && 'messageId' in response) {
-					await prisma.communication.update({
-						where: {id: communicationId},
-						data: {
-							messageId: response.messageId,
-							body: renderedHtml,
-							rawBody,
-							subject,
-							previewText,
+		const template = await prisma.template.findFirst({
+			where: {
+				eventId: event.id,
+				type:
+					reviewStatus === 'approved'
+						? TemplateType.APPROVED
+						: TemplateType.REJECTED,
+				channel: Channel.EMAIL,
+			},
+			select: {
+				id: true,
+				body: true,
+				rawBody: true,
+				subject: true,
+				previewText: true,
+				type: true,
+				emailAccount: {
+					select: {
+						id: true,
+						email: true,
+						accountId: true,
+						user: {
+							select: {
+								firstName: true,
+								lastName: true,
+							},
 						},
-					})
-				}
+					},
+				},
+			},
+		})
+		if (template && !!event.waitlistEnabledAt) {
+			const {
+				response,
+				rawBody,
+				renderedHtml,
+				subject,
+				previewText,
+				communicationId,
+			} = await sendWaitlistAutomatedEmail({
+				template,
+				event,
+				guest,
+			})
+			if (response && 'error' in response) {
+				return data({status: 'error', result: response.error} as const, {
+					headers: await createToastHeaders({
+						title: 'Error sending email',
+						description:
+							'Please try again later or contact support if the problem persists.',
+					}),
+				})
+			} else if (response && 'messageId' in response) {
+				await prisma.communication.update({
+					where: {id: communicationId},
+					data: {
+						messageId: response.messageId,
+						body: renderedHtml,
+						rawBody,
+						subject,
+						previewText,
+					},
+				})
 			}
 		}
 

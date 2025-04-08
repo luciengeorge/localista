@@ -2,18 +2,18 @@ import {ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, NavLink} from '@remix-run/react'
 import {useRef} from 'react'
+import {BroadcastIcon} from '~/components/icons/broadcast_icon'
+import {DashboardIcon} from '~/components/icons/dashboard_icon'
+import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
+import {LockIcon} from '~/components/icons/lock_icon'
+import {MessageBubbleIcon} from '~/components/icons/message-bubble-icon'
+import {PageIcon} from '~/components/icons/page_icon'
+import {RocketIcon} from '~/components/icons/rocket_icon'
+import {TemplateIcon} from '~/components/icons/template-icon'
+import {UserCrownIcon} from '~/components/icons/user_crown_icon'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {cn} from '~/utils/misc/misc'
-import {BroadcastIcon} from '../icons/broadcast_icon'
-import {DashboardIcon} from '../icons/dashboard_icon'
-import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
-import {LockIcon} from '../icons/lock_icon'
-import {MessageBubbleIcon} from '../icons/message-bubble-icon'
-import {PageIcon} from '../icons/page_icon'
-import {RocketIcon} from '../icons/rocket_icon'
-import {TemplateIcon} from '../icons/template-icon'
-import {UserCrownIcon} from '../icons/user_crown_icon'
 import {
 	Menubar,
 	MenubarContent,
@@ -35,13 +35,11 @@ export function EventFloatingMenu({
 	guestCount,
 	className,
 	cancelled,
-	waitlistEnabled,
 }: {
 	eventId: string
 	guestCount: number
 	className?: string
 	cancelled: boolean
-	waitlistEnabled: boolean
 	eventType: EventType
 }) {
 	const isMobile = useIsMobile()
@@ -147,18 +145,16 @@ export function EventFloatingMenu({
 											</span>
 										</MenubarTrigger>
 										<MenubarContent side="top">
-											{waitlistEnabled ? (
-												<MenubarItem className="p-0">
-													<Link
-														to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
-														prefetch="intent"
-														className="flex items-center gap-3 px-2 py-1.5 w-full"
-													>
-														<RocketIcon className="size-6" /> Manage automated
-														templates
-													</Link>
-												</MenubarItem>
-											) : null}
+											<MenubarItem className="p-0">
+												<Link
+													to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.automated}`}
+													prefetch="intent"
+													className="flex items-center gap-3 px-2 py-1.5 w-full"
+												>
+													<RocketIcon className="size-6" /> Manage automated
+													templates
+												</Link>
+											</MenubarItem>
 											<MenubarItem className="p-0">
 												<Link
 													to={`/events/${eventId}/communication/email?commType=${CommTypeSchema.Values.campaign}`}

@@ -1027,6 +1027,7 @@ enum TemplateType {
   WAITLIST
   APPROVED
   REJECTED
+  CONFIRMATION
   BLAST
 }
 

@@ -16,10 +16,8 @@ import {cn} from '~/utils/misc/misc'
 import {ErrorList, Form} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {Spinner} from './spinner'
-import {AspectRatio} from './ui/aspect-ratio'
-import {Badge} from './ui/badge'
 import {Button, buttonVariants} from './ui/button'
-import {Card, CardFooter} from './ui/card'
+import {Card, CardFooter, CardHeader, CardTitle} from './ui/card'
 import {Label} from './ui/label'
 import {RadioGroup, RadioGroupItem} from './ui/radio-group'
 
@@ -34,6 +32,7 @@ export function TemplateSelectionForm({
 }) {
 	const {templates} = useLoaderData<typeof templateLoader>()
 	const [form, fields] = useForm({
+		id: 'template-selection',
 		constraint: getZodConstraint(TemplateSelectionFormSchema),
 		defaultValue: {
 			eventId,
@@ -46,16 +45,12 @@ export function TemplateSelectionForm({
 	const selectedTemplate = templates.find(
 		template => templateId.value === template.id,
 	)
-	const isPending = useIsPending()
+	const formAction = '/api/templates/select'
+	const isPending = useIsPending({formAction})
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<Form
-			{...getFormProps(form)}
-			method="POST"
-			action="/api/templates/select"
-			reloadDocument
-		>
+		<Form {...getFormProps(form)} method="POST" action={formAction}>
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
 			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
@@ -83,19 +78,9 @@ export function TemplateSelectionForm({
 										'border-primary': templateId.value === template.id,
 									})}
 								>
-									<Badge
-										className="absolute top-2 left-2 z-50"
-										variant="primary"
-									>
-										{template.name}
-									</Badge>
-									<AspectRatio ratio={3 / 4} className="w-full rounded-t-xl">
-										<iframe
-											srcDoc={template.body}
-											title="template"
-											className="w-full h-full rounded-t-xl"
-										/>
-									</AspectRatio>
+									<CardHeader className="flex-row items-center gap-2">
+										<CardTitle>{template.name}</CardTitle>
+									</CardHeader>
 
 									<CardFooter className="pt-6 justify-end gap-3">
 										{templateId.value === template.id ? (
@@ -139,7 +124,7 @@ export function TemplateSelectionForm({
 					value="skip"
 					disabled={isPending}
 				>
-					Skip <Spinner active={isLoading} />
+					Skip <Spinner active={isLoading} className="text-foreground" />
 				</Button>
 				<Button
 					variant="primary"

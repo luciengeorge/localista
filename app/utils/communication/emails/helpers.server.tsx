@@ -126,7 +126,13 @@ interface SendWaitlistAutomatedEmailProps {
 	template: Pick<
 		Template,
 		'id' | 'rawBody' | 'subject' | 'previewText' | 'body' | 'type'
-	>
+	> & {
+		emailAccount:
+			| (Pick<EmailAccount, 'email' | 'id' | 'accountId'> & {
+					user: Pick<User, 'firstName' | 'lastName'>
+			  })
+			| null
+	}
 	guest: Pick<Guest, 'id' | 'token'> & {
 		contact: Pick<Contact, 'firstName' | 'lastName' | 'email'> & {
 			contactCustomFields: Array<
@@ -178,8 +184,8 @@ export async function sendWaitlistAutomatedEmail({
 	guest,
 	event,
 }: SendWaitlistAutomatedEmailProps) {
-	const client = event.client
-	if (!client.defaultEmailAccount?.email) {
+	const emailAccount = template.emailAccount ?? event.client.defaultEmailAccount
+	if (!emailAccount?.email) {
 		return {}
 	}
 	if (!guest.contact.email) {
@@ -266,7 +272,7 @@ export async function sendWaitlistAutomatedEmail({
 	const previewText =
 		communication.previewText || template.previewText || undefined
 	const rawBody = communication.rawBody || template.rawBody || undefined
-	const name = `${client.defaultEmailAccount.user.firstName} ${client.defaultEmailAccount.user.lastName}`
+	const name = `${emailAccount.user.firstName} ${emailAccount.user.lastName}`
 	const response = await sendEmail({
 		to: {
 			name: `${guest.contact.firstName} ${guest.contact.lastName || ''}`.trim(),
@@ -274,13 +280,13 @@ export async function sendWaitlistAutomatedEmail({
 		},
 		from: {
 			name,
-			address: client.defaultEmailAccount.email,
+			address: emailAccount.email,
 		},
 		subject,
 		text: renderedText,
 		html: renderedHtml,
 		previewText,
-		accountId: client.defaultEmailAccount.accountId,
+		accountId: emailAccount.accountId,
 		headers: {
 			'X-Communication-ID': communication.id,
 		},
