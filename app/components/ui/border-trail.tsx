@@ -1,4 +1,4 @@
-import {motion, Transition} from 'motion/react'
+import {motion, type Transition} from 'motion/react'
 import {cn} from '~/utils/misc/misc'
 
 type BorderTrailProps = {
