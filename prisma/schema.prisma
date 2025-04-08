@@ -572,6 +572,7 @@ model Event {
   address               Address?
   form                  RegistrationForm?
   image                 EventImage?
+  logo                  EventLogo?
   guestlistHiddenFields String[]
   guests                Guest[]
   templates             Template[]
@@ -830,6 +831,48 @@ model EventImage {
   updatedAt DateTime @updatedAt
 }
 
+model EventImageVariant {
+  id String @id @default(cuid())
+
+  imageId String
+  image   EventImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  url String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventLogo {
+  id String @id @default(cuid())
+
+  eventId String @unique
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  cloudflareId       String
+  filename           String
+  uploadedAt         DateTime
+  requiredSignedURLs Boolean
+
+  variants EventLogoVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventLogoVariant {
+  id String @id @default(cuid())
+
+  imageId String
+  image   EventLogo @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  url String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
 model ContactImage {
   id String @id @default(cuid())
 
@@ -842,18 +885,6 @@ model ContactImage {
   requiredSignedURLs Boolean
 
   variants ContactImageVariant[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model EventImageVariant {
-  id String @id @default(cuid())
-
-  imageId String
-  image   EventImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  url String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
