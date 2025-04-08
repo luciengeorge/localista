@@ -3,6 +3,7 @@ import {
 	BrushIcon,
 	EyeIcon,
 	ImageAdd01Icon,
+	ImageDelete01Icon,
 	PlusSignCircleIcon,
 } from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
@@ -71,6 +72,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			cancelledAt: true,
 			waitlistEnabledAt: true,
 			type: true,
+			logo: {select: {id: true}},
 			user: {
 				select: {
 					firstName: true,
@@ -180,7 +182,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
-	const eventPagesLogoAdded = false
+	const eventLogoAdded = !!event?.logo
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId},
@@ -205,12 +207,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		form: event.form,
 		customFields,
 		recommendedFonts,
-		eventPagesLogoAdded,
+		eventLogoAdded,
 	}
 }
 
 export default function ConfigBase() {
-	const {event, form, customFields, recommendedFonts, eventPagesLogoAdded} =
+	const {event, form, customFields, recommendedFonts, eventLogoAdded} =
 		useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
@@ -241,6 +243,28 @@ export default function ConfigBase() {
 				setCurrentTab(`step_${data.stepNumber}`)
 			}
 		}
+	}
+
+	async function addChangeLogo(e: React.ChangeEvent<HTMLInputElement>) {
+		if (e.target.files && e.target.files[0]) {
+			const formData = new FormData()
+			formData.append('logo', e.target.files[0])
+			formData.append('intent', 'add-change')
+			await fetch(`/api/events/${event.id}/logo`, {
+				method: 'POST',
+				body: formData,
+			})
+			logoInputRef.current!.value = ''
+		}
+	}
+
+	async function removeLogo() {
+		const formData = new FormData()
+		formData.append('intent', 'remove')
+		await fetch(`/api/events/${event.id}/logo`, {
+			method: 'POST',
+			body: formData,
+		})
 	}
 
 	return (
@@ -321,14 +345,19 @@ export default function ConfigBase() {
 						suppressHydrationWarning
 					>
 						<div className="absolute top-3 left-3 flex-flex-col gap-y-3 ">
-							<input ref={logoInputRef} type="file" hidden />
+							<input
+								ref={logoInputRef}
+								type="file"
+								hidden
+								onChange={addChangeLogo}
+							/>
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<div className="flex items-center gap-x-3">
-										{!eventPagesLogoAdded ? (
+										{!eventLogoAdded ? (
 											<Button
 												type="button"
-												variant="default"
+												variant="primary"
 												onClick={() => logoInputRef.current?.click()}
 											>
 												<span className="sr-only">Add Logo</span>
@@ -336,19 +365,29 @@ export default function ConfigBase() {
 											</Button>
 										) : (
 											<>
-												<Button type="button" variant="default">
-													Edit Logo
+												<Button
+													type="button"
+													variant="default"
+													onClick={() => logoInputRef.current?.click()}
+												>
+													<span className="sr-only">Change Logo</span>
+													<ImageAdd01Icon className="size-6" />
 												</Button>
-												<Button type="button" variant="destructive">
-													Remove Logo
+												<Button
+													type="button"
+													variant="destructive"
+													onClick={() => removeLogo()}
+												>
+													<span className="sr-only">Remove Logo</span>
+													<ImageDelete01Icon className="size-6" />
 												</Button>
 											</>
 										)}
 									</div>
 								</TooltipTrigger>
 								<TooltipContent>
-									{eventPagesLogoAdded
-										? 'Edit or remove event logo'
+									{eventLogoAdded
+										? 'Change or remove event logo'
 										: 'Add your own event logo'}
 								</TooltipContent>
 							</Tooltip>
