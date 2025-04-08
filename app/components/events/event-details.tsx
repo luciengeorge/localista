@@ -203,18 +203,18 @@ export function EventDetails({
 											: 'live'}
 								</Badge>
 								<DropdownMenu>
-									<DropdownMenuTrigger
-										className={cn(
-											buttonVariants({
-												variant: 'ghost',
-												size: 'icon',
-											}),
-											'!ring-0',
-										)}
-										asChild
-									>
-										<Tooltip>
-											<TooltipTrigger asChild>
+									<Tooltip>
+										<TooltipTrigger asChild>
+											<DropdownMenuTrigger
+												className={cn(
+													buttonVariants({
+														variant: 'ghost',
+														size: 'icon',
+													}),
+													'!ring-0',
+												)}
+												asChild
+											>
 												<Button
 													type="button"
 													variant="unset"
@@ -236,10 +236,10 @@ export function EventDetails({
 														}}
 													/>
 												</Button>
-											</TooltipTrigger>
-											<TooltipContent>Options</TooltipContent>
-										</Tooltip>
-									</DropdownMenuTrigger>
+											</DropdownMenuTrigger>
+										</TooltipTrigger>
+										<TooltipContent>Options</TooltipContent>
+									</Tooltip>
 									<DropdownMenuContent align="end">
 										<DropdownMenuItem
 											onClick={() => setConfigFormOpen?.(true)}

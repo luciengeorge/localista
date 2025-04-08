@@ -1,10 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	BrushIcon,
+	Cancel01Icon,
 	Edit01Icon,
 	EyeIcon,
 	ImageAdd01Icon,
-	MinusSignIcon,
 	PlusSignCircleIcon,
 } from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
@@ -367,7 +367,7 @@ export default function ConfigBase() {
 						}}
 						suppressHydrationWarning
 					>
-						<div className="absolute top-3 left-3 flex-flex-col gap-y-3 ">
+						<div className="absolute top-3 left-3 flex flex-col gap-y-3 ">
 							<input
 								ref={logoInputRef}
 								type="file"
@@ -400,21 +400,16 @@ export default function ConfigBase() {
 											className="size-14 object-cover rounded-md border-1 bg-muted overflow-hidden"
 										/>
 										<div className="flex flex-col gap-y-2 justify-between">
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Button
-														type="button"
-														variant="default"
-														size="icon-sm"
-														onClick={() => logoInputRef.current?.click()}
-														className=""
-													>
-														<span className="sr-only">Change Logo</span>
-														<Edit01Icon className="size-4" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>Change Logo</TooltipContent>
-											</Tooltip>
+											<Button
+												type="button"
+												variant="default"
+												size="xs"
+												onClick={() => logoInputRef.current?.click()}
+												className="gap-x-1"
+											>
+												<span>Edit</span>
+												<Edit01Icon className="size-4" />
+											</Button>
 											<Tooltip>
 												<TooltipTrigger asChild>
 													<Button
@@ -425,7 +420,7 @@ export default function ConfigBase() {
 														className="bg-white text-destructive border"
 													>
 														<span className="sr-only">Remove Logo</span>
-														<MinusSignIcon className="size-4" />
+														<Cancel01Icon className="size-4" />
 													</Button>
 												</TooltipTrigger>
 												<TooltipContent>Remove Logo</TooltipContent>
