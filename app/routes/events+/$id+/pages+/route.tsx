@@ -1,25 +1,15 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	BrushIcon,
-	Cancel01Icon,
-	Edit01Icon,
-	EyeIcon,
-	ImageAdd01Icon,
-	PlusSignCircleIcon,
-} from '@hugeicons/react'
+import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
-import {
-	AuthenticityTokenInput,
-	useAuthenticityToken,
-} from 'remix-utils/csrf/react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {toast} from 'sonner'
 import {EventDetails} from '~/components/events/event-details.tsx'
 import {EventFloatingMenu} from '~/components/events/event_floating_menu.tsx'
+import EventLogoForm from '~/components/events/event_logo_form.tsx'
 import {Field} from '~/components/forms'
 import ArticleContainer from '~/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -33,7 +23,6 @@ import {H2} from '~/components/ui/heading.tsx'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
-import {type action as logoAction} from '~/routes/api+/events+/$id+/logo.tsx'
 import {type action as createStepAction} from '~/routes/api+/registration_forms+/$id.steps+/route.tsx'
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
@@ -233,8 +222,6 @@ export default function ConfigBase() {
 		useState<PreviewEventConfig | null>(null)
 	const ownedEvent = event.type === EventType.OWNED
 
-	const logoInputRef = useRef<HTMLInputElement | null>(null)
-
 	useEffect(() => {
 		if (previewEventConfig) {
 			setEventConfig(previewEventConfig)
@@ -257,37 +244,6 @@ export default function ConfigBase() {
 				setCurrentTab(`step_${data.stepNumber}`)
 			}
 		}
-	}
-
-	const logoFetcher = useAsyncFetcher<typeof logoAction>()
-	const csrfToken = useAuthenticityToken()
-	async function addChangeLogo(e: React.ChangeEvent<HTMLInputElement>) {
-		if (e.target.files && e.target.files[0]) {
-			const formData = new FormData()
-			formData.append('logo', e.target.files[0])
-			formData.append('intent', 'add-change')
-			formData.append('csrf', csrfToken)
-			const promise = logoFetcher.submit(formData, {
-				method: 'POST',
-				action: `/api/events/${event.id}/logo`,
-				encType: 'multipart/form-data',
-			})
-			toast.promise(promise, {loading: 'Uploading logo...'})
-			await promise
-			logoInputRef.current!.value = ''
-		}
-	}
-
-	async function removeLogo() {
-		const formData = new FormData()
-		formData.append('intent', 'remove')
-		formData.append('csrf', csrfToken)
-		const promise = logoFetcher.submit(formData, {
-			method: 'POST',
-			action: `/api/events/${event.id}/logo`,
-		})
-		toast.promise(promise, {loading: 'Removing logo...'})
-		await promise
 	}
 
 	return (
@@ -367,69 +323,12 @@ export default function ConfigBase() {
 						}}
 						suppressHydrationWarning
 					>
-						<div className="absolute top-3 left-3 flex flex-col gap-y-3 ">
-							<input
-								ref={logoInputRef}
-								type="file"
-								hidden
-								accept="image/jpeg, image/jpg, image/png, image/webp"
-								onChange={addChangeLogo}
-							/>
-							<div className="flex items-center gap-x-2">
-								{!eventLogoAdded ? (
-									<>
-										<Button
-											type="button"
-											variant="default"
-											size="icon"
-											onClick={() => logoInputRef.current?.click()}
-											className="size-14 rounded-md"
-										>
-											<span className="sr-only">Add Logo</span>
-											<ImageAdd01Icon className="size-6" />
-										</Button>
-										<p className="hidden sm:block text-xs text-muted-foreground">
-											Add your logo
-										</p>
-									</>
-								) : (
-									<>
-										<img
-											src={eventLogoUrl}
-											alt="Custom event logo"
-											className="size-14 object-cover rounded-md border-1 bg-muted overflow-hidden"
-										/>
-										<div className="flex flex-col gap-y-2 justify-between">
-											<Button
-												type="button"
-												variant="default"
-												size="xs"
-												onClick={() => logoInputRef.current?.click()}
-												className="gap-x-1"
-											>
-												<span>Edit</span>
-												<Edit01Icon className="size-4" />
-											</Button>
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Button
-														type="button"
-														variant="destructive"
-														size="icon-sm"
-														onClick={() => removeLogo()}
-														className="bg-white text-destructive border"
-													>
-														<span className="sr-only">Remove Logo</span>
-														<Cancel01Icon className="size-4" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>Remove Logo</TooltipContent>
-											</Tooltip>
-										</div>
-									</>
-								)}
-							</div>
-						</div>
+						<EventLogoForm
+							eventId={event.id}
+							eventLogoAdded={eventLogoAdded}
+							eventLogoUrl={eventLogoUrl}
+							className="absolute top-3 left-3"
+						/>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 							<Tooltip>
 								<TooltipTrigger asChild>
