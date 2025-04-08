@@ -25,8 +25,7 @@
     "start": "cross-env NODE_ENV=production node .",
     "start:mocks": "cross-env NODE_ENV=production MOCKS=true tsx .",
     "typecheck": "tsc --noEmit",
-    "prepare": "husky",
-    "data-migration:create-company-model": "tsx prisma/migrations/20250325132622_create_company_model/data-migration.ts"
+    "prepare": "husky"
   },
   "eslintConfig": {
     "extends": [
