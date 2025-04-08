@@ -1,9 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	BrushIcon,
+	Edit01Icon,
 	EyeIcon,
 	ImageAdd01Icon,
-	ImageDelete01Icon,
+	MinusSignIcon,
 	PlusSignCircleIcon,
 } from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
@@ -77,7 +78,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			cancelledAt: true,
 			waitlistEnabledAt: true,
 			type: true,
-			logo: {select: {id: true}},
+			logo: {select: {id: true, variants: {select: {url: true}}}},
 			user: {
 				select: {
 					firstName: true,
@@ -188,6 +189,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0].url
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId},
@@ -213,12 +215,19 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		customFields,
 		recommendedFonts,
 		eventLogoAdded,
+		eventLogoUrl,
 	}
 }
 
 export default function ConfigBase() {
-	const {event, form, customFields, recommendedFonts, eventLogoAdded} =
-		useLoaderData<typeof loader>()
+	const {
+		event,
+		form,
+		customFields,
+		recommendedFonts,
+		eventLogoAdded,
+		eventLogoUrl,
+	} = useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -261,6 +270,7 @@ export default function ConfigBase() {
 			const promise = logoFetcher.submit(formData, {
 				method: 'POST',
 				action: `/api/events/${event.id}/logo`,
+				encType: 'multipart/form-data',
 			})
 			toast.promise(promise, {loading: 'Uploading logo...'})
 			await promise
@@ -362,48 +372,68 @@ export default function ConfigBase() {
 								ref={logoInputRef}
 								type="file"
 								hidden
+								accept="image/jpeg, image/jpg, image/png, image/webp"
 								onChange={addChangeLogo}
 							/>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<div className="flex items-center gap-x-3">
-										{!eventLogoAdded ? (
-											<Button
-												type="button"
-												variant="primary"
-												onClick={() => logoInputRef.current?.click()}
-											>
-												<span className="sr-only">Add Logo</span>
-												<ImageAdd01Icon className="size-6" />
-											</Button>
-										) : (
-											<>
-												<Button
-													type="button"
-													variant="default"
-													onClick={() => logoInputRef.current?.click()}
-												>
-													<span className="sr-only">Change Logo</span>
-													<ImageAdd01Icon className="size-6" />
-												</Button>
-												<Button
-													type="button"
-													variant="destructive"
-													onClick={() => removeLogo()}
-												>
-													<span className="sr-only">Remove Logo</span>
-													<ImageDelete01Icon className="size-6" />
-												</Button>
-											</>
-										)}
-									</div>
-								</TooltipTrigger>
-								<TooltipContent>
-									{eventLogoAdded
-										? 'Change or remove event logo'
-										: 'Add your own event logo'}
-								</TooltipContent>
-							</Tooltip>
+							<div className="flex items-center gap-x-2">
+								{!eventLogoAdded ? (
+									<>
+										<Button
+											type="button"
+											variant="default"
+											size="icon"
+											onClick={() => logoInputRef.current?.click()}
+											className="size-14 rounded-md"
+										>
+											<span className="sr-only">Add Logo</span>
+											<ImageAdd01Icon className="size-6" />
+										</Button>
+										<p className="hidden sm:block text-xs text-muted-foreground">
+											Add your logo
+										</p>
+									</>
+								) : (
+									<>
+										<img
+											src={eventLogoUrl}
+											alt="Custom event logo"
+											className="size-14 object-cover rounded-md border-1 bg-muted overflow-hidden"
+										/>
+										<div className="flex flex-col gap-y-2 justify-between">
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="default"
+														size="icon-sm"
+														onClick={() => logoInputRef.current?.click()}
+														className=""
+													>
+														<span className="sr-only">Change Logo</span>
+														<Edit01Icon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Change Logo</TooltipContent>
+											</Tooltip>
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														variant="destructive"
+														size="icon-sm"
+														onClick={() => removeLogo()}
+														className="bg-white text-destructive border"
+													>
+														<span className="sr-only">Remove Logo</span>
+														<MinusSignIcon className="size-4" />
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>Remove Logo</TooltipContent>
+											</Tooltip>
+										</div>
+									</>
+								)}
+							</div>
 						</div>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 							<Tooltip>

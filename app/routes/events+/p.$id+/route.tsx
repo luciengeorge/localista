@@ -21,9 +21,20 @@ export async function loader({params}: LoaderFunctionArgs) {
 					bgColor: true,
 				},
 			},
+			logo: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	const logoUrl = event.logo?.variants[0].url
 
 	invariantResponse(event.type === EventType.OWNED, 'No event pages found', {
 		status: 404,
@@ -31,21 +42,30 @@ export async function loader({params}: LoaderFunctionArgs) {
 
 	return {
 		eventConfig: event.eventConfig,
+		logoUrl,
 	}
 }
 
 export default function PublicEventPathBase() {
-	const {eventConfig} = useLoaderData<typeof loader>()
+	const {eventConfig, logoUrl} = useLoaderData<typeof loader>()
 
 	return (
 		<div className="w-full flex justify-center relative">
-			<Link to="https://www.localista.ai" target="_blank">
-				<span className="sr-only">Localista</span>
-				<Logo
-					className="hidden md:block fixed top-6 left-6"
-					bgColor={eventConfig?.bgColor}
+			{logoUrl ? (
+				<img
+					src={logoUrl}
+					alt="Custom event logo"
+					className="hidden md:block fixed top-6 left-6 size-[50px] rounded-md object-cover"
 				/>
-			</Link>
+			) : (
+				<Link to="https://www.localista.ai" target="_blank">
+					<span className="sr-only">Localista</span>
+					<Logo
+						className="hidden md:block fixed top-6 left-6"
+						bgColor={eventConfig?.bgColor}
+					/>
+				</Link>
+			)}
 			<Outlet />
 		</div>
 	)

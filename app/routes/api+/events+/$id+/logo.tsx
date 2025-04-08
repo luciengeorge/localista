@@ -11,6 +11,13 @@ import {
 } from '~/utils/providers/cloudflare.server'
 import {getData} from '~/utils/web-http/response.server'
 
+export const ALLOWED_FILE_TYPES = [
+	'image/png',
+	'image/jpeg',
+	'image/jpg',
+	'image/webp',
+]
+
 const LogoUploadRouteSchema = z.object({
 	logo: z.instanceof(File).optional(),
 	intent: z.union([z.literal('add-change'), z.literal('remove')]),
@@ -24,10 +31,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const submission = parseWithZod(formData, {schema: LogoUploadRouteSchema})
 
 	if (submission.status !== 'success') {
+		console.log(submission.reply())
 		return getData({status: 'error', statusCode: 400, error: submission.error})
 	}
 
 	const {logo, intent} = submission.value
+
+	if (logo && !ALLOWED_FILE_TYPES.includes(logo.type)) {
+		return getData({
+			status: 'error',
+			statusCode: 400,
+			error: 'Invalid file type',
+		})
+	}
 
 	if (!logo && intent !== 'remove') {
 		return getData({
@@ -83,6 +99,4 @@ export async function action({request, params}: ActionFunctionArgs) {
 			toast: {description: 'Logo uploaded successfully'},
 		})
 	}
-
-	return {}
 }
