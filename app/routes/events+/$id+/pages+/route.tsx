@@ -11,8 +11,12 @@ import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
-import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {
+	AuthenticityTokenInput,
+	useAuthenticityToken,
+} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {toast} from 'sonner'
 import {EventDetails} from '~/components/events/event-details.tsx'
 import {EventFloatingMenu} from '~/components/events/event_floating_menu.tsx'
 import {Field} from '~/components/forms'
@@ -28,6 +32,7 @@ import {H2} from '~/components/ui/heading.tsx'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
+import {type action as logoAction} from '~/routes/api+/events+/$id+/logo.tsx'
 import {type action as createStepAction} from '~/routes/api+/registration_forms+/$id.steps+/route.tsx'
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
@@ -245,15 +250,20 @@ export default function ConfigBase() {
 		}
 	}
 
+	const logoFetcher = useAsyncFetcher<typeof logoAction>()
+	const csrfToken = useAuthenticityToken()
 	async function addChangeLogo(e: React.ChangeEvent<HTMLInputElement>) {
 		if (e.target.files && e.target.files[0]) {
 			const formData = new FormData()
 			formData.append('logo', e.target.files[0])
 			formData.append('intent', 'add-change')
-			await fetch(`/api/events/${event.id}/logo`, {
+			formData.append('csrf', csrfToken)
+			const promise = logoFetcher.submit(formData, {
 				method: 'POST',
-				body: formData,
+				action: `/api/events/${event.id}/logo`,
 			})
+			toast.promise(promise, {loading: 'Uploading logo...'})
+			await promise
 			logoInputRef.current!.value = ''
 		}
 	}
@@ -261,10 +271,13 @@ export default function ConfigBase() {
 	async function removeLogo() {
 		const formData = new FormData()
 		formData.append('intent', 'remove')
-		await fetch(`/api/events/${event.id}/logo`, {
+		formData.append('csrf', csrfToken)
+		const promise = logoFetcher.submit(formData, {
 			method: 'POST',
-			body: formData,
+			action: `/api/events/${event.id}/logo`,
 		})
+		toast.promise(promise, {loading: 'Removing logo...'})
+		await promise
 	}
 
 	return (
