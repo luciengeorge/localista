@@ -2,12 +2,15 @@ import {invariantResponse} from '@epic-web/invariant'
 import {EventType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import EventLogoForm from '~/components/events/event_logo_form'
 import {Logo} from '~/components/icons/logo'
+import {getUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
+	const user = await getUser(request)
 	const id = params.id
 
 	invariantResponse(id, 'Invalid event ID', {status: 400})
@@ -15,6 +18,8 @@ export async function loader({params}: LoaderFunctionArgs) {
 	const event = await prisma.event.findUnique({
 		where: {id},
 		select: {
+			id: true,
+			clientId: true,
 			type: true,
 			eventConfig: {
 				select: {
@@ -33,27 +38,40 @@ export async function loader({params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+	const isEventAdmin = user?.admin && event.clientId === user.client.id
 
-	const logoUrl = event.logo?.variants[0].url
+	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0].url
 
 	invariantResponse(event.type === EventType.OWNED, 'No event pages found', {
 		status: 404,
 	})
 
 	return {
+		eventId: event.id,
+		eventLogoAdded,
+		eventLogoUrl,
 		eventConfig: event.eventConfig,
-		logoUrl,
+		isEventAdmin,
 	}
 }
 
 export default function PublicEventPathBase() {
-	const {eventConfig, logoUrl} = useLoaderData<typeof loader>()
+	const {eventConfig, eventLogoAdded, eventLogoUrl, eventId, isEventAdmin} =
+		useLoaderData<typeof loader>()
 
 	return (
 		<div className="w-full flex justify-center relative">
-			{logoUrl ? (
+			{isEventAdmin ? (
+				<EventLogoForm
+					eventId={eventId}
+					eventLogoAdded={eventLogoAdded}
+					eventLogoUrl={eventLogoUrl}
+					className="absolute top-6 left-6"
+				/>
+			) : eventLogoUrl ? (
 				<img
-					src={logoUrl}
+					src={eventLogoUrl}
 					alt="Custom event logo"
 					className="hidden md:block fixed top-6 left-6 size-[50px] rounded-md object-cover"
 				/>
