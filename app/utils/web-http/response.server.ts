@@ -34,7 +34,7 @@ export async function getData<ExtraData extends Record<string, any>>({
 						? toast.description
 						: status === 'success'
 							? ''
-							: 'An error has occurred',
+							: 'Something went wrong',
 				})
 			: {}
 
@@ -50,8 +50,7 @@ export async function getData<ExtraData extends Record<string, any>>({
 		{
 			status,
 			result,
-			error:
-				status === 'success' ? undefined : error || 'An error has occurred',
+			error: status === 'success' ? undefined : error || 'Something went wrong',
 			...data,
 		} as {
 			status: 'success' | 'error'
