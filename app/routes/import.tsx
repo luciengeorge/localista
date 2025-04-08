@@ -187,6 +187,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 export async function action({request}: ActionFunctionArgs) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
+	const searchParams = new URL(request.url).searchParams
 	const submission = await parseWithZod(formData, {
 		schema: ImportContactSchema.transform(async (data, ctx) => {
 			const matches = JSON.parse(data.matches || '{}')
@@ -433,15 +434,7 @@ export async function action({request}: ActionFunctionArgs) {
 								reviewedAt: new Date(),
 								reviewedById: user.id,
 							},
-							update: {
-								eventId,
-								contactId: dbContact.id,
-								channel: Channel.EMAIL,
-								...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
-								reviewStatus: ReviewStatus.APPROVED,
-								reviewedAt: new Date(),
-								reviewedById: user.id,
-							},
+							update: {},
 						})
 					}
 
@@ -459,8 +452,7 @@ export async function action({request}: ActionFunctionArgs) {
 		)
 	} catch (e) {
 		setAppsignalError(e)
-		console.error(e)
-		throw await redirectWithToast('.', {
+		throw await redirectWithToast(`./?${searchParams.toString()}`, {
 			status: 'error',
 			title: 'Failed to import contacts',
 			description: 'An error occurred while importing your contacts',
