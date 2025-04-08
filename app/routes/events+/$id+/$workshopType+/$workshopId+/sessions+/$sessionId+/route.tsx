@@ -27,7 +27,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
-import {EventFloatingMenu} from '~/components/events/event_floating_menu'
+import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
 import {SearchForm} from '~/components/search_form'
 import {Button} from '~/components/ui/button'
@@ -717,7 +717,6 @@ export default function SessionRoute() {
 				eventType={session.workshop.event.type}
 				guestCount={session.workshop.event._count.guests}
 				cancelled={!!session.workshop.event.cancelledAt}
-				waitlistEnabled={!!session.workshop.event.waitlistEnabledAt}
 			/>
 		</>
 	)

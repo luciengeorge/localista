@@ -35,6 +35,7 @@ export async function action({request}: ActionFunctionArgs) {
 	const submission = parseWithZod(formData, {
 		schema: TemplateSelectionFormSchema,
 	})
+
 	if (submission.status !== 'success') {
 		return data({status: 'error', result: submission.reply()} as const, {
 			status: submission.status === 'error' ? 400 : 200,

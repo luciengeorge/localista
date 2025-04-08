@@ -652,7 +652,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 		const template = await prisma.template.findFirst({
 			where: {
 				eventId: event.id,
-				type: TemplateType.WAITLIST,
+				type: event.waitlistEnabledAt
+					? TemplateType.WAITLIST
+					: TemplateType.CONFIRMATION,
 				channel: Channel.EMAIL,
 			},
 			select: {
@@ -662,6 +664,19 @@ export async function action({request, params}: ActionFunctionArgs) {
 				subject: true,
 				previewText: true,
 				type: true,
+				emailAccount: {
+					select: {
+						id: true,
+						email: true,
+						accountId: true,
+						user: {
+							select: {
+								firstName: true,
+								lastName: true,
+							},
+						},
+					},
+				},
 			},
 		})
 		const existingContact =
@@ -820,7 +835,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		})
 
-		if (template && !!event.waitlistEnabledAt && !existingGuest?.id) {
+		if (template && !existingGuest?.id) {
 			const {
 				response,
 				rawBody,
