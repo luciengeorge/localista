@@ -1,5 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
+import {
+	BrushIcon,
+	EyeIcon,
+	ImageAdd01Icon,
+	PlusSignCircleIcon,
+} from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {Link, useLoaderData} from '@remix-run/react'
@@ -175,6 +180,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
+	const eventPagesLogoAdded = false
+
 	const customFields = await prisma.customField.findMany({
 		where: {clientId},
 	})
@@ -193,16 +200,24 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {family: {in: recommendedFontNames}},
 	})
 
-	return {event, form: event.form, customFields, recommendedFonts}
+	return {
+		event,
+		form: event.form,
+		customFields,
+		recommendedFonts,
+		eventPagesLogoAdded,
+	}
 }
 
 export default function ConfigBase() {
-	const {event, form, customFields, recommendedFonts} =
+	const {event, form, customFields, recommendedFonts, eventPagesLogoAdded} =
 		useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
 	const ownedEvent = event.type === EventType.OWNED
+
+	const logoInputRef = useRef<HTMLInputElement | null>(null)
 
 	useEffect(() => {
 		if (previewEventConfig) {
@@ -305,6 +320,39 @@ export default function ConfigBase() {
 						}}
 						suppressHydrationWarning
 					>
+						<div className="absolute top-3 left-3 flex-flex-col gap-y-3 ">
+							<input ref={logoInputRef} type="file" hidden />
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<div className="flex items-center gap-x-3">
+										{!eventPagesLogoAdded ? (
+											<Button
+												type="button"
+												variant="default"
+												onClick={() => logoInputRef.current?.click()}
+											>
+												<span className="sr-only">Add Logo</span>
+												<ImageAdd01Icon className="size-6" />
+											</Button>
+										) : (
+											<>
+												<Button type="button" variant="default">
+													Edit Logo
+												</Button>
+												<Button type="button" variant="destructive">
+													Remove Logo
+												</Button>
+											</>
+										)}
+									</div>
+								</TooltipTrigger>
+								<TooltipContent>
+									{eventPagesLogoAdded
+										? 'Edit or remove event logo'
+										: 'Add your own event logo'}
+								</TooltipContent>
+							</Tooltip>
+						</div>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 							<Tooltip>
 								<TooltipTrigger asChild>
