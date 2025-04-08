@@ -56,7 +56,6 @@ import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
-import {upsertContact} from '~/utils/contacts/contacts.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getSelectCustomFieldValues} from '~/utils/custom-field/custom_field'
 import {type UpsertCustomFieldArgs} from '~/utils/custom-field/custom_field.server'
@@ -326,8 +325,12 @@ export async function action({request}: ActionFunctionArgs) {
 	const tagsToUpsert = new Array<UpsertContactTagsTaskProps>()
 	try {
 		const selectCustomFieldValues = getSelectCustomFieldValues(contacts)
-		await Promise.all(
-			contacts.map(async contact => {
+		const BATCH_SIZE = 50
+
+		for (let i = 0; i < contacts.length; i += BATCH_SIZE) {
+			const batch = contacts.slice(i, i + BATCH_SIZE)
+
+			for (const contact of batch) {
 				const {
 					channel,
 					firstName,
@@ -345,26 +348,26 @@ export async function action({request}: ActionFunctionArgs) {
 					owner,
 					...customFields
 				} = contact
-				const mappedCustomFields = Object.entries(
-					customFields as Record<
-						string,
-						{datatype: CustomFieldDataType; value: any}
-					>,
-				).map(([name, properties]) => ({name, ...properties}))
-
-				const data = {
-					preferredCommunicationChannel: channel,
-					firstName,
-					lastName,
-					email,
-					phone,
-					description,
-					instagramHandle,
-					birthdate,
-					companyPosition,
-					linkedinProfileUrl,
-				}
 				await prisma.$transaction(async tx => {
+					const mappedCustomFields = Object.entries(
+						customFields as Record<
+							string,
+							{datatype: CustomFieldDataType; value: any}
+						>,
+					).map(([name, properties]) => ({name, ...properties}))
+
+					const data = {
+						preferredCommunicationChannel: channel,
+						firstName,
+						lastName,
+						email,
+						phone,
+						description,
+						instagramHandle,
+						birthdate,
+						companyPosition,
+						linkedinProfileUrl,
+					}
 					const company = companyName
 						? await tx.company.upsert({
 								where: {name: companyName.toLowerCase().trim()},
@@ -374,50 +377,67 @@ export async function action({request}: ActionFunctionArgs) {
 							})
 						: null
 
-					const dbContact = await upsertContact({
-						tx,
-						clientId: client.id,
-						email: email || undefined,
-						create: {
-							...data,
-							client: {connect: {id: client.id}},
-							...(company
-								? {
-										company: {
-											connect: {id: company.id},
-										},
-									}
-								: {}),
-							owner: {connect: {id: user.id}},
-						},
-						update: {
-							...data,
-							...(company
-								? {
-										company: {
-											connect: {id: company.id},
-										},
-									}
-								: {}),
-						},
-						select: {id: true, preferredCommunicationChannel: true},
-					})
-
-					if (dbContact.id) {
-						imagesToUpload.push({
-							contactId: dbContact.id,
-							photoUrl: photoUrl || undefined,
-						})
-						if (tags) {
-							tagsToUpsert.push({
-								clientId: client.id,
-								contactId: dbContact.id,
-								tags: tags.split(',').map(tag => tag.trim().toLowerCase()),
+					const dbContact = email
+						? await tx.contact.upsert({
+								where: {
+									clientId_email: {
+										clientId: client.id,
+										email,
+									},
+								},
+								create: {
+									...data,
+									client: {connect: {id: client.id}},
+									...(company
+										? {
+												company: {
+													connect: {id: company.id},
+												},
+											}
+										: {}),
+									owner: {connect: {id: user.id}},
+								},
+								update: {
+									...data,
+									...(company
+										? {
+												company: {
+													connect: {id: company.id},
+												},
+											}
+										: {}),
+								},
+								select: {id: true, preferredCommunicationChannel: true},
 							})
-						}
+						: await tx.contact.create({
+								data: {
+									...data,
+									client: {connect: {id: client.id}},
+									...(company
+										? {
+												company: {
+													connect: {id: company.id},
+												},
+											}
+										: {}),
+									owner: {connect: {id: user.id}},
+								},
+								select: {id: true, preferredCommunicationChannel: true},
+							})
+
+					imagesToUpload.push({
+						contactId: dbContact.id,
+						photoUrl: photoUrl || undefined,
+					})
+					if (tags) {
+						tagsToUpsert.push({
+							clientId: client.id,
+							contactId: dbContact.id,
+							tags: tags.split(',').map(tag => tag.trim().toLowerCase()),
+						})
 					}
 
-					if (dbContact.id && eventId) {
+					if (eventId) {
 						await tx.guest.upsert({
 							where: {
 								eventId_contactId: {
@@ -448,8 +468,8 @@ export async function action({request}: ActionFunctionArgs) {
 						dbContactId: dbContact.id,
 					})
 				})
-			}),
-		)
+			}
+		}
 	} catch (e) {
 		setAppsignalError(e)
 		throw await redirectWithToast(`./?${searchParams.toString()}`, {
