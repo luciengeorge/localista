@@ -9,6 +9,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {EventDetails} from '~/components/events/event-details.tsx'
 import {EventFloatingMenu} from '~/components/events/event-floating-menu.tsx'
+import EventLogoForm from '~/components/events/event-logo-form.tsx'
 import {Field} from '~/components/forms'
 import ArticleContainer from '~/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -66,6 +67,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			cancelledAt: true,
 			waitlistEnabledAt: true,
 			type: true,
+			logo: {select: {id: true, variants: {select: {url: true}}}},
 			user: {
 				select: {
 					firstName: true,
@@ -175,6 +177,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 
+	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0].url
+
 	const customFields = await prisma.customField.findMany({
 		where: {clientId},
 	})
@@ -193,12 +198,25 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {family: {in: recommendedFontNames}},
 	})
 
-	return {event, form: event.form, customFields, recommendedFonts}
+	return {
+		event,
+		form: event.form,
+		customFields,
+		recommendedFonts,
+		eventLogoAdded,
+		eventLogoUrl,
+	}
 }
 
 export default function ConfigBase() {
-	const {event, form, customFields, recommendedFonts} =
-		useLoaderData<typeof loader>()
+	const {
+		event,
+		form,
+		customFields,
+		recommendedFonts,
+		eventLogoAdded,
+		eventLogoUrl,
+	} = useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -305,6 +323,12 @@ export default function ConfigBase() {
 						}}
 						suppressHydrationWarning
 					>
+						<EventLogoForm
+							eventId={event.id}
+							eventLogoAdded={eventLogoAdded}
+							eventLogoUrl={eventLogoUrl}
+							className="absolute top-3 left-3"
+						/>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 							<Tooltip>
 								<TooltipTrigger asChild>
