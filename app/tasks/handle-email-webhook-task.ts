@@ -4,13 +4,13 @@ import {fetchAccount} from '~/utils/communication/email-engine/helpers.server'
 import {EmailEngineWebhookSchema} from '~/utils/communication/email-engine/schemas'
 import {prisma} from '~/utils/data/db.server'
 import {handleMessageDeliveryErrorWebhookTask} from './handle-message-delivery-error-webhook-task'
+import {handleMessageNewEmailWebhookTask} from './handle-message-new-email-webhook-task'
 import {handleTrackClickWebhookTask} from './handle-track-click-webhook-task'
 import {handleTrackOpenEmailWebhookTask} from './handle-track-open-email-webhook-task'
 import {handleMessageBouncedWebhookTask} from './handle_message_bounced_webhook_task'
 import {handleMessageFailedWebhookTask} from './handle_message_failed_webhook_task'
-import {handleMessageNewEmailWebhookTask} from './handle_message_new_email_webhook_task'
 import {handleMessageUpdatedEmailWebhookTask} from './handle_message_updated_email_webhook_task'
-import {saveEmailToDbTask} from './save_email_to_db_task'
+import {saveEmailToDbTask} from './save-email-to-db-task'
 
 export const handleEmailWebhookTask = task({
 	id: 'handle-email-webhook',

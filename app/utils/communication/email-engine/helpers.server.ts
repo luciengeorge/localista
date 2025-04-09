@@ -10,6 +10,7 @@ import {
 	MessageSearchSchema,
 	SendEmailSchema,
 } from './schemas'
+
 const BASE_URL =
 	process.env.NODE_ENV === 'production'
 		? 'https://email.localista.ai'
@@ -18,6 +19,7 @@ const REDIRECT_URL =
 	process.env.NODE_ENV === 'production'
 		? `https://app.localista.ai/auth/email/callback`
 		: 'http://localhost:3000/auth/email/callback'
+
 export async function generateAuthenticationLink({
 	accountId,
 }: {
@@ -40,11 +42,7 @@ export async function generateAuthenticationLink({
 		if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
 
 		const data = await response.json()
-		const result = AuthenticationFormLinkSchema.safeParse(data)
-
-		if (!result.success) throw new Error(JSON.stringify(result.error))
-
-		return result.data
+		return AuthenticationFormLinkSchema.parse(data)
 	} catch (error) {
 		sendAppsignalError(error)
 		return {url: null}
@@ -63,10 +61,7 @@ export async function fetchAccount(accountId: string) {
 		const data = await response.json()
 		if (!response.ok) return null
 
-		const result = FullAccountInfoSchema.safeParse(data)
-		if (!result.success) throw new Error(JSON.stringify(result.error))
-
-		return result.data
+		return FullAccountInfoSchema.parse(data)
 	} catch (error) {
 		sendAppsignalError(error)
 		return null
@@ -169,9 +164,7 @@ export async function sendEmail({
 		})
 
 		const data = await response.json()
-		const result = SendEmailSchema.parse(data)
-
-		return result
+		return SendEmailSchema.parse(data)
 	} catch (error) {
 		console.error({error})
 		sendAppsignalError(error)
@@ -194,10 +187,9 @@ export async function deleteAccount(providerId: string) {
 			},
 		})
 		const data = await response.json()
-		const result = DeleteAccountSchema.safeParse(data)
-		if (!result.success) throw new Error(JSON.stringify(result.error))
-		return result.data
+		return DeleteAccountSchema.parse(data)
 	} catch (error) {
+		console.error('email_engine deleteAccount() error:', error)
 		sendAppsignalError(error)
 		return {account: providerId, deleted: false}
 	}
@@ -236,8 +228,7 @@ export async function searchMessages({
 		if (!response.ok) throw new Error(JSON.stringify(response))
 
 		const data = await response.json()
-		const parsedData = MessageSearchSchema.parse(data)
-		return parsedData
+		return MessageSearchSchema.parse(data)
 	} catch (error) {
 		console.error('email_engine searchMessages() error:', error)
 		sendAppsignalError(error)
@@ -264,11 +255,7 @@ export async function getEmailInfo({
 		if (!response.ok) throw new Error(JSON.stringify(response))
 
 		const data = await response.json()
-		const parsedData = MessageDetailsSchema.safeParse(data)
-		if (!parsedData.success) {
-			return null
-		}
-		return parsedData.data
+		return MessageDetailsSchema.parse(data)
 	} catch (error) {
 		console.error('email_engine searchMessages() error:', error)
 		sendAppsignalError(error)
