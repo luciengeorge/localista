@@ -12,7 +12,7 @@ import {
 } from '@hugeicons/react'
 import {Await, Link, NavLink, useLoaderData} from '@remix-run/react'
 import {ChevronDown, ChevronUp} from 'lucide-react'
-import {Suspense, useState} from 'react'
+import {Suspense, useId, useState} from 'react'
 import {match} from 'ts-pattern'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc/misc'
@@ -44,7 +44,8 @@ import {
 export function Navbar() {
 	const {user, client, clients} = useLoaderData<typeof rootLoader>()
 	const [open, setOpen] = useState(false)
-	const {isMobile, setOpenMobile} = useSidebar()
+	const {isMobile, setOpenMobile, state} = useSidebar()
+	const formId = useId()
 
 	const items = [
 		{
@@ -250,14 +251,32 @@ export function Navbar() {
 				</SidebarContent>
 				<SidebarFooter>
 					{client.id !== user.client.id && user.admin ? (
-						<Form method="POST" action="/api/clients">
-							<input type="hidden" name="id" value={user.client.id} />
-							<SidebarMenuButton
-								className={buttonVariants({variant: 'destructive'})}
+						<>
+							<Form
+								method="POST"
+								action="/api/clients"
+								id={formId}
+								className="hidden"
 							>
-								Stop Impersonating <StopIcon variant="solid" />
-							</SidebarMenuButton>
-						</Form>
+								<input type="hidden" name="id" value={user.client.id} />
+							</Form>
+							<SidebarMenu>
+								<SidebarMenuItem>
+									<SidebarMenuButton
+										tooltip="Stop impersonating"
+										className={cn(buttonVariants({variant: 'destructive'}), {
+											'gap-0': state === 'collapsed',
+										})}
+										form={formId}
+									>
+										<StopIcon variant="solid" />
+										<span className="font-heading uppercase">
+											Stop Impersonating
+										</span>
+									</SidebarMenuButton>
+								</SidebarMenuItem>
+							</SidebarMenu>
+						</>
 					) : null}
 					<SidebarMenu>
 						<SidebarMenuItem>

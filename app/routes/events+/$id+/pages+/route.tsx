@@ -8,8 +8,8 @@ import {useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {EventDetails} from '~/components/events/event-details.tsx'
+import {EventFloatingMenu} from '~/components/events/event-floating-menu.tsx'
 import EventLogoForm from '~/components/events/event-logo-form.tsx'
-import {EventFloatingMenu} from '~/components/events/event_floating_menu.tsx'
 import {Field} from '~/components/forms'
 import ArticleContainer from '~/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -418,7 +418,6 @@ export default function ConfigBase() {
 				eventType={event.type}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
-				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 
 			<EventConfigForm

@@ -62,7 +62,16 @@ export function TemplateNav({
 									description: 'Sent to guests who are rejected',
 								},
 							]
-						: [],
+						: commType === CommTypeSchema.Values.automated
+							? [
+									{
+										name: TemplateType.CONFIRMATION,
+										icon: LocalistaEnvelope,
+										required: false,
+										description: 'Sent to guests who register for the event',
+									},
+								]
+							: [],
 			},
 			{
 				category: 'Campaign Emails',
@@ -102,7 +111,9 @@ export function TemplateNav({
 
 	const defaultTemplate =
 		commType === CommTypeSchema.Values.automated
-			? TemplateType.WAITLIST
+			? waitlistEnabled
+				? TemplateType.WAITLIST
+				: TemplateType.CONFIRMATION
 			: TemplateType.INVITATION
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: defaultTemplate,

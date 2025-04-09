@@ -8,7 +8,7 @@ import {
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
-import {EventFloatingMenu} from '~/components/events/event_floating_menu'
+import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {
 	Accordion,
 	AccordionContent,
@@ -356,7 +356,6 @@ export default function Workshops() {
 				eventType={event.type}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
-				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 			<Outlet />
 		</>

@@ -17,7 +17,7 @@ import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {EventActions} from '~/components/events/event-actions'
 import {EventAddress} from '~/components/events/event-address'
 import {EventCountdown} from '~/components/events/event-countdown'
-import {EventFloatingMenu} from '~/components/events/event_floating_menu'
+import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -325,7 +325,6 @@ export default function EventPDP() {
 					cancelled={!!event.cancelledAt}
 					guestCount={event._count.guests}
 					className="lg:hidden"
-					waitlistEnabled={!!event.waitlistEnabledAt}
 				/>
 			</div>
 		</>

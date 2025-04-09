@@ -45,7 +45,7 @@ import {AddContactsSchema} from '~/components/contacts/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {CRMViewSelect} from '~/components/crm_view_select'
 import {EmptyState} from '~/components/empty-state'
-import {EventFloatingMenu} from '~/components/events/event_floating_menu'
+import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
 import {GuestsBulkActions} from '~/components/guests/guests-list/guests-bulk-actions'
 import {EnrichmentCard} from '~/components/guests/guests-list/list-table/enrichment-card'
@@ -1160,7 +1160,6 @@ export default function Guests() {
 				eventType={event.type}
 				guestCount={event._count.guests}
 				cancelled={!!event.cancelledAt}
-				waitlistEnabled={!!event.waitlistEnabledAt}
 			/>
 		</>
 	)
