@@ -11,7 +11,14 @@ import {
 	SendEmailSchema,
 } from './schemas'
 
-const REDIRECT_URL = `${process.env.DOMAIN}/auth/email/callback`
+const BASE_URL =
+	process.env.NODE_ENV === 'production'
+		? 'https://email.localista.ai'
+		: 'http://localhost:3001'
+const REDIRECT_URL =
+	process.env.NODE_ENV === 'production'
+		? `https://app.localista.ai/auth/email/callback`
+		: 'http://localhost:3000/auth/email/callback'
 
 export async function generateAuthenticationLink({
 	accountId,
@@ -19,21 +26,18 @@ export async function generateAuthenticationLink({
 	accountId?: string
 } = {}) {
 	try {
-		const response = await fetch(
-			`${process.env.EMAIL_ENGINE_DOMAIN}/v1/authentication/form`,
-			{
-				method: 'POST',
-				headers: {
-					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-				},
-				body: JSON.stringify({
-					redirectUrl: REDIRECT_URL,
-					account: accountId || null,
-				}),
+		const response = await fetch(`${BASE_URL}/v1/authentication/form`, {
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
 			},
-		)
+			body: JSON.stringify({
+				redirectUrl: REDIRECT_URL,
+				account: accountId || null,
+			}),
+		})
 
 		if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
 
@@ -47,16 +51,13 @@ export async function generateAuthenticationLink({
 
 export async function fetchAccount(accountId: string) {
 	try {
-		const response = await fetch(
-			`${process.env.EMAIL_ENGINE_DOMAIN}/v1/account/${accountId}`,
-			{
-				headers: {
-					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-				},
+		const response = await fetch(`${BASE_URL}/v1/account/${accountId}`, {
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
 			},
-		)
+		})
 		const data = await response.json()
 		if (!response.ok) return null
 
@@ -136,34 +137,31 @@ export async function sendEmail({
 				: {}),
 		}
 
-		const response = await fetch(
-			`${process.env.EMAIL_ENGINE_DOMAIN}/v1/account/${accountId}/submit`,
-			{
-				method: 'POST',
-				headers: {
-					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-				},
-				body: JSON.stringify({
-					from,
-					to: [to],
-					subject,
-					text,
-					html,
-					previewText,
-					trackOpens: true,
-					trackClicks: true,
-					attachments: attachments?.map(att => ({
-						...att,
-						contentType: att.contentType?.includes('text/calendar')
-							? 'text/calendar; method=REQUEST; charset=UTF-8'
-							: att.contentType,
-					})),
-					headers: emailHeaders,
-				}),
+		const response = await fetch(`${BASE_URL}/v1/account/${accountId}/submit`, {
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
 			},
-		)
+			body: JSON.stringify({
+				from,
+				to: [to],
+				subject,
+				text,
+				html,
+				previewText,
+				trackOpens: true,
+				trackClicks: true,
+				attachments: attachments?.map(att => ({
+					...att,
+					contentType: att.contentType?.includes('text/calendar')
+						? 'text/calendar; method=REQUEST; charset=UTF-8'
+						: att.contentType,
+				})),
+				headers: emailHeaders,
+			}),
+		})
 
 		const data = await response.json()
 		return SendEmailSchema.parse(data)
@@ -180,17 +178,14 @@ export async function sendEmail({
 
 export async function deleteAccount(providerId: string) {
 	try {
-		const response = await fetch(
-			`${process.env.EMAIL_ENGINE_DOMAIN}/v1/account/${providerId}`,
-			{
-				method: 'DELETE',
-				headers: {
-					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
-					'Content-Type': 'application/json',
-					Accept: 'application/json',
-				},
+		const response = await fetch(`${BASE_URL}/v1/account/${providerId}`, {
+			method: 'DELETE',
+			headers: {
+				Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
 			},
-		)
+		})
 		const data = await response.json()
 		return DeleteAccountSchema.parse(data)
 	} catch (error) {
@@ -213,7 +208,7 @@ export async function searchMessages({
 		})
 
 		const response = await fetch(
-			`${process.env.EMAIL_ENGINE_DOMAIN}/v1/account/${accountId}/search?${searchParams.toString()}`,
+			`${BASE_URL}/v1/account/${accountId}/search?${searchParams.toString()}`,
 			{
 				method: 'POST',
 				headers: {
@@ -250,7 +245,7 @@ export async function getEmailInfo({
 }) {
 	try {
 		const response = await fetch(
-			`${process.env.EMAIL_ENGINE_DOMAIN}/v1/account/${accountId}/message/${messageId}`,
+			`${BASE_URL}/v1/account/${accountId}/message/${messageId}`,
 			{
 				headers: {
 					Authorization: `Bearer ${process.env.EMAIL_ENGINE_TOKEN}`,
