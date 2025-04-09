@@ -164,10 +164,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					},
 					select: {
 						id: true,
+						rsvp: true,
+						rsvpedAt: true,
 					},
 				})
 			: null
-	const registered = Boolean(guest?.id)
+	const registered = Boolean(
+		guest?.id && guest.rsvp !== Rsvp.PENDING && guest.rsvpedAt,
+	)
 
 	const event = await prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false, cancelledAt: null})},

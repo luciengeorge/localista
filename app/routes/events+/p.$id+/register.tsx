@@ -1197,6 +1197,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 								},
 							},
 						},
+						id: true,
 						rsvp: true,
 						rsvpedAt: true,
 						consentedToMarketingAt: true,
@@ -1206,10 +1207,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			: null
 
 	const registered = Boolean(
-		(!!guestId || !!token) &&
-			guest &&
-			guest.rsvp !== Rsvp.PENDING &&
-			guest.rsvpedAt,
+		guest?.id && guest.rsvp !== Rsvp.PENDING && guest.rsvpedAt,
 	)
 
 	if ((guestId || token) && !guest) {
