@@ -38,7 +38,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const isEventAdmin = user?.admin && event.clientId === user.client.id
+	const isEventClient = event.clientId === user?.client.id
 
 	const eventLogoAdded = !!event?.logo
 	const eventLogoUrl = event?.logo?.variants[0].url
@@ -52,17 +52,17 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		eventLogoAdded,
 		eventLogoUrl,
 		eventConfig: event.eventConfig,
-		isEventAdmin,
+		isEventClient,
 	}
 }
 
 export default function PublicEventPathBase() {
-	const {eventConfig, eventLogoAdded, eventLogoUrl, eventId, isEventAdmin} =
+	const {eventConfig, eventLogoAdded, eventLogoUrl, eventId, isEventClient} =
 		useLoaderData<typeof loader>()
 
 	return (
 		<div className="w-full flex justify-center relative">
-			{isEventAdmin ? (
+			{isEventClient ? (
 				<EventLogoForm
 					eventId={eventId}
 					eventLogoAdded={eventLogoAdded}
