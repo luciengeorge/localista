@@ -31,7 +31,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 	const submission = parseWithZod(formData, {schema: LogoUploadRouteSchema})
 
 	if (submission.status !== 'success') {
-		console.log(submission.reply())
 		return getData({status: 'error', statusCode: 400, error: submission.error})
 	}
 
