@@ -143,6 +143,7 @@ export function Communication({
 	}, [communication.id, fetcher])
 
 	useEffect(() => {
+		console.log(communication.template.rawBody)
 		const maily = new Maily(
 			(communication.rawBody ||
 				communication.template.rawBody ||

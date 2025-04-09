@@ -1198,15 +1198,21 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 							},
 						},
 						rsvp: true,
+						rsvpedAt: true,
 						consentedToMarketingAt: true,
 						consentedToTermsAt: true,
 					},
 				})
 			: null
 
-	const registered = Boolean((!!guestId || !!token) && guest)
+	const registered = Boolean(
+		(!!guestId || !!token) &&
+			guest &&
+			guest.rsvp !== Rsvp.PENDING &&
+			guest.rsvpedAt,
+	)
 
-	if (guestId && !guest) {
+	if ((guestId || token) && !guest) {
 		registrationSession.unset(event.id)
 	}
 
