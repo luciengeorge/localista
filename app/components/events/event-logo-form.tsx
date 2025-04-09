@@ -1,11 +1,15 @@
 import {Cancel01Icon, Edit01Icon, ImageAdd01Icon} from '@hugeicons/react'
-import {useRef} from 'react'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useEffect, useRef} from 'react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
 import {Button} from '~/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
-import {type action as logoAction} from '~/routes/api+/events+/$id+/logo.tsx'
+import {
+	ALLOWED_FILE_TYPES,
+	type action as logoAction,
+} from '~/routes/api+/events+/$id+/logo.tsx'
 import {cn} from '~/utils/misc/misc'
 
 export default function EventLogoForm({
@@ -19,48 +23,61 @@ export default function EventLogoForm({
 	eventLogoUrl?: string
 	className?: string
 }) {
+	const logoSubmitRef = useRef<HTMLButtonElement | null>(null)
 	const logoInputRef = useRef<HTMLInputElement | null>(null)
 
-	const logoFetcher = useAsyncFetcher<typeof logoAction>()
-	const csrfToken = useAuthenticityToken()
-	async function addChangeLogo(e: React.ChangeEvent<HTMLInputElement>) {
-		if (e.target.files && e.target.files[0]) {
-			const formData = new FormData()
-			formData.append('logo', e.target.files[0])
-			formData.append('intent', 'add-change')
-			formData.append('csrf', csrfToken)
-			const promise = logoFetcher.submit(formData, {
-				method: 'POST',
-				action: `/api/events/${eventId}/logo`,
-				encType: 'multipart/form-data',
-			})
-			toast.promise(promise, {loading: 'Uploading logo...'})
-			await promise
-			logoInputRef.current!.value = ''
-		}
-	}
+	const addChangeLogoFetcher = useAsyncFetcher<typeof logoAction>()
+	const removeLogoFetcher = useAsyncFetcher<typeof logoAction>()
 
-	async function removeLogo() {
-		const formData = new FormData()
-		formData.append('intent', 'remove')
-		formData.append('csrf', csrfToken)
-		const promise = logoFetcher.submit(formData, {
-			method: 'POST',
-			action: `/api/events/${eventId}/logo`,
-		})
-		toast.promise(promise, {loading: 'Removing logo...'})
-		await promise
-	}
+	useEffect(() => {
+		const addChangeId = 'add-change-logo-toast'
+		if (['submitting', 'loading'].includes(addChangeLogoFetcher.state)) {
+			toast.loading('Uploading logo...', {id: addChangeId})
+		} else {
+			toast.dismiss(addChangeId)
+		}
+
+		const removeId = 'remove-logo-toast'
+		if (['submitting', 'loading'].includes(removeLogoFetcher.state)) {
+			toast.loading('Removing logo...', {id: removeId})
+		} else {
+			toast.dismiss(removeId)
+		}
+	}, [addChangeLogoFetcher, removeLogoFetcher])
 
 	return (
 		<div className={cn('flex flex-col gap-y-3', className)}>
-			<input
-				ref={logoInputRef}
-				type="file"
-				hidden
-				accept="image/jpeg, image/jpg, image/png, image/webp"
-				onChange={addChangeLogo}
-			/>
+			<addChangeLogoFetcher.Form
+				method="POST"
+				encType="multipart/form-data"
+				action={`/api/events/${eventId}/logo`}
+				onSubmit={() =>
+					setTimeout(() => {
+						if (logoInputRef.current) {
+							logoInputRef.current.value = ''
+						}
+					}, 0)
+				}
+			>
+				<AuthenticityTokenInput />
+				<HoneypotInputs />
+				<input type="hidden" name="intent" value="add-change" />
+				<input
+					name="logo"
+					ref={logoInputRef}
+					type="file"
+					accept={ALLOWED_FILE_TYPES.join(', ')}
+					hidden
+					onChange={e => {
+						if (e.target.files?.[0]) {
+							logoSubmitRef.current?.click()
+						}
+					}}
+				/>
+				<button ref={logoSubmitRef} type="submit" className="hidden">
+					Submit
+				</button>
+			</addChangeLogoFetcher.Form>
 			<div className="flex items-center gap-x-2">
 				{!eventLogoAdded ? (
 					<>
@@ -86,31 +103,44 @@ export default function EventLogoForm({
 							className="size-14 object-cover rounded-md border-1 bg-muted overflow-hidden"
 						/>
 						<div className="flex flex-col gap-y-2 justify-between">
-							<Button
-								type="button"
-								variant="default"
-								size="xs"
-								onClick={() => logoInputRef.current?.click()}
-								className="gap-x-1"
-							>
-								<span>Edit</span>
-								<Edit01Icon className="size-4" />
-							</Button>
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<Button
 										type="button"
-										variant="destructive"
-										size="icon-sm"
-										onClick={() => removeLogo()}
-										className="bg-white text-destructive border"
+										variant="default"
+										size="xs"
+										onClick={() => logoInputRef.current?.click()}
+										className="gap-x-1"
 									>
-										<span className="sr-only">Remove Logo</span>
-										<Cancel01Icon className="size-4" />
+										<span>Edit</span>
+										<Edit01Icon className="size-4" />
 									</Button>
 								</TooltipTrigger>
-								<TooltipContent>Remove Logo</TooltipContent>
+								<TooltipContent>Edit Logo</TooltipContent>
 							</Tooltip>
+							<removeLogoFetcher.Form
+								method="POST"
+								action={`/api/events/${eventId}/logo`}
+							>
+								<AuthenticityTokenInput />
+								<HoneypotInputs />
+								<input type="hidden" name="intent" value="remove" />
+
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<Button
+											type="submit"
+											variant="destructive"
+											size="icon-sm"
+											className="bg-white text-destructive border"
+										>
+											<span className="sr-only">Remove Logo</span>
+											<Cancel01Icon className="size-4" />
+										</Button>
+									</TooltipTrigger>
+									<TooltipContent>Remove Logo</TooltipContent>
+								</Tooltip>
+							</removeLogoFetcher.Form>
 						</div>
 					</>
 				)}
