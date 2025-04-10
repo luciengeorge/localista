@@ -51,8 +51,6 @@ async function getPlaceDetails(placeId: string) {
 		const streetNumber = response.addressComponents.find(component =>
 			component.types.includes('street_number'),
 		)?.shortText
-		const compoundCode = response.plusCode?.compoundCode
-		const globalCode = response.plusCode?.globalCode
 		const route = response.addressComponents.find(component =>
 			component.types.includes('route'),
 		)?.shortText
@@ -81,7 +79,7 @@ async function getPlaceDetails(placeId: string) {
 				? [streetNumber, route].join(' ').replace(city, '').replace(country, '')
 				: streetNumber
 					? [streetNumber, route].join(' ')
-					: route || compoundCode || globalCode || ''
+					: route || ''
 		).trim()
 
 		return data(
