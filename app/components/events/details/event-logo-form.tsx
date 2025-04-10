@@ -17,11 +17,13 @@ export default function EventLogoForm({
 	eventLogoAdded,
 	eventLogoUrl,
 	className,
+	size,
 }: {
 	eventId: string
 	eventLogoAdded: boolean
 	eventLogoUrl?: string
 	className?: string
+	size: number
 }) {
 	const logoSubmitRef = useRef<HTMLButtonElement | null>(null)
 	const logoInputRef = useRef<HTMLInputElement | null>(null)
@@ -58,6 +60,7 @@ export default function EventLogoForm({
 						}
 					}, 0)
 				}
+				hidden
 			>
 				<AuthenticityTokenInput />
 				<HoneypotInputs />
@@ -86,21 +89,21 @@ export default function EventLogoForm({
 							variant="default"
 							size="icon"
 							onClick={() => logoInputRef.current?.click()}
-							className="size-14 rounded-md"
+							className="rounded-md"
+							style={{width: `${size}px`, height: `${size}px`}}
 						>
 							<span className="sr-only">Add Logo</span>
 							<ImageAdd01Icon className="size-6" />
 						</Button>
-						<p className="hidden sm:block text-xs text-muted-foreground">
-							Add your logo
-						</p>
+						<p className=" text-xs !text-muted-foreground">Add your logo</p>
 					</>
 				) : (
 					<>
 						<img
 							src={eventLogoUrl}
 							alt="Custom event logo"
-							className="size-14 object-cover rounded-md border-1 bg-muted overflow-hidden"
+							className="object-cover rounded-md border-1 bg-muted overflow-hidden"
+							style={{width: `${size}px`, height: `${size}px`}}
 						/>
 						<div className="flex flex-col gap-y-2 justify-between">
 							<Tooltip>

@@ -41,6 +41,7 @@ import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
 import {Checkbox} from '~/components/checkbox'
+import EventLogo from '~/components/events/logo'
 import {ErrorList, Form} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
@@ -996,6 +997,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			externalRsvpUrl: true,
 			draft: true,
 			cancelledAt: true,
+			clientId: true,
+			logo: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
 			user: {
 				select: {
 					firstName: true,
@@ -1121,6 +1132,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+	const isEventAdmin = event.clientId === user?.client.id
+
+	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0].url
 
 	if (
 		process.env.NODE_ENV === 'production' &&
@@ -1223,6 +1238,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			locale,
 			customFields,
 			guest,
+			eventLogoAdded,
+			eventLogoUrl,
+			eventConfig: event.eventConfig,
+			isEventAdmin,
 		},
 		{
 			headers: {
@@ -1234,8 +1253,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 }
 
 export default function Register() {
-	const {event, customFields, registered, guest} =
-		useLoaderData<typeof loader>()
+	const {
+		event,
+		customFields,
+		registered,
+		guest,
+		eventLogoAdded,
+		eventLogoUrl,
+		isEventAdmin,
+	} = useLoaderData<typeof loader>()
 	const eventConfig = event.eventConfig
 	const form = event.form
 	const FormSchema = generateDynamicSchema(form?.steps ?? [], customFields)
@@ -1330,322 +1356,336 @@ export default function Register() {
 	})
 
 	return form ? (
-		<ArticleContainer>
-			<BackLink
-				to={`/events/p/${event.id}`}
-				className={cn('mb-3', {'hover:opacity-85': eventConfig?.bgColor})}
-				style={{
-					color: eventConfig?.bgColor
-						? getContrastingColor(eventConfig.bgColor)
-						: '',
-				}}
-			>
-				Back to Event Page
-			</BackLink>
-			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-y-2">
-				<p
-					className="sm:text-center font-heading text-sm text-secondary"
+		<>
+			<ArticleContainer>
+				<BackLink
+					to={`/events/p/${event.id}`}
+					className={cn('mb-3', {'hover:opacity-85': eventConfig?.bgColor})}
 					style={{
 						color: eventConfig?.bgColor
 							? getContrastingColor(eventConfig.bgColor)
 							: '',
 					}}
 				>
-					{event.title} - Registration
-				</p>
-			</div>
-
-			<Form {...getFormProps(conformForm)} method="POST">
-				{form.steps.length > 1 ? (
-					<div className="w-full flex items-center justify-center gap-x-6 mt-2">
-						{form.steps.map(step => (
-							<Tooltip key={`form-step-button-${step.id}`}>
-								<TooltipTrigger asChild>
-									<button
-										type="button"
-										className={cn(
-											'relative size-6 rounded-full border-2 border-primary after:bg-inherit text-secondary',
-											{
-												"after:content-[''] after:absolute after:w-7 after:h-[2px] after:right-0 after:top-1/2 after:-translate-y-1/2 after:translate-x-full":
-													step.number < form.steps.length,
-												'bg-inherit after:bg-inherit !border-transparent text-white':
-													step.number < (formStepNumber ?? 1),
-											},
-											(formStepNumber ?? 1) === step.number
-												? 'bg-primary !border-transparent text-white'
-												: '',
-										)}
-										onClick={() => setFormStepNumber(step.number)}
-										style={{
-											backgroundColor:
-												(formStepNumber ?? 1) === step.number ||
-												step.number < (formStepNumber ?? 1)
-													? eventConfig?.accentColor
-													: '',
-											borderColor: eventConfig?.accentColor,
-											color:
-												((formStepNumber ?? 1) === step.number ||
-													step.number < (formStepNumber ?? 1)) &&
-												eventConfig?.accentColor
-													? getContrastingColor(eventConfig.accentColor, 'high')
-													: eventConfig?.bgColor
-														? getContrastingColor(eventConfig.bgColor, 'low')
-														: '',
-										}}
-									>
-										{step.number}
-									</button>
-								</TooltipTrigger>
-								<TooltipContent>Go to step {step.number}</TooltipContent>
-							</Tooltip>
-						))}
-					</div>
-				) : null}
-				{form.steps.map(step => (
-					<div
-						key={`step-fields-${step.id}`}
-						className={cn('flex flex-col gap-y-2 my-4', {
-							hidden: step.number !== (formStepNumber ?? 1),
-						})}
+					Back to Event Page
+				</BackLink>
+				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-y-2 mb-2">
+					<p
+						className="sm:text-center font-heading text-sm text-secondary"
+						style={{
+							color: eventConfig?.bgColor
+								? getContrastingColor(eventConfig.bgColor)
+								: '',
+						}}
 					>
-						<H1
-							className={cn(titleEventConfigProps.className, 'font-unbounded')}
-							{...titleEventConfigProps.props}
-						>
-							{step.title}
-						</H1>
-						<h2
-							className="text-lg font-unbounded"
-							{...titleEventConfigProps.props}
-						>
-							{step.subTitle}
-						</h2>
-						<div id={`step-${step.number}-fields`}>
-							{step.fields
-								.sort((a, b) => a.order - b.order)
-								.map(field => {
-									const conformCoreField = conformFields[
-										field.name as keyof typeof conformFields
-									] as FieldMetadata<any>
-									return (
-										<RegistrationFormField
-											field={field}
-											errors={
-												!field.customFieldId
-													? conformCoreField.errors
-													: undefined
-											}
-											key={`field-${field.id}`}
-											inputProps={
-												!field.customFieldId
-													? getInputProps(conformCoreField, {
-															type:
-																field.name === 'birthdate'
-																	? 'date'
-																	: field.name === 'rsvp'
-																		? 'hidden'
-																		: 'text',
-														})
-													: {}
-											}
-											customFieldMetaData={customFieldsFieldList.find(
-												f => f.value?.id === field.customFieldId,
-											)}
-											inputStyle={{
-												color: eventConfig?.textColor,
-												backgroundColor: eventConfig?.bgColor
-													? shiftHexColor(eventConfig.bgColor)
-													: '',
-												borderColor: eventConfig?.bgColor
-													? shiftHexColor(eventConfig.bgColor, 50)
-													: '',
-											}}
-											buttonStyle={{
-												color: eventConfig?.btnColor
-													? getContrastingColor(
-															eventConfig?.btnColor,
-															'very high',
-														)
-													: '',
-												backgroundColor: eventConfig?.btnColor
-													? shiftHexColor(eventConfig.btnColor)
-													: '',
-											}}
-											labelProps={{
-												...headerEventConfigProps.props,
-											}}
-											mode="default"
-										/>
-									)
-								})}
-						</div>
-						<div className="mt-6">
-							{step.number < form.steps.length ? (
-								<Button
-									type="button"
-									className={cn(
-										buttonEventConfigProps.className,
-										'w-full !mb-0',
-									)}
-									onClick={() => {
-										if ((formStepNumber ?? 1) + 1 <= form.steps.length) {
-											setFormStepNumber((formStepNumber ?? 1) + 1)
-										}
-									}}
-									{...{
-										...buttonEventConfigProps.props,
-										style: {
-											...buttonEventConfigProps.props.style,
-											color: eventConfig?.btnColor
-												? getContrastingColor(eventConfig.btnColor)
-												: '',
-										},
-									}}
-								>
-									Next step
-								</Button>
-							) : step.number === form.steps.length ? (
-								<>
-									{form.marketingConsentUrl ? (
-										<div className="mb-4">
-											<Label
-												{...headerEventConfigProps.props}
-												required={form.marketingConsentRequired}
-											>
-												Marketing agreement
-											</Label>
-											<div className="flex items-center gap-x-2 mt-2">
-												<Checkbox
-													required
-													{...getInputProps(conformFields.marketingConsent, {
-														type: 'hidden',
-													})}
-													type="button"
-												/>
-												<p
-													className="text-sm"
-													style={{color: eventConfig?.textColor}}
-												>
-													{form.marketingConsentText ? (
-														<>
-															{form.marketingConsentText}{' '}
-															<Link
-																to={form.marketingConsentUrl}
-																target="_blank"
-																className="text-primary hover:opacity-85"
-															>
-																View here
-															</Link>
-														</>
-													) : (
-														<>
-															Agree to the{' '}
-															<Link
-																to={form.marketingConsentUrl}
-																target="_blank"
-																className="text-primary hover:opacity-85"
-															>
-																marketing conditions
-															</Link>
-														</>
-													)}
-												</p>
-											</div>
-											<ErrorList
-												errors={conformFields.marketingConsent.errors}
-											/>
-										</div>
-									) : null}
-									{form.termsConsentUrl ? (
-										<div className="mb-4">
-											<Label
-												{...headerEventConfigProps.props}
-												required={form.termsConsentRequired}
-											>
-												Terms & conditions
-											</Label>
-											<div className="flex items-center gap-x-2 mt-2">
-												<Checkbox
-													required
-													{...getInputProps(conformFields.consent, {
-														type: 'hidden',
-													})}
-													type="button"
-												/>
-												<p
-													className="text-sm"
-													style={{color: eventConfig?.textColor}}
-												>
-													{form.termsConsentText ? (
-														<>
-															{form.termsConsentText}{' '}
-															<Link
-																to={form.termsConsentUrl}
-																target="_blank"
-																className="text-primary hover:opacity-85"
-															>
-																View here
-															</Link>
-														</>
-													) : (
-														<>
-															By checking the box you agree to the{' '}
-															<Link
-																to={form.termsConsentUrl}
-																target="_blank"
-																className="text-primary hover:opacity-85"
-															>
-																terms & conditions
-															</Link>
-														</>
-													)}
-												</p>
-											</div>
-											<ErrorList errors={conformFields.consent.errors} />
-										</div>
-									) : null}
-									<div className="flex flex-col sm:flex-row sm:items-center gap-2">
-										<Button
-											type="submit"
-											disabled={isPending}
+						{event.title} - Registration
+					</p>
+				</div>
+				<EventLogo
+					eventId={event.id}
+					eventLogoAdded={eventLogoAdded}
+					eventConfig={eventConfig}
+					eventLogoUrl={eventLogoUrl}
+					isEventAdmin={isEventAdmin}
+				/>
+				<Form {...getFormProps(conformForm)} method="POST">
+					{form.steps.length > 1 ? (
+						<div className="w-full flex items-center justify-center gap-x-6 mt-2">
+							{form.steps.map(step => (
+								<Tooltip key={`form-step-button-${step.id}`}>
+									<TooltipTrigger asChild>
+										<button
+											type="button"
 											className={cn(
-												buttonEventConfigProps.className,
-												'flex-1 sm:order-2',
-											)}
-											{...{
-												...buttonEventConfigProps.props,
-												style: {
-													...buttonEventConfigProps.props.style,
-													color: eventConfig?.btnColor
-														? getContrastingColor(eventConfig.btnColor)
-														: '',
+												'relative size-6 rounded-full border-2 border-primary after:bg-inherit text-secondary',
+												{
+													"after:content-[''] after:absolute after:w-7 after:h-[2px] after:right-0 after:top-1/2 after:-translate-y-1/2 after:translate-x-full":
+														step.number < form.steps.length,
+													'bg-inherit after:bg-inherit !border-transparent text-white':
+														step.number < (formStepNumber ?? 1),
 												},
+												(formStepNumber ?? 1) === step.number
+													? 'bg-primary !border-transparent text-white'
+													: '',
+											)}
+											onClick={() => setFormStepNumber(step.number)}
+											style={{
+												backgroundColor:
+													(formStepNumber ?? 1) === step.number ||
+													step.number < (formStepNumber ?? 1)
+														? eventConfig?.accentColor
+														: '',
+												borderColor: eventConfig?.accentColor,
+												color:
+													((formStepNumber ?? 1) === step.number ||
+														step.number < (formStepNumber ?? 1)) &&
+													eventConfig?.accentColor
+														? getContrastingColor(
+																eventConfig.accentColor,
+																'high',
+															)
+														: eventConfig?.bgColor
+															? getContrastingColor(eventConfig.bgColor, 'low')
+															: '',
 											}}
 										>
-											{registered
-												? 'Update my RSVP'
-												: (form.submitButtonText ?? 'RSVP')}
-											<Spinner active={isLoading} />
-										</Button>
-										{form.steps.length > 1 ? (
+											{step.number}
+										</button>
+									</TooltipTrigger>
+									<TooltipContent>Go to step {step.number}</TooltipContent>
+								</Tooltip>
+							))}
+						</div>
+					) : null}
+					{form.steps.map(step => (
+						<div
+							key={`step-fields-${step.id}`}
+							className={cn('flex flex-col gap-y-2 my-4', {
+								hidden: step.number !== (formStepNumber ?? 1),
+							})}
+						>
+							<H1
+								className={cn(
+									titleEventConfigProps.className,
+									'font-unbounded',
+								)}
+								{...titleEventConfigProps.props}
+							>
+								{step.title}
+							</H1>
+							<h2
+								className="text-lg font-unbounded"
+								{...titleEventConfigProps.props}
+							>
+								{step.subTitle}
+							</h2>
+							<div id={`step-${step.number}-fields`}>
+								{step.fields
+									.sort((a, b) => a.order - b.order)
+									.map(field => {
+										const conformCoreField = conformFields[
+											field.name as keyof typeof conformFields
+										] as FieldMetadata<any>
+										return (
+											<RegistrationFormField
+												field={field}
+												errors={
+													!field.customFieldId
+														? conformCoreField.errors
+														: undefined
+												}
+												key={`field-${field.id}`}
+												inputProps={
+													!field.customFieldId
+														? getInputProps(conformCoreField, {
+																type:
+																	field.name === 'birthdate'
+																		? 'date'
+																		: field.name === 'rsvp'
+																			? 'hidden'
+																			: 'text',
+															})
+														: {}
+												}
+												customFieldMetaData={customFieldsFieldList.find(
+													f => f.value?.id === field.customFieldId,
+												)}
+												inputStyle={{
+													color: eventConfig?.textColor,
+													backgroundColor: eventConfig?.bgColor
+														? shiftHexColor(eventConfig.bgColor)
+														: '',
+													borderColor: eventConfig?.bgColor
+														? shiftHexColor(eventConfig.bgColor, 50)
+														: '',
+												}}
+												buttonStyle={{
+													color: eventConfig?.btnColor
+														? getContrastingColor(
+																eventConfig?.btnColor,
+																'very high',
+															)
+														: '',
+													backgroundColor: eventConfig?.btnColor
+														? shiftHexColor(eventConfig.btnColor)
+														: '',
+												}}
+												labelProps={{
+													...headerEventConfigProps.props,
+												}}
+												mode="default"
+											/>
+										)
+									})}
+							</div>
+							<div className="mt-6">
+								{step.number < form.steps.length ? (
+									<Button
+										type="button"
+										className={cn(
+											buttonEventConfigProps.className,
+											'w-full !mb-0',
+										)}
+										onClick={() => {
+											if ((formStepNumber ?? 1) + 1 <= form.steps.length) {
+												setFormStepNumber((formStepNumber ?? 1) + 1)
+											}
+										}}
+										{...{
+											...buttonEventConfigProps.props,
+											style: {
+												...buttonEventConfigProps.props.style,
+												color: eventConfig?.btnColor
+													? getContrastingColor(eventConfig.btnColor)
+													: '',
+											},
+										}}
+									>
+										Next step
+									</Button>
+								) : step.number === form.steps.length ? (
+									<>
+										{form.marketingConsentUrl ? (
+											<div className="mb-4">
+												<Label
+													{...headerEventConfigProps.props}
+													required={form.marketingConsentRequired}
+												>
+													Marketing agreement
+												</Label>
+												<div className="flex items-center gap-x-2 mt-2">
+													<Checkbox
+														required
+														{...getInputProps(conformFields.marketingConsent, {
+															type: 'hidden',
+														})}
+														type="button"
+													/>
+													<p
+														className="text-sm"
+														style={{color: eventConfig?.textColor}}
+													>
+														{form.marketingConsentText ? (
+															<>
+																{form.marketingConsentText}{' '}
+																<Link
+																	to={form.marketingConsentUrl}
+																	target="_blank"
+																	className="text-primary hover:opacity-85"
+																>
+																	View here
+																</Link>
+															</>
+														) : (
+															<>
+																Agree to the{' '}
+																<Link
+																	to={form.marketingConsentUrl}
+																	target="_blank"
+																	className="text-primary hover:opacity-85"
+																>
+																	marketing conditions
+																</Link>
+															</>
+														)}
+													</p>
+												</div>
+												<ErrorList
+													errors={conformFields.marketingConsent.errors}
+												/>
+											</div>
+										) : null}
+										{form.termsConsentUrl ? (
+											<div className="mb-4">
+												<Label
+													{...headerEventConfigProps.props}
+													required={form.termsConsentRequired}
+												>
+													Terms & conditions
+												</Label>
+												<div className="flex items-center gap-x-2 mt-2">
+													<Checkbox
+														required
+														{...getInputProps(conformFields.consent, {
+															type: 'hidden',
+														})}
+														type="button"
+													/>
+													<p
+														className="text-sm"
+														style={{color: eventConfig?.textColor}}
+													>
+														{form.termsConsentText ? (
+															<>
+																{form.termsConsentText}{' '}
+																<Link
+																	to={form.termsConsentUrl}
+																	target="_blank"
+																	className="text-primary hover:opacity-85"
+																>
+																	View here
+																</Link>
+															</>
+														) : (
+															<>
+																By checking the box you agree to the{' '}
+																<Link
+																	to={form.termsConsentUrl}
+																	target="_blank"
+																	className="text-primary hover:opacity-85"
+																>
+																	terms & conditions
+																</Link>
+															</>
+														)}
+													</p>
+												</div>
+												<ErrorList errors={conformFields.consent.errors} />
+											</div>
+										) : null}
+										<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 											<Button
-												type="button"
-												variant="default"
-												className="flex-1"
-												onClick={() => {
-													setFormStepNumber((formStepNumber ?? 1) - 1)
+												type="submit"
+												disabled={isPending}
+												className={cn(
+													buttonEventConfigProps.className,
+													'flex-1 sm:order-2',
+												)}
+												{...{
+													...buttonEventConfigProps.props,
+													style: {
+														...buttonEventConfigProps.props.style,
+														color: eventConfig?.btnColor
+															? getContrastingColor(eventConfig.btnColor)
+															: '',
+													},
 												}}
 											>
-												Previous step
+												{registered
+													? 'Update my RSVP'
+													: (form.submitButtonText ?? 'RSVP')}
+												<Spinner active={isLoading} />
 											</Button>
-										) : null}
-									</div>
-								</>
-							) : null}
+											{form.steps.length > 1 ? (
+												<Button
+													type="button"
+													variant="default"
+													className="flex-1"
+													onClick={() => {
+														setFormStepNumber((formStepNumber ?? 1) - 1)
+													}}
+												>
+													Previous step
+												</Button>
+											) : null}
+										</div>
+									</>
+								) : null}
+							</div>
 						</div>
-					</div>
-				))}
-			</Form>
-		</ArticleContainer>
+					))}
+				</Form>
+			</ArticleContainer>
+		</>
 	) : null
 }

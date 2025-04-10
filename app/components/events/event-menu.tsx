@@ -29,7 +29,7 @@ import {
 	TooltipTrigger,
 } from '../ui/tooltip'
 
-export function EventActions() {
+export function EventMenu() {
 	const {event} = useLoaderData<typeof eventLoader>()
 	const eventId = event.id
 	const guestCount = event._count.guests

@@ -24,7 +24,7 @@ import {type action as contactsAction} from '~/routes/api+/contacts+/route'
 import {serialize} from '~/routes/contacts'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {cn} from '~/utils/misc/misc'
-import {EventMenuBarItem} from '../events/event_menu_bar_item'
+import {EventMenuBarItem} from '../events/add-to-event-button'
 import {
 	Menubar,
 	MenubarContent,

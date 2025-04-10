@@ -9,7 +9,7 @@ import {useLoaderData} from '@remix-run/react'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
-import {EventDetails} from '~/components/events/event-details'
+import {EventDetails} from '~/components/events/details/details'
 import ArticleContainer from '~/components/ui/article-container'
 import {getUser} from '~/utils/auth/auth.server'
 import {registrationStorage} from '~/utils/cookies/registration.server'
@@ -188,6 +188,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			draft: true,
 			type: true,
 			cancelledAt: true,
+			logo: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
 			user: {
 				select: {
 					firstName: true,
@@ -273,8 +282,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const userInOrg = user !== null && event.client.id === user.client.id
-	if (event.draft && !userInOrg) throw new Response(null, {status: 404})
+	const isEventAdmin = event.client.id === user?.client.id
+	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0].url
+	if (event.draft && !isEventAdmin) throw new Response(null, {status: 404})
 
 	const recommendedFontNames = [
 		'Poppins',
@@ -305,11 +316,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		id,
 		user,
 		registered,
-		userInOrg,
+		isEventAdmin,
 		event,
 		locale,
 		apiKey: process.env.GOOGLE_MAPS_API_KEY,
 		recommendedFonts,
+		eventLogoAdded,
+		eventLogoUrl,
 	}
 }
 
@@ -330,8 +343,14 @@ export type PreviewEventConfig = {
 }
 
 export default function PublicEvent() {
-	const {event, userInOrg, recommendedFonts, registered} =
-		useLoaderData<typeof loader>()
+	const {
+		event,
+		isEventAdmin,
+		recommendedFonts,
+		registered,
+		eventLogoAdded,
+		eventLogoUrl,
+	} = useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -358,13 +377,15 @@ export default function PublicEvent() {
 				setOpen={setConfigFormOpen}
 				custom
 			/>
-			<ArticleContainer>
+			<ArticleContainer size="lg">
 				<EventDetails
 					event={event}
 					eventConfig={eventConfig}
 					setConfigFormOpen={setConfigFormOpen}
-					userInOrg={userInOrg}
+					isEventAdmin={isEventAdmin}
 					registered={registered}
+					eventLogoAdded={eventLogoAdded}
+					eventLogoUrl={eventLogoUrl}
 				/>
 			</ArticleContainer>
 		</>
