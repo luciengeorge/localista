@@ -17,7 +17,6 @@ export default function EventLogo({
 	eventId,
 	eventLogoAdded,
 	eventLogoUrl,
-	eventConfig,
 	isEventAdmin,
 	className,
 }: EventLogoProps) {

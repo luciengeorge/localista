@@ -95,9 +95,7 @@ export default function EventLogoForm({
 							<span className="sr-only">Add Logo</span>
 							<ImageAdd01Icon className="size-6" />
 						</Button>
-						<p className="hidden sm:block text-xs !text-muted-foreground">
-							Add your logo
-						</p>
+						<p className=" text-xs !text-muted-foreground">Add your logo</p>
 					</>
 				) : (
 					<>

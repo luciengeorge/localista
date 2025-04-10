@@ -359,7 +359,7 @@ export default function ConfigBase() {
 								<EyeIcon className="size-4" />
 							</Link>
 						</div>
-						<ArticleContainer>
+						<ArticleContainer className="max-sm:pt-20">
 							<EventDetails
 								event={event}
 								eventConfig={eventConfig}
