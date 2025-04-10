@@ -8,6 +8,7 @@ import {
 } from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
+import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {cn} from '~/utils/misc/misc'
@@ -68,6 +69,7 @@ export interface EventDetailsProps {
 	showCancel?: boolean
 	eventLogoUrl?: string
 	eventLogoAdded: boolean
+	googleMapsAPIKey?: string
 }
 
 export function EventDetails({
@@ -80,10 +82,28 @@ export function EventDetails({
 	isEventAdmin,
 	eventLogoUrl,
 	eventLogoAdded,
+	googleMapsAPIKey,
 }: EventDetailsProps) {
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const [token] = useQueryState('token')
+
+	let mapLink: string = ''
+	const mapZoom = 15
+	if (event.address && event.address.latitude && event.address.longitude) {
+		mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${event.address.latitude},${event.address.longitude}&zoom=${mapZoom}`
+	} else {
+		const addressParts = [
+			event.address?.street,
+			event.address?.city,
+			event.address?.state,
+			event.address?.postalCode,
+			event.address?.country,
+		]
+			.filter(Boolean)
+			.join(', ')
+		mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}&zoom=${mapZoom}`
+	}
 
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
@@ -215,13 +235,33 @@ export function EventDetails({
 					/>
 				</div>
 				<EventDescription event={event} eventConfig={eventConfig} />
+				{eventConfig?.showLocation && event.address && googleMapsAPIKey ? (
+					<AspectRatio
+						ratio={16 / 9}
+						className="w-full h-full rounded-lg overflow-hidden border"
+					>
+						<iframe
+							width="100%"
+							height="100%"
+							style={{border: 0}}
+							src={mapLink}
+							allowFullScreen
+							title={`Map of ${event.address}`}
+							aria-label={`Map showing location: ${event.address}`}
+						/>
+					</AspectRatio>
+				) : null}
 			</div>
 			<div
 				className={cn('hidden flex-col gap-y-3', {
 					'md:flex': mode === 'public',
 				})}
 			>
-				<EventImageComp event={event} eventConfig={eventConfig} />
+				<EventImageComp
+					event={event}
+					eventConfig={eventConfig}
+					showPlaceholder
+				/>
 				<EventCountdown
 					startDate={startDate}
 					endDate={endDate}
