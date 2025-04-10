@@ -1,16 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {EventType} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
-import EventLogoForm from '~/components/events/event-logo-form'
-import {Logo} from '~/components/icons/logo'
-import {getUser} from '~/utils/auth/auth.server'
+import {Outlet} from '@remix-run/react'
 import {prisma} from '~/utils/data/db.server'
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const user = await getUser(request)
 	const id = params.id
 
 	invariantResponse(id, 'Invalid event ID', {status: 400})
@@ -19,29 +15,15 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {id},
 		select: {
 			id: true,
-			clientId: true,
 			type: true,
 			eventConfig: {
 				select: {
 					bgColor: true,
 				},
 			},
-			logo: {
-				select: {
-					variants: {
-						select: {
-							url: true,
-						},
-					},
-				},
-			},
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const isEventClient = event.clientId === user?.client.id
-
-	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0].url
 
 	invariantResponse(event.type === EventType.OWNED, 'No event pages found', {
 		status: 404,
@@ -49,41 +31,13 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	return {
 		eventId: event.id,
-		eventLogoAdded,
-		eventLogoUrl,
 		eventConfig: event.eventConfig,
-		isEventClient,
 	}
 }
 
 export default function PublicEventPathBase() {
-	const {eventConfig, eventLogoAdded, eventLogoUrl, eventId, isEventClient} =
-		useLoaderData<typeof loader>()
-
 	return (
 		<div className="w-full flex justify-center relative">
-			{isEventClient ? (
-				<EventLogoForm
-					eventId={eventId}
-					eventLogoAdded={eventLogoAdded}
-					eventLogoUrl={eventLogoUrl}
-					className="absolute top-6 left-6"
-				/>
-			) : eventLogoUrl ? (
-				<img
-					src={eventLogoUrl}
-					alt="Custom event logo"
-					className="hidden md:block fixed top-6 left-6 size-[50px] rounded-md object-cover"
-				/>
-			) : (
-				<Link to="https://www.localista.ai" target="_blank">
-					<span className="sr-only">Localista</span>
-					<Logo
-						className="hidden md:block fixed top-6 left-6"
-						bgColor={eventConfig?.bgColor}
-					/>
-				</Link>
-			)}
 			<Outlet />
 		</div>
 	)

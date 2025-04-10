@@ -3,7 +3,8 @@ import {isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useEffect} from 'react'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
-import {AspectRatio} from '../ui/aspect-ratio'
+import {cn} from '~/utils/misc/misc'
+import {AspectRatio} from '../../ui/aspect-ratio'
 
 export function EventCountdown({
 	timezone,
@@ -11,12 +12,14 @@ export function EventCountdown({
 	endDate,
 	bgColor,
 	textColor,
+	className,
 }: {
 	timezone: string
 	startDate: Date
 	endDate: Date
 	bgColor?: string
 	textColor?: string
+	className?: string
 }) {
 	const now = toZonedTime(new Date(), timezone)
 	const running = isAfter(now, startDate) && isBefore(now, endDate)
@@ -49,13 +52,13 @@ export function EventCountdown({
 	}
 
 	return (
-		<div className="space-y-2 w-full">
+		<div className={cn('space-y-2 w-full', className)}>
 			<div className="max-w-3xl mx-auto overflow-hidden">
 				<div className="grid grid-cols-2 gap-8 relative">
-					<div className="grid grid-cols-2 gap-2">
+					<div className="grid grid-cols-2 gap-x-2 gap-y-1">
 						{days.split('').map((day, index) => (
 							<div key={`${day}-${index}`} className="col-span-1">
-								<AspectRatio ratio={1 / 1.5}>
+								<AspectRatio ratio={1 / 1.35}>
 									<div
 										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
 										key={`${day}-${index}`}
@@ -99,10 +102,10 @@ export function EventCountdown({
 							</div>
 						</div>
 					</div>
-					<div className="grid grid-cols-2 gap-2">
+					<div className="grid grid-cols-2 gap-x-2 gap-y-1">
 						{hours.split('').map((hour, index) => (
 							<div key={`${hour}-${index}`} className="col-span-1">
-								<AspectRatio ratio={1 / 1.5}>
+								<AspectRatio ratio={1 / 1.35}>
 									<div
 										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
 										key={`${hour}-${index}`}

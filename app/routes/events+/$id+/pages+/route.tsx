@@ -7,9 +7,10 @@ import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {EventDetails} from '~/components/events/event-details.tsx'
+import {EventDetails} from '~/components/events/details/details.tsx'
+import EventLogoForm from '~/components/events/details/event-logo-form.tsx'
 import {EventFloatingMenu} from '~/components/events/event-floating-menu.tsx'
-import EventLogoForm from '~/components/events/event-logo-form.tsx'
+import {eventLogoSizePx} from '~/components/events/logo.tsx'
 import {Field} from '~/components/forms'
 import ArticleContainer from '~/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
@@ -327,7 +328,8 @@ export default function ConfigBase() {
 							eventId={event.id}
 							eventLogoAdded={eventLogoAdded}
 							eventLogoUrl={eventLogoUrl}
-							className="absolute top-3 left-3"
+							className="absolute !top-3 left-3"
+							size={eventLogoSizePx}
 						/>
 						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 							<Tooltip>
@@ -362,6 +364,8 @@ export default function ConfigBase() {
 								event={event}
 								eventConfig={eventConfig}
 								mode="preview"
+								eventLogoAdded={eventLogoAdded}
+								eventLogoUrl={eventLogoUrl}
 							/>
 						</ArticleContainer>
 					</div>
