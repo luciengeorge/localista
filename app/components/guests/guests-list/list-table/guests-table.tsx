@@ -1,36 +1,32 @@
-import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
-import diff from 'arr-diff'
-import {useQueryState} from 'nuqs'
-import {useEffect, useRef, useState, useMemo} from 'react'
 import {
 	AlertCircleIcon,
+	ArrowExpandIcon,
 	CancelCircleIcon,
 	CheckmarkCircle01Icon,
 	Clock01Icon,
-	ArrowExpandIcon,
-	PencilEdit02Icon, 
-	UserMinus01Icon, 
+	PencilEdit02Icon,
+	UserMinus01Icon,
 } from '@hugeicons/react'
+import {Guest, ReviewStatus} from '@prisma/client'
+import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
+import {
+	ColumnDef,
+	ColumnPinningState,
+	RowSelectionState,
+	getSortedRowModel,
+} from '@tanstack/react-table'
+import {useQueryState} from 'nuqs'
+import {useEffect, useMemo, useState} from 'react'
+import {Checkbox} from '~/components/checkbox'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
+import {CellHeaderSortable, DataTable} from '~/components/data_table'
+import {Avatar, AvatarFallback} from '~/components/ui/avatar'
+import {Badge} from '~/components/ui/badge'
+import {Button} from '~/components/ui/button'
 import {
 	TabsSchema,
 	type loader as guestsLoader,
 } from '~/routes/events+/$id+/guests'
-import {computeNewIds} from '~/utils/misc/misc'
-import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {DataTable, CellHeaderSortable} from '~/components/data_table'
-import {
-	Table,
-	TableBody,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '../../../ui/table'
-import {Button} from '~/components/ui/button'
-import {Badge} from '~/components/ui/badge'
-import {Checkbox} from '~/components/checkbox'
-import {Avatar, AvatarFallback} from '~/components/ui/avatar'
-import {ColumnDef, ColumnPinningState, RowSelectionState, getSortedRowModel} from '@tanstack/react-table'
-import {Guest, ReviewStatus} from '@prisma/client'
 import {mergeSearchParams} from '~/utils/web-http/web'
 
 export function GuestsTable({
@@ -44,191 +40,241 @@ export function GuestsTable({
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 	const [columnPinning] = useState<ColumnPinningState>({
 		left: [],
-		right: ['actions']
+		right: ['actions'],
 	})
 
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [searchParams] = useSearchParams()
 
-	const columns = useMemo<ColumnDef<Guest>[]>(() => ([
-		{
-			id: 'select',
-			header: ({table}) => <Checkbox aria-label="select all" checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}/>,
-			cell: ({row}) => <Checkbox aria-label="select row" checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}/>,
-			enableResizing: false,
-			size: 49,
-			maxSize: 49,
-			meta: {
-				isDraggable: false,
+	const columns = useMemo<ColumnDef<Guest>[]>(
+		() => [
+			{
+				id: 'select',
+				header: ({table}) => (
+					<Checkbox
+						aria-label="select all"
+						checked={
+							table.getIsAllPageRowsSelected() ||
+							(table.getIsSomePageRowsSelected() && 'indeterminate')
+						}
+						onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
+					/>
+				),
+				cell: ({row}) => (
+					<Checkbox
+						aria-label="select row"
+						checked={row.getIsSelected()}
+						onCheckedChange={value => row.toggleSelected(!!value)}
+					/>
+				),
+				enableResizing: false,
+				size: 49,
+				maxSize: 49,
+				meta: {
+					isDraggable: false,
+				},
 			},
-		},
-		{
-			id: 'avatar',
-			accessorFn: (row) => `${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`,
-			header: null,
-			cell: ({getValue}) => <div className="flex justify-center"><Avatar><AvatarFallback>{getValue<string>()}</AvatarFallback></Avatar></div>,
-			enableResizing: false,
-			maxSize: 70,
-			size: 70,
-			meta: {
-				isDraggable: false,
+			{
+				id: 'avatar',
+				accessorFn: row =>
+					`${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`,
+				header: null,
+				cell: ({getValue}) => (
+					<div className="flex justify-center">
+						<Avatar>
+							<AvatarFallback>{getValue<string>()}</AvatarFallback>
+						</Avatar>
+					</div>
+				),
+				enableResizing: false,
+				maxSize: 70,
+				size: 70,
+				meta: {
+					isDraggable: false,
+				},
 			},
-		},
-		{
-			id: 'rsvp',
-			accessorKey: 'rsvp',
-			enableSorting: true,
-			sortingFn: 'textCaseSensitive',
-			header: ({column}) => <CellHeaderSortable column={column} title={column.id.toUpperCase()}/>,
-			cell: ({row, getValue}) => {
-				const rsvpMapping = {
-					PENDING: {
-						Icon: Clock01Icon,
-						badgeVariant: 'default',
-					},
-					YES: {
-						Icon: CheckmarkCircle01Icon,
-						badgeVariant: 'success',
-					},
-					MAYBE: {
-						Icon: AlertCircleIcon,
-						badgeVariant: 'warning',
-					},
-					NO: {
-						Icon: CancelCircleIcon,
-						badgeVariant: 'destructive',
-					},
-				} as const
-				const {Icon, badgeVariant} = rsvpMapping[row.original.rsvp]
+			{
+				id: 'rsvp',
+				accessorKey: 'rsvp',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id.toUpperCase()} />
+				),
+				cell: ({row, getValue}) => {
+					const rsvpMapping = {
+						PENDING: {
+							Icon: Clock01Icon,
+							badgeVariant: 'default',
+						},
+						YES: {
+							Icon: CheckmarkCircle01Icon,
+							badgeVariant: 'success',
+						},
+						MAYBE: {
+							Icon: AlertCircleIcon,
+							badgeVariant: 'warning',
+						},
+						NO: {
+							Icon: CancelCircleIcon,
+							badgeVariant: 'destructive',
+						},
+					} as const
+					const {Icon, badgeVariant} = rsvpMapping[row.original.rsvp]
 
-				return <Badge variant={badgeVariant} className="gap-2">
-					<Icon className="size-3"/>
-					{getValue<string>()}
-				</Badge>
+					return (
+						<Badge variant={badgeVariant} className="gap-2">
+							<Icon className="size-3" />
+							{getValue<string>()}
+						</Badge>
+					)
+				},
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
 			},
-			enableResizing: true,
-			minSize: 150,
-			size: 150,
-		},
-		{
-			id: 'channel',
-			accessorKey: 'channel',
-			enableSorting: true,
-			sortingFn: 'textCaseSensitive',
-			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue(),
-			enableResizing: true,
-			minSize: 150,
-			size: 150,
-		},
-		{
-			id: 'First name',
-			accessorKey: 'contact.firstName',
-			enableSorting: true,
-			sortingFn: 'textCaseSensitive',
-			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue(),
-			enableResizing: true,
-			minSize: 150,
-			size: 150,
-		},
-		{
-			id: 'Last name',
-			accessorKey: 'contact.lastName',
-			enableSorting: true,
-			sortingFn: 'textCaseSensitive',
-			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue(),
-			enableResizing: true,
-			minSize: 150,
-			size: 150,
-		},
-		{
-			id: 'email',
-			accessorKey: 'contact.email',
-			enableSorting: true,
-			sortingFn: 'textCaseSensitive',
-			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue(),
-			enableResizing: true,
-			minSize: 150,
-			size: 150,
-		},
-		{
-			id: 'instagram',
-			accessorKey: 'contact.instagramHandle',
-			enableSorting: true,
-			sortingFn: 'textCaseSensitive',
-			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue() ?? '-',
-			enableResizing: true,
-			minSize: 150,
-			size: 150,
-		},
-		{
-			id: 'phone',
-			accessorKey: 'contact.phone',
-			enableSorting: true,
-			sortingFn: 'textCaseSensitive',
-			header: ({column}) => <CellHeaderSortable column={column} title={column.id}/>,
-			cell: ({getValue}) => getValue() ?? '-',
-			enableResizing: true,
-			minSize: 150,
-			size: 150,
-		},
-		{
-			id: 'actions',
-			header: null,
-			enableSorting: false,
-			cell: ({row: {original}}) => <div className="flex items-center justify-end gap-3">
-				<Link to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnnabled!! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
-						prefetch="intent"
-						preventScrollReset>
-					<span className="sr-only">view guest details</span>
-					<ArrowExpandIcon className="size-5" />
-				</Link>
-				<Link to={`/events/${original.eventId}/guests/${original.id}/edit?${searchParams.toString()}`}
-						prefetch="intent"
-						preventScrollReset>
-						<PencilEdit02Icon className="size-5" />
-						<span className="sr-only">Edit guest</span>
-				</Link>
-				<Button
-					type="button"
-					variant="link"
-					onClick={() => setOpen(true)}
-					className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
-				>
-					<UserMinus01Icon className="w-full h-full group-hover:text-destructive" />
-					<span className="sr-only">Remove guest</span>
-				</Button>
-				<ConfirmDeleteDialog
-					id={original.id}
-					open={open}
-					setOpen={setOpen}
-					title="Remove this guest?"
-					description="Are you sure you want to remove this guest from the event? This action is permanent and cannot be undone."
-					resource="guest"
-					path={`/api/guests/${original.id}`}
-				/>
-			</div>,
-			minSize: 150,
-			size: 150,
-			meta: {
-				isDraggable: false,
+			{
+				id: 'channel',
+				accessorKey: 'channel',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id} />
+				),
+				cell: ({getValue}) => getValue(),
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
 			},
-		},
-	]), [open])
-
+			{
+				id: 'First name',
+				accessorKey: 'contact.firstName',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id} />
+				),
+				cell: ({getValue}) => getValue(),
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
+			},
+			{
+				id: 'Last name',
+				accessorKey: 'contact.lastName',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id} />
+				),
+				cell: ({getValue}) => getValue(),
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
+			},
+			{
+				id: 'email',
+				accessorKey: 'contact.email',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id} />
+				),
+				cell: ({getValue}) => getValue(),
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
+			},
+			{
+				id: 'instagram',
+				accessorKey: 'contact.instagramHandle',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id} />
+				),
+				cell: ({getValue}) => getValue() ?? '-',
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
+			},
+			{
+				id: 'phone',
+				accessorKey: 'contact.phone',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id} />
+				),
+				cell: ({getValue}) => getValue() ?? '-',
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
+			},
+			{
+				id: 'actions',
+				header: null,
+				enableSorting: false,
+				cell: ({row: {original}}) => (
+					<div className="flex items-center justify-end gap-3">
+						<Link
+							to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnnabled!! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
+							prefetch="intent"
+							preventScrollReset
+						>
+							<span className="sr-only">view guest details</span>
+							<ArrowExpandIcon className="size-5" />
+						</Link>
+						<Link
+							to={`/events/${original.eventId}/guests/${original.id}/edit?${searchParams.toString()}`}
+							prefetch="intent"
+							preventScrollReset
+						>
+							<PencilEdit02Icon className="size-5" />
+							<span className="sr-only">Edit guest</span>
+						</Link>
+						<Button
+							type="button"
+							variant="link"
+							onClick={() => setOpen(true)}
+							className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
+						>
+							<UserMinus01Icon className="w-full h-full group-hover:text-destructive" />
+							<span className="sr-only">Remove guest</span>
+						</Button>
+						<ConfirmDeleteDialog
+							id={original.id}
+							open={open}
+							setOpen={setOpen}
+							title="Remove this guest?"
+							description="Are you sure you want to remove this guest from the event? This action is permanent and cannot be undone."
+							resource="guest"
+							path={`/api/guests/${original.id}`}
+						/>
+					</div>
+				),
+				minSize: 150,
+				size: 150,
+				meta: {
+					isDraggable: false,
+				},
+			},
+		],
+		[open],
+	)
 
 	useEffect(() => {
 		setSelectedGuestIds(Object.keys(rowSelection).map(key => guests[key].id))
 	}, [rowSelection])
 
-	return <DataTable columns={columns} data={guests} columnResizeMode="onChange" getSortedRowModel={getSortedRowModel()} state={{columnPinning, rowSelection}} onRowSelectionChange={setRowSelection}/>
+	return (
+		<DataTable
+			columns={columns}
+			data={guests}
+			columnResizeMode="onChange"
+			getSortedRowModel={getSortedRowModel()}
+			state={{columnPinning, rowSelection}}
+			onRowSelectionChange={setRowSelection}
+		/>
+	)
 }
