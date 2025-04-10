@@ -246,8 +246,8 @@ export function EventDetails({
 							style={{border: 0}}
 							src={mapLink}
 							allowFullScreen
-							title={`Map of ${event.address}`}
-							aria-label={`Map showing location: ${event.address}`}
+							title={`Map of event address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`}
+							aria-label={`Map showing address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`}
 						/>
 					</AspectRatio>
 				) : null}
