@@ -629,7 +629,7 @@ export function EventForm({
 			placeDetailsFetcher.data?.status === 'success' &&
 			placeDetailsFetcher.data?.address
 		) {
-			street.change(placeDetailsFetcher.data.address.street)
+			street.change(placeDetailsFetcher.data.address.street || addressQuery)
 			street2.change(placeDetailsFetcher.data.address.street2)
 			city.change(placeDetailsFetcher.data.address.city)
 			state.change(placeDetailsFetcher.data.address.state)
@@ -640,6 +640,7 @@ export function EventForm({
 			setCountry(placeDetailsFetcher.data.address.country)
 		}
 	}, [
+		addressQuery,
 		city,
 		country,
 		latitude,
