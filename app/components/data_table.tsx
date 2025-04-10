@@ -2,6 +2,7 @@ import {
 	flexRender,
 	getCoreRowModel,
 	useReactTable,
+	type Header,
 	type TableOptions,
 	type Column,
     RowData,
@@ -9,7 +10,9 @@ import {
 
 import { GripVertical } from "lucide-react"
 
-import {CSSProperties, useCallback, useEffect, useMemo, useState} from 'react'
+import {CSSProperties, useCallback, useEffect, useMemo, useState, useRef} from 'react'
+
+import { useVirtualizer } from '@tanstack/react-virtual'
 
 import {
   DndContext,
@@ -151,7 +154,7 @@ function HeaderCell({
 	columnResizeMode,
 	customStyle
 }: {
-	header: object,
+	header: Header<RowData>,
 	columnResizeMode?: DataTableProps['columnResizeMode']
 	customStyle?: CSSProperties,
 }) {
@@ -163,7 +166,7 @@ function HeaderCell({
   const style: CSSProperties = {
     opacity: isDragging ? 0.8 : 1,
     position: 'relative',
-    transform: CSS.Translate.toString(transform), // translate instead of transform to avoid squishing
+    transform: CSS.Translate.toString(transform), 
     transition: 'width transform 0.2s ease-in-out',
     whiteSpace: 'nowrap',
     width: header.column.getSize(),
@@ -238,7 +241,7 @@ export function DataTable({
       setColumnOrder(columnOrder => {
         const oldIndex = columnOrder.indexOf(active.id as string)
         const newIndex = columnOrder.indexOf(over.id as string)
-        return arrayMove(columnOrder, oldIndex, newIndex) //this is just a splice util
+        return arrayMove(columnOrder, oldIndex, newIndex)
       })
     }
   }
@@ -258,6 +261,16 @@ export function DataTable({
 		},
 		onColumnOrderChange: setColumnOrder,
 	})
+
+	const { rows } = table.getRowModel()
+	const parentRef = useRef<HTMLDivElement>(null)
+
+	const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 96,
+    overscan: 10,
+  })
 
 	const columnSizeVars = useMemo(() => {
 		if (!rest.columnResizeMode) return {}
@@ -302,7 +315,7 @@ export function DataTable({
 		componentTableBody = Array(skeletonItemsLength ?? 15)
 			.fill(0)
 			.map((_, i) => (
-				<TableRow key={i}>
+				<TableRow key={i} className="h-24">
 					{table.getAllColumns().map((col, p) => (
 						<TableCell key={p}>
 							<Skeleton className="h-4 max-w-[200px]" />
@@ -311,15 +324,22 @@ export function DataTable({
 				</TableRow>
 			))
 	} else if (table.getRowModel().rows?.length) {
-		componentTableBody = table.getRowModel().rows.map(row => (
-			<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
-				{row.getVisibleCells().map(cell => (
-					<TableCell key={cell.id} className="text-center transition-colors group-hover:bg-accent" style={{...getCommonPinningStyles(cell.column)}}>
-						{flexRender(cell.column.columnDef.cell, cell.getContext())}
-					</TableCell>
-				))}
-			</TableRow>
-		))
+		componentTableBody = virtualizer.getVirtualItems().map((virtualRow, index) => {
+			const row = rows[virtualRow.index]
+
+			return (
+				<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'} className="h-24" style={{
+                    transform: `translateY(${
+                      virtualRow.start - index * virtualRow.size
+                    }px)`}}>
+					{row.getVisibleCells().map(cell => (
+						<TableCell key={cell.id} className="text-center transition-colors group-hover:bg-accent" style={{...getCommonPinningStyles(cell.column)}}>
+							{flexRender(cell.column.columnDef.cell, cell.getContext())}
+						</TableCell>
+					))}
+				</TableRow>
+			);
+		})
 	} else {
 		componentTableBody = (
 			<TableRow>
@@ -331,59 +351,27 @@ export function DataTable({
 	}
 
 	return (
-		<>
 			<DndContext 
 				collisionDetection={closestCenter}
 				modifiers={[restrictToHorizontalAxis]}
 				onDragEnd={handleDragEnd}
 				sensors={sensors}>
-					<div className="inline-block min-w-full align-middle table-wrapper h-full">
-						<Table style={{...columnSizeVars, width: table.getTotalSize()}} className="caption-bottom text-sm border-separate border-spacing-0">
-							<TableHeader>
-								{table.getHeaderGroups().map(headerGroup => (
-									<TableRow key={headerGroup.id}>
-										<SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
-											{headerGroup.headers.map(header => <HeaderCell key={header.id} header={header} customStyle={{...getCommonPinningStyles(header.column)}} columnResizeMode={rest.columnResizeMode}/>)}
-										</SortableContext>
-									</TableRow>
-								))}
-							</TableHeader>
-							<TableBody>{componentTableBody}</TableBody>
-						</Table>
+					<div ref={parentRef}>
+						<div className="inline-block min-w-full align-middle table-wrapper h-full" style={{height: `${virtualizer.getTotalSize()}px`}}>
+							<Table style={{...columnSizeVars, width: table.getTotalSize()}} className="caption-bottom text-sm border-separate border-spacing-0">
+								<TableHeader className="h-12">
+									{table.getHeaderGroups().map(headerGroup => (
+										<TableRow key={headerGroup.id}>
+											<SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+												{headerGroup.headers.map(header => <HeaderCell key={header.id} header={header} customStyle={{...getCommonPinningStyles(header.column)}} columnResizeMode={rest.columnResizeMode}/>)}
+											</SortableContext>
+										</TableRow>
+									))}
+								</TableHeader>
+								<TableBody>{componentTableBody}</TableBody>
+							</Table>
+						</div>
 					</div>
 			</DndContext>
-			{rest.state?.pagination ? (
-				<div className="flex items-center justify-end space-x-2 py-">
-					<Button
-						disabled={!rest.state?.pagination.pageIndex || isFetching}
-						variant="ghost"
-						size="sm"
-						className="flex justify-between items-center"
-						onClick={() => table.previousPage()}
-					>
-						{isFetching ? (
-							<Loader2 className="w-4 h-4 animate-spin" />
-						) : (
-							<ArrowLeft className="w-4 h-4" />
-						)}
-						Previous
-					</Button>
-					<Button
-						disabled={rest.data.length < rest.state?.pagination.pageSize || isFetching}
-						variant="ghost"
-						size="sm"
-						className="flex justify-between items-center"
-						onClick={() => table.nextPage()}
-					>
-						Next
-						{isFetching ? (
-							<Loader2 className="w-4 h-4 animate-spin" />
-						) : (
-							<ArrowRight className="w-4 h-4" />
-						)}
-					</Button>
-				</div>
-			) : null}
-		</>
 	)
 }

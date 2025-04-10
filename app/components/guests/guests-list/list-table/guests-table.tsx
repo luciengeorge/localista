@@ -1,4 +1,4 @@
-import {useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import diff from 'arr-diff'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState, useMemo} from 'react'
@@ -7,12 +7,16 @@ import {
 	CancelCircleIcon,
 	CheckmarkCircle01Icon,
 	Clock01Icon,
+	ArrowExpandIcon,
+	PencilEdit02Icon, 
+	UserMinus01Icon, 
 } from '@hugeicons/react'
 import {
 	TabsSchema,
 	type loader as guestsLoader,
 } from '~/routes/events+/$id+/guests'
 import {computeNewIds} from '~/utils/misc/misc'
+import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {DataTable, CellHeaderSortable} from '~/components/data_table'
 import {
 	Table,
@@ -21,20 +25,30 @@ import {
 	TableHeader,
 	TableRow,
 } from '../../../ui/table'
+import {Button} from '~/components/ui/button'
 import {Badge} from '~/components/ui/badge'
 import {Checkbox} from '~/components/checkbox'
 import {Avatar, AvatarFallback} from '~/components/ui/avatar'
-import {GuestRow} from './guest-row'
-import { ColumnDef, ColumnPinningState, getSortedRowModel } from '@tanstack/react-table'
-import { Guest } from '@prisma/client'
+import {ColumnDef, ColumnPinningState, RowSelectionState, getSortedRowModel} from '@tanstack/react-table'
+import {Guest, ReviewStatus} from '@prisma/client'
+import {mergeSearchParams} from '~/utils/web-http/web'
 
-export function NewGuestTable({
-}: {}) {
-	const {guests} = useLoaderData<typeof guestsLoader>()
-	const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({
+export function GuestsTable({
+	setSelectedGuestIds,
+}: {
+	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
+}) {
+	const {event, guests} = useLoaderData<typeof guestsLoader>()
+	const [indeterminate, setIndeterminate] = useState(false)
+	const [open, setOpen] = useState<boolean>(false)
+	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+	const [columnPinning] = useState<ColumnPinningState>({
 		left: [],
 		right: ['actions']
 	})
+
+	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
+	const [searchParams] = useSearchParams()
 
 	const columns = useMemo<ColumnDef<Guest>[]>(() => ([
 		{
@@ -171,130 +185,50 @@ export function NewGuestTable({
 			id: 'actions',
 			header: null,
 			enableSorting: false,
-			cell: 'Action',
+			cell: ({row: {original}}) => <div className="flex items-center justify-end gap-3">
+				<Link to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnnabled!! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
+						prefetch="intent"
+						preventScrollReset>
+					<span className="sr-only">view guest details</span>
+					<ArrowExpandIcon className="size-5" />
+				</Link>
+				<Link to={`/events/${original.eventId}/guests/${original.id}/edit?${searchParams.toString()}`}
+						prefetch="intent"
+						preventScrollReset>
+						<PencilEdit02Icon className="size-5" />
+						<span className="sr-only">Edit guest</span>
+				</Link>
+				<Button
+					type="button"
+					variant="link"
+					onClick={() => setOpen(true)}
+					className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
+				>
+					<UserMinus01Icon className="w-full h-full group-hover:text-destructive" />
+					<span className="sr-only">Remove guest</span>
+				</Button>
+				<ConfirmDeleteDialog
+					id={original.id}
+					open={open}
+					setOpen={setOpen}
+					title="Remove this guest?"
+					description="Are you sure you want to remove this guest from the event? This action is permanent and cannot be undone."
+					resource="guest"
+					path={`/api/guests/${original.id}`}
+				/>
+			</div>,
 			minSize: 150,
 			size: 150,
 			meta: {
 				isDraggable: false,
 			},
 		},
-	]), [])
+	]), [open])
 
-	return <DataTable columns={columns} data={guests} columnResizeMode="onChange" getSortedRowModel={getSortedRowModel()} state={{columnPinning}}/>
-}
-
-export function GuestsTable({
-	selectedGuestIds,
-	setSelectedGuestIds,
-}: {
-	selectedGuestIds: string[]
-	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
-}) {
-	const {event, guests} = useLoaderData<typeof guestsLoader>()
-	const checkbox = useRef<HTMLInputElement>(null)
-	const [checked, setChecked] = useState(false)
-	const [indeterminate, setIndeterminate] = useState(false)
-	const guestIds = guests.map(guest => guest.id)
-	function toggleAll() {
-		const newIds = computeNewIds({
-			checked,
-			indeterminate,
-			selectedIds: selectedGuestIds,
-			ids: guestIds,
-		})
-		setSelectedGuestIds(newIds)
-		setChecked(!checked && !indeterminate)
-		setIndeterminate(false)
-	}
-	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 
 	useEffect(() => {
-		if (!checkbox.current) return
+		setSelectedGuestIds(Object.keys(rowSelection).map(key => guests[key].id))
+	}, [rowSelection])
 
-		const isIndeterminate =
-			selectedGuestIds.length > 0 && selectedGuestIds.length < guests.length
-		setChecked(
-			diff(guestIds, [...selectedGuestIds])?.length === 0 && guests.length > 0,
-		)
-		setIndeterminate(isIndeterminate)
-		checkbox.current.indeterminate = isIndeterminate
-	}, [guestIds, guests.length, selectedGuestIds])
-
-	useEffect(() => {
-		const allSelectedInGuests = selectedGuestIds.every(id =>
-			guests.some(guest => guest.id === id),
-		)
-		if (!allSelectedInGuests) {
-			setSelectedGuestIds(prev => {
-				return prev.filter(id => guests.some(guest => guest.id === id))
-			})
-		}
-	}, [guests, selectedGuestIds, setSelectedGuestIds])
-	return (
-		<div className="flow-root">
-			<div className="inline-block min-w-full align-middle table-wrapper h-full">
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead className="th" scope="col">
-								<label htmlFor="bulk-select" className="sr-only">
-									Select all
-								</label>
-								<input
-									id="bulk-select"
-									type="checkbox"
-									className="absolute left-4 top-1/2 -mt-2 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-									ref={checkbox}
-									checked={checked}
-									onChange={toggleAll}
-								/>
-							</TableHead>
-
-							<TableHead className="th" scope="col">
-								<span className="sr-only">Avatar</span>
-							</TableHead>
-							{tab === TabsSchema.Values.rejected ? null : (
-								<TableHead className="th" scope="col">
-									RSVP
-								</TableHead>
-							)}
-							<TableHead className="th" scope="col">
-								Channel
-							</TableHead>
-							<TableHead className="th" scope="col">
-								First Name
-							</TableHead>
-							<TableHead className="th" scope="col">
-								Last Name
-							</TableHead>
-							<TableHead className="th" scope="col">
-								Email
-							</TableHead>
-							<TableHead className="th" scope="col">
-								Instagram
-							</TableHead>
-							<TableHead className="th" scope="col">
-								Phone
-							</TableHead>
-
-							<TableHead className="th" scope="col">
-								<span className="sr-only">actions</span>
-							</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{guests.map(guest => (
-							<GuestRow
-								key={guest.id}
-								guest={guest}
-								selectedGuestIds={selectedGuestIds}
-								setSelectedGuestIds={setSelectedGuestIds}
-								waitlistEnabled={!!event.waitlistEnabledAt}
-							/>
-						))}
-					</TableBody>
-				</Table>
-			</div>
-		</div>
-	)
+	return <DataTable columns={columns} data={guests} columnResizeMode="onChange" getSortedRowModel={getSortedRowModel()} state={{columnPinning, rowSelection}} onRowSelectionChange={setRowSelection}/>
 }
