@@ -426,7 +426,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const redirectUrl = event.form?.redirectTo ?? `/events/p/${event.id}`
 
 	const customFieldIds =
 		event.form?.steps
@@ -898,7 +897,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 					},
 				})
 			})
-
+		const redirectUrl =
+			event.form?.redirectTo ??
+			`/events/p/${event.id}${!past && !soldOut ? '?add-to-calendar=true' : ''}`
 		return await redirectWithToast(
 			redirectUrl,
 			{

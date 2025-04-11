@@ -5,6 +5,7 @@ import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import {parseAsBoolean, useQueryState} from 'nuqs'
 import {getAbbreviation} from '~/utils/date-time/date-time'
 import {formatAddress} from '~/utils/events/events'
 import {lightenHexColor} from '~/utils/misc/colors'
@@ -39,6 +40,7 @@ export function CalendarDropdown({
 	bgColor,
 	showLocation,
 }: CalendarDropdownProps) {
+	const [open, setOpen] = useQueryState('add-to-calendar', parseAsBoolean)
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const beginningStartDate = startOfDay(startDate)
@@ -92,7 +94,7 @@ export function CalendarDropdown({
 		},
 	]
 	return (
-		<Popover>
+		<Popover open={open ?? false} onOpenChange={open => setOpen(open || null)}>
 			<PopoverTrigger
 				className={cn(
 					buttonVariants({variant: 'ghost'}),
@@ -168,6 +170,12 @@ export function CalendarDropdown({
 				id="calendar-dropdown-content"
 				aria-labelledby="calendar-dropdown"
 			>
+				<div className="text-center py-2">
+					<h3 className="text-xl normal-case font-semibold font-body">
+						Add to Calendar
+					</h3>
+					<p className="text-xs">Pick yours below.</p>
+				</div>
 				{calendarLinks.map(({name, to, Icon}) => (
 					<Link
 						key={to}
