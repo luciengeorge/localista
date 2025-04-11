@@ -757,6 +757,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						id: true,
 						reviewStatus: true,
 						token: true,
+						rsvp: true,
 						contact: {
 							select: {
 								id: true,
@@ -811,6 +812,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					id: true,
 					token: true,
 					reviewStatus: true,
+					rsvp: true,
 					contact: {
 						select: {
 							firstName: true,
@@ -897,9 +899,12 @@ export async function action({request, params}: ActionFunctionArgs) {
 					},
 				})
 			})
+
+		const showPostRegistrationModal =
+			!past && !soldOut && !event.waitlistEnabledAt && guest.rsvp !== Rsvp.NO
 		const redirectUrl =
 			event.form?.redirectTo ??
-			`/events/p/${event.id}${!past && !soldOut ? '?post-registration=true' : ''}`
+			`/events/p/${event.id}${showPostRegistrationModal ? '?post-registration=true' : ''}`
 		return await redirectWithToast(
 			redirectUrl,
 			{
