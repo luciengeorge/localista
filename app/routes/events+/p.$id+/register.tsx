@@ -899,7 +899,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		const redirectUrl =
 			event.form?.redirectTo ??
-			`/events/p/${event.id}${!past && !soldOut ? '?add-to-calendar=true' : ''}`
+			`/events/p/${event.id}${!past && !soldOut ? '?post-registration=true' : ''}`
 		return await redirectWithToast(
 			redirectUrl,
 			{
