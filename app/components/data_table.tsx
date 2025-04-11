@@ -154,7 +154,7 @@ function HeaderCell({
 	columnResizeMode,
 	customStyle,
 }: {
-	header: Header<RowData>
+	header: Header<RowData, any>
 	columnResizeMode?: DataTableProps['columnResizeMode']
 	customStyle?: CSSProperties
 }) {
@@ -185,7 +185,7 @@ function HeaderCell({
 			style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...style}}
 			ref={setNodeRef}
 		>
-			{(header.column.columnDef.meta?.isDraggable ?? true) ? (
+			{(header.column.columnDef.(meta as {isDraggable?: boolean})?.isDraggable ?? true) ? (
 				<div className="flex items-center gap-2" {...attributes} {...listeners}>
 					<GripVertical className="h-4 w-4 cursor-grab text-muted-foreground" />
 					{header.isPlaceholder
