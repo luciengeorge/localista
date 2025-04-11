@@ -33,6 +33,7 @@ import {
 	useLocation,
 	useNavigate,
 	useSearchParams,
+	useNavigation
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
@@ -673,7 +674,6 @@ function GuestsInner({
 					{!isMobile && crmView === ViewSchema.Values.list ? (
 						<>
 							<GuestsTable
-								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
 						</>
@@ -799,6 +799,7 @@ export default function Guests() {
 	const {pathname} = useLocation()
 	const isMobile = useIsMobile()
 	const navigate = useNavigate()
+	const navigation = useNavigation()
 
 	const defaultTab = ownedEvent
 		? TabsSchema.Values.invited

@@ -16,7 +16,7 @@ import {
 	getSortedRowModel,
 } from '@tanstack/react-table'
 import {useQueryState} from 'nuqs'
-import {useEffect, useMemo, useState} from 'react'
+import {useEffect, useState} from 'react'
 import {Checkbox} from '~/components/checkbox'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {CellHeaderSortable, DataTable} from '~/components/data_table'
@@ -35,7 +35,6 @@ export function GuestsTable({
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const {event, guests} = useLoaderData<typeof guestsLoader>()
-	const [indeterminate, setIndeterminate] = useState(false)
 	const [open, setOpen] = useState<boolean>(false)
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 	const [columnPinning] = useState<ColumnPinningState>({
@@ -46,8 +45,7 @@ export function GuestsTable({
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [searchParams] = useSearchParams()
 
-	const columns = useMemo<ColumnDef<Guest>[]>(
-		() => [
+	const columns: ColumnDef<Guest[]> = [
 			{
 				id: 'select',
 				header: ({table}) => (
@@ -216,7 +214,7 @@ export function GuestsTable({
 				header: null,
 				enableSorting: false,
 				cell: ({row: {original}}) => (
-					<div className="flex items-center justify-end gap-3">
+					<div className="flex items-center justify-center gap-3">
 						<Link
 							to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnnabled!! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 							prefetch="intent"
@@ -259,9 +257,7 @@ export function GuestsTable({
 					isDraggable: false,
 				},
 			},
-		],
-		[open],
-	)
+		]
 
 	useEffect(() => {
 		setSelectedGuestIds(Object.keys(rowSelection).map(key => guests[key].id))

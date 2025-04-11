@@ -75,7 +75,6 @@ import {Button} from './ui/button'
 
 type DataTableProps = Omit<TableOptions<RowData>, 'getCoreRowModel'> & {
 	isFetching: boolean
-	shouldManagePagination?: boolean
 	skeletonItemsLength?: number
 	onSubmitted?: boolean
 }
@@ -87,6 +86,10 @@ export function CellHeaderSortable({
 	column: Column<{}>
 	title: string
 }) {
+	const onClick = (value: boolean) => {
+		column.toggleSorting(value)
+	}
+
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -105,11 +108,11 @@ export function CellHeaderSortable({
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
-				<DropdownMenuItem onClick={() => column.toggleSorting(false)}>
+				<DropdownMenuItem onClick={() => onClick(false)}>
 					<ArrowUp className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
 					Asc
 				</DropdownMenuItem>
-				<DropdownMenuItem onClick={() => column.toggleSorting(true)}>
+				<DropdownMenuItem onClick={() => onClick(true)}>
 					<ArrowDown className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
 					Desc
 				</DropdownMenuItem>
@@ -185,9 +188,9 @@ function HeaderCell({
 			style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...style}}
 			ref={setNodeRef}
 		>
-			{(header.column.columnDef.(meta as {isDraggable?: boolean})?.isDraggable ?? true) ? (
-				<div className="flex items-center gap-2" {...attributes} {...listeners}>
-					<GripVertical className="h-4 w-4 cursor-grab text-muted-foreground" />
+			{(header.column.columnDef.meta?.isDraggable ?? true) ? (
+				<div className="flex items-center gap-2">
+					<GripVertical className="h-4 w-4 cursor-grab text-muted-foreground" {...attributes} {...listeners}/>
 					{header.isPlaceholder
 						? null
 						: flexRender(header.column.columnDef.header, header.getContext())}
@@ -218,7 +221,6 @@ function HeaderCell({
 
 export function DataTable({
 	isFetching,
-	shouldManagePagination = false,
 	skeletonItemsLength,
 	onSubmitted,
 	...rest
@@ -369,11 +371,11 @@ export function DataTable({
 		>
 			<div ref={parentRef}>
 				<div
-					className="inline-block min-w-full align-middle table-wrapper h-full"
+					className="inline-block min-w-full align-middle table-wrapper min-h-80"
 					style={{height: `${virtualizer.getTotalSize()}px`}}
 				>
 					<Table
-						style={{...columnSizeVars, width: table.getTotalSize()}}
+						style={{...columnSizeVars}}
 						className="caption-bottom text-sm border-separate border-spacing-0"
 					>
 						<TableHeader className="h-12">
