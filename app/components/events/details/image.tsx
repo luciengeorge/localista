@@ -26,12 +26,9 @@ export default function EventImage({
 			alt={event.title}
 			onLoad={() => setLoaded(true)}
 			loading="lazy"
-			className={cn(
-				'mx-auto border rounded-lg w-full max-h-[300px] object-cover',
-				{
-					'animate-bg-pulse': !loaded,
-				},
-			)}
+			className={cn('mx-auto border rounded-lg w-full', {
+				'animate-bg-pulse': !loaded,
+			})}
 			style={{
 				borderColor: eventConfig?.bgColor
 					? shiftHexColor(eventConfig.bgColor, 30)
