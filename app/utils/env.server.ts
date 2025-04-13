@@ -57,6 +57,8 @@ export const schema = z.object({
 	UNIFIED_API_TOKEN: z.string(),
 	UNIFIED_WORKSPACE_ID: z.string(),
 	VERIFY_SECRET: z.string(),
+	OPENPANEL_CLIENT_ID: z.string(),
+	OPENPANEL_SECRET: z.string(),
 })
 
 declare global {
@@ -91,6 +93,7 @@ export function getEnv() {
 	return {
 		MODE: process.env.NODE_ENV,
 		POSTHOG_PROJECT_ID: process.env.POSTHOG_PROJECT_ID,
+		OPENPANEL_CLIENT_ID: process.env.OPENPANEL_CLIENT_ID,
 		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
 		FLY_IMAGE_REF: process.env.FLY_IMAGE_REF,
 	}
