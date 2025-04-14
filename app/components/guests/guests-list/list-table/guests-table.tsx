@@ -66,6 +66,7 @@ export function GuestsTable({
 					/>
 				),
 				enableResizing: false,
+				enbaleHiding: false,
 				size: 49,
 				maxSize: 49,
 				meta: {
@@ -265,6 +266,8 @@ export function GuestsTable({
 
 	return (
 		<DataTable
+			//isFetching={true}
+			height={600}
 			columns={columns}
 			data={guests}
 			columnResizeMode="onChange"
