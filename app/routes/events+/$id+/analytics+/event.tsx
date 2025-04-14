@@ -747,7 +747,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-function MetricsGroup({
+export function MetricsGroup({
 	title,
 	icon,
 	children,

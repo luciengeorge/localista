@@ -1,4 +1,4 @@
-import {File01Icon, ZapIcon} from '@hugeicons/react'
+import {ModernTvIcon, ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, NavLink} from '@remix-run/react'
 import {useRef} from 'react'
@@ -293,7 +293,7 @@ export function EventFloatingMenu({
 												)
 											}
 										>
-											<File01Icon className="size-8 sm:size-10 md:size-12 text-primary" />
+											<ModernTvIcon className="size-8 sm:size-10 md:size-12 text-primary" />
 											<span className="text-xs sm:text-sm">Pages</span>
 										</NavLink>
 									) : null}
