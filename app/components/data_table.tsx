@@ -17,6 +17,7 @@ import {
 	useMemo,
 	useRef,
 	useState,
+	memo,
 } from 'react'
 
 import {useVirtualizer} from '@tanstack/react-virtual'
@@ -74,6 +75,7 @@ import {cn} from '~/utils/misc/misc'
 import {Button} from './ui/button'
 
 type DataTableProps = Omit<TableOptions<RowData>, 'getCoreRowModel'> & {
+	height: number
 	isFetching: boolean
 	skeletonItemsLength?: number
 	onSubmitted?: boolean
@@ -219,7 +221,8 @@ function HeaderCell({
 	)
 }
 
-export function DataTable({
+function LocalistaTable({
+	height,
 	isFetching,
 	skeletonItemsLength,
 	onSubmitted,
@@ -264,6 +267,7 @@ export function DataTable({
 		getScrollElement: () => parentRef.current,
 		estimateSize: () => 96,
 		overscan: 10,
+		horizontal: false,
 	})
 
 	const columnSizeVars = useMemo(() => {
@@ -335,8 +339,8 @@ export function DataTable({
 					<TableRow
 						key={row.id}
 						data-state={row.getIsSelected() && 'selected'}
-						className="h-24"
 						style={{
+							height: `${virtualRow.size}px`,
 							transform: `translateY(${
 								virtualRow.start - index * virtualRow.size
 							}px)`,
@@ -369,13 +373,10 @@ export function DataTable({
 			onDragEnd={handleDragEnd}
 			sensors={sensors}
 		>
-			<div ref={parentRef}>
-				<div
-					className="inline-block min-w-full align-middle table-wrapper min-h-80"
-					style={{height: `${virtualizer.getTotalSize()}px`}}
-				>
+			<div ref={parentRef} className="overflow-auto" style={{height: `${height}px`}}>
+				<div className="inline-block min-w-full align-middle table-wrapper min-h-80" style={{height: `${virtualizer.getTotalSize()}px`}}>
 					<Table
-						style={{...columnSizeVars}}
+						style={{...columnSizeVars, width: table.getTotalSize()}}
 						className="caption-bottom text-sm border-separate border-spacing-0"
 					>
 						<TableHeader className="h-12">
@@ -404,3 +405,6 @@ export function DataTable({
 		</DndContext>
 	)
 }
+
+export const DataTable = memo(LocalistaTable, (prev, next) => prev.data === next.data)
+
