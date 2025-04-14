@@ -799,7 +799,6 @@ export default function Guests() {
 	const {pathname} = useLocation()
 	const isMobile = useIsMobile()
 	const navigate = useNavigate()
-	const navigation = useNavigation()
 
 	const defaultTab = ownedEvent
 		? TabsSchema.Values.invited
@@ -1007,7 +1006,7 @@ export default function Guests() {
 						)}
 					</div>
 				</div>
-				<div className="relative flex flex-col grow">
+				<div className="relative flex flex-col grow h-[80vh]">
 					{isMobile ? (
 						<>
 							<Select
