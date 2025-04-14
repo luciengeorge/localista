@@ -386,10 +386,7 @@ export function DropdownGuestCrmSub() {
 									: []
 								: []
 						}
-						rowSelected={rowSelected}
 						onRowSelectionChange={setRowSelected}
-						columnVisibility={columnVisibility}
-						pagination={pagination}
 						onPaginationChange={setPagination}
 					/>
 					<DialogFooter className="flex justify-end items-center">
