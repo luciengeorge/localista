@@ -12,12 +12,12 @@ import {GripVertical} from 'lucide-react'
 
 import {
 	CSSProperties,
+	memo,
 	useCallback,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
-	memo,
 } from 'react'
 
 import {useVirtualizer} from '@tanstack/react-virtual'
@@ -177,8 +177,9 @@ function HeaderCell({
 		zIndex: isDragging ? 1 : 0,
 		...(customStyle && {...customStyle}),
 	}
-	const isDraggable = (header.column.columnDef.meta as { isDraggable?: boolean })?.isDraggable ?? true;
-
+	const isDraggable =
+		(header.column.columnDef.meta as {isDraggable?: boolean})?.isDraggable ??
+		true
 
 	return (
 		<TableHead
@@ -193,7 +194,11 @@ function HeaderCell({
 		>
 			{isDraggable ? (
 				<div className="flex items-center gap-2">
-					<GripVertical className="h-4 w-4 cursor-grab text-muted-foreground" {...attributes} {...listeners}/>
+					<GripVertical
+						className="h-4 w-4 cursor-grab text-muted-foreground"
+						{...attributes}
+						{...listeners}
+					/>
 					{header.isPlaceholder
 						? null
 						: flexRender(header.column.columnDef.header, header.getContext())}
@@ -373,8 +378,14 @@ function LocalistaTable({
 			onDragEnd={handleDragEnd}
 			sensors={sensors}
 		>
-			<div ref={parentRef} className="overflow-auto min-w-full h-full max-h-full">
-				<div className="inline-block align-middle min-w-full table-wrapper min-h-80" style={{height: `${virtualizer.getTotalSize()}px`}}>
+			<div
+				ref={parentRef}
+				className="overflow-auto min-w-full h-full max-h-full"
+			>
+				<div
+					className="inline-block align-middle min-w-full table-wrapper min-h-80"
+					style={{height: `${virtualizer.getTotalSize()}px`}}
+				>
 					<Table
 						style={{...columnSizeVars, width: table.getTotalSize()}}
 						className="caption-bottom text-sm border-separate border-spacing-0 min-w-full"
@@ -407,4 +418,3 @@ function LocalistaTable({
 }
 
 export const DataTable = memo(LocalistaTable)
-

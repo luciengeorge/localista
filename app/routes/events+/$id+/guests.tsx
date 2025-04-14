@@ -33,7 +33,6 @@ import {
 	useLocation,
 	useNavigate,
 	useSearchParams,
-	useNavigation
 } from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
@@ -673,9 +672,7 @@ function GuestsInner({
 				<>
 					{!isMobile && crmView === ViewSchema.Values.list ? (
 						<>
-							<GuestsTable
-								setSelectedGuestIds={setSelectedGuestIds}
-							/>
+							<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
 						</>
 					) : (
 						<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
