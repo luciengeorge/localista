@@ -1,5 +1,5 @@
 import {
-	RowData,
+	type RowData,
 	flexRender,
 	getCoreRowModel,
 	useReactTable,
@@ -8,10 +8,10 @@ import {
 	type TableOptions,
 } from '@tanstack/react-table'
 
-import {GripVertical} from 'lucide-react'
+import {GripVertical,ArrowDown, ArrowUp, ArrowUpDown} from 'lucide-react'
 
 import {
-	CSSProperties,
+	type CSSProperties,
 	memo,
 	useCallback,
 	useEffect,
@@ -44,7 +44,6 @@ import {
 
 import {CSS} from '@dnd-kit/utilities'
 
-import {ArrowDown, ArrowUp, ArrowUpDown} from 'lucide-react'
 
 import {
 	Table,
@@ -207,8 +206,7 @@ function HeaderCell({
 				flexRender(header.column.columnDef.header, header.getContext())
 			)}
 			{columnResizeMode === 'onChange' &&
-				header.column.columnDef.enableResizing && (
-					<div
+				header.column.columnDef.enableResizing ? <div
 						{...{
 							onDoubleClick: () => header.column.resetSize(),
 							onMouseDown: header.getResizeHandler(),
@@ -221,8 +219,7 @@ function HeaderCell({
 						}}
 					>
 						<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
-					</div>
-				)}
+					</div> : null}
 		</TableHead>
 	)
 }

@@ -7,7 +7,7 @@ import {
 	PencilEdit02Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {Contact, Guest, ReviewStatus} from '@prisma/client'
+import {type Contact, type Guest, ReviewStatus} from '@prisma/client'
 import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {
 	type ColumnDef,
@@ -98,9 +98,9 @@ export function GuestsTable({
 				accessorKey: 'rsvp',
 				enableSorting: true,
 				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id.toUpperCase()} />
-				),
+				header: ({column}) => {
+					return tab === TabsSchema.Values.rejected ? null : <CellHeaderSortable column={column} title={column.id.toUpperCase()} />
+				},
 				cell: ({row, getValue}) => {
 					const rsvpMapping = {
 						PENDING: {
@@ -218,7 +218,7 @@ export function GuestsTable({
 				cell: ({row: {original}}) => (
 					<div className="flex items-center justify-center gap-3">
 						<Link
-							to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnabledAt!! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
+							to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnabledAt! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 							prefetch="intent"
 							preventScrollReset
 						>
