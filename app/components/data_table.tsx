@@ -74,8 +74,7 @@ import {Skeleton} from './ui/skeleton'
 import {cn} from '~/utils/misc/misc'
 import {Button} from './ui/button'
 
-type DataTableProps = Omit<TableOptions<RowData>, 'getCoreRowModel'> & {
-	height: number
+type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 	isFetching: boolean
 	skeletonItemsLength?: number
 	onSubmitted?: boolean
@@ -85,7 +84,7 @@ export function CellHeaderSortable({
 	column,
 	title,
 }: {
-	column: Column<{}>
+	column: Column<any>
 	title: string
 }) {
 	const onClick = (value: boolean) => {
@@ -178,6 +177,8 @@ function HeaderCell({
 		zIndex: isDragging ? 1 : 0,
 		...(customStyle && {...customStyle}),
 	}
+	const isDraggable = (header.column.columnDef.meta as { isDraggable?: boolean })?.isDraggable ?? true;
+
 
 	return (
 		<TableHead
@@ -190,7 +191,7 @@ function HeaderCell({
 			style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...style}}
 			ref={setNodeRef}
 		>
-			{(header.column.columnDef.meta?.isDraggable ?? true) ? (
+			{isDraggable ? (
 				<div className="flex items-center gap-2">
 					<GripVertical className="h-4 w-4 cursor-grab text-muted-foreground" {...attributes} {...listeners}/>
 					{header.isPlaceholder
@@ -222,7 +223,6 @@ function HeaderCell({
 }
 
 function LocalistaTable({
-	height,
 	isFetching,
 	skeletonItemsLength,
 	onSubmitted,
@@ -373,11 +373,11 @@ function LocalistaTable({
 			onDragEnd={handleDragEnd}
 			sensors={sensors}
 		>
-			<div ref={parentRef} className="overflow-auto" style={{height: `${height}px`}}>
-				<div className="inline-block min-w-full align-middle table-wrapper min-h-80" style={{height: `${virtualizer.getTotalSize()}px`}}>
+			<div ref={parentRef} className="overflow-auto min-w-full h-full max-h-full">
+				<div className="inline-block align-middle min-w-full table-wrapper min-h-80" style={{height: `${virtualizer.getTotalSize()}px`}}>
 					<Table
 						style={{...columnSizeVars, width: table.getTotalSize()}}
-						className="caption-bottom text-sm border-separate border-spacing-0"
+						className="caption-bottom text-sm border-separate border-spacing-0 min-w-full"
 					>
 						<TableHeader className="h-12">
 							{table.getHeaderGroups().map(headerGroup => (
@@ -406,5 +406,5 @@ function LocalistaTable({
 	)
 }
 
-export const DataTable = memo(LocalistaTable, (prev, next) => prev.data === next.data)
+export const DataTable = memo(LocalistaTable)
 
