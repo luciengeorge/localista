@@ -7,7 +7,7 @@ import {
 	UserMultiple02Icon,
 } from '@hugeicons/react'
 import {EventType, ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
+import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
 import pluralize from 'pluralize'
@@ -41,35 +41,7 @@ import {cn} from '~/utils/misc/misc'
 import {handleNaN} from '~/utils/misc/numbers'
 
 export const handle = {
-	breadcrumb: 'analytics',
-}
-
-export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
-	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
-		.filter(
-			meta =>
-				!('title' in meta) &&
-				'name' in meta &&
-				!['og:title', 'og:url'].includes(meta.name as string),
-		)
-
-	return [
-		...parentMeta,
-		{
-			title: `${data?.event ? data.event.title + ' Analytics' : 'Not Found'} | Localista`,
-		},
-		{
-			name: 'og:title',
-			property: 'og:title',
-			content: `${data?.event ? data.event.title + ' Analytics' : 'Not Found'} | Localista`,
-		},
-		{
-			name: 'og:url',
-			property: 'og:url',
-			content: `https://app.localista.ai/events/${data?.event.id}/analytics`,
-		},
-	]
+	breadcrumb: 'general',
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -822,7 +794,7 @@ function MetricsGroup({
 	)
 }
 
-export default function Analytics() {
+export default function EventAnalytics() {
 	const {
 		event,
 		thirdPartyEvent,

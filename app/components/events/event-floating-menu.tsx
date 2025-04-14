@@ -1,4 +1,4 @@
-import {ZapIcon} from '@hugeicons/react'
+import {File01Icon, ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, NavLink} from '@remix-run/react'
 import {useRef} from 'react'
@@ -213,12 +213,18 @@ export function EventFloatingMenu({
 
 							<MenubarMenu>
 								<MenubarTrigger
-									className="p-0 flex-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
+									className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
 									disabled={guestCount === 0}
 								>
+									<DashboardIcon className="[&>path.graphLine]:stroke-white size-8 sm:size-10 md:size-12  [&>path#background]:fill-primary" />
+									<span className="text-xs sm:text-sm">
+										View <br /> Analytics
+									</span>
+								</MenubarTrigger>
+								<MenubarContent>
 									{guestCount > 0 ? (
 										<NavLink
-											to={`/events/${eventId}/analytics`}
+											to={`/events/${eventId}/analytics/event`}
 											prefetch="intent"
 											onClick={event => {
 												if (guestCount === 0) {
@@ -245,9 +251,7 @@ export function EventFloatingMenu({
 														: null,
 												)}
 											/>
-											<span className="text-xs sm:text-sm">
-												Analytics <br /> Dashboard
-											</span>
+											<span className="text-xs sm:text-sm">Event</span>
 										</NavLink>
 									) : (
 										<div
@@ -267,12 +271,33 @@ export function EventFloatingMenu({
 														: null,
 												)}
 											/>
-											<span className="text-xs sm:text-sm">
-												Analytics <br /> Dashboard
-											</span>
+											<span className="text-xs sm:text-sm">Event</span>
 										</div>
 									)}
-								</MenubarTrigger>
+									{eventType === EventType.OWNED ? (
+										<NavLink
+											to={`/events/${eventId}/analytics/pages`}
+											prefetch="intent"
+											onClick={event => {
+												if (guestCount === 0) {
+													event.preventDefault()
+												}
+											}}
+											className={({isActive}) =>
+												cn(
+													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
+													{
+														'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
+															isActive,
+													},
+												)
+											}
+										>
+											<File01Icon className="size-8 sm:size-10 md:size-12 text-primary" />
+											<span className="text-xs sm:text-sm">Pages</span>
+										</NavLink>
+									) : null}
+								</MenubarContent>
 							</MenubarMenu>
 						</Menubar>
 					</TooltipTrigger>
