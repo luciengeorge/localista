@@ -3,6 +3,7 @@ import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {EventFloatingMenu} from '~/components/events/event-floating-menu'
+import {getEventEvents} from '~/utils/analytics/openpanel/openpanel-export.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 
@@ -41,7 +42,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return {event}
+	const eventData = await getEventEvents(eventId, ['click', 'leave'])
+	console.log(eventData)
+
+	return {event, eventData}
 }
 
 export default function PagesAnalytics() {

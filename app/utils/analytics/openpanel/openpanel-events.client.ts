@@ -1,27 +1,23 @@
 import {op} from './openpanel.client'
 
-export function logEventPageClick({
-	eventId,
-	options,
-}: {
-	eventId: string
-	options?: {[key: string]: any}
-}) {
-	const eventName = 'click'
-	if (/[a-z]+(_[a-z]+)*/.test(eventName) === false)
-		throw new Error('Event name must be in snake_case')
-	op.track(`${eventId}_${eventName}`, options)
+export enum EventEventName {
+	click = 'click',
+	leave = 'leave',
 }
 
-export function logEventPageLeave({
-	eventId,
-	options,
-}: {
-	eventId: string
-	options?: {[key: string]: any}
-}) {
-	const eventName = 'leave'
-	if (/[a-z]+(_[a-z]+)*/.test(eventName) === false)
-		throw new Error('Event name must be in snake_case')
-	op.track(`${eventId}_${eventName}`, options)
+export async function logEventEvent(
+	{
+		eventId,
+		eventName,
+	}: {
+		eventId: string
+		eventName: keyof typeof EventEventName
+	},
+	params?: {[key: string]: any},
+) {
+	try {
+		await op.track(`${eventId}_${eventName}`, params)
+	} catch (err) {
+		console.error('Error sending event:', err)
+	}
 }

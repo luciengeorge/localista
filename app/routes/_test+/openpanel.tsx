@@ -2,13 +2,13 @@ import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
 import {useEffect} from 'react'
+import {toast} from 'sonner'
 import {Button} from '~/components/ui/button'
-import {
-	logEventPageClick,
-	logEventPageLeave,
-} from '~/utils/analytics/openpanel/openpanel-events.client'
+import {logEventEvent} from '~/utils/analytics/openpanel/openpanel-events.client'
 import {getEventEvents} from '~/utils/analytics/openpanel/openpanel-export.server'
 import {requireUser} from '~/utils/auth/auth.server'
+
+const mockEventId = 'abc123mockId123abc'
 
 export async function loader({request}: LoaderFunctionArgs) {
 	const {
@@ -17,7 +17,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	invariantResponse(admin, 'You must be an admin to access this route', {
 		status: 401,
 	})
-	const data = await getEventEvents('testEventId', ['click', 'leave'])
+	const data = await getEventEvents(mockEventId, ['click', 'leave'])
 	return {data}
 }
 
@@ -28,7 +28,7 @@ export default function OpenPanel() {
 
 	useEffect(() => {
 		window.addEventListener('beforeunload', () => {
-			logEventPageLeave({eventId: 'testEventId'})
+			logEventEvent({eventName: 'leave', eventId: mockEventId})
 		})
 	}, [])
 
@@ -38,7 +38,13 @@ export default function OpenPanel() {
 			<Button
 				type="button"
 				variant="primary"
-				onClick={() => logEventPageClick({eventId: 'testEventId'})}
+				onClick={async () => {
+					await logEventEvent(
+						{eventName: 'click', eventId: mockEventId},
+						{extraInfo: 'blue'},
+					)
+					toast.success('Event logged successfully!')
+				}}
 			>
 				Click me
 			</Button>
