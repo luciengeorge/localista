@@ -9,7 +9,7 @@ import {z, ZodError} from 'zod'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
+import {redirectWithToast, ToastInput} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
@@ -137,8 +137,8 @@ export async function action({request}: ActionFunctionArgs) {
 					})
 					unifiedContact = result.find(item => {
 						if (item.emails?.length && guest.contact.email)
-							return item.emails.findIndex(
-								email => email.email === guest.contact.email,
+							return item.emails.find(
+								email => email.email?.trim().toLowerCase() === guest.contact.email?.trim().toLowerCase(),
 							)
 						return (
 							item.name?.trim().toLowerCase().replace(/\s+/g, '') ===
@@ -291,7 +291,7 @@ export async function action({request}: ActionFunctionArgs) {
 			description: 'The data has been pushed to your CRM',
 		})
 	} catch (error: Error | Response | SDKError | ZodError | unknown) {
-		const toastParams: {status: 'error'; description: string; code?: number} = {
+		const toastParams: ToastInput = {
 			status: 'error',
 			description: '',
 		}
@@ -299,10 +299,18 @@ export async function action({request}: ActionFunctionArgs) {
 		if (error instanceof SDKError) {
 			const unifiedErrorObject = JSON.parse(error.body)
 
-			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			if (unifiedErrorObject.statusCode >= 500) {
+				sendAppsignalError(error)
 
-			toastParams.description = unifiedErrorObject.message
-			toastParams.code = unifiedErrorObject.statusCode
+				toastParams.description = process.env.NODE_ENV === 'development' ? unifiedErrorObject.message : 'Oups.. Something wrong happened please try again or contact us'
+				toastParams.code = unifiedErrorObject.statusCode
+			}
+
+			if (unifiedErrorObject.statusCode === 400 && unifiedErrorObject.error === 'Bad Request') {
+				toastParams.status = 'warning'
+				toastParams.code = unifiedErrorObject.statusCode
+				toastParams.description = 'One or more fields contain values that do not match the required format. Please ensure that all fields are filled correctly and do not include any unnecessary whitespace.' 
+			}
 		}
 
 		if (error instanceof Response) {
@@ -311,10 +319,12 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		if (error instanceof Error) {
-			sendAppsignalError(error)
+			if (!toastParams.code) {
+				sendAppsignalError(error)
 
-			toastParams.description = error.message
-			toastParams.code = 500
+				toastParams.description = error.message
+				toastParams.code = 500
+			}
 		}
 
 		if (error instanceof ZodError) {
