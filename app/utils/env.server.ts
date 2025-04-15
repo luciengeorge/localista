@@ -61,7 +61,7 @@ export const schema = z.object({
 	OPENPANEL_SECRET: z.string(),
 	OPENPANEL_ADMIN_CLIENT_ID: z.string(),
 	OPENPANEL_ADMIN_SECRET: z.string(),
-  OPENPANEL_PROJECT_ID: z.string(),
+	OPENPANEL_PROJECT_ID: z.string(),
 })
 
 declare global {
