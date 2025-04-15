@@ -138,7 +138,9 @@ export async function action({request}: ActionFunctionArgs) {
 					unifiedContact = result.find(item => {
 						if (item.emails?.length && guest.contact.email)
 							return item.emails.find(
-								email => email.email?.trim().toLowerCase() === guest.contact.email?.trim().toLowerCase(),
+								email =>
+									email.email?.trim().toLowerCase() ===
+									guest.contact.email?.trim().toLowerCase(),
 							)
 						return (
 							item.name?.trim().toLowerCase().replace(/\s+/g, '') ===
@@ -291,7 +293,7 @@ export async function action({request}: ActionFunctionArgs) {
 			description: 'The data has been pushed to your CRM',
 		})
 	} catch (error: Error | Response | SDKError | ZodError | unknown) {
-		const toastParams: ToastInput = {
+		const toastParams: ToastInput & {code?: number} = {
 			status: 'error',
 			description: '',
 		}
@@ -302,14 +304,21 @@ export async function action({request}: ActionFunctionArgs) {
 			if (unifiedErrorObject.statusCode >= 500) {
 				sendAppsignalError(error)
 
-				toastParams.description = process.env.NODE_ENV === 'development' ? unifiedErrorObject.message : 'Oups.. Something wrong happened please try again or contact us'
+				toastParams.description =
+					process.env.NODE_ENV === 'development'
+						? unifiedErrorObject.message
+						: 'Oups.. Something wrong happened please try again or contact us'
 				toastParams.code = unifiedErrorObject.statusCode
 			}
 
-			if (unifiedErrorObject.statusCode === 400 && unifiedErrorObject.error === 'Bad Request') {
+			if (
+				unifiedErrorObject.statusCode === 400 &&
+				unifiedErrorObject.error === 'Bad Request'
+			) {
 				toastParams.status = 'warning'
 				toastParams.code = unifiedErrorObject.statusCode
-				toastParams.description = 'One or more fields contain values that do not match the required format. Please ensure that all fields are filled correctly and do not include any unnecessary whitespace.' 
+				toastParams.description =
+					'One or more fields contain values that do not match the required format. Please ensure that all fields are filled correctly and do not include any unnecessary whitespace.'
 			}
 		}
 
