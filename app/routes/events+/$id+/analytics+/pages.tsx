@@ -4,6 +4,7 @@ import {
 	EyeIcon,
 	ModernTvIcon,
 	MouseLeftClick04Icon,
+	Time01Icon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
@@ -12,13 +13,16 @@ import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import NumericalMetricCard from '~/components/numerical_metric_card'
 import PieChartCard from '~/components/pie_chart_card'
 import {H2} from '~/components/ui/heading'
-import {type EventEventName} from '~/utils/analytics/openpanel/openpanel-events.client'
 import {
-	getEventEvents,
-	getEventScreenViews,
+	getAverageVisitDurationByPath,
+	getEventCount,
+	getEventScreenViewsByParam,
+	getScreenViewCount,
 } from '~/utils/analytics/openpanel/openpanel-export.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import {delayPromise} from '~/utils/misc/misc'
+import VisitsByCountryCode from '../../../../components/events/visits-by-country-code'
 import {MetricsGroup} from './event'
 
 function getColorForOS(os: string): string {
@@ -49,6 +53,20 @@ function getColorForBrowser(browser: string): string {
 	}
 
 	const key = browser.toLowerCase()
+	return colorMap[key] ?? '#CCCCCC'
+}
+
+function getColorForDevice(device: string): string {
+	const colorMap: Record<string, string> = {
+		desktop: '#4CAF50',
+		mobile: '#FF9800',
+		tablet: '#9C27B0',
+		tv: '#3F51B5',
+		console: '#607D8B',
+		wearable: '#E91E63',
+	}
+
+	const key = device.toLowerCase()
 	return colorMap[key] ?? '#CCCCCC'
 }
 
@@ -91,57 +109,59 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const opEventData = await getEventEvents(eventId, [
-		'register_click',
-		'update_rsvp_click',
+	const [registerClickCount, updateRsvpClickCount] = await Promise.all([
+		getEventCount({event: {name: `${eventId}_register_click`}}),
+		delayPromise(
+			getEventCount({event: {name: `${eventId}_update_rsvp_click`}}),
+			400,
+		),
 	])
-	const eventIdSegmentRegex = new RegExp(`^${eventId}_`)
-	const opEvents = opEventData.data.map(event => ({
-		...event,
-		name: event.name.replace(
-			eventIdSegmentRegex,
-			'',
-		) as keyof typeof EventEventName,
-	}))
-	const registerClickCount = opEvents.filter(
-		event => event.name === 'register_click',
-	).length
-	const updateRsvpClickCount = opEvents.filter(
-		event => event.name === 'update_rsvp_click',
-	).length
 
-	const opPageViewData = await getEventScreenViews(eventId, {page: 'landing'})
-	type Breakdown = Record<string, number>
-
-	const breakdownByOS: Breakdown = {}
-	const breakdownByBrowser: Breakdown = {}
-	const breakdownByCountry: Breakdown = {}
-
-	for (const series of opPageViewData.series) {
-		const [os, browser, country] = series.names
-		const count = series.metrics.sum
-
-		breakdownByOS[os] = (breakdownByOS[os] || 0) + count
-		breakdownByBrowser[browser] = (breakdownByBrowser[browser] || 0) + count
-		breakdownByCountry[country] = (breakdownByCountry[country] || 0) + count
-	}
-	const landingPageVisitsByOS = Object.entries(breakdownByOS).map(
-		([name, count]) => ({name, count, fill: getColorForOS(name)}),
-	)
-	const landingPageVisitsByBrowser = Object.entries(breakdownByBrowser).map(
-		([name, count]) => ({name, count, fill: getColorForBrowser(name)}),
+	const landingPageVisitCount = await delayPromise(
+		getScreenViewCount({
+			path: `/events/p/${eventId}`,
+		}),
+		400,
 	)
 
-	const landingPageVisitCount = opPageViewData.metrics.sum
+	const batchedVisitByParamQueries = [
+		getEventScreenViewsByParam({eventId, page: 'landing', param: 'os'}),
+		getEventScreenViewsByParam({eventId, page: 'landing', param: 'browser'}),
+		getEventScreenViewsByParam({eventId, page: 'landing', param: 'country'}),
+		getEventScreenViewsByParam({eventId, page: 'landing', param: 'device'}),
+	].map((query, index) => delayPromise(query, 400 * index))
+
+	const [
+		landingPageVisitsByOS,
+		landingPageVisitsByBrowser,
+		landingPageVisitsByCountry,
+		landingPageVisitsByDevice,
+	] = await Promise.all(batchedVisitByParamQueries)
+
+	const landingPageVisitsByOSChartData = Object.entries(
+		landingPageVisitsByOS,
+	).map(([name, count]) => ({name, count, fill: getColorForOS(name)}))
+	const landingPageVisitsByBrowserChartData = Object.entries(
+		landingPageVisitsByBrowser,
+	).map(([name, count]) => ({name, count, fill: getColorForBrowser(name)}))
+	const landingPageVisitsByDeviceChartData = Object.entries(
+		landingPageVisitsByDevice,
+	).map(([name, count]) => ({name, count, fill: getColorForDevice(name)}))
+
+	const averageVisitDuration = Math.round(
+		(await getAverageVisitDurationByPath(`/events/p/${eventId}`)) / 1000,
+	)
 
 	return {
 		event,
-		opEvents,
 		registerClickCount,
 		updateRsvpClickCount,
 		landingPageVisitCount,
-		landingPageVisitsByOS,
-		landingPageVisitsByBrowser,
+		landingPageVisitsByOSChartData,
+		landingPageVisitsByBrowserChartData,
+		landingPageVisitsByDeviceChartData,
+		landingPageVisitsByCountry,
+		averageVisitDuration,
 	}
 }
 
@@ -151,8 +171,11 @@ export default function PagesAnalytics() {
 		registerClickCount,
 		updateRsvpClickCount,
 		landingPageVisitCount,
-		landingPageVisitsByOS,
-		landingPageVisitsByBrowser,
+		landingPageVisitsByOSChartData,
+		landingPageVisitsByBrowserChartData,
+		landingPageVisitsByDeviceChartData,
+		landingPageVisitsByCountry,
+		averageVisitDuration,
 	} = useLoaderData<typeof loader>()
 
 	return (
@@ -171,6 +194,13 @@ export default function PagesAnalytics() {
 							title="# Total Visits"
 							variant="compact"
 							infoText="Total number of visits to the landing page"
+						/>
+						<NumericalMetricCard
+							value={`${averageVisitDuration}s`}
+							icon={Time01Icon}
+							title="Average Visit Duration"
+							variant="compact"
+							infoText="Average time spent on the landing page (in seconds)"
 						/>
 						<NumericalMetricCard
 							value={registerClickCount}
@@ -194,17 +224,28 @@ export default function PagesAnalytics() {
 						/>
 						<PieChartCard
 							title="Total Visits by OS"
-							data={landingPageVisitsByOS}
+							data={landingPageVisitsByOSChartData}
 							className="col-span-1 md:col-span-2"
 							showLegend
 							legendLimit={5}
 						/>
 						<PieChartCard
 							title="Total Visits by Browser"
-							data={landingPageVisitsByBrowser}
+							data={landingPageVisitsByBrowserChartData}
 							className="col-span-1 md:col-span-2"
 							showLegend
 							legendLimit={5}
+						/>
+						<PieChartCard
+							title="Total Visits by Device"
+							data={landingPageVisitsByDeviceChartData}
+							className="col-span-1 md:col-span-2"
+							showLegend
+							legendLimit={5}
+						/>
+						<VisitsByCountryCode
+							visitsByCountry={landingPageVisitsByCountry}
+							className="col-span-1 md:col-span-2"
 						/>
 					</MetricsGroup>
 					<MetricsGroup

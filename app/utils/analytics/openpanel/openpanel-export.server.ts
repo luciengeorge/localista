@@ -59,8 +59,8 @@ const ChartDataPointSchema = z.object({
 const MetricsSchema = z.object({
 	sum: z.number(),
 	average: z.number(),
-	min: z.number(),
-	max: z.number(),
+	min: z.number().nullable(),
+	max: z.number().nullable(),
 })
 
 const SeriesItemSchema = z.object({
@@ -78,10 +78,89 @@ const ChartResponseSchema = z.object({
 	metrics: MetricsSchema,
 })
 
-export async function getEventScreenViews(
-	eventId: string,
-	{page}: {page: 'landing' | 'register'},
-) {
+export async function getEventCount({
+	event,
+}: {
+	event: {
+		name: string
+		filter?: {
+			paramName: string
+			operator:
+				| 'is'
+				| 'isNot'
+				| 'contains'
+				| 'doesNotContain'
+				| 'startsWith'
+				| 'endsWith'
+				| 'regex'
+			value: string | string[]
+		}
+	}
+}) {
+	const requestUrl = `https://api.openpanel.dev/export/charts?projectId=${projectId}&events=${encodeURIComponent(
+		JSON.stringify([
+			{
+				name: event.name,
+				filters: event.filter
+					? [
+							{
+								name: event.filter.paramName,
+								operator: event.filter.operator,
+								value: event.filter.value,
+							},
+						]
+					: [],
+			},
+		]),
+	)}&metric=count`
+	const resp = await fetch(requestUrl, {
+		headers: {
+			'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
+			'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
+		},
+	})
+
+	const rawJSON = await resp.json()
+	const parsedJSON = ChartResponseSchema.parse(rawJSON)
+	return parsedJSON.metrics.sum
+}
+
+export async function getScreenViewCount({path}: {path: string}) {
+	const requestUrl = `https://api.openpanel.dev/export/charts?projectId=${projectId}&events=${encodeURIComponent(
+		JSON.stringify([
+			{
+				name: 'screen_view',
+				filters: [
+					{
+						name: 'path',
+						operator: 'is',
+						value: [path],
+					},
+				],
+			},
+		]),
+	)}&metric=count`
+	const resp = await fetch(requestUrl, {
+		headers: {
+			'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
+			'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
+		},
+	})
+
+	const rawJSON = await resp.json()
+	const parsedJSON = ChartResponseSchema.parse(rawJSON)
+	return parsedJSON.metrics.sum
+}
+
+export async function getEventScreenViewsByParam({
+	eventId,
+	param,
+	page,
+}: {
+	eventId: string
+	param: string
+	page: 'landing' | 'register'
+}) {
 	const path = `/events/p/${eventId}${page === 'register' ? '/register' : ''}`
 	const requestUrl = `https://api.openpanel.dev/export/charts?projectId=${projectId}&events=${encodeURIComponent(
 		JSON.stringify([
@@ -97,13 +176,7 @@ export async function getEventScreenViews(
 			},
 		]),
 	)}&breakdowns=${encodeURIComponent(
-		JSON.stringify([
-			{name: 'os'},
-			{name: 'browser'},
-			{name: 'country'},
-			{name: 'region'},
-			{name: 'city'},
-		]),
+		JSON.stringify([{name: param}]),
 	)}&metric=count`
 	const resp = await fetch(requestUrl, {
 		headers: {
@@ -113,6 +186,43 @@ export async function getEventScreenViews(
 	})
 
 	const rawJSON = await resp.json()
-	console.log({rawJSON: JSON.stringify(rawJSON)})
-	return ChartResponseSchema.parse(rawJSON)
+	const parsedJSON = ChartResponseSchema.parse(rawJSON)
+	type Breakdown = Record<string, number>
+	const visitsByParam: Breakdown = {}
+
+	for (const series of parsedJSON.series) {
+		const [value] = series.names
+		const count = series.metrics.sum
+
+		visitsByParam[value] = (visitsByParam[value] || 0) + count
+	}
+	return visitsByParam
+}
+
+export async function getAverageVisitDurationByPath(path: string) {
+	const requestUrl = `https://api.openpanel.dev/export/charts?projectId=${projectId}&events=${encodeURIComponent(
+		JSON.stringify([
+			{
+				name: 'page_duration',
+				filters: [
+					{
+						name: 'path',
+						operator: 'is',
+						value: [path],
+					},
+				],
+				segment: 'property_average',
+				property: 'properties.duration',
+			},
+		]),
+	)}`
+	const resp = await fetch(requestUrl, {
+		headers: {
+			'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
+			'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
+		},
+	})
+	const rawJSON = await resp.json()
+	const parsedJSON = ChartResponseSchema.parse(rawJSON)
+	return parsedJSON.series[0].metrics.average
 }

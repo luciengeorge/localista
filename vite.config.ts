@@ -15,12 +15,7 @@ export default defineConfig(({mode}) => ({
 		allowedHosts: mode === 'development' ? ['localista.ngrok.app'] : [],
 		port: 3000,
 		warmup: {
-			ssrFiles: [
-				// 'app/routes/**/*.tsx',
-				// 'app/root.tsx',
-				// 'app/components/**/*/tsx',
-				'app/**/*.tsx',
-			],
+			ssrFiles: ['app/**/*.tsx'],
 		},
 	},
 	clearScreen: false,
