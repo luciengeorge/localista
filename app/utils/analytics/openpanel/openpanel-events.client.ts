@@ -3,6 +3,7 @@ import {op} from './openpanel.client'
 export enum EventEventName {
 	register_click = 'register_click',
 	update_rsvp_click = 'update_rsvp_click',
+	register_submit_click = 'register_submit_click',
 }
 
 export async function logEventEvent(
