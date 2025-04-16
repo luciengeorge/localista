@@ -318,7 +318,7 @@ export async function action({request}: ActionFunctionArgs) {
 				toastParams.status = 'warning'
 				toastParams.code = unifiedErrorObject.statusCode
 				toastParams.description =
-					'One or more fields contain values that do not match the required format. Please ensure that all fields are filled correctly and do not include any unnecessary whitespace.'
+					'One or more fields contain values that do not match the required format. Please ensure that all fields match the format on your CRM and do not include any unnecessary whitespaces.'
 			}
 		}
 
