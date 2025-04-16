@@ -135,6 +135,7 @@ export function InfiniteScrollList({
 		return () => {
 			clearTimeout(handler)
 		}
+		// eslint-disable-next-line
 	}, [search])
 
 	return (

@@ -260,6 +260,7 @@ export function GuestsTable({
 				},
 			},
 		],
+		// eslint-disable-next-line
 		[open],
 	)
 
@@ -267,11 +268,12 @@ export function GuestsTable({
 
 	useEffect(() => {
 		setSelectedGuestIds(Object.keys(rowSelection).map(key => key))
+		// eslint-disable-next-line
 	}, [rowSelection])
 
 	return (
 		<DataTable
-			isFetching={!Boolean(guests)}
+			isFetching={!guests}
 			columns={columns}
 			data={guests}
 			columnResizeMode="onChange"

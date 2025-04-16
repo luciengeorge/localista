@@ -271,6 +271,8 @@ function LocalistaTable({
 		overscan: 10,
 		horizontal: false,
 	})
+	const columnSizeInfo = table.getState().columnSizingInfo
+	const columnSizing = table.getState().columnSizing
 
 	const columnSizeVars = useMemo(() => {
 		if (!rest.columnResizeMode) return {}
@@ -283,10 +285,11 @@ function LocalistaTable({
 			colSizes[`--col-${header.column.id}-size`] = header.column.getSize()
 		}
 		return colSizes
+		// eslint-disable-next-line
 	}, [
 		rest.columnResizeMode,
-		table.getState().columnSizingInfo,
-		table.getState().columnSizing,
+		columnSizeInfo,
+		columnSizing
 	])
 
 	const getCommonPinningStyles = useCallback(
