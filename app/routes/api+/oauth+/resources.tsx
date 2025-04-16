@@ -307,7 +307,7 @@ export async function action({request}: ActionFunctionArgs) {
 				toastParams.description =
 					process.env.NODE_ENV === 'development'
 						? unifiedErrorObject.message
-						: 'Oups.. Something wrong happened please try again or contact us'
+						: 'Something went wrong. Please try again or contact us'
 				toastParams.code = unifiedErrorObject.statusCode
 			}
 
