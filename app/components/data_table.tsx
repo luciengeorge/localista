@@ -1,24 +1,48 @@
 import {
 	flexRender,
 	getCoreRowModel,
-	getSortedRowModel,
 	useReactTable,
 	type Column,
-	type ColumnDef,
-	type PaginationState,
-	type RowSelectionState,
-	type VisibilityState,
+	type Header,
+	type RowData,
+	type TableOptions,
 } from '@tanstack/react-table'
-import {useEffect, type Dispatch, type SetStateAction} from 'react'
+
+import {ArrowDown, ArrowUp, ArrowUpDown, GripVertical} from 'lucide-react'
 
 import {
-	ArrowDown,
-	ArrowLeft,
-	ArrowRight,
-	ArrowUp,
-	ArrowUpDown,
-	Loader2,
-} from 'lucide-react'
+	memo,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type CSSProperties,
+} from 'react'
+
+import {useVirtualizer} from '@tanstack/react-virtual'
+
+import {
+	DndContext,
+	KeyboardSensor,
+	MouseSensor,
+	TouchSensor,
+	closestCenter,
+	useSensor,
+	useSensors,
+	type DragEndEvent,
+} from '@dnd-kit/core'
+
+import {restrictToHorizontalAxis} from '@dnd-kit/modifiers'
+
+import {
+	SortableContext,
+	arrayMove,
+	horizontalListSortingStrategy,
+	useSortable,
+} from '@dnd-kit/sortable'
+
+import {CSS} from '@dnd-kit/utilities'
 
 import {
 	Table,
@@ -45,28 +69,26 @@ import {
 
 import {Skeleton} from './ui/skeleton'
 
+import {cn} from '~/utils/misc/misc'
 import {Button} from './ui/button'
 
-interface DataTableProps<TData, TValue> {
-	columns: ColumnDef<TData, TValue>[]
-	data: TData[]
+type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 	isFetching: boolean
+	skeletonItemsLength?: number
 	onSubmitted?: boolean
-	pagination?: PaginationState
-	columnVisibility?: VisibilityState
-	rowSelected?: RowSelectionState
-	onPaginationChange?: Dispatch<SetStateAction<PaginationState>>
-	onRowSelectionChange?: Dispatch<SetStateAction<RowSelectionState>>
-	onColumnVisibilityChange?: Dispatch<SetStateAction<VisibilityState>>
 }
 
 export function CellHeaderSortable({
 	column,
 	title,
 }: {
-	column: Column<{}>
+	column: Column<any>
 	title: string
 }) {
+	const onClick = (value: boolean) => {
+		column.toggleSorting(value)
+	}
+
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -85,11 +107,11 @@ export function CellHeaderSortable({
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent>
-				<DropdownMenuItem onClick={() => column.toggleSorting(false)}>
+				<DropdownMenuItem onClick={() => onClick(false)}>
 					<ArrowUp className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
 					Asc
 				</DropdownMenuItem>
-				<DropdownMenuItem onClick={() => column.toggleSorting(true)}>
+				<DropdownMenuItem onClick={() => onClick(true)}>
 					<ArrowDown className="mr-2 h-3.5 w-3.5 text-muted-foreground/70" />
 					Desc
 				</DropdownMenuItem>
@@ -129,72 +151,164 @@ export function CellRowWithTooltip({values}: {values: Array<string>}) {
 	)
 }
 
-export function DataTable<TData, TValue>({
-	columns,
-	data,
-	columnVisibility,
+function HeaderCell({
+	header,
+	columnResizeMode,
+	customStyle,
+}: {
+	header: Header<RowData, any>
+	columnResizeMode?: DataTableProps['columnResizeMode']
+	customStyle?: CSSProperties
+}) {
+	const {attributes, isDragging, listeners, setNodeRef, transform} =
+		useSortable({
+			id: header.column.id,
+		})
+
+	const style: CSSProperties = {
+		opacity: isDragging ? 0.8 : 1,
+		position: 'relative',
+		transform: CSS.Translate.toString(transform),
+		transition: 'width transform 0.2s ease-in-out',
+		whiteSpace: 'nowrap',
+		width: header.column.getSize(),
+		zIndex: isDragging ? 1 : 0,
+		...(customStyle && {...customStyle}),
+	}
+	const isDraggable =
+		(header.column.columnDef.meta as {isDraggable?: boolean})?.isDraggable ??
+		true
+
+	return (
+		<TableHead
+			key={header.id}
+			className={cn(
+				(header.column.columnDef.meta as any)?.align || '',
+				'relative text-center border-b groupe',
+			)}
+			scope="col"
+			style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...style}}
+			ref={setNodeRef}
+		>
+			{isDraggable ? (
+				<div className="flex items-center gap-2">
+					<GripVertical
+						className="h-4 w-4 cursor-grab text-muted-foreground"
+						{...attributes}
+						{...listeners}
+					/>
+					{header.isPlaceholder
+						? null
+						: flexRender(header.column.columnDef.header, header.getContext())}
+				</div>
+			) : header.isPlaceholder ? null : (
+				flexRender(header.column.columnDef.header, header.getContext())
+			)}
+			{columnResizeMode === 'onChange' &&
+			header.column.columnDef.enableResizing ? (
+				<div
+					{...{
+						onDoubleClick: () => header.column.resetSize(),
+						onMouseDown: header.getResizeHandler(),
+						onTouchStart: header.getResizeHandler(),
+						className: `absolute top-0 right-0 h-full w-1.5 cursor-col-resize select-none touch-auto z-10 ${
+							header.column.getIsResizing()
+								? 'bg-primary/50'
+								: 'bg-transparent hover:bg-primary/20'
+						}`,
+					}}
+				>
+					<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
+				</div>
+			) : null}
+		</TableHead>
+	)
+}
+
+function LocalistaTable({
 	isFetching,
-	rowSelected,
-	pagination,
+	skeletonItemsLength,
 	onSubmitted,
-	onPaginationChange,
-	onRowSelectionChange,
-	onColumnVisibilityChange,
-}: DataTableProps<TData, TValue>) {
+	...rest
+}: DataTableProps) {
+	const [columnOrder, setColumnOrder] = useState<string[]>(() =>
+		rest.columns.map(c => c.id!),
+	)
+
+	function handleDragEnd(event: DragEndEvent) {
+		const {active, over} = event
+		if (active && over && active.id !== over.id) {
+			setColumnOrder(columnOrder => {
+				const oldIndex = columnOrder.indexOf(active.id as string)
+				const newIndex = columnOrder.indexOf(over.id as string)
+				return arrayMove(columnOrder, oldIndex, newIndex)
+			})
+		}
+	}
+
+	const sensors = useSensors(
+		useSensor(MouseSensor, {}),
+		useSensor(TouchSensor, {}),
+		useSensor(KeyboardSensor, {}),
+	)
+
 	const table = useReactTable({
-		data,
-		columns,
 		getCoreRowModel: getCoreRowModel(),
-		getSortedRowModel: getSortedRowModel(),
-		manualPagination: true,
-		...(onRowSelectionChange && {onRowSelectionChange}),
-		...(onColumnVisibilityChange && {onColumnVisibilityChange}),
-		...(onPaginationChange && {onPaginationChange}),
+		...rest,
 		state: {
-			...(rowSelected && {rowSelection: rowSelected}),
-			...(columnVisibility && {columnVisibility: columnVisibility}),
-			...(pagination && {pagination: pagination}),
+			...rest.state,
+			columnOrder,
 		},
+		onColumnOrderChange: setColumnOrder,
 	})
 
-	let componentTableBody
+	const {rows} = table.getRowModel()
+	const parentRef = useRef<HTMLDivElement>(null)
 
-	if (isFetching) {
-		componentTableBody = Array(15)
-			.fill(0)
-			.map((_, i) => (
-				<TableRow key={i}>
-					{table.getAllColumns().map((col, p) => (
-						<TableCell key={p}>
-							<Skeleton className="h-4 max-w-[200px]" />
-						</TableCell>
-					))}
-				</TableRow>
-			))
-	} else if (table.getRowModel().rows?.length) {
-		componentTableBody = table.getRowModel().rows.map(row => (
-			<TableRow key={row.id} data-state={row.getIsSelected() && 'selected'}>
-				{row.getVisibleCells().map(cell => (
-					<TableCell key={cell.id}>
-						{flexRender(cell.column.columnDef.cell, cell.getContext())}
-					</TableCell>
-				))}
-			</TableRow>
-		))
-	} else {
-		componentTableBody = (
-			<TableRow>
-				<TableCell colSpan={columns.length} className="h-4 text-center">
-					No results
-				</TableCell>
-			</TableRow>
-		)
-	}
+	const virtualizer = useVirtualizer({
+		count: rows.length,
+		getScrollElement: () => parentRef.current,
+		estimateSize: () => 96,
+		overscan: 10,
+		horizontal: false,
+	})
+	const columnSizeInfo = table.getState().columnSizingInfo
+	const columnSizing = table.getState().columnSizing
+
+	const columnSizeVars = useMemo(() => {
+		if (!rest.columnResizeMode) return {}
+
+		const headers = table.getFlatHeaders()
+		const colSizes: {[key: string]: number} = {}
+		for (let i = 0; i < headers.length; i++) {
+			const header = headers[i]!
+			colSizes[`--header-${header.id}-size`] = header.getSize()
+			colSizes[`--col-${header.column.id}-size`] = header.column.getSize()
+		}
+		return colSizes
+		// eslint-disable-next-line
+	}, [rest.columnResizeMode, columnSizeInfo, columnSizing])
+
+	const getCommonPinningStyles = useCallback(
+		(column: Column<RowData>): CSSProperties => {
+			const isPinned = column.getIsPinned()
+
+			return {
+				left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
+				right:
+					isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+				position: isPinned ? 'sticky' : 'relative',
+				width: column.getSize(),
+				zIndex: isPinned ? 10 : 0,
+			}
+		},
+		[],
+	)
 
 	useEffect(() => {
 		table.toggleAllPageRowsSelected(false)
 		// eslint-disable-next-line
-	}, [pagination])
+	}, [rest.state?.pagination])
 
 	useEffect(() => {
 		if (onSubmitted) {
@@ -203,68 +317,101 @@ export function DataTable<TData, TValue>({
 		// eslint-disable-next-line
 	}, [onSubmitted])
 
-	return (
-		<>
-			<div className="rounded-md border">
-				<Table>
-					<TableHeader>
-						{table.getHeaderGroups().map(headerGroup => (
-							<TableRow key={headerGroup.id}>
-								{headerGroup.headers.map(header => {
-									return (
-										<TableHead
-											key={header.id}
-											className={
-												(header.column.columnDef.meta as any)?.align || ''
-											}
-										>
-											{header.isPlaceholder
-												? null
-												: flexRender(
-														header.column.columnDef.header,
-														header.getContext(),
-													)}
-										</TableHead>
-									)
-								})}
-							</TableRow>
+	let componentTableBody
+
+	if (isFetching) {
+		componentTableBody = Array(skeletonItemsLength ?? 15)
+			.fill(0)
+			.map((_, i) => (
+				<TableRow key={i} className="h-24">
+					{table.getAllColumns().map((col, p) => (
+						<TableCell key={p}>
+							<Skeleton className="h-4 max-w-[200px]" />
+						</TableCell>
+					))}
+				</TableRow>
+			))
+	} else if (table.getRowModel().rows?.length) {
+		componentTableBody = virtualizer
+			.getVirtualItems()
+			.map((virtualRow, index) => {
+				const row = rows[virtualRow.index]
+
+				return (
+					<TableRow
+						key={row.id}
+						data-state={row.getIsSelected() && 'selected'}
+						style={{
+							height: `${virtualRow.size}px`,
+							transform: `translateY(${
+								virtualRow.start - index * virtualRow.size
+							}px)`,
+						}}
+					>
+						{row.getVisibleCells().map(cell => (
+							<TableCell
+								key={cell.id}
+								className="text-center transition-colors group-hover:bg-accent"
+								style={{...getCommonPinningStyles(cell.column)}}
+							>
+								{flexRender(cell.column.columnDef.cell, cell.getContext())}
+							</TableCell>
 						))}
-					</TableHeader>
-					<TableBody>{componentTableBody}</TableBody>
-				</Table>
-			</div>
-			{pagination ? (
-				<div className="flex items-center justify-end space-x-2 py-">
-					<Button
-						disabled={!pagination.pageIndex || isFetching}
-						variant="ghost"
-						size="sm"
-						className="flex justify-between items-center"
-						onClick={() => table.previousPage()}
+					</TableRow>
+				)
+			})
+	} else {
+		componentTableBody = (
+			<TableRow>
+				<TableCell className="h-4 text-center">No results</TableCell>
+			</TableRow>
+		)
+	}
+
+	return (
+		<DndContext
+			collisionDetection={closestCenter}
+			modifiers={[restrictToHorizontalAxis]}
+			onDragEnd={handleDragEnd}
+			sensors={sensors}
+		>
+			<div
+				ref={parentRef}
+				className="overflow-auto min-w-full h-full max-h-full"
+			>
+				<div
+					className="inline-block align-middle min-w-full table-wrapper min-h-80"
+					style={{height: `${virtualizer.getTotalSize()}px`}}
+				>
+					<Table
+						style={{...columnSizeVars, width: table.getTotalSize()}}
+						className="caption-bottom text-sm border-separate border-spacing-0 min-w-full"
 					>
-						{isFetching ? (
-							<Loader2 className="w-4 h-4 animate-spin" />
-						) : (
-							<ArrowLeft className="w-4 h-4" />
-						)}
-						Previous
-					</Button>
-					<Button
-						disabled={data.length < pagination.pageSize || isFetching}
-						variant="ghost"
-						size="sm"
-						className="flex justify-between items-center"
-						onClick={() => table.nextPage()}
-					>
-						Next
-						{isFetching ? (
-							<Loader2 className="w-4 h-4 animate-spin" />
-						) : (
-							<ArrowRight className="w-4 h-4" />
-						)}
-					</Button>
+						<TableHeader className="h-12">
+							{table.getHeaderGroups().map(headerGroup => (
+								<TableRow key={headerGroup.id}>
+									<SortableContext
+										items={columnOrder}
+										strategy={horizontalListSortingStrategy}
+									>
+										{headerGroup.headers.map(header => (
+											<HeaderCell
+												key={header.id}
+												header={header}
+												customStyle={{...getCommonPinningStyles(header.column)}}
+												columnResizeMode={rest.columnResizeMode}
+											/>
+										))}
+									</SortableContext>
+								</TableRow>
+							))}
+						</TableHeader>
+						<TableBody>{componentTableBody}</TableBody>
+					</Table>
 				</div>
-			) : null}
-		</>
+			</div>
+		</DndContext>
 	)
 }
+
+export const DataTable = memo(LocalistaTable)

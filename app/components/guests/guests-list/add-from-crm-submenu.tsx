@@ -373,6 +373,7 @@ export function DropdownGuestCrmSub() {
 						isFetching={fetcherDataTable.state !== 'idle'}
 						onSubmitted={fetcherCRMcontact.state !== 'idle'}
 						columns={columns}
+						state={{columnVisibility}}
 						data={
 							Array.isArray(
 								fetcherDataTable.data?.status === 'success' &&
@@ -386,10 +387,7 @@ export function DropdownGuestCrmSub() {
 									: []
 								: []
 						}
-						rowSelected={rowSelected}
 						onRowSelectionChange={setRowSelected}
-						columnVisibility={columnVisibility}
-						pagination={pagination}
 						onPaginationChange={setPagination}
 					/>
 					<DialogFooter className="flex justify-end items-center">
