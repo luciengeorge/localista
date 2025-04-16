@@ -271,7 +271,7 @@ export function GuestsTable({
 
 	return (
 		<DataTable
-			isFetching={Boolean(guests)}
+			isFetching={!Boolean(guests)}
 			columns={columns}
 			data={guests}
 			columnResizeMode="onChange"
