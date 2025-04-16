@@ -1,23 +1,23 @@
 import {
-	type RowData,
 	flexRender,
 	getCoreRowModel,
 	useReactTable,
 	type Column,
 	type Header,
+	type RowData,
 	type TableOptions,
 } from '@tanstack/react-table'
 
-import {GripVertical,ArrowDown, ArrowUp, ArrowUpDown} from 'lucide-react'
+import {ArrowDown, ArrowUp, ArrowUpDown, GripVertical} from 'lucide-react'
 
 import {
-	type CSSProperties,
 	memo,
 	useCallback,
 	useEffect,
 	useMemo,
 	useRef,
 	useState,
+	type CSSProperties,
 } from 'react'
 
 import {useVirtualizer} from '@tanstack/react-virtual'
@@ -43,7 +43,6 @@ import {
 } from '@dnd-kit/sortable'
 
 import {CSS} from '@dnd-kit/utilities'
-
 
 import {
 	Table,
@@ -206,20 +205,22 @@ function HeaderCell({
 				flexRender(header.column.columnDef.header, header.getContext())
 			)}
 			{columnResizeMode === 'onChange' &&
-				header.column.columnDef.enableResizing ? <div
-						{...{
-							onDoubleClick: () => header.column.resetSize(),
-							onMouseDown: header.getResizeHandler(),
-							onTouchStart: header.getResizeHandler(),
-							className: `absolute top-0 right-0 h-full w-1.5 cursor-col-resize select-none touch-auto z-10 ${
-								header.column.getIsResizing()
-									? 'bg-primary/50'
-									: 'bg-transparent hover:bg-primary/20'
-							}`,
-						}}
-					>
-						<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
-					</div> : null}
+			header.column.columnDef.enableResizing ? (
+				<div
+					{...{
+						onDoubleClick: () => header.column.resetSize(),
+						onMouseDown: header.getResizeHandler(),
+						onTouchStart: header.getResizeHandler(),
+						className: `absolute top-0 right-0 h-full w-1.5 cursor-col-resize select-none touch-auto z-10 ${
+							header.column.getIsResizing()
+								? 'bg-primary/50'
+								: 'bg-transparent hover:bg-primary/20'
+						}`,
+					}}
+				>
+					<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
+				</div>
+			) : null}
 		</TableHead>
 	)
 }
@@ -286,11 +287,7 @@ function LocalistaTable({
 		}
 		return colSizes
 		// eslint-disable-next-line
-	}, [
-		rest.columnResizeMode,
-		columnSizeInfo,
-		columnSizing
-	])
+	}, [rest.columnResizeMode, columnSizeInfo, columnSizing])
 
 	const getCommonPinningStyles = useCallback(
 		(column: Column<RowData>): CSSProperties => {

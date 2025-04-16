@@ -99,7 +99,12 @@ export function GuestsTable({
 				enableSorting: true,
 				sortingFn: 'textCaseSensitive',
 				header: ({column}) => {
-					return tab === TabsSchema.Values.rejected ? null : <CellHeaderSortable column={column} title={column.id.toUpperCase()} />
+					return tab === TabsSchema.Values.rejected ? null : (
+						<CellHeaderSortable
+							column={column}
+							title={column.id.toUpperCase()}
+						/>
+					)
 				},
 				cell: ({row, getValue}) => {
 					const rsvpMapping = {
