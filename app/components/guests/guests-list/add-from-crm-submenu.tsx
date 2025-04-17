@@ -1,25 +1,20 @@
 import {DashboardSquare01Icon} from '@hugeicons/react'
 import {Link, useFetcher, useLoaderData} from '@remix-run/react'
-import type {
-	ColumnDef,
-	PaginationState,
-	RowSelectionState,
-	VisibilityState,
+import {
+    getSortedRowModel,
+	type ColumnDef,
+	type PaginationState,
+	type RowSelectionState,
 } from '@tanstack/react-table'
 import type {
 	CrmContact,
 	CrmEmail,
-	CrmLead,
 	CrmTelephone,
-	MarketingList,
-	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
-import {Loader2} from 'lucide-react'
+import {Loader2, ArrowLeft, ArrowRight} from 'lucide-react'
 import {
-	useCallback,
 	useEffect,
 	useMemo,
-	useRef,
 	useState,
 	type FormEvent,
 } from 'react'
@@ -45,46 +40,26 @@ import {
 } from '../../ui/dialog'
 import {
 	MenubarItem,
-	MenubarSub,
-	MenubarSubContent,
-	MenubarSubTrigger,
 } from '../../ui/menubar'
 
 function encodeQueryParams(queryParams?: Record<string, string>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : ''
 }
 
-export function DropdownGuestCrmSub() {
+export function ImportContactFromCrm() {
 	const {connections, guests, eventId} =
 		useLoaderData<typeof loaderGuestRoute>()
-	const fetcherCampaigns = useFetcher<typeof listUnifiedModules>()
 	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
 	const fetcherCRMcontact = useFetcher<typeof action>()
+
 	const [isDialogOpen, setIsDialogOpen] = useState(false)
-	const [fallbackHasConnection, setFallbackHasConnection] = useState(true)
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
-	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
 	const [pagination, setPagination] = useState<PaginationState>({
 		pageSize: 12,
 		pageIndex: 0,
 	})
 
-	const dropdownContentActive = useRef<{
-		index: number
-		queryParams: Record<string, unknown> | undefined
-	} | null>(null)
-	const unifiedModule = useRef<string | null>(null)
-
-	const isLoading = useMemo(
-		() => fetcherCampaigns.state !== 'idle',
-		// eslint-disable-next-line
-		[fetcherCampaigns],
-	)
-	const isBtnDisabled = useMemo(
-		() =>
-			isLoading || !connections || fetcherCampaigns.data?.status === 'error',
-		[fetcherCampaigns, connections, isLoading],
-	)
+	const isDataFetching = useMemo(() => fetcherDataTable.state !== 'idle', [fetcherDataTable])
 	const isBtnImportDisabled = useMemo(
 		() =>
 			!Object.keys(rowSelected).length ||
@@ -93,7 +68,7 @@ export function DropdownGuestCrmSub() {
 		// eslint-disable-next-line
 		[rowSelected, fetcherCRMcontact],
 	)
-	const columns = useMemo<ColumnDef<MarketingMember | CrmLead | CrmContact>[]>(
+	const columns = useMemo<ColumnDef<CrmContact>[]>(
 		() => [
 			{
 				id: 'select',
@@ -165,6 +140,11 @@ export function DropdownGuestCrmSub() {
 				},
 				enableHiding: false,
 				enableSorting: false,
+				maxSize: 40,
+				meta: {
+					isDraggable: false,
+					align: 'left'
+				},
 			},
 			{
 				id: 'status',
@@ -181,6 +161,9 @@ export function DropdownGuestCrmSub() {
 						{getValue() ? 'Added' : 'Not added'}
 					</Badge>
 				),
+				meta: {
+					isDraggable: false,
+				},
 			},
 			{
 				accessorKey: 'name',
@@ -190,6 +173,9 @@ export function DropdownGuestCrmSub() {
 					<CellHeaderSortable column={column} title={column.id} />
 				),
 				cell: ({getValue}) => getValue(),
+				meta: {
+					isDraggable: false,
+				},
 			},
 			{
 				id: 'emails',
@@ -203,6 +189,9 @@ export function DropdownGuestCrmSub() {
 						})}
 					/>
 				),
+				meta: {
+					isDraggable: false,
+				},
 			},
 			{
 				accessorKey: 'telephones',
@@ -215,72 +204,31 @@ export function DropdownGuestCrmSub() {
 						)}
 					/>
 				),
+				meta: {
+					isDraggable: false,
+				},
 			},
 		],
 		// eslint-disable-next-line
 		[guests, fetcherDataTable, rowSelected],
 	)
 
-	const dropdownContent = useMemo(
-		() => [
-			{
-				value: 'Campaigns',
-				childs: Array.isArray(
-					fetcherCampaigns.data?.status === 'success' &&
-						fetcherCampaigns.data?.list,
-				)
-					? fetcherCampaigns.data?.status === 'success'
-						? (fetcherCampaigns.data?.list as MarketingList[])
-						: []
-					: [],
-				unifiedModule: 'member',
-				disabled: true,
-			},
-			{
-				value: 'Contacts',
-				unifiedModule: 'contact',
-				disabled: false,
-			},
-			{
-				value: 'Leads',
-				unifiedModule: 'lead',
-				disabled: true,
-			},
-		],
-		// eslint-disable-next-line
-		[fetcherCampaigns, connections],
-	)
-
-	const onSelect = useCallback(
-		(index: number, queryParams?: Record<string, string>) => {
-			setColumnVisibility({
-				telephones:
-					dropdownContent[index].unifiedModule === 'member' ? false : true,
-			})
-			setIsDialogOpen(true)
-			dropdownContentActive.current = {index, queryParams}
-			unifiedModule.current = dropdownContent[index].unifiedModule
-			fetcherDataTable.load(
-				`/api/oauth/list/${dropdownContent[index].unifiedModule}?${encodeQueryParams(queryParams)}`,
-			)
-		},
-		// eslint-disable-next-line
-		[dropdownContent],
-	)
 	const onDialogUpdate = (value: boolean) => {
 		setIsDialogOpen(value)
 		setPagination({pageSize: pagination.pageSize, pageIndex: 0})
-		dropdownContentActive.current = null
-		unifiedModule.current = null
+	}	
+	const onSelect = (evt: Event) => {
+		evt.preventDefault()
+		setIsDialogOpen(true)
+		fetcherDataTable.load(
+			`/api/oauth/list/contact?${encodeQueryParams({limit: pagination.pageSize.toString()})}`,
+		)
 	}
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		if (fetcherDataTable.data?.status === 'error') return
+		if (fetcherDataTable.data?.status === 'error' || !fetcherDataTable.data?.list) return
 
-		const list = fetcherDataTable.data?.list as
-			| MarketingMember[]
-			| CrmContact[]
-			| CrmLead[]
+		const list = fetcherDataTable.data?.list as CrmContact[] 
 		const crmData = Object.keys(rowSelected).map(index => {
 			const indexNumber = parseInt(index)
 
@@ -293,7 +241,7 @@ export function DropdownGuestCrmSub() {
 				lastName: list[indexNumber].name?.split(' ')[1],
 				crmId: list[indexNumber].id,
 				crmProvider: connections?.providerName,
-				crmModule: unifiedModule.current,
+				crmModule: 'contact',
 			}
 		})
 
@@ -309,31 +257,20 @@ export function DropdownGuestCrmSub() {
 				action: '/api/oauth/contact',
 			},
 		)
+		setRowSelected({})
 	}
-
-	useEffect(() => {
-		if (connections) {
-			fetcherCampaigns.load('/api/oauth/list')
-		}
-		// eslint-disable-next-line
-	}, [connections])
 
 	useEffect(() => {
 		const hasDataTableError =
 			fetcherDataTable.data?.status === 'error' &&
 			fetcherDataTable.state === 'idle'
-		const hasCampaignsFetcherError =
-			fetcherCampaigns.data?.status === 'error' &&
-			fetcherCampaigns.state === 'idle'
 
-		if (hasDataTableError || hasCampaignsFetcherError) {
+		if (hasDataTableError) {
 			if (
-				fetcherDataTable.data?.code === 404 ||
-				fetcherCampaigns.data?.code === 404
+				fetcherDataTable.data?.code === 404
 			) {
 				toast.error('Your CRM account got disconnected, Please re-authenticate')
 				setIsDialogOpen(false)
-				setFallbackHasConnection(false)
 				return
 			}
 
@@ -341,22 +278,22 @@ export function DropdownGuestCrmSub() {
 				'Something went wrong while fetching data from your CRM. Please try again or contact us',
 			)
 		}
-	}, [fetcherDataTable, fetcherCampaigns, connections])
+	}, [fetcherDataTable, connections])
 
 	useEffect(() => {
-		if (!isDialogOpen || !dropdownContentActive.current) return
+		if (!isDialogOpen) return
 
 		const offset = pagination.pageSize * pagination.pageIndex
-		const queryParams = dropdownContentActive.current.queryParams
-			? encodeQueryParams({
-					...dropdownContentActive.current.queryParams,
-					offset: offset.toString(),
-				})
-			: ''
+		const queryParams = encodeQueryParams({
+			limit: pagination.pageSize.toString(),
+			offset: offset.toString(),
+		})
+			
 
 		fetcherDataTable.load(
-			`/api/oauth/list/${dropdownContent[dropdownContentActive.current.index].unifiedModule}?${queryParams}`,
+			`/api/oauth/list/contact?${queryParams}`,
 		)
+		setRowSelected({})
 		// eslint-disable-next-line
 	}, [pagination])
 
@@ -370,26 +307,49 @@ export function DropdownGuestCrmSub() {
 						</DialogTitle>
 					</DialogHeader>
 					<DataTable
-						isFetching={fetcherDataTable.state !== 'idle'}
-						onSubmitted={fetcherCRMcontact.state !== 'idle'}
+						data={fetcherDataTable.data?.status === 'success' ? fetcherDataTable.data.list as CrmContact[] : []}
 						columns={columns}
-						state={{columnVisibility}}
-						data={
-							Array.isArray(
-								fetcherDataTable.data?.status === 'success' &&
-									fetcherDataTable.data?.list,
-							)
-								? fetcherDataTable.data?.status === 'success'
-									? (fetcherDataTable.data?.list as
-											| MarketingMember[]
-											| CrmLead[]
-											| CrmContact[])
-									: []
-								: []
-						}
+						isFetching={fetcherDataTable.state !== 'idle'}
+						manualPagination={true}
+						meta={{rowHeight: 'auto'}}
+						state={{rowSelection: rowSelected}}
+						getSortedRowModel={getSortedRowModel()}
 						onRowSelectionChange={setRowSelected}
-						onPaginationChange={setPagination}
 					/>
+					{
+						fetcherDataTable.data?.status === 'success' && fetcherDataTable.data.list && (
+							<div className="flex items-center justify-end space-x-2 py-">
+								<Button
+									disabled={!pagination.pageIndex || isDataFetching}
+									variant="ghost"
+									size="sm"
+									className="flex justify-between items-center"
+									onClick={() => setPagination({...pagination, pageIndex: pagination.pageIndex -= 1})}
+								>
+									{isDataFetching ? (
+										<Loader2 className="w-4 h-4 animate-spin" />
+									) : (
+										<ArrowLeft className="w-4 h-4" />
+									)}
+									Previous
+								</Button>
+								<Button
+									disabled={fetcherDataTable.data?.list.length < pagination.pageSize || isDataFetching}
+									variant="ghost"
+									size="sm"
+									className="flex justify-between items-center"
+									onClick={() => setPagination({...pagination, pageIndex: pagination.pageIndex += 1})}
+								>
+									Next
+									{isDataFetching ? (
+										<Loader2 className="w-4 h-4 animate-spin" />
+									) : (
+										<ArrowRight className="w-4 h-4" />
+									)}
+								</Button>
+							</div>
+						)
+					}
 					<DialogFooter className="flex justify-end items-center">
 						<fetcherCRMcontact.Form
 							method="POST"
@@ -406,76 +366,23 @@ export function DropdownGuestCrmSub() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-
-			<MenubarSub>
-				{!connections || !fallbackHasConnection ? (
-					<Link
-						to={{pathname: '/settings/integrations'}}
-						className={cn(
-							buttonVariants({variant: 'link'}),
-							'px-3 py-1 h-auto',
-						)}
-					>
-						<DashboardSquare01Icon className="size-4" />
-						Connect CRM account
-					</Link>
-				) : (
-					<MenubarSubTrigger
-						className={cn(
-							isBtnDisabled && 'cursor-pointer',
-							isBtnDisabled && 'opacity-20',
-						)}
-						disabled={
-							isLoading ||
-							!connections ||
-							fetcherCampaigns.data?.status === 'error'
-						}
-					>
-						<span>Add from CRM campaigns</span>{' '}
-						{isLoading && connections ? (
-							<Loader2 className="animate-spin size-4 ml-4" />
-						) : null}
-					</MenubarSubTrigger>
-				)}
-				<MenubarSubContent>
-					{dropdownContent.map((item, i) => {
-						if (item.disabled) return null
-						if (item.childs) {
-							return (
-								<MenubarSub key={i}>
-									<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
-									<MenubarSubContent>
-										{item.childs.map((data, _) => (
-											<MenubarItem
-												key={_}
-												onSelect={() =>
-													onSelect(i, {
-														listId: data.id || '',
-														limit: pagination.pageSize.toString(),
-													})
-												}
-											>
-												{data.name}
-											</MenubarItem>
-										))}
-									</MenubarSubContent>
-								</MenubarSub>
-							)
-						} else {
-							return (
-								<MenubarItem
-									key={i}
-									onSelect={() =>
-										onSelect(i, {limit: pagination.pageSize.toString()})
-									}
-								>
-									{item.value}
-								</MenubarItem>
-							)
-						}
-					})}
-				</MenubarSubContent>
-			</MenubarSub>
+			<MenubarItem onSelect={onSelect}>
+				{
+					!connections ? 
+						<Link
+							to={{pathname: '/settings/integrations'}}
+							className={cn(
+								buttonVariants({variant: 'link'}),
+								'px-3 py-1 h-auto',
+							)}
+						>
+							<DashboardSquare01Icon className="size-4" />
+							Connect CRM account
+						</Link> : 
+						<span>Import contacts from CRM</span>
+				}
+			</MenubarItem>
 		</>
-	)
+	);
 }
+
