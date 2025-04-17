@@ -1,5 +1,5 @@
 import {DashboardSquare01Icon} from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData, useParams} from '@remix-run/react'
 import {
     getSortedRowModel,
 	type ColumnDef,
@@ -21,6 +21,7 @@ import {
 import {toast} from 'sonner'
 import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
+import type {loader as guestList} from '~/routes/api+/events+/$id+/guests+/list'
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc/misc'
 import {Checkbox} from '../../checkbox'
@@ -47,10 +48,12 @@ function encodeQueryParams(queryParams?: Record<string, string>) {
 }
 
 export function ImportContactFromCrm() {
-	const {connections, guests, eventId} =
+	const {connections, eventId} =
 		useLoaderData<typeof loaderGuestRoute>()
 	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
+	const fetcherGuestList = useFetcher<typeof guestList>()
 	const fetcherCRMcontact = useFetcher<typeof action>()
+	const {id} = useParams()
 
 	const [isDialogOpen, setIsDialogOpen] = useState(false)
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
@@ -79,12 +82,12 @@ export function ImportContactFromCrm() {
 							(table.getIsSomePageRowsSelected() && 'indeterminate')
 						}
 						onCheckedChange={() => {
-							if (fetcherDataTable.data?.status === 'error') return
-							if (!fetcherDataTable.data?.list) return
+							if (fetcherDataTable.data?.status === 'error' || fetcherGuestList.data?.status === 'error') return
+							if (!fetcherDataTable.data?.list || !fetcherGuestList.data?.list) return
 
 							const newRowSelected = fetcherDataTable.data?.list?.reduce(
 								(prev, next, index) => {
-									const isRowInGuest = guests.some(
+									const isRowInGuest = fetcherGuestList.data?.list.some(
 										guest => guest.contact.crmId === next.id,
 									)
 
@@ -99,12 +102,12 @@ export function ImportContactFromCrm() {
 							if (table.getIsAllPageRowsSelected()) {
 								table.toggleAllPageRowsSelected(false)
 							} else if (table.getIsSomePageRowsSelected()) {
-								if (!fetcherDataTable.data?.list) return
+								if (!fetcherDataTable.data?.list || !fetcherGuestList.data?.list) return
 								const rowsSelectionnablesLength =
 									pagination.pageSize -
 									fetcherDataTable.data?.list?.reduce(
 										(prev, next) =>
-											guests.findIndex(
+											fetcherGuestList.data?.list?.findIndex(
 												guest => guest.contact.crmId === next.id,
 											) !== -1
 												? (prev += 1)
@@ -126,7 +129,9 @@ export function ImportContactFromCrm() {
 					/>
 				),
 				cell: ({row}) => {
-					const isAlreadyImported = guests.some(
+					if (!fetcherGuestList.data?.list) return
+
+					const isAlreadyImported = fetcherGuestList.data?.list.some(
 						guest => row.original.id === guest.contact.crmId,
 					)
 					return (
@@ -149,7 +154,7 @@ export function ImportContactFromCrm() {
 			{
 				id: 'status',
 				enableSorting: true,
-				accessorFn: row => guests.some(guest => row.id === guest.contact.crmId),
+				accessorFn: row => fetcherGuestList.data?.list.some(guest => row.id === guest.contact.crmId),
 				sortingFn: 'basic',
 				enableHiding: false,
 				enablePinning: false,
@@ -210,7 +215,7 @@ export function ImportContactFromCrm() {
 			},
 		],
 		// eslint-disable-next-line
-		[guests, fetcherDataTable, rowSelected],
+		[fetcherGuestList, fetcherDataTable, rowSelected],
 	)
 
 	const onDialogUpdate = (value: boolean) => {
@@ -296,6 +301,10 @@ export function ImportContactFromCrm() {
 		setRowSelected({})
 		// eslint-disable-next-line
 	}, [pagination])
+
+	useEffect(() => {
+		fetcherGuestList.load(`/api/events/${id}/guests/list`)
+	}, [])
 
 	return (
 		<>
