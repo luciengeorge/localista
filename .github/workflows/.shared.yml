@@ -1,0 +1,113 @@
+name: Shared Actions
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: 'Node.js version to use'
+        required: false
+        default: '22'
+        type: string
+      npm-install-method:
+        description: 'Method to use for npm install (bahmutov or ci)'
+        required: false
+        default: 'bahmutov'
+        type: string
+      setup-neon-db:
+        description: 'Setup Neon database branch'
+        required: false
+        default: false
+        type: boolean
+      branch-prefix:
+        description: 'Prefix for Neon branch name'
+        required: false
+        default: 'gha/pr'
+        type: string
+      create-gcp-key:
+        description: 'Create GCP service key'
+        required: false
+        default: false
+        type: boolean
+    outputs:
+      branch:
+        description: 'Current branch name'
+        value: ${{ jobs.setup.outputs.branch }}
+      db_url:
+        description: 'Neon database URL'
+        value: ${{ jobs.setup.outputs.db_url }}
+      db_url_with_pooler:
+        description: 'Neon database URL with pooler'
+        value: ${{ jobs.setup.outputs.db_url_with_pooler }}
+
+jobs:
+  setup:
+    name: Setup
+    runs-on: ubuntu-latest-m
+    outputs:
+      branch: ${{ steps.branch_name.outputs.current_branch }}
+      db_url: ${{ steps.create_branch.outputs.db_url }}
+      db_url_with_pooler: ${{ steps.create_branch.outputs.db_url_with_pooler }}
+    steps:
+      - name: Get branch name
+        id: branch_name
+        uses: tj-actions/branch-names@v8
+      
+      - name: ⬇️ Checkout repo
+        uses: actions/checkout@v4
+
+      - name: ⎔ Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: 'npm'
+      
+      - name: Authenticate to npm
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc && \
+          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc && \
+          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
+      
+      - name: 📥 Download deps (bahmutov)
+        if: inputs.npm-install-method == 'bahmutov'
+        uses: bahmutov/npm-install@v1
+      
+      - name: 📥 Download deps (npm ci)
+        if: inputs.npm-install-method == 'ci'
+        run: npm ci
+      
+      - name: 📥 Download deps (npm install)
+        if: inputs.npm-install-method == 'install'
+        run: npm install
+      
+      - name: Create Neon Branch
+        id: create_branch
+        if: inputs.setup-neon-db
+        uses: neondatabase/create-branch-action@v5
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          parent: main
+          prisma: true
+          database: ${{ secrets.NEON_DATABASE }}
+          username: ${{ secrets.NEON_USERNAME }}
+          branch_name: |
+            ${{ inputs.branch-prefix }}-${{ github.event.number }}-${{ steps.branch_name.outputs.current_branch }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+      
+      - name: Create GCP Service Key
+        if: inputs.create-gcp-key
+        run: |
+          echo "${{ secrets.LOCALISTA_APP_GCP_KEY_BASE64 }}" | base64 -d > localista-app-gcp.json
+
+  cleanup_neon:
+    name: Delete Neon Branch
+    needs: setup
+    if: always() && inputs.setup-neon-db
+    runs-on: ubuntu-latest-m
+    steps:
+      - name: Delete Neon Branch
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch: |
+            ${{ inputs.branch-prefix }}-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
+          api_key: ${{ secrets.NEON_API_KEY }}

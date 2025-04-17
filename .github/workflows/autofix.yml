@@ -6,19 +6,17 @@ permissions:
   contents: read
 
 jobs:
+  setup:
+    uses: ./.github/workflows/.shared.yml
+    secrets: inherit
+    with:
+      npm-install-method: 'bahmutov'
+  
   autofix:
     runs-on: ubuntu-latest-m
+    needs: setup
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Authenticate to npm
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc && \
-          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc && \
-          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
-      - uses: bahmutov/npm-install@v1
       - run: npm run format
 
       - uses: autofix-ci/action@551dded8c6cc8a1054039c8bc0b8b48c51dfc6ef

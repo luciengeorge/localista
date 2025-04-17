@@ -5,47 +5,20 @@ on:
 
 jobs:
   setup:
-    name: Setup
-    outputs:
-      branch: ${{ steps.branch_name.outputs.current_branch }}
-    runs-on: ubuntu-latest-m
-    steps:
-      - name: Get branch name
-        id: branch_name
-        uses: tj-actions/branch-names@v8
+    uses: ./.github/workflows/.shared.yml
+    secrets: inherit
+    with:
+      npm-install-method: 'bahmutov'
+      setup-neon-db: true
+      branch-prefix: 'gha/pr-migrations'
 
   check_migrations:
     name: Check Migrations
     needs: setup
     runs-on: ubuntu-latest-m
     steps:
-      - name: Create Neon Branch
-        id: create_branch
-        uses: neondatabase/create-branch-action@v5
-        with:
-          project_id: ${{ secrets.NEON_PROJECT_ID }}
-          parent: main
-          prisma: true
-          database: ${{ secrets.NEON_DATABASE }}
-          username: ${{ secrets.NEON_USERNAME }}
-          branch_name: |
-            gha/pr-migrations-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
-          api_key: ${{ secrets.NEON_API_KEY }}
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v4
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Authenticate to npm
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc && \
-          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc && \
-          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
-
-      - name: 📥 Download deps
-        uses: bahmutov/npm-install@v1
 
       - name: Generate Migration Diff
         run: |
@@ -55,8 +28,8 @@ jobs:
           --shadow-database-url "$DATABASE_URL" \
           --script > script.sql
         env:
-          DATABASE_URL: ${{ steps.create_branch.outputs.db_url_with_pooler }}
-          DIRECT_URL: ${{ steps.create_branch.outputs.db_url }}
+          DATABASE_URL: ${{ needs.setup.outputs.db_url_with_pooler }}
+          DIRECT_URL: ${{ needs.setup.outputs.db_url }}
 
       - name: Check for Empty Migration
         run: |
@@ -66,17 +39,3 @@ jobs:
             echo "Migrations are missing"
             exit 1
           fi
-
-  delete_neon_branch:
-    name: Delete Neon Branch
-    needs: [setup, check_migrations]
-    if: always()
-    runs-on: ubuntu-latest-m
-    steps:
-      - name: Delete Neon Branch
-        uses: neondatabase/delete-branch-action@v3
-        with:
-          project_id: ${{ vars.NEON_PROJECT_ID }}
-          branch: |
-            gha/pr-migrations-${{ github.event.number }}-${{ needs.setup.outputs.branch }}
-          api_key: ${{ secrets.NEON_API_KEY }}

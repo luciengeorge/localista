@@ -5,25 +5,16 @@ on:
   workflow_dispatch:  # Allow manual triggering
 
 jobs:
+  setup:
+    uses: ./.github/workflows/.shared.yml
+    secrets: inherit
+    with:
+      npm-install-method: 'ci'
+  
   audit:
+    needs: setup
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Authenticate to npm
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_AUTH_TOKEN }}" > ~/.npmrc && \
-          echo "@tiptap-pro:registry=https://registry.tiptap.dev/" >> ~/.npmrc && \
-          echo "//registry.tiptap.dev/:_authToken=${{ secrets.TIPTAP_REGISTERY_TOKEN }}" >> ~/.npmrc
-
-      - name: Install dependencies
-        run: npm ci
-
       - name: Install depcheck
         run: npm install -g depcheck
 
