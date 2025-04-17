@@ -16,7 +16,7 @@ import {
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
-import {DropdownGuestCrmSub} from '~/components/guests/guests-list/add-from-crm-submenu'
+import {ImportContactFromCrm} from '~/components/guests/guests-list/add-from-crm-submenu'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {Spinner} from '~/components/spinner'
 import {Link} from '~/components/ui/link'
@@ -250,7 +250,7 @@ export function GuestsBulkActions({
 									Add from CSV File
 								</Link>
 							</MenubarItem>
-							<DropdownGuestCrmSub />
+							<ImportContactFromCrm />
 						</MenubarContent>
 					</MenubarMenu>
 					<MenubarMenu>
