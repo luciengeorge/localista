@@ -78,6 +78,16 @@ type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 	onSubmitted?: boolean
 }
 
+declare module '@tanstack/table-core' {
+  interface ColumnMeta<TData extends RowData, TValue> {
+    align?: 'left' | 'center' | 'right' | 'justify' | 'start' | 'end',
+		isDraggable?: boolean,
+  }
+	interface TableMeta<TData extends RowData> {
+		rowHeight?: string
+	}
+}
+
 export function CellHeaderSortable({
 	column,
 	title,
@@ -176,15 +186,15 @@ function HeaderCell({
 		...(customStyle && {...customStyle}),
 	}
 	const isDraggable =
-		(header.column.columnDef.meta as {isDraggable?: boolean})?.isDraggable ??
+		header.column.columnDef.meta?.isDraggable ??
 		true
 
 	return (
 		<TableHead
 			key={header.id}
 			className={cn(
-				(header.column.columnDef.meta as any)?.align || '',
-				'relative text-center border-b groupe',
+				header.column.columnDef.meta?.align ? `text-${header.column.columnDef.meta?.align}` : 'text-center',
+				'relative border-b groupe',
 			)}
 			scope="col"
 			style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...style}}
@@ -342,7 +352,7 @@ function LocalistaTable({
 						key={row.id}
 						data-state={row.getIsSelected() && 'selected'}
 						style={{
-							height: `${virtualRow.size}px`,
+							height: table.options.meta?.rowHeight ?? `${virtualRow.size}px`,
 							transform: `translateY(${
 								virtualRow.start - index * virtualRow.size
 							}px)`,
@@ -351,7 +361,7 @@ function LocalistaTable({
 						{row.getVisibleCells().map(cell => (
 							<TableCell
 								key={cell.id}
-								className="text-center transition-colors group-hover:bg-accent"
+								className={cn("transition-colors group-hover:bg-accent", cell.column.columnDef.meta?.align ? `text-${cell.column.columnDef.meta?.align}` : 'text-center')}
 								style={{...getCommonPinningStyles(cell.column)}}
 							>
 								{flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -363,7 +373,7 @@ function LocalistaTable({
 	} else {
 		componentTableBody = (
 			<TableRow>
-				<TableCell className="h-4 text-center">No results</TableCell>
+				<TableCell colSpan={rest.columns.length} className="h-4 text-center">No results</TableCell>
 			</TableRow>
 		)
 	}
@@ -380,8 +390,8 @@ function LocalistaTable({
 				className="overflow-auto min-w-full h-full max-h-full"
 			>
 				<div
-					className="inline-block align-middle min-w-full table-wrapper min-h-80"
-					style={{height: `${virtualizer.getTotalSize()}px`}}
+					className="inline-block min-w-full table-wrapper align-middle"
+					style={{height: rest.manualPagination ? 'auto' : `${virtualizer.getTotalSize()}px`}}
 				>
 					<Table
 						style={{...columnSizeVars, width: table.getTotalSize()}}
