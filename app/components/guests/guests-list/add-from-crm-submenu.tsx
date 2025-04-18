@@ -394,10 +394,12 @@ export function ImportContactFromCrm() {
 		}, 300)
 
 		return () => clearTimeout(handler)
+		// eslint-disable-next-line
 	}, [search])
 
 	useEffect(() => {
 		fetcherGuestList.load(`/api/events/${id}/guests/list`)
+		// eslint-disable-next-line
 	}, [])
 
 	return (
@@ -432,8 +434,7 @@ export function ImportContactFromCrm() {
 						onRowSelectionChange={setRowSelected}
 					/>
 					{fetcherDataTable.data?.status === 'success' &&
-						fetcherDataTable.data.list && (
-							<div className="flex items-center justify-end space-x-2 py-">
+						fetcherDataTable.data.list ? <div className="flex items-center justify-end space-x-2 py-">
 								<Button
 									disabled={isBtnGoBackDisabled || isDataFetching}
 									variant="ghost"
@@ -462,8 +463,7 @@ export function ImportContactFromCrm() {
 										<ArrowRight className="w-4 h-4" />
 									)}
 								</Button>
-							</div>
-						)}
+							</div> : null}
 					<DialogFooter className="flex justify-end items-center">
 						<fetcherCRMcontact.Form
 							method="POST"

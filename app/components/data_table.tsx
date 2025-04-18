@@ -79,10 +79,12 @@ type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 }
 
 declare module '@tanstack/table-core' {
+	// eslint-disable-next-line
 	interface ColumnMeta<TData extends RowData, TValue> {
 		align?: 'left' | 'center' | 'right' | 'justify' | 'start' | 'end'
 		isDraggable?: boolean
 	}
+	// eslint-disable-next-line
 	interface TableMeta<TData extends RowData> {
 		rowHeight?: string
 	}
