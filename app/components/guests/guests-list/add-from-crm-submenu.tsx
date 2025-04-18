@@ -109,7 +109,7 @@ export function ImportContactFromCrm() {
 
 							const newRowSelected = fetcherDataTable.data?.list?.reduce(
 								(prev, next, index) => {
-									const isRowInGuest = fetcherGuestList.data?.list.some(
+									const isRowInGuest = fetcherGuestList.data?.status === 'success' && fetcherGuestList.data?.list.some(
 										guest => guest.contact.crmId === next.id,
 									)
 
@@ -129,7 +129,7 @@ export function ImportContactFromCrm() {
 									pagination.pageSize -
 									fetcherDataTable.data?.list?.reduce(
 										(prev, next) =>
-											fetcherGuestList.data?.list?.findIndex(
+											fetcherGuestList.data?.status === 'success' && fetcherGuestList.data?.list?.findIndex(
 												guest => guest.contact.crmId === next.id,
 											) !== -1
 												? (prev += 1)
@@ -151,7 +151,7 @@ export function ImportContactFromCrm() {
 					/>
 				),
 				cell: ({row}) => {
-					if (!fetcherGuestList.data?.list) return
+					if (fetcherGuestList.data?.status === 'error' || !fetcherGuestList.data?.list) return
 
 					const isAlreadyImported = fetcherGuestList.data?.list.some(
 						guest => row.original.id === guest.contact.crmId,
@@ -176,7 +176,7 @@ export function ImportContactFromCrm() {
 			{
 				id: 'status',
 				enableSorting: true,
-				accessorFn: row => fetcherGuestList.data?.list.some(guest => row.id === guest.contact.crmId),
+				accessorFn: row => fetcherGuestList.data?.status === 'success' && fetcherGuestList.data?.list.some(guest => row.id === guest.contact.crmId),
 				sortingFn: 'basic',
 				enableHiding: false,
 				enablePinning: false,
