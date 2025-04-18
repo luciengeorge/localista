@@ -1,29 +1,20 @@
 import {DashboardSquare01Icon} from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
-import type {
-	ColumnDef,
-	PaginationState,
-	RowSelectionState,
-	VisibilityState,
+import {Link, useFetcher, useLoaderData, useParams} from '@remix-run/react'
+import {
+	getSortedRowModel,
+	type ColumnDef,
+	type PaginationState,
+	type RowSelectionState,
 } from '@tanstack/react-table'
 import type {
 	CrmContact,
 	CrmEmail,
-	CrmLead,
 	CrmTelephone,
-	MarketingList,
-	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
-import {Loader2} from 'lucide-react'
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type FormEvent,
-} from 'react'
+import {ArrowLeft, ArrowRight, Loader2} from 'lucide-react'
+import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react'
 import {toast} from 'sonner'
+import type {loader as guestList} from '~/routes/api+/events+/$id+/guests+/list'
 import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
@@ -43,48 +34,59 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '../../ui/dialog'
-import {
-	MenubarItem,
-	MenubarSub,
-	MenubarSubContent,
-	MenubarSubTrigger,
-} from '../../ui/menubar'
+import {Input} from '../../ui/input'
+import {MenubarItem} from '../../ui/menubar'
 
 function encodeQueryParams(queryParams?: Record<string, string>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : ''
 }
 
-export function DropdownGuestCrmSub() {
-	const {connections, guests, eventId} =
-		useLoaderData<typeof loaderGuestRoute>()
-	const fetcherCampaigns = useFetcher<typeof listUnifiedModules>()
+export function ImportContactFromCrm() {
+	const {connections, eventId} = useLoaderData<typeof loaderGuestRoute>()
 	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
+	const fetcherGuestList = useFetcher<typeof guestList>()
 	const fetcherCRMcontact = useFetcher<typeof action>()
-	const [isDialogOpen, setIsDialogOpen] = useState(false)
-	const [fallbackHasConnection, setFallbackHasConnection] = useState(true)
-	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
-	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
-	const [pagination, setPagination] = useState<PaginationState>({
+	const {id} = useParams()
+
+	const queryParamsApi = useRef<PaginationState>({
 		pageSize: 12,
 		pageIndex: 0,
 	})
 
-	const dropdownContentActive = useRef<{
-		index: number
-		queryParams: Record<string, unknown> | undefined
-	} | null>(null)
-	const unifiedModule = useRef<string | null>(null)
+	const [search, setSearch] = useState<string>('')
+	const [isDialogOpen, setIsDialogOpen] = useState(false)
+	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
+	const [paginationFilter, setPaginationFilter] = useState<PaginationState>({
+		...queryParamsApi.current,
+	})
+	const [pagination, setPagination] = useState<PaginationState>({
+		...queryParamsApi.current,
+	})
 
-	const isLoading = useMemo(
-		() => fetcherCampaigns.state !== 'idle',
-		// eslint-disable-next-line
-		[fetcherCampaigns],
+	const isDataFetching = useMemo(
+		() => fetcherDataTable.state !== 'idle',
+		[fetcherDataTable],
 	)
-	const isBtnDisabled = useMemo(
-		() =>
-			isLoading || !connections || fetcherCampaigns.data?.status === 'error',
-		[fetcherCampaigns, connections, isLoading],
-	)
+	const isBtnGoBackDisabled = useMemo(() => {
+		if (search.length) {
+			return !paginationFilter.pageIndex
+		}
+
+		return !pagination.pageIndex
+	}, [pagination, paginationFilter, search])
+	const isBtnNextDisabled = useMemo(() => {
+		if (
+			fetcherDataTable.data?.status === 'error' ||
+			!fetcherDataTable.data?.list
+		)
+			return true
+
+		if (search.length) {
+			return fetcherDataTable.data?.list.length < paginationFilter.pageSize
+		}
+
+		return fetcherDataTable.data?.list.length < pagination.pageSize
+	}, [pagination, paginationFilter, search, fetcherDataTable])
 	const isBtnImportDisabled = useMemo(
 		() =>
 			!Object.keys(rowSelected).length ||
@@ -93,7 +95,7 @@ export function DropdownGuestCrmSub() {
 		// eslint-disable-next-line
 		[rowSelected, fetcherCRMcontact],
 	)
-	const columns = useMemo<ColumnDef<MarketingMember | CrmLead | CrmContact>[]>(
+	const columns = useMemo<ColumnDef<CrmContact>[]>(
 		() => [
 			{
 				id: 'select',
@@ -104,14 +106,21 @@ export function DropdownGuestCrmSub() {
 							(table.getIsSomePageRowsSelected() && 'indeterminate')
 						}
 						onCheckedChange={() => {
-							if (fetcherDataTable.data?.status === 'error') return
-							if (!fetcherDataTable.data?.list) return
+							if (
+								fetcherDataTable.data?.status === 'error' ||
+								fetcherGuestList.data?.status === 'error'
+							)
+								return
+							if (!fetcherDataTable.data?.list || !fetcherGuestList.data?.list)
+								return
 
 							const newRowSelected = fetcherDataTable.data?.list?.reduce(
 								(prev, next, index) => {
-									const isRowInGuest = guests.some(
-										guest => guest.contact.crmId === next.id,
-									)
+									const isRowInGuest =
+										fetcherGuestList.data?.status === 'success' &&
+										fetcherGuestList.data?.list.some(
+											guest => guest.contact.crmId === next.id,
+										)
 
 									if (isRowInGuest === false) {
 										prev[index] = true
@@ -124,12 +133,17 @@ export function DropdownGuestCrmSub() {
 							if (table.getIsAllPageRowsSelected()) {
 								table.toggleAllPageRowsSelected(false)
 							} else if (table.getIsSomePageRowsSelected()) {
-								if (!fetcherDataTable.data?.list) return
+								if (
+									!fetcherDataTable.data?.list ||
+									!fetcherGuestList.data?.list
+								)
+									return
 								const rowsSelectionnablesLength =
 									pagination.pageSize -
 									fetcherDataTable.data?.list?.reduce(
 										(prev, next) =>
-											guests.findIndex(
+											fetcherGuestList.data?.status === 'success' &&
+											fetcherGuestList.data?.list?.findIndex(
 												guest => guest.contact.crmId === next.id,
 											) !== -1
 												? (prev += 1)
@@ -151,7 +165,13 @@ export function DropdownGuestCrmSub() {
 					/>
 				),
 				cell: ({row}) => {
-					const isAlreadyImported = guests.some(
+					if (
+						fetcherGuestList.data?.status === 'error' ||
+						!fetcherGuestList.data?.list
+					)
+						return
+
+					const isAlreadyImported = fetcherGuestList.data?.list.some(
 						guest => row.original.id === guest.contact.crmId,
 					)
 					return (
@@ -165,11 +185,20 @@ export function DropdownGuestCrmSub() {
 				},
 				enableHiding: false,
 				enableSorting: false,
+				maxSize: 40,
+				meta: {
+					isDraggable: false,
+					align: 'left',
+				},
 			},
 			{
 				id: 'status',
 				enableSorting: true,
-				accessorFn: row => guests.some(guest => row.id === guest.contact.crmId),
+				accessorFn: row =>
+					fetcherGuestList.data?.status === 'success' &&
+					fetcherGuestList.data?.list.some(
+						guest => row.id === guest.contact.crmId,
+					),
 				sortingFn: 'basic',
 				enableHiding: false,
 				enablePinning: false,
@@ -181,6 +210,9 @@ export function DropdownGuestCrmSub() {
 						{getValue() ? 'Added' : 'Not added'}
 					</Badge>
 				),
+				meta: {
+					isDraggable: false,
+				},
 			},
 			{
 				accessorKey: 'name',
@@ -190,6 +222,9 @@ export function DropdownGuestCrmSub() {
 					<CellHeaderSortable column={column} title={column.id} />
 				),
 				cell: ({getValue}) => getValue(),
+				meta: {
+					isDraggable: false,
+				},
 			},
 			{
 				id: 'emails',
@@ -203,6 +238,9 @@ export function DropdownGuestCrmSub() {
 						})}
 					/>
 				),
+				meta: {
+					isDraggable: false,
+				},
 			},
 			{
 				accessorKey: 'telephones',
@@ -215,85 +253,48 @@ export function DropdownGuestCrmSub() {
 						)}
 					/>
 				),
+				meta: {
+					isDraggable: false,
+				},
 			},
 		],
 		// eslint-disable-next-line
-		[guests, fetcherDataTable, rowSelected],
+		[fetcherGuestList, fetcherDataTable, rowSelected],
 	)
 
-	const dropdownContent = useMemo(
-		() => [
-			{
-				value: 'Campaigns',
-				childs: Array.isArray(
-					fetcherCampaigns.data?.status === 'success' &&
-						fetcherCampaigns.data?.list,
-				)
-					? fetcherCampaigns.data?.status === 'success'
-						? (fetcherCampaigns.data?.list as MarketingList[])
-						: []
-					: [],
-				unifiedModule: 'member',
-				disabled: true,
-			},
-			{
-				value: 'Contacts',
-				unifiedModule: 'contact',
-				disabled: false,
-			},
-			{
-				value: 'Leads',
-				unifiedModule: 'lead',
-				disabled: true,
-			},
-		],
-		// eslint-disable-next-line
-		[fetcherCampaigns, connections],
-	)
-
-	const onSelect = useCallback(
-		(index: number, queryParams?: Record<string, string>) => {
-			setColumnVisibility({
-				telephones:
-					dropdownContent[index].unifiedModule === 'member' ? false : true,
-			})
-			setIsDialogOpen(true)
-			dropdownContentActive.current = {index, queryParams}
-			unifiedModule.current = dropdownContent[index].unifiedModule
-			fetcherDataTable.load(
-				`/api/oauth/list/${dropdownContent[index].unifiedModule}?${encodeQueryParams(queryParams)}`,
-			)
-		},
-		// eslint-disable-next-line
-		[dropdownContent],
-	)
 	const onDialogUpdate = (value: boolean) => {
 		setIsDialogOpen(value)
 		setPagination({pageSize: pagination.pageSize, pageIndex: 0})
-		dropdownContentActive.current = null
-		unifiedModule.current = null
+	}
+	const onSelect = (evt: Event) => {
+		evt.preventDefault()
+		setIsDialogOpen(true)
+		fetcherDataTable.load(
+			`/api/oauth/list/contact?${encodeQueryParams({limit: pagination.pageSize.toString()})}`,
+		)
 	}
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		if (fetcherDataTable.data?.status === 'error') return
+		if (
+			fetcherDataTable.data?.status === 'error' ||
+			!fetcherDataTable.data?.list
+		)
+			return
 
-		const list = fetcherDataTable.data?.list as
-			| MarketingMember[]
-			| CrmContact[]
-			| CrmLead[]
+		const list = fetcherDataTable.data?.list as CrmContact[]
 		const crmData = Object.keys(rowSelected).map(index => {
 			const indexNumber = parseInt(index)
 
 			return {
-				email:
-					list[indexNumber].emails?.length && list[indexNumber].emails[0].email
-						? list[indexNumber].emails[0].email
-						: '',
+				...(list[indexNumber].emails?.length &&
+					list[indexNumber].emails[0].email && {
+						email: list[indexNumber].emails[0].email,
+					}),
 				firstName: list[indexNumber].name?.split(' ')[0],
 				lastName: list[indexNumber].name?.split(' ')[1],
 				crmId: list[indexNumber].id,
 				crmProvider: connections?.providerName,
-				crmModule: unifiedModule.current,
+				crmModule: 'contact',
 			}
 		})
 
@@ -309,31 +310,40 @@ export function DropdownGuestCrmSub() {
 				action: '/api/oauth/contact',
 			},
 		)
+		setRowSelected({})
 	}
-
-	useEffect(() => {
-		if (connections) {
-			fetcherCampaigns.load('/api/oauth/list')
+	const onClickPrevious = () => {
+		if (search.length) {
+			setPaginationFilter({
+				...paginationFilter,
+				pageIndex: (paginationFilter.pageIndex -= 1),
+			})
+			return
 		}
-		// eslint-disable-next-line
-	}, [connections])
+
+		setPagination({...pagination, pageIndex: (pagination.pageIndex -= 1)})
+	}
+	const onClickNext = () => {
+		if (search.length) {
+			setPaginationFilter({
+				...paginationFilter,
+				pageIndex: (paginationFilter.pageIndex += 1),
+			})
+			return
+		}
+
+		setPagination({...pagination, pageIndex: (pagination.pageIndex += 1)})
+	}
 
 	useEffect(() => {
 		const hasDataTableError =
 			fetcherDataTable.data?.status === 'error' &&
 			fetcherDataTable.state === 'idle'
-		const hasCampaignsFetcherError =
-			fetcherCampaigns.data?.status === 'error' &&
-			fetcherCampaigns.state === 'idle'
 
-		if (hasDataTableError || hasCampaignsFetcherError) {
-			if (
-				fetcherDataTable.data?.code === 404 ||
-				fetcherCampaigns.data?.code === 404
-			) {
+		if (hasDataTableError) {
+			if (fetcherDataTable.data?.code === 404) {
 				toast.error('Your CRM account got disconnected, Please re-authenticate')
 				setIsDialogOpen(false)
-				setFallbackHasConnection(false)
 				return
 			}
 
@@ -341,24 +351,56 @@ export function DropdownGuestCrmSub() {
 				'Something went wrong while fetching data from your CRM. Please try again or contact us',
 			)
 		}
-	}, [fetcherDataTable, fetcherCampaigns, connections])
+	}, [fetcherDataTable, connections])
 
 	useEffect(() => {
-		if (!isDialogOpen || !dropdownContentActive.current) return
+		if (!isDialogOpen) return
 
-		const offset = pagination.pageSize * pagination.pageIndex
-		const queryParams = dropdownContentActive.current.queryParams
-			? encodeQueryParams({
-					...dropdownContentActive.current.queryParams,
-					offset: offset.toString(),
-				})
-			: ''
+		const queryParams = encodeQueryParams({
+			limit: search.length
+				? paginationFilter.pageSize.toString()
+				: pagination.pageSize.toString(),
+			offset: search.length
+				? (paginationFilter.pageSize * paginationFilter.pageIndex).toString()
+				: (pagination.pageIndex * pagination.pageSize).toString(),
+			...(search.length && {query: search}),
+		})
 
-		fetcherDataTable.load(
-			`/api/oauth/list/${dropdownContent[dropdownContentActive.current.index].unifiedModule}?${queryParams}`,
-		)
+		fetcherDataTable.load(`/api/oauth/list/contact?${queryParams}`)
+		setRowSelected({})
 		// eslint-disable-next-line
-	}, [pagination])
+	}, [pagination, paginationFilter])
+
+	useEffect(() => {
+		if (!search.length) {
+			const queryParams = encodeQueryParams({
+				limit: pagination.pageSize.toString(),
+				offset: (pagination.pageIndex * pagination.pageSize).toString(),
+			})
+			fetcherDataTable.load(`/api/oauth/list/contact?${queryParams}`)
+			return
+		}
+
+		const handler = setTimeout(async () => {
+			const queryParams = encodeQueryParams({
+				limit: paginationFilter.pageSize.toString(),
+				offset: (
+					paginationFilter.pageSize * paginationFilter.pageIndex
+				).toString(),
+				query: search,
+			})
+
+			fetcherDataTable.load(`/api/oauth/list/contact?${queryParams}`)
+		}, 300)
+
+		return () => clearTimeout(handler)
+		// eslint-disable-next-line
+	}, [search])
+
+	useEffect(() => {
+		fetcherGuestList.load(`/api/events/${id}/guests/list`)
+		// eslint-disable-next-line
+	}, [])
 
 	return (
 		<>
@@ -369,27 +411,61 @@ export function DropdownGuestCrmSub() {
 							Import Contact from {connections?.providerName}
 						</DialogTitle>
 					</DialogHeader>
+					<div className="max-w-[33.33%] mt-4">
+						<Input
+							type="text"
+							placeholder="Search contact"
+							value={search}
+							onChange={e => setSearch(e.target.value)}
+						/>
+					</div>
 					<DataTable
-						isFetching={fetcherDataTable.state !== 'idle'}
-						onSubmitted={fetcherCRMcontact.state !== 'idle'}
-						columns={columns}
-						state={{columnVisibility}}
 						data={
-							Array.isArray(
-								fetcherDataTable.data?.status === 'success' &&
-									fetcherDataTable.data?.list,
-							)
-								? fetcherDataTable.data?.status === 'success'
-									? (fetcherDataTable.data?.list as
-											| MarketingMember[]
-											| CrmLead[]
-											| CrmContact[])
-									: []
+							fetcherDataTable.data?.status === 'success'
+								? (fetcherDataTable.data.list as CrmContact[])
 								: []
 						}
+						columns={columns}
+						isFetching={fetcherDataTable.state !== 'idle'}
+						manualPagination={true}
+						meta={{rowHeight: 'auto'}}
+						state={{rowSelection: rowSelected}}
+						getSortedRowModel={getSortedRowModel()}
 						onRowSelectionChange={setRowSelected}
-						onPaginationChange={setPagination}
 					/>
+					{fetcherDataTable.data?.status === 'success' &&
+					fetcherDataTable.data.list ? (
+						<div className="flex items-center justify-end space-x-2 py-">
+							<Button
+								disabled={isBtnGoBackDisabled || isDataFetching}
+								variant="ghost"
+								size="sm"
+								className="flex justify-between items-center"
+								onClick={onClickPrevious}
+							>
+								{isDataFetching ? (
+									<Loader2 className="w-4 h-4 animate-spin" />
+								) : (
+									<ArrowLeft className="w-4 h-4" />
+								)}
+								Previous
+							</Button>
+							<Button
+								disabled={isBtnNextDisabled || isDataFetching}
+								variant="ghost"
+								size="sm"
+								className="flex justify-between items-center"
+								onClick={onClickNext}
+							>
+								Next
+								{isDataFetching ? (
+									<Loader2 className="w-4 h-4 animate-spin" />
+								) : (
+									<ArrowRight className="w-4 h-4" />
+								)}
+							</Button>
+						</div>
+					) : null}
 					<DialogFooter className="flex justify-end items-center">
 						<fetcherCRMcontact.Form
 							method="POST"
@@ -406,9 +482,8 @@ export function DropdownGuestCrmSub() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-
-			<MenubarSub>
-				{!connections || !fallbackHasConnection ? (
+			<MenubarItem onSelect={onSelect}>
+				{!connections ? (
 					<Link
 						to={{pathname: '/settings/integrations'}}
 						className={cn(
@@ -420,62 +495,9 @@ export function DropdownGuestCrmSub() {
 						Connect CRM account
 					</Link>
 				) : (
-					<MenubarSubTrigger
-						className={cn(
-							isBtnDisabled && 'cursor-pointer',
-							isBtnDisabled && 'opacity-20',
-						)}
-						disabled={
-							isLoading ||
-							!connections ||
-							fetcherCampaigns.data?.status === 'error'
-						}
-					>
-						<span>Add from CRM campaigns</span>{' '}
-						{isLoading && connections ? (
-							<Loader2 className="animate-spin size-4 ml-4" />
-						) : null}
-					</MenubarSubTrigger>
+					<span>Import contacts from CRM</span>
 				)}
-				<MenubarSubContent>
-					{dropdownContent.map((item, i) => {
-						if (item.disabled) return null
-						if (item.childs) {
-							return (
-								<MenubarSub key={i}>
-									<MenubarSubTrigger>{item.value}</MenubarSubTrigger>
-									<MenubarSubContent>
-										{item.childs.map((data, _) => (
-											<MenubarItem
-												key={_}
-												onSelect={() =>
-													onSelect(i, {
-														listId: data.id || '',
-														limit: pagination.pageSize.toString(),
-													})
-												}
-											>
-												{data.name}
-											</MenubarItem>
-										))}
-									</MenubarSubContent>
-								</MenubarSub>
-							)
-						} else {
-							return (
-								<MenubarItem
-									key={i}
-									onSelect={() =>
-										onSelect(i, {limit: pagination.pageSize.toString()})
-									}
-								>
-									{item.value}
-								</MenubarItem>
-							)
-						}
-					})}
-				</MenubarSubContent>
-			</MenubarSub>
+			</MenubarItem>
 		</>
 	)
 }
