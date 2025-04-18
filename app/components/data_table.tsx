@@ -79,10 +79,10 @@ type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 }
 
 declare module '@tanstack/table-core' {
-  interface ColumnMeta<TData extends RowData, TValue> {
-    align?: 'left' | 'center' | 'right' | 'justify' | 'start' | 'end',
-		isDraggable?: boolean,
-  }
+	interface ColumnMeta<TData extends RowData, TValue> {
+		align?: 'left' | 'center' | 'right' | 'justify' | 'start' | 'end'
+		isDraggable?: boolean
+	}
 	interface TableMeta<TData extends RowData> {
 		rowHeight?: string
 	}
@@ -185,15 +185,15 @@ function HeaderCell({
 		zIndex: isDragging ? 1 : 0,
 		...(customStyle && {...customStyle}),
 	}
-	const isDraggable =
-		header.column.columnDef.meta?.isDraggable ??
-		true
+	const isDraggable = header.column.columnDef.meta?.isDraggable ?? true
 
 	return (
 		<TableHead
 			key={header.id}
 			className={cn(
-				header.column.columnDef.meta?.align ? `text-${header.column.columnDef.meta?.align}` : 'text-center',
+				header.column.columnDef.meta?.align
+					? `text-${header.column.columnDef.meta?.align}`
+					: 'text-center',
 				'relative border-b groupe',
 			)}
 			scope="col"
@@ -333,7 +333,10 @@ function LocalistaTable({
 		componentTableBody = Array(skeletonItemsLength ?? 15)
 			.fill(0)
 			.map((_, i) => (
-				<TableRow key={i} style={{height: table.options.meta?.rowHeight ?? 'auto'}}>
+				<TableRow
+					key={i}
+					style={{height: table.options.meta?.rowHeight ?? 'auto'}}
+				>
 					{table.getAllColumns().map((col, p) => (
 						<TableCell key={p}>
 							<Skeleton className="h-4 max-w-[200px]" />
@@ -361,7 +364,12 @@ function LocalistaTable({
 						{row.getVisibleCells().map(cell => (
 							<TableCell
 								key={cell.id}
-								className={cn("transition-colors group-hover:bg-accent", cell.column.columnDef.meta?.align ? `text-${cell.column.columnDef.meta?.align}` : 'text-center')}
+								className={cn(
+									'transition-colors group-hover:bg-accent',
+									cell.column.columnDef.meta?.align
+										? `text-${cell.column.columnDef.meta?.align}`
+										: 'text-center',
+								)}
 								style={{...getCommonPinningStyles(cell.column)}}
 							>
 								{flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -373,7 +381,9 @@ function LocalistaTable({
 	} else {
 		componentTableBody = (
 			<TableRow>
-				<TableCell colSpan={rest.columns.length} className="h-4 text-center">No results</TableCell>
+				<TableCell colSpan={rest.columns.length} className="h-4 text-center">
+					No results
+				</TableCell>
 			</TableRow>
 		)
 	}
@@ -391,7 +401,11 @@ function LocalistaTable({
 			>
 				<div
 					className="inline-block min-w-full table-wrapper align-middle"
-					style={{height: rest.manualPagination ? 'auto' : `${virtualizer.getTotalSize()}px`}}
+					style={{
+						height: rest.manualPagination
+							? 'auto'
+							: `${virtualizer.getTotalSize()}px`,
+					}}
 				>
 					<Table
 						style={{...columnSizeVars, width: table.getTotalSize()}}

@@ -1,7 +1,7 @@
 import {DashboardSquare01Icon} from '@hugeicons/react'
 import {Link, useFetcher, useLoaderData, useParams} from '@remix-run/react'
 import {
-    getSortedRowModel,
+	getSortedRowModel,
 	type ColumnDef,
 	type PaginationState,
 	type RowSelectionState,
@@ -11,18 +11,12 @@ import type {
 	CrmEmail,
 	CrmTelephone,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
-import {Loader2, ArrowLeft, ArrowRight} from 'lucide-react'
-import {
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type FormEvent,
-} from 'react'
+import {ArrowLeft, ArrowRight, Loader2} from 'lucide-react'
+import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react'
 import {toast} from 'sonner'
+import type {loader as guestList} from '~/routes/api+/events+/$id+/guests+/list'
 import type {action} from '~/routes/api+/oauth+/contact'
 import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
-import type {loader as guestList} from '~/routes/api+/events+/$id+/guests+/list'
 import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
 import {cn} from '~/utils/misc/misc'
 import {Checkbox} from '../../checkbox'
@@ -31,7 +25,6 @@ import {
 	CellRowWithTooltip,
 	DataTable,
 } from '../../data_table'
-import {Input} from '../../ui/input'
 import {Badge} from '../../ui/badge'
 import {Button, buttonVariants} from '../../ui/button'
 import {
@@ -41,17 +34,15 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '../../ui/dialog'
-import {
-	MenubarItem,
-} from '../../ui/menubar'
+import {Input} from '../../ui/input'
+import {MenubarItem} from '../../ui/menubar'
 
 function encodeQueryParams(queryParams?: Record<string, string>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : ''
 }
 
 export function ImportContactFromCrm() {
-	const {connections, eventId} =
-		useLoaderData<typeof loaderGuestRoute>()
+	const {connections, eventId} = useLoaderData<typeof loaderGuestRoute>()
 	const fetcherDataTable = useFetcher<typeof listUnifiedModules>()
 	const fetcherGuestList = useFetcher<typeof guestList>()
 	const fetcherCRMcontact = useFetcher<typeof action>()
@@ -65,10 +56,17 @@ export function ImportContactFromCrm() {
 	const [search, setSearch] = useState<string>('')
 	const [isDialogOpen, setIsDialogOpen] = useState(false)
 	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
-	const [paginationFilter, setPaginationFilter] = useState<PaginationState>({...queryParamsApi.current})
-	const [pagination, setPagination] = useState<PaginationState>({...queryParamsApi.current})
+	const [paginationFilter, setPaginationFilter] = useState<PaginationState>({
+		...queryParamsApi.current,
+	})
+	const [pagination, setPagination] = useState<PaginationState>({
+		...queryParamsApi.current,
+	})
 
-	const isDataFetching = useMemo(() => fetcherDataTable.state !== 'idle', [fetcherDataTable])
+	const isDataFetching = useMemo(
+		() => fetcherDataTable.state !== 'idle',
+		[fetcherDataTable],
+	)
 	const isBtnGoBackDisabled = useMemo(() => {
 		if (search.length) {
 			return !paginationFilter.pageIndex
@@ -77,10 +75,14 @@ export function ImportContactFromCrm() {
 		return !pagination.pageIndex
 	}, [pagination, paginationFilter, search])
 	const isBtnNextDisabled = useMemo(() => {
-		if (fetcherDataTable.data?.status === 'error' || !fetcherDataTable.data?.list) return true;
+		if (
+			fetcherDataTable.data?.status === 'error' ||
+			!fetcherDataTable.data?.list
+		)
+			return true
 
 		if (search.length) {
-			return fetcherDataTable.data?.list.length < paginationFilter.pageSize 
+			return fetcherDataTable.data?.list.length < paginationFilter.pageSize
 		}
 
 		return fetcherDataTable.data?.list.length < pagination.pageSize
@@ -104,14 +106,21 @@ export function ImportContactFromCrm() {
 							(table.getIsSomePageRowsSelected() && 'indeterminate')
 						}
 						onCheckedChange={() => {
-							if (fetcherDataTable.data?.status === 'error' || fetcherGuestList.data?.status === 'error') return
-							if (!fetcherDataTable.data?.list || !fetcherGuestList.data?.list) return
+							if (
+								fetcherDataTable.data?.status === 'error' ||
+								fetcherGuestList.data?.status === 'error'
+							)
+								return
+							if (!fetcherDataTable.data?.list || !fetcherGuestList.data?.list)
+								return
 
 							const newRowSelected = fetcherDataTable.data?.list?.reduce(
 								(prev, next, index) => {
-									const isRowInGuest = fetcherGuestList.data?.status === 'success' && fetcherGuestList.data?.list.some(
-										guest => guest.contact.crmId === next.id,
-									)
+									const isRowInGuest =
+										fetcherGuestList.data?.status === 'success' &&
+										fetcherGuestList.data?.list.some(
+											guest => guest.contact.crmId === next.id,
+										)
 
 									if (isRowInGuest === false) {
 										prev[index] = true
@@ -124,12 +133,17 @@ export function ImportContactFromCrm() {
 							if (table.getIsAllPageRowsSelected()) {
 								table.toggleAllPageRowsSelected(false)
 							} else if (table.getIsSomePageRowsSelected()) {
-								if (!fetcherDataTable.data?.list || !fetcherGuestList.data?.list) return
+								if (
+									!fetcherDataTable.data?.list ||
+									!fetcherGuestList.data?.list
+								)
+									return
 								const rowsSelectionnablesLength =
 									pagination.pageSize -
 									fetcherDataTable.data?.list?.reduce(
 										(prev, next) =>
-											fetcherGuestList.data?.status === 'success' && fetcherGuestList.data?.list?.findIndex(
+											fetcherGuestList.data?.status === 'success' &&
+											fetcherGuestList.data?.list?.findIndex(
 												guest => guest.contact.crmId === next.id,
 											) !== -1
 												? (prev += 1)
@@ -151,7 +165,11 @@ export function ImportContactFromCrm() {
 					/>
 				),
 				cell: ({row}) => {
-					if (fetcherGuestList.data?.status === 'error' || !fetcherGuestList.data?.list) return
+					if (
+						fetcherGuestList.data?.status === 'error' ||
+						!fetcherGuestList.data?.list
+					)
+						return
 
 					const isAlreadyImported = fetcherGuestList.data?.list.some(
 						guest => row.original.id === guest.contact.crmId,
@@ -170,13 +188,17 @@ export function ImportContactFromCrm() {
 				maxSize: 40,
 				meta: {
 					isDraggable: false,
-					align: 'left'
+					align: 'left',
 				},
 			},
 			{
 				id: 'status',
 				enableSorting: true,
-				accessorFn: row => fetcherGuestList.data?.status === 'success' && fetcherGuestList.data?.list.some(guest => row.id === guest.contact.crmId),
+				accessorFn: row =>
+					fetcherGuestList.data?.status === 'success' &&
+					fetcherGuestList.data?.list.some(
+						guest => row.id === guest.contact.crmId,
+					),
 				sortingFn: 'basic',
 				enableHiding: false,
 				enablePinning: false,
@@ -243,7 +265,7 @@ export function ImportContactFromCrm() {
 	const onDialogUpdate = (value: boolean) => {
 		setIsDialogOpen(value)
 		setPagination({pageSize: pagination.pageSize, pageIndex: 0})
-	}	
+	}
 	const onSelect = (evt: Event) => {
 		evt.preventDefault()
 		setIsDialogOpen(true)
@@ -253,14 +275,21 @@ export function ImportContactFromCrm() {
 	}
 	const onSubmitImport = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		if (fetcherDataTable.data?.status === 'error' || !fetcherDataTable.data?.list) return
+		if (
+			fetcherDataTable.data?.status === 'error' ||
+			!fetcherDataTable.data?.list
+		)
+			return
 
-		const list = fetcherDataTable.data?.list as CrmContact[] 
+		const list = fetcherDataTable.data?.list as CrmContact[]
 		const crmData = Object.keys(rowSelected).map(index => {
 			const indexNumber = parseInt(index)
 
 			return {
-				...(list[indexNumber].emails?.length && list[indexNumber].emails[0].email && {email: list[indexNumber].emails[0].email}),
+				...(list[indexNumber].emails?.length &&
+					list[indexNumber].emails[0].email && {
+						email: list[indexNumber].emails[0].email,
+					}),
 				firstName: list[indexNumber].name?.split(' ')[0],
 				lastName: list[indexNumber].name?.split(' ')[1],
 				crmId: list[indexNumber].id,
@@ -285,19 +314,25 @@ export function ImportContactFromCrm() {
 	}
 	const onClickPrevious = () => {
 		if (search.length) {
-			setPaginationFilter({...paginationFilter, pageIndex: paginationFilter.pageIndex -= 1})
+			setPaginationFilter({
+				...paginationFilter,
+				pageIndex: (paginationFilter.pageIndex -= 1),
+			})
 			return
 		}
 
-		setPagination({...pagination, pageIndex: pagination.pageIndex -= 1})
+		setPagination({...pagination, pageIndex: (pagination.pageIndex -= 1)})
 	}
 	const onClickNext = () => {
-	if (search.length) {
-			setPaginationFilter({...paginationFilter, pageIndex: paginationFilter.pageIndex += 1})
+		if (search.length) {
+			setPaginationFilter({
+				...paginationFilter,
+				pageIndex: (paginationFilter.pageIndex += 1),
+			})
 			return
 		}
 
-		setPagination({...pagination, pageIndex: pagination.pageIndex += 1})
+		setPagination({...pagination, pageIndex: (pagination.pageIndex += 1)})
 	}
 
 	useEffect(() => {
@@ -306,9 +341,7 @@ export function ImportContactFromCrm() {
 			fetcherDataTable.state === 'idle'
 
 		if (hasDataTableError) {
-			if (
-				fetcherDataTable.data?.code === 404
-			) {
+			if (fetcherDataTable.data?.code === 404) {
 				toast.error('Your CRM account got disconnected, Please re-authenticate')
 				setIsDialogOpen(false)
 				return
@@ -324,14 +357,16 @@ export function ImportContactFromCrm() {
 		if (!isDialogOpen) return
 
 		const queryParams = encodeQueryParams({
-			limit: search.length ? paginationFilter.pageSize.toString() : pagination.pageSize.toString(),
-			offset: search.length ? (paginationFilter.pageSize * paginationFilter.pageIndex).toString() : (pagination.pageIndex * pagination.pageSize).toString(),
-			...(search.length && {query: search})
+			limit: search.length
+				? paginationFilter.pageSize.toString()
+				: pagination.pageSize.toString(),
+			offset: search.length
+				? (paginationFilter.pageSize * paginationFilter.pageIndex).toString()
+				: (pagination.pageIndex * pagination.pageSize).toString(),
+			...(search.length && {query: search}),
 		})
 
-		fetcherDataTable.load(
-			`/api/oauth/list/contact?${queryParams}`,
-		)
+		fetcherDataTable.load(`/api/oauth/list/contact?${queryParams}`)
 		setRowSelected({})
 		// eslint-disable-next-line
 	}, [pagination, paginationFilter])
@@ -343,13 +378,15 @@ export function ImportContactFromCrm() {
 				offset: (pagination.pageIndex * pagination.pageSize).toString(),
 			})
 			fetcherDataTable.load(`/api/oauth/list/contact?${queryParams}`)
-			return;
-		};
+			return
+		}
 
 		const handler = setTimeout(async () => {
 			const queryParams = encodeQueryParams({
 				limit: paginationFilter.pageSize.toString(),
-				offset: (paginationFilter.pageSize * paginationFilter.pageIndex).toString(),
+				offset: (
+					paginationFilter.pageSize * paginationFilter.pageIndex
+				).toString(),
 				query: search,
 			})
 
@@ -373,10 +410,19 @@ export function ImportContactFromCrm() {
 						</DialogTitle>
 					</DialogHeader>
 					<div className="max-w-[33.33%] mt-4">
-						<Input type="text" placeholder="Search contact" value={search} onChange={(e) => setSearch(e.target.value)}/>
+						<Input
+							type="text"
+							placeholder="Search contact"
+							value={search}
+							onChange={e => setSearch(e.target.value)}
+						/>
 					</div>
 					<DataTable
-						data={fetcherDataTable.data?.status === 'success' ? fetcherDataTable.data.list as CrmContact[] : []}
+						data={
+							fetcherDataTable.data?.status === 'success'
+								? (fetcherDataTable.data.list as CrmContact[])
+								: []
+						}
 						columns={columns}
 						isFetching={fetcherDataTable.state !== 'idle'}
 						manualPagination={true}
@@ -385,8 +431,8 @@ export function ImportContactFromCrm() {
 						getSortedRowModel={getSortedRowModel()}
 						onRowSelectionChange={setRowSelected}
 					/>
-					{
-						fetcherDataTable.data?.status === 'success' && fetcherDataTable.data.list && (
+					{fetcherDataTable.data?.status === 'success' &&
+						fetcherDataTable.data.list && (
 							<div className="flex items-center justify-end space-x-2 py-">
 								<Button
 									disabled={isBtnGoBackDisabled || isDataFetching}
@@ -417,8 +463,7 @@ export function ImportContactFromCrm() {
 									)}
 								</Button>
 							</div>
-						)
-					}
+						)}
 					<DialogFooter className="flex justify-end items-center">
 						<fetcherCRMcontact.Form
 							method="POST"
@@ -436,22 +481,21 @@ export function ImportContactFromCrm() {
 				</DialogContent>
 			</Dialog>
 			<MenubarItem onSelect={onSelect}>
-				{
-					!connections ? 
-						<Link
-							to={{pathname: '/settings/integrations'}}
-							className={cn(
-								buttonVariants({variant: 'link'}),
-								'px-3 py-1 h-auto',
-							)}
-						>
-							<DashboardSquare01Icon className="size-4" />
-							Connect CRM account
-						</Link> : 
-						<span>Import contacts from CRM</span>
-				}
+				{!connections ? (
+					<Link
+						to={{pathname: '/settings/integrations'}}
+						className={cn(
+							buttonVariants({variant: 'link'}),
+							'px-3 py-1 h-auto',
+						)}
+					>
+						<DashboardSquare01Icon className="size-4" />
+						Connect CRM account
+					</Link>
+				) : (
+					<span>Import contacts from CRM</span>
+				)}
 			</MenubarItem>
 		</>
-	);
+	)
 }
-

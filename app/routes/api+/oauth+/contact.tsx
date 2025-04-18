@@ -31,29 +31,31 @@ export async function action({request}: ActionFunctionArgs) {
 		await prisma.$transaction(async prisma => {
 			await Promise.all(
 				body.crmData.map(async (item: Contact[0]) => {
-					const contact = await prisma.contact.findUnique({where: {crmId: item.crmId}, select: {ownerId: true}})
+					const contact = await prisma.contact.findUnique({
+						where: {crmId: item.crmId},
+						select: {ownerId: true},
+					})
 
 					if (contact) {
 						const updatedContact = await prisma.contact.update({
 							where: {
-								crmId: item.crmId
+								crmId: item.crmId,
 							},
 							data: {
-									...item,
+								...item,
 								clientId: client.id,
 								ownerId: contact.ownerId ?? user.id,
 								email: item.email?.toLowerCase().trim(),
 								crmProvider: item.crmProvider.toUpperCase() as
 									| 'SALESFORCE'
 									| 'HUBSPOT',
-							}
+							},
 						})
 						return prisma.guest.upsert({
 							where: {
 								eventId_contactId: {
 									eventId: body.eventId,
 									contactId: updatedContact.id,
-
 								},
 							},
 							create: {
@@ -68,11 +70,11 @@ export async function action({request}: ActionFunctionArgs) {
 								contactId: updatedContact.id,
 								reviewedById: user.id,
 								reviewedAt: new Date(),
-								reviewStatus: 'APPROVED'
-							}
+								reviewStatus: 'APPROVED',
+							},
 						})
 					}
-					
+
 					const contactOwnerIdField = await prisma.contact.findUnique({
 						where: {
 							clientId_email: {
@@ -104,7 +106,7 @@ export async function action({request}: ActionFunctionArgs) {
 									eventId: body.eventId,
 									reviewedById: user.id,
 									reviewedAt: new Date(),
-									reviewStatus: 'APPROVED'
+									reviewStatus: 'APPROVED',
 								},
 							},
 						},
@@ -120,27 +122,27 @@ export async function action({request}: ActionFunctionArgs) {
 					})
 
 					return prisma.guest.upsert({
-							where: {
-								eventId_contactId: {
-									eventId: body.eventId,
-									contactId: newContact.id,
-								},
-							},
-							create: {
+						where: {
+							eventId_contactId: {
 								eventId: body.eventId,
 								contactId: newContact.id,
-								reviewedById: user.id,
-								reviewedAt: new Date(),
-								reviewStatus: 'APPROVED'
 							},
-							update: {
-								eventId: body.eventId,
-								contactId: newContact.id,
-								reviewedById: user.id,
-								reviewedAt: new Date(),
-								reviewStatus: 'APPROVED'
-							}
-						})
+						},
+						create: {
+							eventId: body.eventId,
+							contactId: newContact.id,
+							reviewedById: user.id,
+							reviewedAt: new Date(),
+							reviewStatus: 'APPROVED',
+						},
+						update: {
+							eventId: body.eventId,
+							contactId: newContact.id,
+							reviewedById: user.id,
+							reviewedAt: new Date(),
+							reviewStatus: 'APPROVED',
+						},
+					})
 				}),
 			)
 		})

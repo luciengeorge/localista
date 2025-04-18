@@ -27,17 +27,29 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		})
 
 		return {status: 'success', list} as const
-	} catch (error: Error | Response | unknown) {
+	} catch (error: Error | Response | unknown) {
 		if (error instanceof Response) {
-			return data({status: 'error', message: error.statusText} as const, {status: error.status})
+			return data({status: 'error', message: error.statusText} as const, {
+				status: error.status,
+			})
 		}
 
 		if (error instanceof Error) {
-			return data({status: 'error', message: process.env.NODE_ENV === 'development' ? error.message : 'Server error'} as const, {status: 500})
+			return data(
+				{
+					status: 'error',
+					message:
+						process.env.NODE_ENV === 'development'
+							? error.message
+							: 'Server error',
+				} as const,
+				{status: 500},
+			)
 		}
 
 		setAppsignalError(error)
-		return data({status: 'error', message: 'Server error'} as const, {status: 500})
+		return data({status: 'error', message: 'Server error'} as const, {
+			status: 500,
+		})
 	}
 }
-
