@@ -276,7 +276,7 @@ export function EventFloatingMenu({
 									)}
 									{eventType === EventType.OWNED ? (
 										<NavLink
-											to={`/events/${eventId}/analytics/pages`}
+											to={`/events/${eventId}/analytics/pages/landing`}
 											prefetch="intent"
 											onClick={event => {
 												if (guestCount === 0) {

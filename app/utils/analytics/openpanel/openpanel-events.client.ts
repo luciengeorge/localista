@@ -4,6 +4,7 @@ export enum EventEventName {
 	register_click = 'register_click',
 	update_rsvp_click = 'update_rsvp_click',
 	register_submit_click = 'register_submit_click',
+	register_abandoned = 'register_abandoned',
 }
 
 export async function logEventEvent(

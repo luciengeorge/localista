@@ -104,7 +104,6 @@ export async function getEventEvents(
 		)
 
 		const rawJSON = await resp.json()
-		console.log({rawJSON})
 		return AnalyticsResponseSchema.parse(rawJSON)
 	} catch (err) {
 		console.error('Error in getEventEvents:', err)
@@ -185,7 +184,6 @@ export async function getEventCount({
 		})
 
 		const rawJSON = await resp.json()
-		console.log({rawJSON})
 		const parsedJSON = ChartResponseSchema.parse(rawJSON)
 		return parsedJSON.metrics.sum
 	} catch (err) {
@@ -218,7 +216,6 @@ export async function getScreenViewCount({path}: {path: string}) {
 		})
 
 		const rawJSON = await resp.json()
-		console.log({rawJSON})
 		const parsedJSON = ChartResponseSchema.parse(rawJSON)
 		return parsedJSON.metrics.sum
 	} catch (err) {
@@ -241,7 +238,7 @@ export async function getEventScreenViewsByParam({
 		const requestUrl = `https://api.openpanel.dev/export/charts?projectId=${projectId}&events=${encodeURIComponent(
 			JSON.stringify([
 				{
-					name: 'screen_view',
+					name: 'page_view',
 					filters: [
 						{
 							name: 'path',
@@ -262,7 +259,6 @@ export async function getEventScreenViewsByParam({
 		})
 
 		const rawJSON = await resp.json()
-		console.log({rawJSON})
 		const parsedJSON = ChartResponseSchema.parse(rawJSON)
 		type Breakdown = Record<string, number>
 		const visitsByParam: Breakdown = {}
@@ -280,36 +276,93 @@ export async function getEventScreenViewsByParam({
 	}
 }
 
-export async function getAverageVisitDurationByPath(path: string) {
+// Define return type
+type PageViewData = {
+	totalViews: number
+	avgDurationSeconds: number
+	newVisitors: number
+	newVisitorRatio: number
+}
+
+export async function getPageViewData(path: string): Promise<PageViewData> {
 	try {
-		const requestUrl = `https://api.openpanel.dev/export/charts?projectId=${projectId}&events=${encodeURIComponent(
-			JSON.stringify([
-				{
-					name: 'page_duration',
-					filters: [
-						{
-							name: 'path',
-							operator: 'is',
-							value: [path],
-						},
-					],
-					segment: 'property_average',
-					property: 'properties.duration',
-				},
-			]),
-		)}`
+		const eventsParam = [
+			{
+				name: 'page_view',
+				filters: [
+					{
+						name: 'path',
+						operator: 'is',
+						value: [path],
+					},
+				],
+			},
+		]
+		const breakdownsParam = [
+			{name: 'properties.duration'},
+			{name: 'properties.isNew'},
+		]
+
+		const requestUrl =
+			`https://api.openpanel.dev/export/charts?projectId=${projectId}` +
+			`&events=${encodeURIComponent(JSON.stringify(eventsParam))}` +
+			`&breakdowns=${encodeURIComponent(JSON.stringify(breakdownsParam))}` +
+			`&interval=day` +
+			`&chartType=linear&metric=sum`
+
 		const resp = await rateLimitedFetch(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
 			},
 		})
+
+		if (!resp.ok) {
+			throw new Error(`API request failed with status ${resp.status}`)
+		}
+
 		const rawJSON = await resp.json()
-		console.log({rawJSON})
-		const parsedJSON = ChartResponseSchema.parse(rawJSON)
-		return parsedJSON.series[0]?.metrics.average || 0
+		const data = ChartResponseSchema.parse(rawJSON)
+
+		const totalViews = data.metrics.sum
+
+		if (totalViews === 0) {
+			return {
+				totalViews: 0,
+				avgDurationSeconds: 0,
+				newVisitors: 0,
+				newVisitorRatio: 0,
+			}
+		}
+
+		const events = data.series.map(series => {
+			const [durationStr, isNewStr] = series.id.split('-')
+			return {
+				duration: parseInt(durationStr, 10),
+				isNew: isNewStr === 'true',
+				count: series.metrics.sum,
+			}
+		})
+
+		let totalDuration = 0
+		for (const event of events) {
+			totalDuration += event.duration * event.count
+		}
+
+		const avgDurationSeconds = Math.round(totalDuration / totalViews / 1000)
+		const newVisitors = events
+			.filter(event => event.isNew)
+			.reduce((sum, event) => sum + event.count, 0)
+		const newVisitorRatio = newVisitors / totalViews
+
+		return {
+			totalViews,
+			avgDurationSeconds,
+			newVisitors,
+			newVisitorRatio,
+		}
 	} catch (err) {
-		console.error('Error in getAverageVisitDurationByPath:', err)
+		console.error('Error in getPageViewData:', err)
 		throw err
 	}
 }

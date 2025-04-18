@@ -33,7 +33,7 @@ import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import {useEffect} from 'react'
+import {useEffect, useRef} from 'react'
 import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
@@ -49,11 +49,12 @@ import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useLogPageViewDuration} from '~/hooks/analytics/use-log-page-view-duration'
+import {useLogPageView} from '~/hooks/analytics/use-log-page-view'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {logEventEvent} from '~/utils/analytics/openpanel/openpanel-events.client'
+import {opServer} from '~/utils/analytics/openpanel/openpanel.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {getUser} from '~/utils/auth/auth.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
@@ -901,6 +902,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 			})
 
+		opServer.track(`${event.id}_register_submit_success`)
+
 		return await redirectWithToast(
 			redirectUrl,
 			{
@@ -1264,7 +1267,8 @@ export default function Register() {
 		eventLogoUrl,
 		isEventAdmin,
 	} = useLoaderData<typeof loader>()
-	useLogPageViewDuration()
+	useLogPageView()
+	const startedFillingRef = useRef(false)
 	const eventConfig = event.eventConfig
 	const form = event.form
 	const FormSchema = generateDynamicSchema(form?.steps ?? [], customFields)
@@ -1281,6 +1285,13 @@ export default function Register() {
 	)
 
 	const actionData = useActionData<typeof action>()
+
+	function handleFieldChange() {
+		if (!startedFillingRef.current) {
+			console.log('started filling')
+			startedFillingRef.current = true
+		}
+	}
 
 	useEffect(() => {
 		if (actionData?.status === 'error') {
@@ -1357,6 +1368,23 @@ export default function Register() {
 		type: 'button',
 		eventConfig,
 	})
+
+	useEffect(() => {
+		const handleUnload = () => {
+			console.log('checking whether to log form abandoned event')
+			if (startedFillingRef.current) {
+				logEventEvent({eventId: event.id, eventName: 'register_abandoned'})
+			}
+		}
+
+		window.addEventListener('beforeunload', handleUnload)
+		return () => {
+			console.log('form unmounting')
+			handleUnload()
+			window.removeEventListener('beforeunload', handleUnload)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [])
 
 	return form ? (
 		<>
@@ -1477,6 +1505,7 @@ export default function Register() {
 														? conformCoreField.errors
 														: undefined
 												}
+												onChange={handleFieldChange}
 												key={`field-${field.id}`}
 												inputProps={
 													!field.customFieldId

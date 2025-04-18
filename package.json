@@ -10,7 +10,7 @@
     "c": "npx @prismatools/console@latest",
     "console": "npx @prismatools/console@latest",
     "dev": "run-p dev:server dev:worker",
-    "dev:ngrok": "ngrok http --region eu --domain=localista.ngrok.app 3000",
+    "dev:ngrok": "ngrok http --region eu --domain=localista-will.ngrok.app 3000",
     "dev:reset": "npm ci && prisma migrate dev && prisma generate --sql && rm -rf ./node_modules/.vite && npm run dev",
     "dev:server": "node ./server/dev-server.js",
     "dev:worker": "npx trigger.dev@latest dev",
