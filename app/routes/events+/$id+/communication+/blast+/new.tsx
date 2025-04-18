@@ -157,6 +157,7 @@ export default function BlastEmail() {
 			days: 0,
 			timeRelation: TimeRelation.BEFORE,
 			reference: Reference.EVENT_START,
+			guestIds: [],
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})

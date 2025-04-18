@@ -50,7 +50,7 @@ import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {preserveTime} from '~/utils/date-time/timepicker'
 import {
-	sampleData,
+	SAMPLE_DATA,
 	type TemplateFormSchema,
 } from '~/utils/events/campaigns/templates/schemas'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
@@ -59,6 +59,7 @@ import {cn, QR_CODE_URL} from '~/utils/misc/misc'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EmailPreviewDialog} from './email_preview'
 import {QrCode} from './emails/qr_code'
+import {SelectGuestsDialog} from './events/select-guests-dialog'
 import {
 	CalendarField,
 	ErrorList,
@@ -91,14 +92,6 @@ import {
 } from './ui/select'
 import {Skeleton} from './ui/skeleton'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
-
-export const css = `
-  .animate-spin {animation: spin 1s linear infinite;}
-  @keyframes spin {from {transform: rotate(0deg);} to {transform: rotate(360deg);}}
-  .text-white {color: white;}
-  .size-6 {width: 2rem;height: 2rem;}
-  path {fill: #EA570C;}
-  `
 
 type TemplateLoaderReturnType = Awaited<ReturnType<typeof templateLoader>>
 
@@ -198,7 +191,7 @@ export function EmailTemplateFieldset({
 		const endDate = toZonedTime(event.endDate, event.timezone)
 		const imageUrl = event.image?.variants[0]?.url
 		const data: {[key: string]: string | ReactElement} = {
-			...sampleData,
+			...SAMPLE_DATA,
 			qrCode: <QrCode qrCodeUrl={QR_CODE_URL} />,
 			eventName: event.title,
 			...(imageUrl ? {eventImage: imageUrl} : {}),
@@ -338,6 +331,15 @@ export function EmailTemplateFieldset({
 								<InputErrorWrapper>
 									<ErrorList errors={fields.segmentation.errors} />
 								</InputErrorWrapper>
+								{segmentation.value === Segmentation.CUSTOM ? (
+									<SelectGuestsDialog
+										guestIdsField={fields.guestIds}
+										eventId={eventId}
+										form={form}
+										fields={fields}
+										locked={locked}
+									/>
+								) : null}
 							</>
 						) : null}
 						<Label>Schedule email</Label>

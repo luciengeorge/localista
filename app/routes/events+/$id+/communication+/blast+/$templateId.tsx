@@ -125,6 +125,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			previewText: true,
 			segmentation: true,
 			blastSentAt: true,
+			guestIds: true,
 		},
 	})
 	invariantResponse(templateRaw, 'Template not found', {status: 404})
@@ -241,6 +242,7 @@ export default function BlastEmail() {
 			body: template?.body || '',
 			subject: template?.subject || '',
 			previewText: template?.previewText || '',
+			guestIds: template?.guestIds?.map(id => ({id})) || [],
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})

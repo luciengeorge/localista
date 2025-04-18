@@ -37,6 +37,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			relativeness: template?.relativeness ?? Relativeness.NOW,
 			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
+			guestIds: (template?.guestIds ?? []).map(id => ({id})),
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})

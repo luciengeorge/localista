@@ -228,7 +228,13 @@ export async function action({request, params}: ActionFunctionArgs) {
 												reviewedById: null,
 												reviewStatus: ReviewStatus.PENDING,
 											}
-										: {}),
+										: templateData.segmentation === Segmentation.CUSTOM
+											? {
+													id: {
+														in: templateData.guestIds,
+													},
+												}
+											: {}),
 		},
 		select: {
 			id: true,
@@ -371,7 +377,6 @@ export default function BlastEmail() {
 											to={`/events/${event.id}/communication/blast/${template.id}`}
 											className="text-inherit"
 											prefetch="intent"
-											reloadDocument
 										>
 											<span className="absolute inset-0" />
 											{template.subject}

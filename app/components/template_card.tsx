@@ -2,7 +2,7 @@ import {type JSONContent, Maily} from '@maily-to/render'
 import {type Template, type User} from '@prisma/client'
 import {Link} from '@remix-run/react'
 import {useEffect, useState} from 'react'
-import {sampleData} from '~/utils/events/campaigns/templates/schemas'
+import {SAMPLE_DATA} from '~/utils/events/campaigns/templates/schemas'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {AspectRatio} from './ui/aspect-ratio'
 import {Badge} from './ui/badge'
@@ -21,7 +21,7 @@ export function TemplateCard({
 
 	useEffect(() => {
 		const maily = new Maily((template.rawBody ?? {}) as JSONContent)
-		maily.setVariableValues(sampleData)
+		maily.setVariableValues(SAMPLE_DATA)
 		maily.render().then(setPreviewHtml)
 	}, [template.rawBody])
 
