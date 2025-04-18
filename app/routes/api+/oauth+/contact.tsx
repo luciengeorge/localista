@@ -1,5 +1,4 @@
 import {redirect, type ActionFunctionArgs} from '@remix-run/node'
-import { select } from 'node_modules/ts-pattern/dist/patterns'
 import {z} from 'zod'
 import {
 	HUBSPOT_PROVIDER_NAME,
@@ -13,7 +12,7 @@ import {prisma} from '~/utils/data/db.server'
 
 export const ContactZodSchema = z.array(
 	z.object({
-		email: EmailSchema,
+		email: EmailSchema.optional(),
 		firstName: NameSchema,
 		lastName: NameSchema,
 		crmId: z.string(),
@@ -78,7 +77,7 @@ export async function action({request}: ActionFunctionArgs) {
 						where: {
 							clientId_email: {
 								clientId: client.id,
-								email: item.email?.toLowerCase().trim(),
+								email: item.email?.toLowerCase().trim() || '',
 							},
 						},
 						select: {
@@ -89,7 +88,7 @@ export async function action({request}: ActionFunctionArgs) {
 						where: {
 							clientId_email: {
 								clientId: client.id,
-								email: item.email?.toLowerCase().trim(),
+								email: item.email?.toLowerCase().trim() || '',
 							},
 						},
 						create: {
@@ -113,7 +112,7 @@ export async function action({request}: ActionFunctionArgs) {
 							...item,
 							clientId: client.id,
 							ownerId: contactOwnerIdField?.ownerId ?? user.id,
-							email: item.email.toLowerCase().trim(),
+							email: item.email?.toLowerCase().trim(),
 							crmProvider: item.crmProvider.toUpperCase() as
 								| 'SALESFORCE'
 								| 'HUBSPOT',

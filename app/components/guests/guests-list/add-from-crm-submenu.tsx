@@ -238,10 +238,7 @@ export function ImportContactFromCrm() {
 			const indexNumber = parseInt(index)
 
 			return {
-				email:
-					list[indexNumber].emails?.length && list[indexNumber].emails[0].email
-						? list[indexNumber].emails[0].email
-						: '',
+				...(list[indexNumber].emails?.length && list[indexNumber].emails[0].email && {email: list[indexNumber].emails[0].email}),
 				firstName: list[indexNumber].name?.split(' ')[0],
 				lastName: list[indexNumber].name?.split(' ')[1],
 				crmId: list[indexNumber].id,
