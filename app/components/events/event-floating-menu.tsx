@@ -223,79 +223,29 @@ export function EventFloatingMenu({
 								</MenubarTrigger>
 								<MenubarContent>
 									{guestCount > 0 ? (
-										<NavLink
+										<Link
 											to={`/events/${eventId}/analytics/event`}
 											prefetch="intent"
-											onClick={event => {
-												if (guestCount === 0) {
-													event.preventDefault()
-												}
-											}}
-											className={({isActive}) =>
-												cn(
-													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-													{
-														'cursor-not-allowed !opacity-50 !text-foreground':
-															guestCount === 0,
-														'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-															isActive,
-													},
-												)
-											}
+											className="flex items-center gap-3 px-2 py-1.5 w-full"
 										>
-											<DashboardIcon
-												className={cn(
-													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
-													guestCount > 0
-														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-														: null,
-												)}
-											/>
-											<span className="text-xs sm:text-sm">Event</span>
-										</NavLink>
+											<DashboardIcon className="[&>path.graphLine]:stroke-white [&>path#background]:fill-primary  size-6" />{' '}
+											Event
+										</Link>
 									) : (
-										<div
-											className={cn(
-												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-												{
-													'cursor-not-allowed !opacity-50 !text-foreground':
-														guestCount === 0,
-												},
-											)}
-										>
-											<DashboardIcon
-												className={cn(
-													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
-													guestCount > 0
-														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-														: null,
-												)}
-											/>
-											<span className="text-xs sm:text-sm">Event</span>
+										<div className="flex items-center gap-3 px-2 py-1.5 w-full cursor-not-allowed !opacity-50 !text-foreground">
+											<DashboardIcon className="[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-6" />{' '}
+											Pages
 										</div>
 									)}
 									{eventType === EventType.OWNED ? (
-										<NavLink
+										<Link
 											to={`/events/${eventId}/analytics/pages/landing`}
 											prefetch="intent"
-											onClick={event => {
-												if (guestCount === 0) {
-													event.preventDefault()
-												}
-											}}
-											className={({isActive}) =>
-												cn(
-													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-													{
-														'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-															isActive,
-													},
-												)
-											}
+											className="flex items-center gap-3 px-2 py-1.5 w-full"
 										>
-											<ModernTvIcon className="size-8 sm:size-10 md:size-12 text-primary" />
-											<span className="text-xs sm:text-sm">Pages</span>
-										</NavLink>
+											<ModernTvIcon className="[&>path.graphLine]:stroke-white [&>path#background]:fill-primary  size-6" />{' '}
+											Pages
+										</Link>
 									) : null}
 								</MenubarContent>
 							</MenubarMenu>

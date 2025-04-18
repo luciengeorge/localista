@@ -1,4 +1,4 @@
-import {ZapIcon} from '@hugeicons/react'
+import {ModernTvIcon, ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, useLoaderData} from '@remix-run/react'
 import {useHydrated} from '~/hooks/use-hydrated'
@@ -320,52 +320,73 @@ export function EventMenu() {
 							) : null}
 
 							<div className="relative">
-								<div
-									className={cn(
-										'px-6 py-8 flex items-center justify-between gap-3 w-full h-full relative group rounded-b-xl',
-										guestCount > 0 && !event.cancelledAt
-											? 'hover:bg-secondary-100'
-											: 'cursor-not-allowed opacity-50',
-									)}
+								<Accordion
+									type="single"
+									collapsible
+									disabled={!!event.cancelledAt}
 								>
-									{guestCount > 0 && !event.cancelledAt ? (
-										<Link
-											to={`/events/${eventId}/analytics`}
-											className="p-0 w-full absolute inset-0"
-											prefetch="intent"
+									<AccordionItem value="campaign" className="border-0 pb-0">
+										<AccordionTrigger
+											className="p-0 !no-underline px-6 py-8 w-full h-full relative group hover:bg-secondary-100"
+											hideIcon
 										>
-											<span className="sr-only">Event Analytics</span>
-										</Link>
-									) : null}
-									<div className="flex items-center gap-3">
-										<DashboardIcon
-											className={cn(
-												'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-12',
-												{
-													'[&>path.graphLine]:stroke-white [&>path#background]:fill-primary':
-														guestCount > 0 && !event.cancelledAt,
-												},
-											)}
-										/>
-										<div className="flex flex-col justify-center">
-											<h6
+											<div className="flex items-center gap-3">
+												<DashboardIcon
+													className={cn(
+														'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-12',
+														{
+															'[&>path.graphLine]:stroke-white [&>path#background]:fill-primary':
+																guestCount > 0 && !event.cancelledAt,
+														},
+													)}
+												/>
+												<div className="flex flex-col justify-center">
+													<h6
+														className={cn(
+															'mb-0 !leading-4 !text-base font-semibold',
+															{
+																'group-hover:text-primary':
+																	guestCount > 0 && !event.cancelledAt,
+															},
+														)}
+													>
+														Event Analytics
+													</h6>
+													<span className="text-secondary-700">
+														View analytics for your event
+													</span>
+												</div>
+											</div>
+											{guestCount === 0 ? (
+												<LockIcon className="size-8" />
+											) : null}
+										</AccordionTrigger>
+										<AccordionContent className="pb-0">
+											<Separator />
+											<Link
+												to={`/events/${eventId}/analytics/event`}
+												prefetch="intent"
 												className={cn(
-													'mb-0 !leading-4 !text-base font-semibold',
-													{
-														'group-hover:text-primary':
-															guestCount > 0 && !event.cancelledAt,
-													},
+													buttonVariants({variant: 'ghost'}),
+													'w-full justify-start hover:bg-white h-auto py-4',
 												)}
 											>
-												Event Analytics
-											</h6>
-											<span className="text-secondary-700">
-												View analytics for your event
-											</span>
-										</div>
-									</div>
-									{guestCount === 0 ? <LockIcon className="size-8" /> : null}
-								</div>
+												<DashboardIcon className="size-6" /> Event
+											</Link>
+											<Separator />
+											<Link
+												to={`/events/${eventId}/analytics/pages/landing`}
+												prefetch="intent"
+												className={cn(
+													buttonVariants({variant: 'ghost'}),
+													'w-full justify-start hover:bg-white h-auto py-4',
+												)}
+											>
+												<ModernTvIcon className="size-6" /> Pages
+											</Link>
+										</AccordionContent>
+									</AccordionItem>
+								</Accordion>
 							</div>
 						</Card>
 					</div>
