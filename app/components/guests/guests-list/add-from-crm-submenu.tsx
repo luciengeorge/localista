@@ -15,6 +15,7 @@ import {Loader2, ArrowLeft, ArrowRight} from 'lucide-react'
 import {
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	type FormEvent,
 } from 'react'
@@ -30,6 +31,7 @@ import {
 	CellRowWithTooltip,
 	DataTable,
 } from '../../data_table'
+import {Input} from '../../ui/input'
 import {Badge} from '../../ui/badge'
 import {Button, buttonVariants} from '../../ui/button'
 import {
@@ -55,14 +57,34 @@ export function ImportContactFromCrm() {
 	const fetcherCRMcontact = useFetcher<typeof action>()
 	const {id} = useParams()
 
-	const [isDialogOpen, setIsDialogOpen] = useState(false)
-	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
-	const [pagination, setPagination] = useState<PaginationState>({
+	const queryParamsApi = useRef<PaginationState>({
 		pageSize: 12,
 		pageIndex: 0,
 	})
 
+	const [search, setSearch] = useState<string>('')
+	const [isDialogOpen, setIsDialogOpen] = useState(false)
+	const [rowSelected, setRowSelected] = useState<RowSelectionState>({})
+	const [paginationFilter, setPaginationFilter] = useState<PaginationState>({...queryParamsApi.current})
+	const [pagination, setPagination] = useState<PaginationState>({...queryParamsApi.current})
+
 	const isDataFetching = useMemo(() => fetcherDataTable.state !== 'idle', [fetcherDataTable])
+	const isBtnGoBackDisabled = useMemo(() => {
+		if (search.length) {
+			return !paginationFilter.pageIndex
+		}
+
+		return !pagination.pageIndex
+	}, [pagination, paginationFilter, search])
+	const isBtnNextDisabled = useMemo(() => {
+		if (fetcherDataTable.data?.status === 'error' || !fetcherDataTable.data?.list) return true;
+
+		if (search.length) {
+			return fetcherDataTable.data?.list.length < paginationFilter.pageSize 
+		}
+
+		return fetcherDataTable.data?.list.length < pagination.pageSize
+	}, [pagination, paginationFilter, search, fetcherDataTable])
 	const isBtnImportDisabled = useMemo(
 		() =>
 			!Object.keys(rowSelected).length ||
@@ -261,6 +283,22 @@ export function ImportContactFromCrm() {
 		)
 		setRowSelected({})
 	}
+	const onClickPrevious = () => {
+		if (search.length) {
+			setPaginationFilter({...paginationFilter, pageIndex: paginationFilter.pageIndex -= 1})
+			return
+		}
+
+		setPagination({...pagination, pageIndex: pagination.pageIndex -= 1})
+	}
+	const onClickNext = () => {
+	if (search.length) {
+			setPaginationFilter({...paginationFilter, pageIndex: paginationFilter.pageIndex += 1})
+			return
+		}
+
+		setPagination({...pagination, pageIndex: pagination.pageIndex += 1})
+	}
 
 	useEffect(() => {
 		const hasDataTableError =
@@ -285,19 +323,41 @@ export function ImportContactFromCrm() {
 	useEffect(() => {
 		if (!isDialogOpen) return
 
-		const offset = pagination.pageSize * pagination.pageIndex
 		const queryParams = encodeQueryParams({
-			limit: pagination.pageSize.toString(),
-			offset: offset.toString(),
+			limit: search.length ? paginationFilter.pageSize.toString() : pagination.pageSize.toString(),
+			offset: search.length ? (paginationFilter.pageSize * paginationFilter.pageIndex).toString() : (pagination.pageIndex * pagination.pageSize).toString(),
+			...(search.length && {query: search})
 		})
-			
 
 		fetcherDataTable.load(
 			`/api/oauth/list/contact?${queryParams}`,
 		)
 		setRowSelected({})
 		// eslint-disable-next-line
-	}, [pagination])
+	}, [pagination, paginationFilter])
+
+	useEffect(() => {
+		if (!search.length) {
+			const queryParams = encodeQueryParams({
+				limit: pagination.pageSize.toString(),
+				offset: (pagination.pageIndex * pagination.pageSize).toString(),
+			})
+			fetcherDataTable.load(`/api/oauth/list/contact?${queryParams}`)
+			return;
+		};
+
+		const handler = setTimeout(async () => {
+			const queryParams = encodeQueryParams({
+				limit: paginationFilter.pageSize.toString(),
+				offset: (paginationFilter.pageSize * paginationFilter.pageIndex).toString(),
+				query: search,
+			})
+
+			fetcherDataTable.load(`/api/oauth/list/contact?${queryParams}`)
+		}, 300)
+
+		return () => clearTimeout(handler)
+	}, [search])
 
 	useEffect(() => {
 		fetcherGuestList.load(`/api/events/${id}/guests/list`)
@@ -312,6 +372,9 @@ export function ImportContactFromCrm() {
 							Import Contact from {connections?.providerName}
 						</DialogTitle>
 					</DialogHeader>
+					<div className="max-w-[33.33%] mt-4">
+						<Input type="text" placeholder="Search contact" value={search} onChange={(e) => setSearch(e.target.value)}/>
+					</div>
 					<DataTable
 						data={fetcherDataTable.data?.status === 'success' ? fetcherDataTable.data.list as CrmContact[] : []}
 						columns={columns}
@@ -326,11 +389,11 @@ export function ImportContactFromCrm() {
 						fetcherDataTable.data?.status === 'success' && fetcherDataTable.data.list && (
 							<div className="flex items-center justify-end space-x-2 py-">
 								<Button
-									disabled={!pagination.pageIndex || isDataFetching}
+									disabled={isBtnGoBackDisabled || isDataFetching}
 									variant="ghost"
 									size="sm"
 									className="flex justify-between items-center"
-									onClick={() => setPagination({...pagination, pageIndex: pagination.pageIndex -= 1})}
+									onClick={onClickPrevious}
 								>
 									{isDataFetching ? (
 										<Loader2 className="w-4 h-4 animate-spin" />
@@ -340,11 +403,11 @@ export function ImportContactFromCrm() {
 									Previous
 								</Button>
 								<Button
-									disabled={fetcherDataTable.data?.list.length < pagination.pageSize || isDataFetching}
+									disabled={isBtnNextDisabled || isDataFetching}
 									variant="ghost"
 									size="sm"
 									className="flex justify-between items-center"
-									onClick={() => setPagination({...pagination, pageIndex: pagination.pageIndex += 1})}
+									onClick={onClickNext}
 								>
 									Next
 									{isDataFetching ? (
