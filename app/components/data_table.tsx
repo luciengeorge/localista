@@ -333,7 +333,7 @@ function LocalistaTable({
 		componentTableBody = Array(skeletonItemsLength ?? 15)
 			.fill(0)
 			.map((_, i) => (
-				<TableRow key={i} className="h-24">
+				<TableRow key={i} style={{height: table.options.meta?.rowHeight ?? 'auto'}}>
 					{table.getAllColumns().map((col, p) => (
 						<TableCell key={p}>
 							<Skeleton className="h-4 max-w-[200px]" />
