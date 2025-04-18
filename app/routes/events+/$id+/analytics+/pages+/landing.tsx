@@ -18,6 +18,7 @@ import {
 } from '~/utils/analytics/openpanel/openpanel-export-api.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import {handleNaN} from '~/utils/misc/numbers'
 import {MetricsGroup} from '../event'
 
 function getColorForOS(os: string): string {
@@ -126,8 +127,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	const viewData = await getPageViewData(`/events/p/${eventId}`)
 
-	const uniqueVisitorPercentage = Math.round(
-		(viewData.newVisitors / viewData.totalViews) * 100,
+	const uniqueVisitorPercentage = handleNaN(
+		Math.round((viewData.newVisitors / viewData.totalViews) * 100),
 	)
 
 	const [registerClickCount, updateRsvpClickCount] = await Promise.all([
@@ -135,8 +136,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		getEventCount({event: {name: `${eventId}_update_rsvp_click`}}),
 	])
 
-	const registerConversionRate = Math.round(
-		(registerClickCount / viewData.totalViews) * 100,
+	const registerConversionRate = handleNaN(
+		Math.round((registerClickCount / viewData.totalViews) * 100),
 	)
 
 	return {
