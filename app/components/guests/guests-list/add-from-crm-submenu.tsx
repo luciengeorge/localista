@@ -434,36 +434,38 @@ export function ImportContactFromCrm() {
 						onRowSelectionChange={setRowSelected}
 					/>
 					{fetcherDataTable.data?.status === 'success' &&
-						fetcherDataTable.data.list ? <div className="flex items-center justify-end space-x-2 py-">
-								<Button
-									disabled={isBtnGoBackDisabled || isDataFetching}
-									variant="ghost"
-									size="sm"
-									className="flex justify-between items-center"
-									onClick={onClickPrevious}
-								>
-									{isDataFetching ? (
-										<Loader2 className="w-4 h-4 animate-spin" />
-									) : (
-										<ArrowLeft className="w-4 h-4" />
-									)}
-									Previous
-								</Button>
-								<Button
-									disabled={isBtnNextDisabled || isDataFetching}
-									variant="ghost"
-									size="sm"
-									className="flex justify-between items-center"
-									onClick={onClickNext}
-								>
-									Next
-									{isDataFetching ? (
-										<Loader2 className="w-4 h-4 animate-spin" />
-									) : (
-										<ArrowRight className="w-4 h-4" />
-									)}
-								</Button>
-							</div> : null}
+					fetcherDataTable.data.list ? (
+						<div className="flex items-center justify-end space-x-2 py-">
+							<Button
+								disabled={isBtnGoBackDisabled || isDataFetching}
+								variant="ghost"
+								size="sm"
+								className="flex justify-between items-center"
+								onClick={onClickPrevious}
+							>
+								{isDataFetching ? (
+									<Loader2 className="w-4 h-4 animate-spin" />
+								) : (
+									<ArrowLeft className="w-4 h-4" />
+								)}
+								Previous
+							</Button>
+							<Button
+								disabled={isBtnNextDisabled || isDataFetching}
+								variant="ghost"
+								size="sm"
+								className="flex justify-between items-center"
+								onClick={onClickNext}
+							>
+								Next
+								{isDataFetching ? (
+									<Loader2 className="w-4 h-4 animate-spin" />
+								) : (
+									<ArrowRight className="w-4 h-4" />
+								)}
+							</Button>
+						</div>
+					) : null}
 					<DialogFooter className="flex justify-end items-center">
 						<fetcherCRMcontact.Form
 							method="POST"
