@@ -199,6 +199,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		where: {family: {in: recommendedFontNames}},
 	})
 
+	const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
+
 	return {
 		event,
 		form: event.form,
@@ -206,6 +208,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
+		googleMapsAPIKey,
 	}
 }
 
@@ -217,6 +220,7 @@ export default function ConfigBase() {
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
+		googleMapsAPIKey,
 	} = useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
@@ -366,6 +370,7 @@ export default function ConfigBase() {
 								mode="preview"
 								eventLogoAdded={eventLogoAdded}
 								eventLogoUrl={eventLogoUrl}
+								googleMapsAPIKey={googleMapsAPIKey}
 							/>
 						</ArticleContainer>
 					</div>

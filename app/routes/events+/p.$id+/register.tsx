@@ -429,7 +429,6 @@ export async function action({request, params}: ActionFunctionArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const redirectUrl = event.form?.redirectTo ?? `/events/p/${event.id}`
 
 	const customFieldIds =
 		event.form?.steps
@@ -761,6 +760,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 						id: true,
 						reviewStatus: true,
 						token: true,
+						rsvp: true,
 						contact: {
 							select: {
 								id: true,
@@ -815,6 +815,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 					id: true,
 					token: true,
 					reviewStatus: true,
+					rsvp: true,
 					contact: {
 						select: {
 							firstName: true,
@@ -904,6 +905,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 
 		opServer.track(`${event.id}_register_submit_success`)
 
+		const showPostRegistrationModal =
+			!past && !soldOut && !event.waitlistEnabledAt && guest.rsvp !== Rsvp.NO
+		const redirectUrl =
+			event.form?.redirectTo ??
+			`/events/p/${event.id}${showPostRegistrationModal ? '?post-registration=true' : ''}`
 		return await redirectWithToast(
 			redirectUrl,
 			{

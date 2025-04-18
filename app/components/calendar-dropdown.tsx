@@ -168,6 +168,12 @@ export function CalendarDropdown({
 				id="calendar-dropdown-content"
 				aria-labelledby="calendar-dropdown"
 			>
+				<div className="text-left py-2 px-4">
+					<h3 className="text-base normal-case font-body font-medium">
+						Add to Calendar
+					</h3>
+					<p className="text-xs text-muted-foreground">Pick yours below.</p>
+				</div>
 				{calendarLinks.map(({name, to, Icon}) => (
 					<Link
 						key={to}

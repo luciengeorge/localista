@@ -320,7 +320,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		isEventAdmin,
 		event,
 		locale,
-		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+		googleMapsAPIKey: process.env.GOOGLE_MAPS_API_KEY,
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
@@ -351,6 +351,7 @@ export default function PublicEvent() {
 		registered,
 		eventLogoAdded,
 		eventLogoUrl,
+		googleMapsAPIKey,
 	} = useLoaderData<typeof loader>()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
@@ -388,6 +389,7 @@ export default function PublicEvent() {
 					registered={registered}
 					eventLogoAdded={eventLogoAdded}
 					eventLogoUrl={eventLogoUrl}
+					googleMapsAPIKey={googleMapsAPIKey}
 				/>
 			</ArticleContainer>
 		</>

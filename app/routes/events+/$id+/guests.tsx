@@ -671,10 +671,9 @@ function GuestsInner({
 			) : guests.length > 0 ? (
 				<>
 					{!isMobile && crmView === ViewSchema.Values.list ? (
-						<GuestsTable
-							selectedGuestIds={selectedGuestIds}
-							setSelectedGuestIds={setSelectedGuestIds}
-						/>
+						<>
+							<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
+						</>
 					) : (
 						<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 							{enrichments.map(enrichment => (
@@ -1004,7 +1003,7 @@ export default function Guests() {
 						)}
 					</div>
 				</div>
-				<div className="relative flex flex-col grow">
+				<div className="relative flex flex-col grow h-[80vh]">
 					{isMobile ? (
 						<>
 							<Select
