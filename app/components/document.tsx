@@ -55,11 +55,6 @@ export function Document({
 				<ScrollRestoration nonce={nonce} />
 				<Scripts nonce={nonce} />
 				<script
-					defer
-					data-domain="localista.ai"
-					src="https://plausible.io/js/script.outbound-links.pageview-props.tagged-events.js"
-				></script>
-				<script
 					nonce={nonce}
 					dangerouslySetInnerHTML={{
 						__html: `window.ENV = ${JSON.stringify(env)}`,
