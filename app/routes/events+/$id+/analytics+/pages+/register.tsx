@@ -112,7 +112,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const formAbandonedCount = await getEventCount({
 		event: {name: `${eventId}_register_abandoned`},
 	})
-	const formSubmittionCount = await getEventCount({
+	const formSubmissionCount = await getEventCount({
 		event: {name: `${eventId}_register_submit_success`},
 	})
 
@@ -131,7 +131,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		registerSubmitClickCount,
 		viewData,
 		formAbandonedCount,
-		formSubmittionCount,
+		formSubmissionCount,
 		uniqueVisitorPercentage,
 	}
 }
@@ -145,7 +145,7 @@ export default function RegisterPageAnalytics() {
 		registerSubmitClickCount,
 		viewData,
 		formAbandonedCount,
-		formSubmittionCount,
+		formSubmissionCount,
 		uniqueVisitorPercentage,
 	} = useLoaderData<typeof loader>()
 
@@ -183,7 +183,7 @@ export default function RegisterPageAnalytics() {
 				infoText="Average active time spent on the landing page (in seconds)"
 			/>
 			<NumericalMetricCard
-				value={formSubmittionCount}
+				value={formSubmissionCount}
 				icon={Tick01Icon}
 				title="# Successful form submissions"
 				variant="compact"
