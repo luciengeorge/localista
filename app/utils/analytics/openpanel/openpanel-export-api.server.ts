@@ -2,6 +2,12 @@ import {z} from 'zod'
 import {type EventEventName} from './openpanel-events.client'
 const projectId = process.env.OPENPANEL_PROJECT_ID
 
+const environmentFilter = {
+	name: 'environment',
+	operator: 'is',
+	value: [process.env.NODE_ENV],
+}
+
 class ApiRateLimiter {
 	private queue: Array<() => Promise<any>> = []
 	private processing = false
@@ -92,9 +98,16 @@ export async function getEventEvents(
 ) {
 	try {
 		const events = eventNames.map(eventName => `${eventId}_${eventName}`)
-		const eventsQuery = events.map(event => `event=${event}`).join('&')
+		const eventsQuery = encodeURIComponent(
+			JSON.stringify(
+				events.map(event => ({
+					name: event,
+					filters: [environmentFilter],
+				})),
+			),
+		)
 		const resp = await rateLimitedFetch(
-			`https://api.openpanel.dev/export/events?project_id=${projectId}&${eventsQuery}`,
+			`https://api.openpanel.dev/export/events?project_id=${projectId}&events=${eventsQuery}`,
 			{
 				headers: {
 					'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
@@ -171,8 +184,9 @@ export async function getEventCount({
 									operator: event.filter.operator,
 									value: event.filter.value,
 								},
+								environmentFilter,
 							]
-						: [],
+						: [environmentFilter],
 				},
 			]),
 		)}&metric=count`
@@ -204,6 +218,7 @@ export async function getScreenViewCount({path}: {path: string}) {
 							operator: 'is',
 							value: [path],
 						},
+						environmentFilter,
 					],
 				},
 			]),
@@ -245,6 +260,7 @@ export async function getEventScreenViewsByParam({
 							operator: 'is',
 							value: [path],
 						},
+						environmentFilter,
 					],
 				},
 			]),
@@ -295,6 +311,7 @@ export async function getPageViewData(path: string): Promise<PageViewData> {
 						operator: 'is',
 						value: [path],
 					},
+					environmentFilter,
 				],
 			},
 		]
