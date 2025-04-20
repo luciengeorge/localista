@@ -15,7 +15,6 @@ export function isNewToPage(
 	pathname: string = window.location.pathname,
 ): boolean {
 	const key = `${PAGE_VISITS_KEY_PREFIX}${pathname}`
-	console.log({localStorage: localStorage.getItem(key), cookie: getCookie(key)})
 	const visited = localStorage.getItem(key) === '1' || getCookie(key) === '1'
 	return !visited
 }

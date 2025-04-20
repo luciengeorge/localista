@@ -42,33 +42,23 @@ export function useLogPageView() {
 			if (document.visibilityState === 'hidden' && !data.isHidden) {
 				const delta = Date.now() - data.lastActiveTime
 				data.totalDuration += delta
-				console.log(`[PageView] Visibility hidden, adding duration: ${delta}`)
 				data.isHidden = true
 			} else if (document.visibilityState === 'visible') {
 				data.lastActiveTime = Date.now()
 				data.isHidden = false
-				console.log(`[PageView] Visibility restored`)
 			}
 		}
 
 		function trackPageView() {
 			const data = dataRef.current
-			if (!data) return console.log('[PageView] No data to track')
 
-			if (data.hasTracked) {
-				console.log('[PageView] Already tracked')
-				return
-			}
+			if (!data || data.hasTracked) return
 
 			if (!data.isHidden) {
 				const delta = Date.now() - data.lastActiveTime
 				data.totalDuration += delta
-				console.log(`[PageView] Adding visible duration: ${delta}`)
 			}
 
-			console.log(
-				`[PageView] Logging event: ${data.path}, duration: ${data.totalDuration}, isNew: ${data.isNew}`,
-			)
 			if (data.isNew) markPageVisit(data.path)
 			op.track('page_view', {
 				path: data.path,
@@ -87,13 +77,7 @@ export function useLogPageView() {
 
 			if (data && !data.hasTracked) {
 				const timeSinceStart = now - data.startTime
-				if (timeSinceStart < 200) {
-					console.log(
-						'[PageView] Skipping cleanup, mounted too briefly:',
-						timeSinceStart,
-					)
-				} else {
-					console.log('[PageView] Cleaning up, triggering track')
+				if (timeSinceStart > 200) {
 					trackPageView()
 				}
 			}
