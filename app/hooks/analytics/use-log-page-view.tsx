@@ -35,7 +35,7 @@ export function useLogPageView() {
 			isNew,
 		}
 
-		const handleVisibilityChange = () => {
+		function handleVisibilityChange() {
 			const data = dataRef.current
 			if (!data) return
 
@@ -51,7 +51,7 @@ export function useLogPageView() {
 			}
 		}
 
-		const trackPageView = () => {
+		function trackPageView() {
 			const data = dataRef.current
 			if (!data) return console.log('[PageView] No data to track')
 

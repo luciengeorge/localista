@@ -1,4 +1,4 @@
-const PAGE_VISITS_KEY_PREFIX = 'visited_____'
+const PAGE_VISITS_KEY_PREFIX = 'visited_path_'
 
 function getCookie(key: string): string | null {
 	const match = document.cookie.match(new RegExp(`(^| )${key}=([^;]+)`))
