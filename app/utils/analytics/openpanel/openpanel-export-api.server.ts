@@ -1,5 +1,6 @@
-import {z} from 'zod'
+import {RateLimiter} from '~/utils/web-http/rate-limiter'
 import {type EventEventName} from './openpanel-events.client'
+import {ChartsResponseSchema, EventsResponseSchema} from './schemas'
 const projectId = process.env.OPENPANEL_PROJECT_ID
 
 const environmentFilter = {
@@ -8,89 +9,7 @@ const environmentFilter = {
 	value: [process.env.NODE_ENV],
 }
 
-class ApiRateLimiter {
-	private queue: Array<() => Promise<any>> = []
-	private processing = false
-	private requestTimes: number[] = []
-	private windowMs = 10000
-	private maxRequests = 9
-
-	async enqueue<T>(fn: () => Promise<T>): Promise<T> {
-		return new Promise<T>((resolve, reject) => {
-			this.queue.push(async () => {
-				try {
-					const result = await fn()
-					resolve(result)
-				} catch (error) {
-					reject(error)
-				}
-			})
-
-			if (!this.processing) {
-				this.processQueue()
-			}
-		})
-	}
-
-	private async processQueue() {
-		if (this.processing) return
-		this.processing = true
-
-		while (this.queue.length > 0) {
-			const now = Date.now()
-			this.requestTimes = this.requestTimes.filter(
-				time => now - time < this.windowMs,
-			)
-
-			if (this.requestTimes.length >= this.maxRequests) {
-				const oldestRequest = this.requestTimes[0]
-				const waitTime = this.windowMs - (now - oldestRequest)
-				await new Promise(resolve => setTimeout(resolve, waitTime + 100))
-				continue
-			}
-
-			const nextRequest = this.queue.shift()
-			if (nextRequest) {
-				this.requestTimes.push(Date.now())
-				await nextRequest()
-			}
-		}
-
-		this.processing = false
-	}
-}
-
-const apiLimiter = new ApiRateLimiter()
-
-async function rateLimitedFetch(url: string, options?: RequestInit) {
-	return apiLimiter.enqueue(() => fetch(url, options))
-}
-
-const AnalyticsEventSchema = z.object({
-	id: z.string().uuid(),
-	name: z.string(),
-	deviceId: z.string(),
-	profileId: z.string(),
-	projectId: z.string(),
-	sessionId: z.string().uuid(),
-	createdAt: z.string().datetime(),
-	country: z.string(),
-	city: z.string(),
-	os: z.string(),
-	browser: z.string(),
-	duration: z.number(),
-	path: z.string(),
-})
-
-const AnalyticsResponseSchema = z.object({
-	meta: z.object({
-		count: z.number(),
-		totalCount: z.number(),
-		pages: z.number(),
-		current: z.number(),
-	}),
-	data: z.array(AnalyticsEventSchema),
-})
+const opAPILimiter = new RateLimiter({maxRequests: 9, timeframeMs: 10_000})
 
 export async function getEventEvents(
 	eventId: string,
@@ -106,7 +25,7 @@ export async function getEventEvents(
 				})),
 			),
 		)
-		const resp = await rateLimitedFetch(
+		const resp = await opAPILimiter.enqueueFetch(
 			`https://api.openpanel.dev/export/events?project_id=${projectId}&events=${eventsQuery}`,
 			{
 				headers: {
@@ -117,41 +36,12 @@ export async function getEventEvents(
 		)
 
 		const rawJSON = await resp.json()
-		return AnalyticsResponseSchema.parse(rawJSON)
+		return EventsResponseSchema.parse(rawJSON)
 	} catch (err) {
 		console.error('Error in getEventEvents:', err)
 		throw err
 	}
 }
-
-const ChartDataPointSchema = z.object({
-	date: z
-		.string()
-		.refine(val => !isNaN(Date.parse(val)), {message: 'Invalid date format'}),
-	count: z.number(),
-})
-
-const MetricsSchema = z.object({
-	sum: z.number(),
-	average: z.number(),
-	min: z.number().nullable(),
-	max: z.number().nullable(),
-})
-
-const SeriesItemSchema = z.object({
-	id: z.string(),
-	names: z.array(z.string()),
-	event: z.object({
-		name: z.string(),
-	}),
-	metrics: MetricsSchema,
-	data: z.array(ChartDataPointSchema),
-})
-
-const ChartResponseSchema = z.object({
-	series: z.array(SeriesItemSchema),
-	metrics: MetricsSchema,
-})
 
 export async function getEventCount({
 	event,
@@ -190,7 +80,7 @@ export async function getEventCount({
 				},
 			]),
 		)}&metric=count`
-		const resp = await rateLimitedFetch(requestUrl, {
+		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
@@ -198,7 +88,7 @@ export async function getEventCount({
 		})
 
 		const rawJSON = await resp.json()
-		const parsedJSON = ChartResponseSchema.parse(rawJSON)
+		const parsedJSON = ChartsResponseSchema.parse(rawJSON)
 		return parsedJSON.metrics.sum
 	} catch (err) {
 		console.error('Error in getEventCount:', err)
@@ -223,7 +113,7 @@ export async function getScreenViewCount({path}: {path: string}) {
 				},
 			]),
 		)}&metric=count`
-		const resp = await rateLimitedFetch(requestUrl, {
+		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
@@ -231,7 +121,7 @@ export async function getScreenViewCount({path}: {path: string}) {
 		})
 
 		const rawJSON = await resp.json()
-		const parsedJSON = ChartResponseSchema.parse(rawJSON)
+		const parsedJSON = ChartsResponseSchema.parse(rawJSON)
 		return parsedJSON.metrics.sum
 	} catch (err) {
 		console.error('Error in getScreenViewCount:', err)
@@ -267,7 +157,7 @@ export async function getEventScreenViewsByParam({
 		)}&breakdowns=${encodeURIComponent(
 			JSON.stringify([{name: param}]),
 		)}&metric=count`
-		const resp = await rateLimitedFetch(requestUrl, {
+		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
@@ -275,7 +165,7 @@ export async function getEventScreenViewsByParam({
 		})
 
 		const rawJSON = await resp.json()
-		const parsedJSON = ChartResponseSchema.parse(rawJSON)
+		const parsedJSON = ChartsResponseSchema.parse(rawJSON)
 		type Breakdown = Record<string, number>
 		const visitsByParam: Breakdown = {}
 
@@ -327,7 +217,7 @@ export async function getPageViewData(path: string): Promise<PageViewData> {
 			`&interval=day` +
 			`&chartType=linear&metric=sum`
 
-		const resp = await rateLimitedFetch(requestUrl, {
+		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
@@ -339,7 +229,7 @@ export async function getPageViewData(path: string): Promise<PageViewData> {
 		}
 
 		const rawJSON = await resp.json()
-		const data = ChartResponseSchema.parse(rawJSON)
+		const data = ChartsResponseSchema.parse(rawJSON)
 
 		const totalViews = data.metrics.sum
 
