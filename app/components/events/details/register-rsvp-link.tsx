@@ -1,7 +1,7 @@
 import {isAfter} from 'date-fns'
 import {Link} from '~/components/ui/link'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {logEventEvent} from '~/utils/analytics/openpanel/openpanel-events.client'
+import {opClient} from '~/utils/analytics/openpanel/openpanel.client'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {getContrastingColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
@@ -40,12 +40,11 @@ export default function RegisterRsvpLink({
 			className={cn(buttonEventConfigProps.className, 'flex-1')}
 			{...buttonEventConfigProps.props}
 			suppressHydrationWarning
-			onClick={() => {
-				logEventEvent({
-					eventName: `${registered ? 'update_rsvp' : 'register'}_click`,
-					eventId: event.id,
-				})
-			}}
+			onClick={() =>
+				opClient.track(
+					`${event.id}_${registered ? 'update_rsvp' : 'register'}_click`,
+				)
+			}
 			style={{
 				...buttonEventConfigProps.props.style,
 				color: eventConfig?.btnColor

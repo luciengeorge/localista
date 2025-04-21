@@ -15,7 +15,7 @@ import {
 	getEventCount,
 	getEventScreenViewsByParam,
 	getPageViewData,
-} from '~/utils/analytics/openpanel/openpanel-export-api.server'
+} from '~/utils/analytics/openpanel/export-api.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {handleNaN} from '~/utils/misc/numbers'

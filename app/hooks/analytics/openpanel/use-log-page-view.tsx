@@ -3,8 +3,8 @@ import {useEffect, useRef} from 'react'
 import {
 	isNewToPath,
 	markPathVisit,
-} from '~/utils/analytics/openpanel/openpanel-is-new.client'
-import {op} from '~/utils/analytics/openpanel/openpanel.client'
+} from '~/utils/analytics/openpanel/is-new-to-path.client'
+import {opClient} from '~/utils/analytics/openpanel/openpanel.client'
 
 export function useLogPageView() {
 	const location = useLocation()
@@ -60,7 +60,7 @@ export function useLogPageView() {
 			}
 
 			if (data.isNew) markPathVisit(data.path)
-			op.track('page_view', {
+			opClient.track('page_view', {
 				path: data.path,
 				duration: data.totalDuration,
 				isNew: data.isNew,

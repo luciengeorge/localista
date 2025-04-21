@@ -49,11 +49,11 @@ import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useLogPageView} from '~/hooks/analytics/use-log-page-view'
+import {useLogPageView} from '~/hooks/analytics/openpanel/use-log-page-view'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
-import {logEventEvent} from '~/utils/analytics/openpanel/openpanel-events.client'
+import {opClient} from '~/utils/analytics/openpanel/openpanel.client'
 import {opServer} from '~/utils/analytics/openpanel/openpanel.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {getUser} from '~/utils/auth/auth.server'
@@ -1377,9 +1377,8 @@ export default function Register() {
 
 	useEffect(() => {
 		const handleUnload = () => {
-			console.log('checking whether to log form abandoned event')
 			if (startedFillingRef.current) {
-				logEventEvent({eventId: event.id, eventName: 'register_abandoned'})
+				opClient.track(`${event.id}_register_abandoned`)
 			}
 		}
 
@@ -1698,12 +1697,9 @@ export default function Register() {
 															: '',
 													},
 												}}
-												onClick={() => {
-													logEventEvent({
-														eventId: event.id,
-														eventName: 'register_submit_click',
-													})
-												}}
+												onClick={() =>
+													opClient.track(`${event.id}_register_submit_click`)
+												}
 											>
 												{registered
 													? 'Update my RSVP'

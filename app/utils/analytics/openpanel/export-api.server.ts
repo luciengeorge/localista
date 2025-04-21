@@ -1,5 +1,4 @@
 import {RateLimiter} from '~/utils/web-http/rate-limiter'
-import {type EventEventName} from './openpanel-events.client'
 import {ChartsResponseSchema, EventsResponseSchema} from './schemas'
 const projectId = process.env.OPENPANEL_PROJECT_ID
 
@@ -11,10 +10,7 @@ const environmentFilter = {
 
 const opAPILimiter = new RateLimiter({maxRequests: 9, timeframeMs: 10_000})
 
-export async function getEventEvents(
-	eventId: string,
-	eventNames: (keyof typeof EventEventName)[],
-) {
+export async function getEventEvents(eventId: string, eventNames: string[]) {
 	try {
 		const events = eventNames.map(eventName => `${eventId}_${eventName}`)
 		const eventsQuery = encodeURIComponent(
