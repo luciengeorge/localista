@@ -193,9 +193,9 @@ export default function RegisterPageAnalytics() {
 			<NumericalMetricCard
 				value={formAbandonedCount}
 				icon={Cancel01Icon}
-				title="# Form abandonements"
+				title="# Form abandonments"
 				variant="compact"
-				infoText="Total number of form abandonements"
+				infoText="Total number of form abandonments"
 			/>
 			<NumericalMetricCard
 				value={registerSubmitClickCount}
