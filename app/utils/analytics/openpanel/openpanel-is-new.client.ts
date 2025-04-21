@@ -11,16 +11,14 @@ function setCookie(key: string, value: string) {
 	document.cookie = `${key}=${value}; expires=${expiryDate.toUTCString()}; path=/`
 }
 
-export function isNewToPage(
-	pathname: string = window.location.pathname,
-): boolean {
-	const key = `${PAGE_VISITS_KEY_PREFIX}${pathname}`
+export function isNewToPath(path: string = window.location.pathname): boolean {
+	const key = `${PAGE_VISITS_KEY_PREFIX}${path}`
 	const visited = localStorage.getItem(key) === '1' || getCookie(key) === '1'
 	return !visited
 }
 
-export function markPageVisit(pathname: string = window.location.pathname) {
-	const key = `${PAGE_VISITS_KEY_PREFIX}${pathname}`
+export function markPathVisit(path: string = window.location.pathname) {
+	const key = `${PAGE_VISITS_KEY_PREFIX}${path}`
 	localStorage.setItem(key, '1')
 	setCookie(key, '1')
 }

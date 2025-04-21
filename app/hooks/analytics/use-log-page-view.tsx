@@ -1,8 +1,8 @@
 import {useLocation} from '@remix-run/react'
 import {useEffect, useRef} from 'react'
 import {
-	isNewToPage,
-	markPageVisit,
+	isNewToPath,
+	markPathVisit,
 } from '~/utils/analytics/openpanel/openpanel-is-new.client'
 import {op} from '~/utils/analytics/openpanel/openpanel.client'
 
@@ -22,7 +22,7 @@ export function useLogPageView() {
 	useEffect(() => {
 		const path = location.pathname
 
-		const isNew = isNewToPage(path)
+		const isNew = isNewToPath(path)
 
 		const now = Date.now()
 		dataRef.current = {
@@ -59,7 +59,7 @@ export function useLogPageView() {
 				data.totalDuration += delta
 			}
 
-			if (data.isNew) markPageVisit(data.path)
+			if (data.isNew) markPathVisit(data.path)
 			op.track('page_view', {
 				path: data.path,
 				duration: data.totalDuration,
