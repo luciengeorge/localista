@@ -1275,6 +1275,7 @@ export default function Register() {
 	} = useLoaderData<typeof loader>()
 	useLogPathView()
 	const startedFillingRef = useRef(false)
+	const isSubmittingRef = useRef(false)
 	const eventConfig = event.eventConfig
 	const form = event.form
 	const FormSchema = generateDynamicSchema(form?.steps ?? [], customFields)
@@ -1294,7 +1295,6 @@ export default function Register() {
 
 	function handleFieldChange() {
 		if (!startedFillingRef.current) {
-			console.log('started filling')
 			startedFillingRef.current = true
 		}
 	}
@@ -1302,6 +1302,7 @@ export default function Register() {
 	useEffect(() => {
 		if (actionData?.status === 'error') {
 			setFormStepNumber(null)
+			isSubmittingRef.current = false
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [actionData])
@@ -1316,6 +1317,7 @@ export default function Register() {
 			const submission = parseWithZod(formData, {schema: FormSchema})
 			if (submission.status !== 'success') {
 				debouncedErrorToast('Please fill in all required fields and try again')
+				isSubmittingRef.current = false
 			}
 			return submission
 		},
@@ -1377,7 +1379,7 @@ export default function Register() {
 
 	useEffect(() => {
 		const handleUnload = () => {
-			if (startedFillingRef.current) {
+			if (startedFillingRef.current && !isSubmittingRef.current) {
 				opClient.track(`${event.id}_register_abandoned`)
 			}
 		}
@@ -1697,9 +1699,10 @@ export default function Register() {
 															: '',
 													},
 												}}
-												onClick={() =>
+												onClick={() => {
 													opClient.track(`${event.id}_register_submit_click`)
-												}
+													isSubmittingRef.current = true
+												}}
 											>
 												{registered
 													? 'Update my RSVP'
