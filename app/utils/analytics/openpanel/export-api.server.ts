@@ -3,7 +3,7 @@ import {ChartsResponseSchema, EventsResponseSchema} from './schemas'
 const projectId = process.env.OPENPANEL_PROJECT_ID
 
 const environmentFilter = {
-	name: 'environment',
+	name: 'properties.environment',
 	operator: 'is',
 	value: [process.env.NODE_ENV],
 }

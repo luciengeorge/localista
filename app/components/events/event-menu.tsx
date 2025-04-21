@@ -340,7 +340,7 @@ export function EventMenu() {
 														},
 													)}
 												/>
-												<div className="flex flex-col justify-center">
+												<div className="flex flex-col items-start text-start">
 													<h6
 														className={cn(
 															'mb-0 !leading-4 !text-base font-semibold',
