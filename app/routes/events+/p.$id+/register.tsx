@@ -49,7 +49,7 @@ import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useLogPageView} from '~/hooks/analytics/openpanel/use-log-page-view'
+import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -1273,7 +1273,7 @@ export default function Register() {
 		eventLogoUrl,
 		isEventAdmin,
 	} = useLoaderData<typeof loader>()
-	useLogPageView()
+	useLogPathView()
 	const startedFillingRef = useRef(false)
 	const eventConfig = event.eventConfig
 	const form = event.form

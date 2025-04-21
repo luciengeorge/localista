@@ -6,7 +6,7 @@ import {
 } from '~/utils/analytics/openpanel/is-new-to-path.client'
 import {opClient} from '~/utils/analytics/openpanel/openpanel.client'
 
-export function useLogPageView() {
+export function useLogPathView() {
 	const location = useLocation()
 
 	const dataRef = useRef<{
