@@ -45,7 +45,7 @@ import {Skeleton} from '~/components/ui/skeleton'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
-import {sampleData} from '~/utils/events/campaigns/templates/schemas'
+import {SAMPLE_DATA} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {uploadImage} from '~/utils/media/media.client'
 import {cn} from '~/utils/misc/misc'
@@ -123,7 +123,7 @@ export function TemplateForm({
 	const [previewHtml, setPreviewHtml] = useState<string>()
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
-		maily.setVariableValues(sampleData)
+		maily.setVariableValues(SAMPLE_DATA)
 		maily.render().then(setPreviewHtml)
 	}, [rawBody.value])
 
@@ -188,7 +188,7 @@ export function TemplateForm({
 						extensions={[
 							VariableExtension.configure({
 								suggestion: getVariableSuggestions('@'),
-								variables: Object.keys(sampleData).map(name => ({
+								variables: Object.keys(SAMPLE_DATA).map(name => ({
 									name,
 									required: name === 'eventLink',
 								})),

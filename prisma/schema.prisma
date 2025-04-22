@@ -872,7 +872,6 @@ model EventLogoVariant {
   updatedAt DateTime @updatedAt
 }
 
-
 model ContactImage {
   id String @id @default(cuid())
 
@@ -981,6 +980,7 @@ model Template {
   previewText  String?
   channel      Channel
   segmentation Segmentation? @default(ALL)
+  guestIds     String[]      @default([])
   relativeness Relativeness? @default(NOW)
   days         Int?
   timeRelation TimeRelation?
@@ -1070,6 +1070,7 @@ enum Segmentation {
   GOING
   NOT_GOING
   MAYBE
+  CUSTOM
 }
 
 enum CustomFieldDataType {

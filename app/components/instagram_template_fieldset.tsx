@@ -12,7 +12,7 @@ import {type z} from 'zod'
 import {useSupportedCss} from '~/hooks/use-supported-css'
 import {} from '~/routes/events+/$id+/communication+/$slug'
 import {
-	sampleData,
+	SAMPLE_DATA,
 	type TemplateFormSchema,
 } from '~/utils/events/campaigns/templates/schemas'
 import {Mustache} from '~/utils/misc/mustache'
@@ -58,7 +58,7 @@ export function InstagramTemplateFieldset({
 
 	useEffect(() => {
 		try {
-			const rendered = Mustache.render(body.value || '', sampleData)
+			const rendered = Mustache.render(body.value || '', SAMPLE_DATA)
 			setMessage(rendered)
 			setLinks(linkify.find(rendered))
 		} catch {

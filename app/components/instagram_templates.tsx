@@ -51,6 +51,7 @@ export function InstagramTemplates({
 				? format(toZonedTime(template.sendAt, timezone), DATE_FORMAT)
 				: undefined,
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
+			guestIds: template?.guestIds?.map(id => ({id})) ?? [],
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: TemplateFormSchema})

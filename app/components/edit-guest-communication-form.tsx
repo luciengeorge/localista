@@ -28,7 +28,7 @@ import {
 	type LoaderReturnType,
 	type loader as campaignLoader,
 } from '~/routes/events+/$id+/communication+/summary.$guestId'
-import {sampleData} from '~/utils/events/campaigns/templates/schemas'
+import {SAMPLE_DATA} from '~/utils/events/campaigns/templates/schemas'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
 import {uploadImage} from '~/utils/media/media.client'
 import {Field} from './forms'
@@ -72,7 +72,7 @@ export function EditGuestCommunicationForm({
 	const isSubmitting = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isSubmitting)
 	const data = {
-		...sampleData,
+		...SAMPLE_DATA,
 		eventName: event.title,
 		eventDescription: convert(event.description || ''),
 		eventLocation: event.address

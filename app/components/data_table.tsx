@@ -60,12 +60,7 @@ import {
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
 
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from './ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 import {Skeleton} from './ui/skeleton'
 
@@ -76,6 +71,7 @@ type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 	isFetching: boolean
 	skeletonItemsLength?: number
 	onSubmitted?: boolean
+	headerSize?: number
 }
 
 declare module '@tanstack/table-core' {
@@ -134,32 +130,28 @@ export function CellHeaderSortable({
 
 export function CellRowWithTooltip({values}: {values: Array<string>}) {
 	return (
-		<TooltipProvider>
-			<Tooltip>
-				<TooltipTrigger>
-					<div className="truncate w-[250px] hover:cursor-pointer text-left">
-						{values.map((item, index) => (
-							<span key={index}>
-								<small className="text-sm font-medium leading-none">
-									{item}
-								</small>
-								,
-							</span>
-						))}
-					</div>
-				</TooltipTrigger>
-				<TooltipContent>
+		<Tooltip>
+			<TooltipTrigger>
+				<div className="truncate w-[250px] hover:cursor-pointer text-left">
 					{values.map((item, index) => (
 						<span key={index}>
-							<small className="ml-1 text-sm font-medium leading-none">
-								{item}
-							</small>
+							<small className="text-sm font-medium leading-none">{item}</small>
 							,
 						</span>
 					))}
-				</TooltipContent>
-			</Tooltip>
-		</TooltipProvider>
+				</div>
+			</TooltipTrigger>
+			<TooltipContent>
+				{values.map((item, index) => (
+					<span key={index}>
+						<small className="ml-1 text-sm font-medium leading-none">
+							{item}
+						</small>
+						,
+					</span>
+				))}
+			</TooltipContent>
+		</Tooltip>
 	)
 }
 
@@ -241,6 +233,7 @@ function LocalistaTable({
 	isFetching,
 	skeletonItemsLength,
 	onSubmitted,
+	headerSize = 96,
 	...rest
 }: DataTableProps) {
 	const [columnOrder, setColumnOrder] = useState<string[]>(() =>
@@ -280,9 +273,12 @@ function LocalistaTable({
 	const virtualizer = useVirtualizer({
 		count: rows.length,
 		getScrollElement: () => parentRef.current,
-		estimateSize: () => 96,
-		overscan: 10,
-		horizontal: false,
+		estimateSize: () => headerSize,
+		overscan: 20,
+		measureElement: node => {
+			const rowHeight = node?.getBoundingClientRect().height || headerSize || 40
+			return rowHeight
+		},
 	})
 	const columnSizeInfo = table.getState().columnSizingInfo
 	const columnSizing = table.getState().columnSizing
@@ -347,39 +343,34 @@ function LocalistaTable({
 				</TableRow>
 			))
 	} else if (table.getRowModel().rows?.length) {
-		componentTableBody = virtualizer
-			.getVirtualItems()
-			.map((virtualRow, index) => {
-				const row = rows[virtualRow.index]
+		componentTableBody = virtualizer.getVirtualItems().map(virtualRow => {
+			const row = rows[virtualRow.index]
 
-				return (
-					<TableRow
-						key={row.id}
-						data-state={row.getIsSelected() && 'selected'}
-						style={{
-							height: table.options.meta?.rowHeight ?? `${virtualRow.size}px`,
-							transform: `translateY(${
-								virtualRow.start - index * virtualRow.size
-							}px)`,
-						}}
-					>
-						{row.getVisibleCells().map(cell => (
-							<TableCell
-								key={cell.id}
-								className={cn(
-									'transition-colors group-hover:bg-accent',
-									cell.column.columnDef.meta?.align
-										? `text-${cell.column.columnDef.meta?.align}`
-										: 'text-center',
-								)}
-								style={{...getCommonPinningStyles(cell.column)}}
-							>
-								{flexRender(cell.column.columnDef.cell, cell.getContext())}
-							</TableCell>
-						))}
-					</TableRow>
-				)
-			})
+			return (
+				<TableRow
+					key={row.id}
+					data-state={row.getIsSelected() && 'selected'}
+					style={{
+						height: `${virtualRow.size}px`,
+					}}
+				>
+					{row.getVisibleCells().map(cell => (
+						<TableCell
+							key={cell.id}
+							className={cn(
+								'transition-colors group-hover:bg-accent',
+								cell.column.columnDef.meta?.align
+									? `text-${cell.column.columnDef.meta?.align}`
+									: 'text-center',
+							)}
+							style={{...getCommonPinningStyles(cell.column)}}
+						>
+							{flexRender(cell.column.columnDef.cell, cell.getContext())}
+						</TableCell>
+					))}
+				</TableRow>
+			)
+		})
 	} else {
 		componentTableBody = (
 			<TableRow>
@@ -399,21 +390,26 @@ function LocalistaTable({
 		>
 			<div
 				ref={parentRef}
-				className="overflow-auto min-w-full h-full max-h-full"
+				className="overflow-auto min-w-full h-full"
+				style={{position: 'relative'}}
 			>
 				<div
-					className="inline-block min-w-full table-wrapper align-middle"
 					style={{
 						height: rest.manualPagination
 							? 'auto'
 							: `${virtualizer.getTotalSize()}px`,
+						width: '100%',
+						position: 'relative',
 					}}
 				>
 					<Table
-						style={{...columnSizeVars, width: table.getTotalSize()}}
-						className="caption-bottom text-sm border-separate border-spacing-0 min-w-full"
+						style={{
+							...columnSizeVars,
+							width: table.getTotalSize(),
+						}}
+						className="caption-bottom text-sm border-separate border-spacing-0 min-w-full table-fixed"
 					>
-						<TableHeader className="h-12">
+						<TableHeader className="h-12 sticky top-0 bg-background z-10">
 							{table.getHeaderGroups().map(headerGroup => (
 								<TableRow key={headerGroup.id}>
 									<SortableContext
