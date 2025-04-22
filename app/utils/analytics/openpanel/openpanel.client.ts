@@ -5,7 +5,6 @@ const environment = window.ENV?.MODE ?? 'development'
 
 const opClient = new OpenPanel({
 	clientId,
-	trackScreenViews: true,
 	trackOutgoingLinks: true,
 	trackAttributes: true,
 })
