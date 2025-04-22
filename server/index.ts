@@ -134,6 +134,7 @@ app.use(
 					'https://appsignal-endpoint.net/collect',
 					'https://api.trigger.dev/realtime/',
 					'https://ipapi.co/json',
+					'https://api.openpanel.dev',
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
