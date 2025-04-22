@@ -1,0 +1,24 @@
+const KEY_PREFIX = 'visited_path_'
+
+function getCookie(key: string): string | null {
+	const match = document.cookie.match(new RegExp(`(^| )${key}=([^;]+)`))
+	return match ? match[2] : null
+}
+
+function setCookie(key: string, value: string) {
+	const expiryDate = new Date()
+	expiryDate.setTime(expiryDate.getTime() + 365 * 24 * 60 * 60 * 1000) // ? + 1 year
+	document.cookie = `${key}=${value}; expires=${expiryDate.toUTCString()}; path=/`
+}
+
+export function isNewToPath(path: string = window.location.pathname): boolean {
+	const key = `${KEY_PREFIX}${path}`
+	const visited = localStorage.getItem(key) === '1' || getCookie(key) === '1'
+	return !visited
+}
+
+export function markPathVisit(path: string = window.location.pathname) {
+	const key = `${KEY_PREFIX}${path}`
+	localStorage.setItem(key, '1')
+	setCookie(key, '1')
+}

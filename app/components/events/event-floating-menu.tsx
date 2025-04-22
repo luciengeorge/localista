@@ -1,4 +1,4 @@
-import {ZapIcon} from '@hugeicons/react'
+import {ModernTvIcon, ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, NavLink} from '@remix-run/react'
 import {useRef} from 'react'
@@ -213,66 +213,41 @@ export function EventFloatingMenu({
 
 							<MenubarMenu>
 								<MenubarTrigger
-									className="p-0 flex-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
+									className="px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground"
 									disabled={guestCount === 0}
 								>
+									<DashboardIcon className="[&>path.graphLine]:stroke-white size-8 sm:size-10 md:size-12  [&>path#background]:fill-primary" />
+									<span className="text-xs sm:text-sm">
+										View <br /> Analytics
+									</span>
+								</MenubarTrigger>
+								<MenubarContent>
 									{guestCount > 0 ? (
-										<NavLink
-											to={`/events/${eventId}/analytics`}
+										<Link
+											to={`/events/${eventId}/analytics/event`}
 											prefetch="intent"
-											onClick={event => {
-												if (guestCount === 0) {
-													event.preventDefault()
-												}
-											}}
-											className={({isActive}) =>
-												cn(
-													'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-													{
-														'cursor-not-allowed !opacity-50 !text-foreground':
-															guestCount === 0,
-														'after:bg-primary after:absolute after:-bottom-1 after:inset-x-0 after:h-1 after:rounded-full':
-															isActive,
-													},
-												)
-											}
+											className="flex items-center gap-3 px-2 py-1.5 w-full"
 										>
-											<DashboardIcon
-												className={cn(
-													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
-													guestCount > 0
-														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-														: null,
-												)}
-											/>
-											<span className="text-xs sm:text-sm">
-												Analytics <br /> Dashboard
-											</span>
-										</NavLink>
+											<DashboardIcon className="[&>path.graphLine]:stroke-white [&>path#background]:fill-primary  size-6" />{' '}
+											Event
+										</Link>
 									) : (
-										<div
-											className={cn(
-												'px-3 py-1 flex flex-col items-center justify-center gap-1 text-center cursor-pointer border rounded-sm border-transparent relative w-full',
-												{
-													'cursor-not-allowed !opacity-50 !text-foreground':
-														guestCount === 0,
-												},
-											)}
-										>
-											<DashboardIcon
-												className={cn(
-													'[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-8 sm:size-10 md:size-12',
-													guestCount > 0
-														? '[&>path.graphLine]:stroke-white [&>path#background]:fill-primary'
-														: null,
-												)}
-											/>
-											<span className="text-xs sm:text-sm">
-												Analytics <br /> Dashboard
-											</span>
+										<div className="flex items-center gap-3 px-2 py-1.5 w-full cursor-not-allowed !opacity-50 !text-foreground">
+											<DashboardIcon className="[&>path.graphLine]:stroke-white [&>path#background]:fill-secondary-200 size-6" />{' '}
+											Pages
 										</div>
 									)}
-								</MenubarTrigger>
+									{eventType === EventType.OWNED ? (
+										<Link
+											to={`/events/${eventId}/analytics/pages/landing`}
+											prefetch="intent"
+											className="flex items-center gap-3 px-2 py-1.5 w-full"
+										>
+											<ModernTvIcon className="[&>path.graphLine]:stroke-white [&>path#background]:fill-primary  size-6" />{' '}
+											Pages
+										</Link>
+									) : null}
+								</MenubarContent>
 							</MenubarMenu>
 						</Menubar>
 					</TooltipTrigger>

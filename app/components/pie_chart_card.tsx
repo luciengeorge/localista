@@ -37,7 +37,7 @@ type PieChartDataItemWithNameAndCount = PieChartDataItemWithName & {
 }
 
 interface BasePieChartProps {
-	title: string
+	title?: string
 	description?: string
 	className?: string
 	countName?: string
@@ -97,7 +97,7 @@ export default function PieChartCard({
 	return (
 		<Card className={cn('flex flex-col bg-background rounded-md', className)}>
 			<CardHeader>
-				<CardTitle>{title}</CardTitle>
+				{title ? <CardTitle>{title}</CardTitle> : null}
 				{description ? <CardDescription>{description}</CardDescription> : null}
 			</CardHeader>
 			<CardContent className="flex flex-col lg:flex-row lg:items-start grow pb-0">

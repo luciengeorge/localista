@@ -12,15 +12,13 @@ declare module '@remix-run/server-runtime' {
 
 export default defineConfig(({mode}) => ({
 	server: {
-		allowedHosts: mode === 'development' ? ['localista.ngrok.app'] : [],
+		allowedHosts:
+			mode === 'development'
+				? ['localista.ngrok.app', 'localista-will.ngrok.app']
+				: [],
 		port: 3000,
 		warmup: {
-			ssrFiles: [
-				// 'app/routes/**/*.tsx',
-				// 'app/root.tsx',
-				// 'app/components/**/*/tsx',
-				'app/**/*.tsx',
-			],
+			ssrFiles: ['app/**/*.tsx'],
 		},
 	},
 	clearScreen: false,

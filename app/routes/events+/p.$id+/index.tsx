@@ -11,6 +11,7 @@ import {useEffect, useState} from 'react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {EventDetails} from '~/components/events/details/details'
 import ArticleContainer from '~/components/ui/article-container'
+import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
 import {getUser} from '~/utils/auth/auth.server'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {prisma} from '~/utils/data/db.server'
@@ -357,6 +358,7 @@ export default function PublicEvent() {
 		useState<PreviewEventConfig | null>(null)
 	const bgColor = eventConfig?.bgColor
 	const [configFormOpen, setConfigFormOpen] = useState(false)
+	useLogPathView()
 
 	useEffect(() => {
 		if (previewEventConfig) {

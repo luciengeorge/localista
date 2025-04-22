@@ -33,7 +33,7 @@ import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import {useEffect} from 'react'
+import {useEffect, useRef} from 'react'
 import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
@@ -49,9 +49,12 @@ import {Button} from '~/components/ui/button'
 import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {opClient} from '~/utils/analytics/openpanel/openpanel.client'
+import {opServer} from '~/utils/analytics/openpanel/openpanel.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {getUser} from '~/utils/auth/auth.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
@@ -900,6 +903,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 			})
 
+		opServer.track(`${event.id}_register_submit_success`)
+
 		const showPostRegistrationModal =
 			!past && !soldOut && !event.waitlistEnabledAt && guest.rsvp !== Rsvp.NO
 		const redirectUrl =
@@ -1268,6 +1273,9 @@ export default function Register() {
 		eventLogoUrl,
 		isEventAdmin,
 	} = useLoaderData<typeof loader>()
+	useLogPathView()
+	const startedFillingRef = useRef(false)
+	const isSubmittingRef = useRef(false)
 	const eventConfig = event.eventConfig
 	const form = event.form
 	const FormSchema = generateDynamicSchema(form?.steps ?? [], customFields)
@@ -1285,9 +1293,16 @@ export default function Register() {
 
 	const actionData = useActionData<typeof action>()
 
+	function handleFieldChange() {
+		if (!startedFillingRef.current) {
+			startedFillingRef.current = true
+		}
+	}
+
 	useEffect(() => {
 		if (actionData?.status === 'error') {
 			setFormStepNumber(null)
+			isSubmittingRef.current = false
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [actionData])
@@ -1302,6 +1317,7 @@ export default function Register() {
 			const submission = parseWithZod(formData, {schema: FormSchema})
 			if (submission.status !== 'success') {
 				debouncedErrorToast('Please fill in all required fields and try again')
+				isSubmittingRef.current = false
 			}
 			return submission
 		},
@@ -1360,6 +1376,22 @@ export default function Register() {
 		type: 'button',
 		eventConfig,
 	})
+
+	useEffect(() => {
+		const handleUnload = () => {
+			if (startedFillingRef.current && !isSubmittingRef.current) {
+				opClient.track(`${event.id}_register_abandoned`)
+			}
+		}
+
+		window.addEventListener('beforeunload', handleUnload)
+		return () => {
+			console.log('form unmounting')
+			handleUnload()
+			window.removeEventListener('beforeunload', handleUnload)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [])
 
 	return form ? (
 		<>
@@ -1480,6 +1512,7 @@ export default function Register() {
 														? conformCoreField.errors
 														: undefined
 												}
+												onChange={handleFieldChange}
 												key={`field-${field.id}`}
 												inputProps={
 													!field.customFieldId
@@ -1665,6 +1698,10 @@ export default function Register() {
 															? getContrastingColor(eventConfig.btnColor)
 															: '',
 													},
+												}}
+												onClick={() => {
+													opClient.track(`${event.id}_register_submit_click`)
+													isSubmittingRef.current = true
 												}}
 											>
 												{registered

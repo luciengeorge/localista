@@ -63,6 +63,7 @@ type BaseProps = HTMLAttributes<HTMLDivElement> & {
 	formBgColor?: string
 	inputStyle?: React.CSSProperties
 	buttonStyle?: React.CSSProperties
+	onChange?: () => void
 }
 
 type DefaultModeProps = BaseProps & {
@@ -97,6 +98,7 @@ export default function RegistrationFormField({
 	inputStyle,
 	buttonStyle,
 	formBgColor,
+	onChange,
 	...props
 }: RegistrationFormFieldProps) {
 	const isHydrated = useHydrated()
@@ -151,7 +153,10 @@ export default function RegistrationFormField({
 							value={rsvpValue}
 							label={!field.labelHidden ? field.label : ''}
 							labelProps={labelProps}
-							onValueChange={setRsvpValue}
+							onValueChange={v => {
+								setRsvpValue(v)
+								onChange?.()
+							}}
 							required={field.required}
 							buttonStyle={buttonStyle}
 							errors={errors}
@@ -174,7 +179,10 @@ export default function RegistrationFormField({
 											className: cn(INPUT_CLASSNAMES, 'w-full'),
 											style: inputStyle,
 										}}
-										onChangeNumber={setPhoneValue}
+										onChangeNumber={v => {
+											setPhoneValue(v)
+											onChange?.()
+										}}
 										initOptions={{
 											nationalMode: true,
 											initialCountry: phone?.country || 'auto',
@@ -211,6 +219,7 @@ export default function RegistrationFormField({
 										required: field.required,
 										...inputProps,
 										style: inputStyle,
+										onChange: () => onChange?.(),
 									}}
 									errors={errors}
 								/>
@@ -231,6 +240,7 @@ export default function RegistrationFormField({
 								errors={errors}
 								placeholder={field.placeholder ?? undefined}
 								hideLabel
+								onChange={() => onChange?.()}
 							/>
 						</div>
 					) : (
@@ -247,6 +257,7 @@ export default function RegistrationFormField({
 								required: field.required,
 								...inputProps,
 								style: inputStyle,
+								onChange: () => onChange?.(),
 							}}
 							errors={errors}
 						/>
