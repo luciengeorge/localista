@@ -8,12 +8,9 @@ import {
 import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
-import {useState} from 'react'
+import VisitsByBreakdown from '~/components/events/visits-by-breakdown'
 import VisitsByCountryCode from '~/components/events/visits-by-country-code'
 import NumericalMetricCard from '~/components/numerical_metric_card'
-import PieChartCard from '~/components/pie_chart_card'
-import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
-import {Tabs, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {
 	getEventCount,
 	getEventScreenViewsByParam,
@@ -168,9 +165,7 @@ export default function Analytics() {
 		registerConversionRate,
 		uniqueVisitorPercentage,
 	} = useLoaderData<typeof loader>()
-	type PieChartBreakdown = 'os' | 'browser' | 'device'
-	const [pieChartBreakdown, setPieChartBreakdown] =
-		useState<PieChartBreakdown>('os')
+
 	return (
 		<MetricsGroup
 			title="Landing Page"
@@ -224,52 +219,14 @@ export default function Analytics() {
 				variant="compact"
 				infoText="Total number of clicks on the update RSVP button"
 			/>
+			<div className="col-span-3 hidden lg:block"></div>
 
-			<Card className="bg-white rounded-lg col-span-1 md:col-span-2">
-				<CardHeader className="pb-2">
-					<CardTitle>Total Visit Breakdowns</CardTitle>
-					<Tabs
-						value={pieChartBreakdown}
-						onValueChange={value =>
-							setPieChartBreakdown(value as 'os' | 'browser' | 'device')
-						}
-						className="mb-4"
-					>
-						<TabsList className="grid w-full grid-cols-3">
-							<TabsTrigger value="os">OS</TabsTrigger>
-							<TabsTrigger value="browser">Browser</TabsTrigger>
-							<TabsTrigger value="device">Device</TabsTrigger>
-						</TabsList>
-					</Tabs>
-				</CardHeader>
-				<CardContent>
-					{pieChartBreakdown === 'os' ? (
-						<PieChartCard
-							title="Total Visits by OS"
-							data={visitsByOSChartData}
-							className="bg-accent col-span-1 md:col-span-2"
-							showLegend
-							legendLimit={5}
-						/>
-					) : pieChartBreakdown === 'browser' ? (
-						<PieChartCard
-							title="Total Visits by Browser"
-							data={visitsByBrowserChartData}
-							className="bg-accent col-span-1 md:col-span-2"
-							showLegend
-							legendLimit={5}
-						/>
-					) : (
-						<PieChartCard
-							title="Total Visits by Device"
-							data={visitsByDeviceChartData}
-							className="bg-accent col-span-1 md:col-span-2"
-							showLegend
-							legendLimit={5}
-						/>
-					)}
-				</CardContent>
-			</Card>
+			<VisitsByBreakdown
+				osChartData={visitsByOSChartData}
+				browserChartData={visitsByBrowserChartData}
+				deviceChartData={visitsByDeviceChartData}
+				className="col-span-1 md:col-span-2"
+			/>
 
 			<VisitsByCountryCode
 				visitsByCountry={visitsByCountry}

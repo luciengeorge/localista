@@ -9,9 +9,9 @@ import {
 } from '@hugeicons/react'
 import {type LoaderFunctionArgs} from '@remix-run/node'
 import {useLoaderData} from '@remix-run/react'
+import VisitsByBreakdown from '~/components/events/visits-by-breakdown'
 import VisitsByCountryCode from '~/components/events/visits-by-country-code'
 import NumericalMetricCard from '~/components/numerical_metric_card'
-import PieChartCard from '~/components/pie_chart_card'
 import {
 	getEventCount,
 	getEventScreenViewsByParam,
@@ -204,26 +204,11 @@ export default function RegisterPageAnalytics() {
 				variant="compact"
 				infoText="Total number of submit attempts on the registration form"
 			/>
-			<PieChartCard
-				title="Total Visits by OS"
-				data={visitsByOSChartData}
+			<VisitsByBreakdown
+				osChartData={visitsByOSChartData}
+				browserChartData={visitsByBrowserChartData}
+				deviceChartData={visitsByDeviceChartData}
 				className="col-span-1 md:col-span-2"
-				showLegend
-				legendLimit={5}
-			/>
-			<PieChartCard
-				title="Total Visits by Browser"
-				data={visitsByBrowserChartData}
-				className="col-span-1 md:col-span-2"
-				showLegend
-				legendLimit={5}
-			/>
-			<PieChartCard
-				title="Total Visits by Device"
-				data={visitsByDeviceChartData}
-				className="col-span-1 md:col-span-2"
-				showLegend
-				legendLimit={5}
 			/>
 			<VisitsByCountryCode
 				visitsByCountry={visitsByCountry}
