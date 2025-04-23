@@ -31,6 +31,8 @@ export async function getEventEvents(eventId: string, eventNames: string[]) {
 			},
 		)
 
+		if (resp.status === 429) throw new Error('Rate limit exceeded')
+
 		const rawJSON = await resp.json()
 		return EventsResponseSchema.parse(rawJSON)
 	} catch (err) {
@@ -83,6 +85,8 @@ export async function getEventCount({
 			},
 		})
 
+		if (resp.status === 429) throw new Error('Rate limit exceeded')
+
 		const rawJSON = await resp.json()
 		const parsedJSON = ChartsResponseSchema.parse(rawJSON)
 		return parsedJSON.metrics.sum
@@ -115,6 +119,8 @@ export async function getScreenViewCount({path}: {path: string}) {
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
 			},
 		})
+
+		if (resp.status === 429) throw new Error('Rate limit exceeded')
 
 		const rawJSON = await resp.json()
 		const parsedJSON = ChartsResponseSchema.parse(rawJSON)
@@ -159,6 +165,8 @@ export async function getEventScreenViewsByParam({
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
 			},
 		})
+
+		if (resp.status === 429) throw new Error('Rate limit exceeded')
 
 		const rawJSON = await resp.json()
 		const parsedJSON = ChartsResponseSchema.parse(rawJSON)
@@ -219,6 +227,8 @@ export async function getPageViewData(path: string): Promise<PageViewData> {
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
 			},
 		})
+
+		if (resp.status === 429) throw new Error('Rate limit exceeded')
 
 		if (!resp.ok) {
 			throw new Error(`API request failed with status ${resp.status}`)

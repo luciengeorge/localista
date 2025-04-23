@@ -400,6 +400,7 @@ export async function parseEmailTemplateData(
 				body,
 				rawBody: {...rawBody, html: body},
 				...scheduleData,
+				guestIds: data.guestIds?.map(id => id.id) ?? [],
 			}
 		}),
 		async: true,

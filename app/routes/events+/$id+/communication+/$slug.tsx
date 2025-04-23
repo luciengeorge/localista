@@ -242,6 +242,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			reference: true,
 			sendAt: true,
 			emailAccountId: true,
+			guestIds: true,
 		},
 	})
 

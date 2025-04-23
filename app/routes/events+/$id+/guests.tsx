@@ -593,7 +593,6 @@ function GuestsInner({
 	crmView,
 	query,
 	emptyListAddGuestFlows,
-	selectedGuestIds,
 	setSelectedGuestIds,
 }: {
 	loaderData: LoaderReturnType
@@ -611,7 +610,6 @@ function GuestsInner({
 			Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
 		>
 	}[]
-	selectedGuestIds: string[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
 	const {guests, event, user, meetings, enrichments} = loaderData
@@ -1038,7 +1036,6 @@ export default function Guests() {
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
 								updateSearchParams={updateSearchParams}
-								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
 						</>
@@ -1121,7 +1118,6 @@ export default function Guests() {
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
 								updateSearchParams={updateSearchParams}
-								selectedGuestIds={selectedGuestIds}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
 						</>
