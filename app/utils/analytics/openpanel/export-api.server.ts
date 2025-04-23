@@ -1,4 +1,4 @@
-import {RateLimiter} from '~/utils/web-http/rate-limiter'
+import {fetchWithRetry} from '~/utils/web-http/fetch'
 import {ChartsResponseSchema, EventsResponseSchema} from './schemas'
 const projectId = process.env.OPENPANEL_PROJECT_ID
 
@@ -7,8 +7,6 @@ const environmentFilter = {
 	operator: 'is',
 	value: [process.env.NODE_ENV],
 }
-
-const opAPILimiter = new RateLimiter({maxRequests: 9, timeframeMs: 10_000})
 
 export async function getEventEvents(eventId: string, eventNames: string[]) {
 	try {
@@ -21,7 +19,7 @@ export async function getEventEvents(eventId: string, eventNames: string[]) {
 				})),
 			),
 		)
-		const resp = await opAPILimiter.enqueueFetch(
+		const resp = await fetchWithRetry(
 			`https://api.openpanel.dev/export/events?project_id=${projectId}&events=${eventsQuery}`,
 			{
 				headers: {
@@ -78,7 +76,7 @@ export async function getEventCount({
 				},
 			]),
 		)}&metric=count`
-		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
+		const resp = await fetchWithRetry(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
@@ -113,7 +111,7 @@ export async function getScreenViewCount({path}: {path: string}) {
 				},
 			]),
 		)}&metric=count`
-		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
+		const resp = await fetchWithRetry(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
@@ -159,7 +157,7 @@ export async function getEventScreenViewsByParam({
 		)}&breakdowns=${encodeURIComponent(
 			JSON.stringify([{name: param}]),
 		)}&metric=count`
-		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
+		const resp = await fetchWithRetry(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,
@@ -221,7 +219,7 @@ export async function getPageViewData(path: string): Promise<PageViewData> {
 			`&interval=day` +
 			`&chartType=linear&metric=sum`
 
-		const resp = await opAPILimiter.enqueueFetch(requestUrl, {
+		const resp = await fetchWithRetry(requestUrl, {
 			headers: {
 				'openpanel-client-id': process.env.OPENPANEL_ADMIN_CLIENT_ID,
 				'openpanel-client-secret': process.env.OPENPANEL_ADMIN_SECRET,

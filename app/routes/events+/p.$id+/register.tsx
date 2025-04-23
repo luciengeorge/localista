@@ -53,8 +53,8 @@ import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
-import {opClient} from '~/utils/analytics/openpanel/openpanel.client'
-import {opServer} from '~/utils/analytics/openpanel/openpanel.server'
+import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
+import {trackOpEvent} from '~/utils/analytics/openpanel/openpanel.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {getUser} from '~/utils/auth/auth.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
@@ -903,7 +903,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				})
 			})
 
-		opServer.track(`${event.id}_register_submit_success`)
+		trackOpEvent(`${event.id}_register_submit_success`, {request})
 
 		const showPostRegistrationModal =
 			!past && !soldOut && !event.waitlistEnabledAt && guest.rsvp !== Rsvp.NO
@@ -1380,13 +1380,12 @@ export default function Register() {
 	useEffect(() => {
 		const handleUnload = () => {
 			if (startedFillingRef.current && !isSubmittingRef.current) {
-				opClient.track(`${event.id}_register_abandoned`)
+				trackOpClientEvent(`${event.id}_register_abandoned`)
 			}
 		}
 
 		window.addEventListener('beforeunload', handleUnload)
 		return () => {
-			console.log('form unmounting')
 			handleUnload()
 			window.removeEventListener('beforeunload', handleUnload)
 		}
@@ -1700,7 +1699,9 @@ export default function Register() {
 													},
 												}}
 												onClick={() => {
-													opClient.track(`${event.id}_register_submit_click`)
+													trackOpClientEvent(
+														`${event.id}_register_submit_click`,
+													)
 													isSubmittingRef.current = true
 												}}
 											>
