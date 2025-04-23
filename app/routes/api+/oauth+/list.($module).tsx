@@ -8,13 +8,10 @@ import type {
 	MarketingList,
 	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
-import {
-	HUBSPOT_PROVIDER_NAME,
-	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import { oauthConnectionState } from '~/utils/oauth_connection.server'
 import {unified} from '~/utils/providers/unified.server'
 
 export async function loader({request, params}: LoaderFunctionArgs) {
@@ -22,13 +19,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	try {
 		const {client} = await requireUser(request)
-		connection = await prisma.connection.findFirstOrThrow({
-			where: {
-				clientId: client.id,
-				providerName: {in: [SALESFORCE_PROVIDER_NAME, HUBSPOT_PROVIDER_NAME]},
-			},
-			select: {providerId: true, providerName: true, id: true},
-		})
+		const oauthConnection = await oauthConnectionState(client.id)
+
+		if (oauthConnection.status === 'error')
+			return oauthConnection;
+
+		connection = oauthConnection.connection
 		const result: {
 			status: 'success' | 'error'
 			code: number
