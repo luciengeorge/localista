@@ -132,97 +132,96 @@ const columns = useMemo<ColumnDef<Guest & { contact: Contact }>[]>(() => [
                 },
             } as const;
             const { Icon, badgeVariant } = rsvpMapping[row.original.rsvp];
-
-            return (
-                <Badge variant={badgeVariant} className="gap-2">
-                    <Icon className="size-3" />
-                    {getValue<string>()}
-                </Badge>
-            );
-        },
-        enableResizing: true,
-        minSize: 150,
-        size: 150,
-    },
-    {
-        id: 'channel',
-        accessorKey: 'channel',
-        enableSorting: true,
-        sortingFn: 'textCaseSensitive',
-        header: ({ column }) => (
-            <CellHeaderSortable column={column} title={column.id} />
-        ),
-        cell: ({ getValue }) => getValue(),
-        enableResizing: true,
-        minSize: 150,
-        size: 150,
-    },
-    {
-        id: 'First name',
-        accessorKey: 'contact.firstName',
-        enableSorting: true,
-        sortingFn: 'textCaseSensitive',
-        header: ({ column }) => (
-            <CellHeaderSortable column={column} title={column.id} />
-        ),
-        cell: ({ getValue }) => getValue(),
-        enableResizing: true,
-        minSize: 150,
-        size: 150,
-    },
-    {
-        id: 'Last name',
-        accessorKey: 'contact.lastName',
-        enableSorting: true,
-        sortingFn: 'textCaseSensitive',
-        header: ({ column }) => (
-            <CellHeaderSortable column={column} title={column.id} />
-        ),
-        cell: ({ getValue }) => getValue(),
-        enableResizing: true,
-        minSize: 150,
-        size: 150,
-    },
-    {
-        id: 'email',
-        accessorKey: 'contact.email',
-        enableSorting: true,
-        sortingFn: 'textCaseSensitive',
-        header: ({ column }) => (
-            <CellHeaderSortable column={column} title={column.id} />
-        ),
-        cell: ({ getValue }) => getValue(),
-        enableResizing: true,
-        minSize: 150,
-        size: 150,
-    },
-    {
-        id: 'instagram',
-        accessorKey: 'contact.instagramHandle',
-        enableSorting: true,
-        sortingFn: 'textCaseSensitive',
-        header: ({ column }) => (
-            <CellHeaderSortable column={column} title={column.id} />
-        ),
-        cell: ({ getValue }) => getValue() ?? '-',
-        enableResizing: true,
-        minSize: 150,
-        size: 150,
-    },
-    {
-        id: 'phone',
-        accessorKey: 'contact.phone',
-        enableSorting: true,
-        sortingFn: 'textCaseSensitive',
-        header: ({ column }) => (
-            <CellHeaderSortable column={column} title={column.id} />
-        ),
-        cell: ({ getValue }) => getValue() ?? '-',
-        enableResizing: true,
-        minSize: 150,
-        size: 150,
-    },
-    {
+						return (
+							<Badge variant={badgeVariant} className="gap-2">
+								<Icon className="size-3" />
+								{getValue<string>()}
+							</Badge>
+						)
+					},
+					enableResizing: true,
+					minSize: 150,
+					size: 150,
+				},
+				{
+					id: 'channel',
+					accessorKey: 'channel',
+					enableSorting: true,
+					sortingFn: 'textCaseSensitive',
+					header: ({ column }) => (
+						<CellHeaderSortable column={column} title={column.id} />
+					),
+					cell: ({ getValue }) => getValue(),
+					enableResizing: true,
+					minSize: 150,
+					size: 150,
+				},
+				{
+					id: 'First name',
+					accessorKey: 'contact.firstName',
+					enableSorting: true,
+					sortingFn: 'textCaseSensitive',
+					header: ({ column }) => (
+						<CellHeaderSortable column={column} title={column.id} />
+					),
+					cell: ({ getValue }) => getValue(),
+					enableResizing: true,
+					minSize: 150,
+					size: 150,
+				},
+				{
+					id: 'Last name',
+					accessorKey: 'contact.lastName',
+					enableSorting: true,
+					sortingFn: 'textCaseSensitive',
+					header: ({ column }) => (
+						<CellHeaderSortable column={column} title={column.id} />
+					),
+					cell: ({ getValue }) => getValue(),
+					enableResizing: true,
+					minSize: 150,
+					size: 150,
+				},
+				{
+					id: 'email',
+					accessorKey: 'contact.email',
+					enableSorting: true,
+					sortingFn: 'textCaseSensitive',
+					header: ({ column }) => (
+						<CellHeaderSortable column={column} title={column.id} />
+					),
+					cell: ({ getValue }) => getValue(),
+					enableResizing: true,
+					minSize: 150,
+					size: 150,
+				},
+				{
+					id: 'instagram',
+					accessorKey: 'contact.instagramHandle',
+					enableSorting: true,
+					sortingFn: 'textCaseSensitive',
+					header: ({ column }) => (
+						<CellHeaderSortable column={column} title={column.id} />
+					),
+					cell: ({ getValue }) => getValue() ?? '-',
+					enableResizing: true,
+					minSize: 150,
+					size: 150,
+				},
+				{
+					id: 'phone',
+					accessorKey: 'contact.phone',
+					enableSorting: true,
+					sortingFn: 'textCaseSensitive',
+					header: ({ column }) => (
+						<CellHeaderSortable column={column} title={column.id} />
+					),
+					cell: ({ getValue }) => getValue() ?? '-',
+					enableResizing: true,
+					minSize: 150,
+					size: 150,
+				},
+        {
         id: 'actions',
         header: '',
         enableSorting: false,
