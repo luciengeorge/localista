@@ -13,12 +13,8 @@ export async function trackOpEvent(
 		request?: Request
 	},
 ) {
-	console.log('TRACKING EVENT:', {eventName, properties})
 	const userAgent = request?.headers.get('user-agent')
 	const ip = request ? getClientIPAddress(request.headers) : undefined
-
-	console.log('HEADERS', JSON.stringify(request?.headers))
-	console.log('IP', ip)
 
 	const resp = await fetch(`https://api.openpanel.dev/track`, {
 		method: 'POST',
@@ -37,6 +33,5 @@ export async function trackOpEvent(
 			},
 		}),
 	})
-	console.log({'Open Panel Response (Track API)': JSON.stringify(resp)})
 	return resp
 }

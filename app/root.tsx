@@ -382,7 +382,6 @@ export default function AppWithProviders() {
 
 export function ErrorBoundary() {
 	const error = useRouteError()
-	console.log('Route error:', error)
 
 	if (error) captureError?.(error)
 	return (

@@ -1,32 +1,31 @@
-import {
-	json,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
-import {cors} from 'remix-utils/cors'
+import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {trackOpEvent} from '~/utils/analytics/openpanel/openpanel.server'
-
-// CORS headers
-const CORS_OPTIONS = {
-	origin: true,
-	methods: ['POST', 'OPTIONS'],
-	credentials: true,
-	maxAge: 86400,
-}
 
 const EventSchema = z.object({
 	eventName: z.string(),
 	properties: z.record(z.string(), z.any()).optional(),
 })
 
+const CORS_HEADERS = {
+	'Access-Control-Allow-Origin': '*',
+	'Access-Control-Allow-Headers': '*',
+	'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+	'Content-Type': 'application/json',
+}
+
 export async function loader({request}: LoaderFunctionArgs) {
-	const response = new Response(null, {status: 200})
-	await cors(request, response, CORS_OPTIONS)
-	return response
+	return new Response(JSON.stringify({status: 'success'}), {
+		status: 200,
+		headers: CORS_HEADERS,
+	})
 }
 
 export async function action({request}: ActionFunctionArgs) {
+	if (request.method === 'OPTIONS') {
+		return new Response(null, {status: 204, headers: CORS_HEADERS})
+	}
+
 	try {
 		const rawJson = await request.json()
 		const parsedJson = EventSchema.parse(rawJson)
@@ -36,13 +35,15 @@ export async function action({request}: ActionFunctionArgs) {
 			request,
 		})
 
-		const response = json({status: 'success'})
-		await cors(request, response, CORS_OPTIONS)
-		return response
+		return new Response(JSON.stringify({status: 'success'}), {
+			status: 200,
+			headers: CORS_HEADERS,
+		})
 	} catch (err) {
 		console.error('Track event error:', err)
-		const response = json({status: 'error'})
-		await cors(request, response, CORS_OPTIONS)
-		return response
+		return new Response(JSON.stringify({status: 'error'}), {
+			status: 500,
+			headers: CORS_HEADERS,
+		})
 	}
 }

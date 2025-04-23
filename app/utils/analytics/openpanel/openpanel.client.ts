@@ -4,7 +4,6 @@ export async function trackOpClientEvent(
 	eventName: string,
 	properties: Record<string, any> = {},
 ) {
-	console.log('TRACKING EVENT:', {eventName, properties})
 	const endpoint =
 		environment === 'production'
 			? 'https://app.localista.ai/api/track-event'

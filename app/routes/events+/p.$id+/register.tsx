@@ -1386,7 +1386,6 @@ export default function Register() {
 
 		window.addEventListener('beforeunload', handleUnload)
 		return () => {
-			console.log('form unmounting')
 			handleUnload()
 			window.removeEventListener('beforeunload', handleUnload)
 		}
