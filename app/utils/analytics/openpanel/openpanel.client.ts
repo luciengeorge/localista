@@ -1,14 +1,25 @@
-import {OpenPanel} from '@openpanel/web'
+const environment = process.env.NODE_ENV ?? 'development'
 
-const clientId = window.ENV?.OPENPANEL_CLIENT_ID
-const environment = window.ENV?.MODE ?? 'development'
+export async function trackOpClientEvent(
+	eventName: string,
+	properties: Record<string, any> = {},
+) {
+	console.log('TRACKING EVENT:', {eventName, properties})
+	const endpoint =
+		environment === 'production'
+			? 'https://app.localista.ai/api/track-event'
+			: 'http://localhost:3000/api/track-event'
 
-const opClient = new OpenPanel({
-	clientId,
-	trackOutgoingLinks: true,
-	trackAttributes: true,
-})
+	const resp = await fetch(endpoint, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({
+			eventName,
+			properties,
+		}),
+	})
 
-opClient.setGlobalProperties({environment})
-
-export {opClient}
+	return resp
+}

@@ -4,7 +4,7 @@ import {
 	isNewToPath,
 	markPathVisit,
 } from '~/utils/analytics/openpanel/is-new-to-path.client'
-import {opClient} from '~/utils/analytics/openpanel/openpanel.client'
+import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
 
 export function useLogPathView() {
 	const location = useLocation()
@@ -60,7 +60,7 @@ export function useLogPathView() {
 			}
 
 			if (data.isNew) markPathVisit(data.path)
-			opClient.track('page_view', {
+			trackOpClientEvent('page_view', {
 				path: data.path,
 				duration: data.totalDuration,
 				isNew: data.isNew,

@@ -45,569 +45,346 @@ export const handle = {
 }
 
 export async function loader({request, params}: LoaderFunctionArgs) {
-	const {client} = await requireUser(request)
-	const eventId = params.id
-	invariantResponse(eventId, 'Event ID is required', {status: 400})
+	try {
+		const {client} = await requireUser(request)
+		const eventId = params.id
+		invariantResponse(eventId, 'Event ID is required', {status: 400})
 
-	const isIpagClient = client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
+		const isIpagClient = client.slug === IPAG_BUSINESS_SCHOOL_CLIENT_SLUG
 
-	const event = await prisma.event.findUnique({
-		where: {id: eventId, clientId: client.id},
-		select: {
-			id: true,
-			title: true,
-			clientId: true,
-			campaignSentAt: true,
-			endDate: true,
-			cancelledAt: true,
-			waitlistEnabledAt: true,
-			type: true,
-			_count: {
-				select: {
-					guests: {
-						where: {
-							OR: [
-								{
-									event: {waitlistEnabledAt: {not: null}},
-									reviewStatus: ReviewStatus.APPROVED,
-								},
-								{event: {waitlistEnabledAt: null}},
-							],
-						},
-					},
-				},
-			},
-		},
-	})
-	invariantResponse(event, 'Event not found', {status: 404})
-	const ownedEvent = event.type === EventType.OWNED
-	const thirdPartyEvent = event.type === EventType.THIRD_PARTY
-
-	const guests = (
-		await prisma.guest.findMany({
-			where: {eventId: eventId},
+		const event = await prisma.event.findUnique({
+			where: {id: eventId, clientId: client.id},
 			select: {
 				id: true,
-				scans: {
-					distinct: ['userId', 'guestId'],
+				title: true,
+				clientId: true,
+				campaignSentAt: true,
+				endDate: true,
+				cancelledAt: true,
+				waitlistEnabledAt: true,
+				type: true,
+				_count: {
 					select: {
-						user: {
-							select: {
-								id: true,
-								firstName: true,
-								lastName: true,
-							},
-						},
-						guestId: true,
-					},
-					where: {
-						user: {clientId: client.id},
-					},
-					orderBy: {
-						scannedAt: 'asc',
-					},
-				},
-				contact: {
-					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
-					},
-				},
-				rsvp: true,
-				rsvpedAt: true,
-				eventCheckIns: {
-					select: {
-						checkedInAt: true,
-						checkedOutAt: true,
-					},
-				},
-			},
-		})
-	).map(guest => ({
-		...guest,
-		timeSpentAtEvent: guest.eventCheckIns.reduce(
-			(acc, curr) =>
-				acc +
-				(curr.checkedInAt && curr.checkedOutAt
-					? differenceInSeconds(curr.checkedOutAt, curr.checkedInAt)
-					: 0),
-			0,
-		),
-	}))
-
-	const meetings = await prisma.meeting.findMany({
-		where: {meetingLink: {eventId, user: {clientId: client.id}}},
-		select: {
-			meetingLink: {
-				select: {user: {select: {id: true, firstName: true, lastName: true}}},
-			},
-		},
-	})
-
-	const salesPeopleData: SalespersonLeaderboardData[] = guests.reduce<
-		SalespersonLeaderboardData[]
-	>((acc, guest) => {
-		if (!guest.scans.length) return acc
-
-		return guest.scans.reduce((scanAcc, scan) => {
-			const {id, firstName, lastName} = scan.user
-			const existingIndex = scanAcc.findIndex(sp => sp.userId === id)
-
-			if (existingIndex >= 0) {
-				scanAcc[existingIndex].leadsCaptured.add(guest.id)
-				return scanAcc
-			}
-
-			return [
-				...scanAcc,
-				{
-					userId: id,
-					name: `${firstName} ${lastName}`,
-					imageUrl: '',
-					leadsCaptured: new Set([guest.id]),
-					meetingsBooked: 0,
-				},
-			]
-		}, acc)
-	}, [])
-
-	meetings.forEach(meeting => {
-		const meetingUser = meeting.meetingLink.user
-
-		const existingSalesPerson = salesPeopleData.find(
-			sp => sp.userId === meetingUser.id,
-		)
-		if (existingSalesPerson) {
-			existingSalesPerson.meetingsBooked += 1
-		} else {
-			salesPeopleData.push({
-				userId: meetingUser.id,
-				name: `${meetingUser.firstName} ${meetingUser.lastName}`,
-				imageUrl: '',
-				leadsCaptured: new Set(),
-				meetingsBooked: 1,
-			})
-		}
-	})
-
-	const totalLeadsCaptured = salesPeopleData.reduce(
-		(acc, curr) => (acc += curr.leadsCaptured.size),
-		0,
-	)
-
-	const totalMeetingsBooked = salesPeopleData.reduce(
-		(acc, curr) => (acc += curr.meetingsBooked),
-		0,
-	)
-
-	const contactCustomFieldsParsed = (
-		isIpagClient
-			? await prisma.contactCustomField.findMany({
-					where: {
-						customFieldId: {
-							in: [
-								IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
-								IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
-								IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-								IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
-							],
-						},
-						contact: {
-							guests: {
-								some: {
-									eventId,
-								},
-							},
-						},
-					},
-					select: {
-						id: true,
-						data: true,
-						contact: {
-							select: {
-								id: true,
-							},
-						},
-						customField: {
-							select: {
-								id: true,
-								datatype: true,
-								defaultData: true,
-							},
-						},
-					},
-				})
-			: []
-	).map(field => {
-		const parsedData = parseCustomFieldData({
-			datatype: field.customField.datatype,
-			defaultData: {
-				...((field.customField.defaultData ?? {}) as Record<string, any>),
-				...((field.data ?? {}) as Record<string, any>),
-			},
-			id: field.customField.id,
-		})
-		return {
-			...field,
-			data: parsedData,
-		}
-	})
-
-	const attendedWorkshopAndVisitSessions =
-		await prisma.workshopSession.findMany({
-			where: {
-				workshop: {eventId},
-				attendances: {some: {}},
-			},
-			select: {
-				id: true,
-				workshop: {select: {id: true, title: true, type: true}},
-				host: {select: {id: true, firstName: true, lastName: true}},
-				startedAt: true,
-				endedAt: true,
-				attendances: {select: {guestId: true}},
-			},
-			orderBy: {attendances: {_count: 'desc'}},
-		})
-
-	type AggregatedWorkshopVisitInfo = {
-		id: string
-		title: string
-		uniqueAttendeeIds: string[]
-		uniqueAttendeeCount: number
-		totalSessionSecondsDuration: number
-		sessionCount: number
-		type: WorkshopType
-		hosts: {
-			id: string
-			firstName: string
-			lastName: string
-		}[]
-	}
-
-	const aggregatedWorkshopVisits: AggregatedWorkshopVisitInfo[] =
-		attendedWorkshopAndVisitSessions
-			.reduce<AggregatedWorkshopVisitInfo[]>((acc, curr) => {
-				const existing = acc.find(item => item.title === curr.workshop.title)
-				if (existing) {
-					existing.uniqueAttendeeIds = existing.uniqueAttendeeIds.concat(
-						curr.attendances
-							.map(a => a.guestId)
-							.filter(id => existing.uniqueAttendeeIds.indexOf(id) === -1),
-					)
-					existing.uniqueAttendeeCount = existing.uniqueAttendeeIds.length
-					existing.totalSessionSecondsDuration +=
-						curr.endedAt && curr.startedAt
-							? differenceInSeconds(curr.endedAt, curr.startedAt)
-							: 0
-					existing.sessionCount += 1
-					if (
-						curr.host &&
-						existing.hosts.findIndex(user => user.id === curr.host?.id) === -1
-					) {
-						existing.hosts.push({
-							id: curr.host.id,
-							firstName: curr.host.firstName,
-							lastName: curr.host.lastName,
-						})
-					}
-				} else {
-					acc.push({
-						id: curr.workshop.id,
-						title: curr.workshop.title,
-						uniqueAttendeeIds: curr.attendances.map(a => a.guestId),
-						uniqueAttendeeCount: curr.attendances.length,
-						totalSessionSecondsDuration:
-							curr.endedAt && curr.startedAt
-								? differenceInSeconds(curr.endedAt, curr.startedAt)
-								: 0,
-						sessionCount: 1,
-						type: curr.workshop.type,
-						hosts: curr.host
-							? [
+						guests: {
+							where: {
+								OR: [
 									{
-										id: curr.host.id,
-										firstName: curr.host.firstName,
-										lastName: curr.host.lastName,
+										event: {waitlistEnabledAt: {not: null}},
+										reviewStatus: ReviewStatus.APPROVED,
 									},
-								]
-							: [],
-					})
-				}
-				return acc
-			}, [])
-			.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
-
-	const aggregatedWorkshops = aggregatedWorkshopVisits.filter(
-		w => w.type === WorkshopType.WORKSHOP,
-	)
-
-	const workshopAttendancesByGuest: Record<
-		string,
-		{workshopTitles: string[]; workshopTitlesString: string}
-	> = {}
-
-	aggregatedWorkshops.forEach(workshop => {
-		workshop.uniqueAttendeeIds.forEach(id => {
-			if (!workshopAttendancesByGuest[id]) {
-				workshopAttendancesByGuest[id] = {
-					workshopTitles: [workshop.title],
-					workshopTitlesString: workshop.title,
-				}
-			} else {
-				workshopAttendancesByGuest[id].workshopTitles.push(workshop.title)
-				workshopAttendancesByGuest[id].workshopTitlesString =
-					workshopAttendancesByGuest[id].workshopTitles.sort().join(', ')
-			}
-		})
-	})
-
-	const totalGuestsWithWorkshop = [
-		...new Set(aggregatedWorkshops.flatMap(visit => visit.uniqueAttendeeIds)),
-	].length
-
-	let fillIndex = 0
-	const workshopAttendancesCombinations: {
-		workshopCombo: string
-		count: number
-		fill: string
-	}[] = Object.entries(workshopAttendancesByGuest)
-		.filter(([_, {workshopTitles}]) => workshopTitles.length > 1)
-		.reduce<{workshopCombo: string; count: number; fill: string}[]>(
-			(acc, [_, {workshopTitlesString}]) => {
-				const existing = acc.find(
-					item => item.workshopCombo === workshopTitlesString,
-				)
-				if (existing) {
-					existing.count++
-				} else {
-					acc.push({
-						workshopCombo: workshopTitlesString,
-						count: 1,
-						fill:
-							fillIndex % 2 === 0
-								? darkenHexColor('#EA570C', fillIndex * 10)
-								: lightenHexColor('#EA570C', fillIndex * 10),
-					})
-				}
-				fillIndex++
-				if (fillIndex >= 9) fillIndex = 0
-				return acc
+									{event: {waitlistEnabledAt: null}},
+								],
+							},
+						},
+					},
+				},
 			},
-			[],
-		)
+		})
+		invariantResponse(event, 'Event not found', {status: 404})
+		const ownedEvent = event.type === EventType.OWNED
+		const thirdPartyEvent = event.type === EventType.THIRD_PARTY
 
-	const aggregatedVisits = aggregatedWorkshopVisits.filter(
-		w => w.type === WorkshopType.VISIT,
-	)
+		const guests = (
+			await prisma.guest.findMany({
+				where: {eventId: eventId},
+				select: {
+					id: true,
+					scans: {
+						distinct: ['userId', 'guestId'],
+						select: {
+							user: {
+								select: {
+									id: true,
+									firstName: true,
+									lastName: true,
+								},
+							},
+							guestId: true,
+						},
+						where: {
+							user: {clientId: client.id},
+						},
+						orderBy: {
+							scannedAt: 'asc',
+						},
+					},
+					contact: {
+						select: {
+							id: true,
+							firstName: true,
+							lastName: true,
+						},
+					},
+					rsvp: true,
+					rsvpedAt: true,
+					eventCheckIns: {
+						select: {
+							checkedInAt: true,
+							checkedOutAt: true,
+						},
+					},
+				},
+			})
+		).map(guest => ({
+			...guest,
+			timeSpentAtEvent: guest.eventCheckIns.reduce(
+				(acc, curr) =>
+					acc +
+					(curr.checkedInAt && curr.checkedOutAt
+						? differenceInSeconds(curr.checkedOutAt, curr.checkedInAt)
+						: 0),
+				0,
+			),
+		}))
 
-	const visitsChartData = aggregatedVisits
-		.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
-		.map(visit => {
-			fillIndex++
-			if (fillIndex >= 9) fillIndex = 0
-			return {
-				title: visit.title,
-				count: visit.uniqueAttendeeCount,
-				linkTo: `/events/${event.id}/workshops?workshop=${visit.id}`,
-				fill:
-					fillIndex % 2 === 0
-						? darkenHexColor('#EA570C', fillIndex * 10)
-						: lightenHexColor('#EA570C', fillIndex * 10),
-			}
+		const meetings = await prisma.meeting.findMany({
+			where: {meetingLink: {eventId, user: {clientId: client.id}}},
+			select: {
+				meetingLink: {
+					select: {user: {select: {id: true, firstName: true, lastName: true}}},
+				},
+			},
 		})
 
-	const guestsWithVisits = [
-		...new Set(aggregatedVisits.flatMap(visit => visit.uniqueAttendeeIds)),
-	]
+		const salesPeopleData: SalespersonLeaderboardData[] = guests.reduce<
+			SalespersonLeaderboardData[]
+		>((acc, guest) => {
+			if (!guest.scans.length) return acc
 
-	const totalGuestsWithVisits = guestsWithVisits.length
+			return guest.scans.reduce((scanAcc, scan) => {
+				const {id, firstName, lastName} = scan.user
+				const existingIndex = scanAcc.findIndex(sp => sp.userId === id)
 
-	fillIndex = 0
-	const workshopsChartData = aggregatedWorkshops.map(workshop => {
-		fillIndex++
-		if (fillIndex >= 9) fillIndex = 0
-		return {
-			title: workshop.title,
-			description: `${
-				workshop.hosts.length > 0
-					? 'Hosted by: ' +
-						workshop.hosts.map(h => `${h.firstName} ${h.lastName}`).join(', ')
-					: 'No host marked'
-			} - ${workshop.sessionCount} ${pluralize('session', workshop.sessionCount)}`,
-			count: workshop.uniqueAttendeeCount,
-			sessionsCountLabel: `${workshop.sessionCount} ${pluralize('session', workshop.sessionCount)}`,
-			linkTo: `/events/${eventId}/workshops?workshop=${workshop.id}`,
-			fill:
-				fillIndex % 2 === 0
-					? darkenHexColor('#EA570C', fillIndex * 10)
-					: lightenHexColor('#EA570C', fillIndex * 10),
-		}
-	})
-
-	const totalWorkshopSessions = aggregatedWorkshops.reduce(
-		(acc, curr) => (acc += curr.sessionCount),
-		0,
-	)
-
-	const totalVisitSessions = aggregatedVisits.reduce(
-		(acc, curr) => (acc += curr.sessionCount),
-		0,
-	)
-
-	const medianWorkshopSessionDuration = calculateMedianTimeSpent(
-		aggregatedWorkshops.map(v => v.totalSessionSecondsDuration),
-	)
-
-	const medianVisitSessionDuration = calculateMedianTimeSpent(
-		aggregatedVisits.map(v => v.totalSessionSecondsDuration),
-	)
-
-	fillIndex = 0
-	const formationSouhaiteeCustomFieldsParsed = contactCustomFieldsParsed.filter(
-		field => field.customField.id === IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-	)
-	const formationSouhaiteeData = formationSouhaiteeCustomFieldsParsed
-		.filter(field => field.data?.value)
-		.reduce(
-			(acc, field) => {
-				const value = field.data.value as string
-				const existing = acc.find(item => item.name === value)
-
-				if (existing) {
-					existing.total++
-				} else {
-					acc.push({
-						name: value,
-						total: 1,
-						fill:
-							fillIndex % 2 === 0
-								? darkenHexColor('#EA570C', fillIndex * 10)
-								: lightenHexColor('#EA570C', fillIndex * 10),
-					})
+				if (existingIndex >= 0) {
+					scanAcc[existingIndex].leadsCaptured.add(guest.id)
+					return scanAcc
 				}
-				fillIndex++
-				if (fillIndex >= 9) fillIndex = 0
 
-				return acc
-			},
-			[] as Array<{name: string; total: number; fill: string}>,
-		)
-		.sort((a, b) => b.total - a.total)
-
-	fillIndex = 0
-	const niveauDetudesContactCustomFields = contactCustomFieldsParsed.filter(
-		field => field.customField.id === IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
-	)
-	const niveauDetudesData = niveauDetudesContactCustomFields
-		.filter(field => field.data?.value)
-		.reduce(
-			(acc, field) => {
-				const value = field.data.value as string
-				const existing = acc.find(item => item.name === value)
-
-				if (existing) {
-					existing.total++
-				} else {
-					acc.push({
-						name: value,
-						total: 1,
-						fill:
-							fillIndex % 2 === 0
-								? darkenHexColor('#EA570C', fillIndex * 10)
-								: lightenHexColor('#EA570C', fillIndex * 10),
-					})
-				}
-				fillIndex++
-				if (fillIndex >= 9) fillIndex = 0
-
-				return acc
-			},
-			[] as Array<{name: string; total: number; fill: string}>,
-		)
-		.sort((a, b) => b.total - a.total)
-
-	fillIndex = 0
-	const origineTypeContactCustomFieldsParsed = contactCustomFieldsParsed.filter(
-		field => field.customField.id === IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
-	)
-	const guestsByOrigineType = guests
-		.map(g => g.contact.id)
-		.map(
-			contactId =>
-				origineTypeContactCustomFieldsParsed.find(
-					field => field.contact.id === contactId,
-				) ?? null,
-		)
-		.reduce<{type: string; count: number; fill: string}[]>((acc, field) => {
-			if (!field) {
-				const value = 'No data'
-				const existing = acc.find(item => item.type === value)
-				if (existing) {
-					existing.count++
-				} else {
-					acc.push({
-						type: value,
-						count: 1,
-						fill: '#D1D5DB',
-					})
-				}
-			} else {
-				const value = field.data.value as string
-				const existing = acc.find(item => item.type === value)
-				if (existing) {
-					existing.count++
-				} else {
-					acc.push({
-						type: value,
-						count: 1,
-						fill:
-							fillIndex % 2 === 0
-								? darkenHexColor('#EA570C', fillIndex * 25)
-								: lightenHexColor('#EA570C', fillIndex * 25),
-					})
-				}
-				fillIndex++
-				if (fillIndex >= 9) fillIndex = 0
-			}
-			return acc
+				return [
+					...scanAcc,
+					{
+						userId: id,
+						name: `${firstName} ${lastName}`,
+						imageUrl: '',
+						leadsCaptured: new Set([guest.id]),
+						meetingsBooked: 0,
+					},
+				]
+			}, acc)
 		}, [])
 
-	fillIndex = 0
-	const departementContactCustomFieldsParsed = contactCustomFieldsParsed.filter(
-		field => field.customField.id === IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
-	)
-	const guestsByDepartement = guests
-		.map(g => g.contact.id)
-		.map(
-			contactId =>
-				departementContactCustomFieldsParsed.find(
-					field => field.contact.id === contactId,
-				) ?? null,
+		meetings.forEach(meeting => {
+			const meetingUser = meeting.meetingLink.user
+
+			const existingSalesPerson = salesPeopleData.find(
+				sp => sp.userId === meetingUser.id,
+			)
+			if (existingSalesPerson) {
+				existingSalesPerson.meetingsBooked += 1
+			} else {
+				salesPeopleData.push({
+					userId: meetingUser.id,
+					name: `${meetingUser.firstName} ${meetingUser.lastName}`,
+					imageUrl: '',
+					leadsCaptured: new Set(),
+					meetingsBooked: 1,
+				})
+			}
+		})
+
+		const totalLeadsCaptured = salesPeopleData.reduce(
+			(acc, curr) => (acc += curr.leadsCaptured.size),
+			0,
 		)
-		.reduce<{departement: string; count: number; fill: string}[]>(
-			(acc, field) => {
-				if (!field) {
-					const value = 'No data'
-					const existing = acc.find(item => item.departement === value)
+
+		const totalMeetingsBooked = salesPeopleData.reduce(
+			(acc, curr) => (acc += curr.meetingsBooked),
+			0,
+		)
+
+		const contactCustomFieldsParsed = (
+			isIpagClient
+				? await prisma.contactCustomField.findMany({
+						where: {
+							customFieldId: {
+								in: [
+									IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+									IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
+									IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+									IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
+								],
+							},
+							contact: {
+								guests: {
+									some: {
+										eventId,
+									},
+								},
+							},
+						},
+						select: {
+							id: true,
+							data: true,
+							contact: {
+								select: {
+									id: true,
+								},
+							},
+							customField: {
+								select: {
+									id: true,
+									datatype: true,
+									defaultData: true,
+								},
+							},
+						},
+					})
+				: []
+		).map(field => {
+			const parsedData = parseCustomFieldData({
+				datatype: field.customField.datatype,
+				defaultData: {
+					...((field.customField.defaultData ?? {}) as Record<string, any>),
+					...((field.data ?? {}) as Record<string, any>),
+				},
+				id: field.customField.id,
+			})
+			return {
+				...field,
+				data: parsedData,
+			}
+		})
+
+		const attendedWorkshopAndVisitSessions =
+			await prisma.workshopSession.findMany({
+				where: {
+					workshop: {eventId},
+					attendances: {some: {}},
+				},
+				select: {
+					id: true,
+					workshop: {select: {id: true, title: true, type: true}},
+					host: {select: {id: true, firstName: true, lastName: true}},
+					startedAt: true,
+					endedAt: true,
+					attendances: {select: {guestId: true}},
+				},
+				orderBy: {attendances: {_count: 'desc'}},
+			})
+
+		type AggregatedWorkshopVisitInfo = {
+			id: string
+			title: string
+			uniqueAttendeeIds: string[]
+			uniqueAttendeeCount: number
+			totalSessionSecondsDuration: number
+			sessionCount: number
+			type: WorkshopType
+			hosts: {
+				id: string
+				firstName: string
+				lastName: string
+			}[]
+		}
+
+		const aggregatedWorkshopVisits: AggregatedWorkshopVisitInfo[] =
+			attendedWorkshopAndVisitSessions
+				.reduce<AggregatedWorkshopVisitInfo[]>((acc, curr) => {
+					const existing = acc.find(item => item.title === curr.workshop.title)
 					if (existing) {
-						existing.count++
+						existing.uniqueAttendeeIds = existing.uniqueAttendeeIds.concat(
+							curr.attendances
+								.map(a => a.guestId)
+								.filter(id => existing.uniqueAttendeeIds.indexOf(id) === -1),
+						)
+						existing.uniqueAttendeeCount = existing.uniqueAttendeeIds.length
+						existing.totalSessionSecondsDuration +=
+							curr.endedAt && curr.startedAt
+								? differenceInSeconds(curr.endedAt, curr.startedAt)
+								: 0
+						existing.sessionCount += 1
+						if (
+							curr.host &&
+							existing.hosts.findIndex(user => user.id === curr.host?.id) === -1
+						) {
+							existing.hosts.push({
+								id: curr.host.id,
+								firstName: curr.host.firstName,
+								lastName: curr.host.lastName,
+							})
+						}
 					} else {
 						acc.push({
-							departement: value,
-							count: 1,
-							fill: '#D1D5DB',
+							id: curr.workshop.id,
+							title: curr.workshop.title,
+							uniqueAttendeeIds: curr.attendances.map(a => a.guestId),
+							uniqueAttendeeCount: curr.attendances.length,
+							totalSessionSecondsDuration:
+								curr.endedAt && curr.startedAt
+									? differenceInSeconds(curr.endedAt, curr.startedAt)
+									: 0,
+							sessionCount: 1,
+							type: curr.workshop.type,
+							hosts: curr.host
+								? [
+										{
+											id: curr.host.id,
+											firstName: curr.host.firstName,
+											lastName: curr.host.lastName,
+										},
+									]
+								: [],
 						})
 					}
+					return acc
+				}, [])
+				.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
+
+		const aggregatedWorkshops = aggregatedWorkshopVisits.filter(
+			w => w.type === WorkshopType.WORKSHOP,
+		)
+
+		const workshopAttendancesByGuest: Record<
+			string,
+			{workshopTitles: string[]; workshopTitlesString: string}
+		> = {}
+
+		aggregatedWorkshops.forEach(workshop => {
+			workshop.uniqueAttendeeIds.forEach(id => {
+				if (!workshopAttendancesByGuest[id]) {
+					workshopAttendancesByGuest[id] = {
+						workshopTitles: [workshop.title],
+						workshopTitlesString: workshop.title,
+					}
 				} else {
-					const value = field.data.value as string
-					const existing = acc.find(item => item.departement === value)
+					workshopAttendancesByGuest[id].workshopTitles.push(workshop.title)
+					workshopAttendancesByGuest[id].workshopTitlesString =
+						workshopAttendancesByGuest[id].workshopTitles.sort().join(', ')
+				}
+			})
+		})
+
+		const totalGuestsWithWorkshop = [
+			...new Set(aggregatedWorkshops.flatMap(visit => visit.uniqueAttendeeIds)),
+		].length
+
+		let fillIndex = 0
+		const workshopAttendancesCombinations: {
+			workshopCombo: string
+			count: number
+			fill: string
+		}[] = Object.entries(workshopAttendancesByGuest)
+			.filter(([_, {workshopTitles}]) => workshopTitles.length > 1)
+			.reduce<{workshopCombo: string; count: number; fill: string}[]>(
+				(acc, [_, {workshopTitlesString}]) => {
+					const existing = acc.find(
+						item => item.workshopCombo === workshopTitlesString,
+					)
 					if (existing) {
 						existing.count++
 					} else {
 						acc.push({
-							departement: value,
+							workshopCombo: workshopTitlesString,
 							count: 1,
 							fill:
 								fillIndex % 2 === 0
@@ -617,133 +394,367 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 					}
 					fillIndex++
 					if (fillIndex >= 9) fillIndex = 0
-				}
-				return acc
-			},
-			[],
+					return acc
+				},
+				[],
+			)
+
+		const aggregatedVisits = aggregatedWorkshopVisits.filter(
+			w => w.type === WorkshopType.VISIT,
 		)
 
-	fillIndex = 0
-	const visitsByFormationSouhaitee = guestsWithVisits
-		.map(g => guests.find(guest => guest.id === g)!.contact.id)
-		.map(
-			contactId =>
-				formationSouhaiteeCustomFieldsParsed.find(
-					field => field.contact.id === contactId,
-				) ?? null,
-		)
-		.reduce<{name: string; count: number; fill: string}[]>((acc, field) => {
-			if (!field) {
-				const value = 'No data'
-				const existing = acc.find(item => item.name === value)
-				if (existing) {
-					existing.count++
-				} else {
-					acc.push({
-						name: value,
-						count: 1,
-						fill: '#D1D5DB',
-					})
+		const visitsChartData = aggregatedVisits
+			.sort((a, b) => b.uniqueAttendeeCount - a.uniqueAttendeeCount)
+			.map(visit => {
+				fillIndex++
+				if (fillIndex >= 9) fillIndex = 0
+				return {
+					title: visit.title,
+					count: visit.uniqueAttendeeCount,
+					linkTo: `/events/${event.id}/workshops?workshop=${visit.id}`,
+					fill:
+						fillIndex % 2 === 0
+							? darkenHexColor('#EA570C', fillIndex * 10)
+							: lightenHexColor('#EA570C', fillIndex * 10),
 				}
-			} else {
-				const value = field.data.value as string
-				const existing = acc.find(item => item.name === value)
-				if (existing) {
-					existing.count++
-				} else {
-					acc.push({
-						name: value,
-						count: 1,
-						fill:
-							fillIndex % 2 === 0
-								? darkenHexColor('#EA570C', fillIndex * 10)
-								: lightenHexColor('#EA570C', fillIndex * 10),
-					})
-				}
-			}
+			})
+
+		const guestsWithVisits = [
+			...new Set(aggregatedVisits.flatMap(visit => visit.uniqueAttendeeIds)),
+		]
+
+		const totalGuestsWithVisits = guestsWithVisits.length
+
+		fillIndex = 0
+		const workshopsChartData = aggregatedWorkshops.map(workshop => {
 			fillIndex++
 			if (fillIndex >= 9) fillIndex = 0
-			return acc
-		}, [])
+			return {
+				title: workshop.title,
+				description: `${
+					workshop.hosts.length > 0
+						? 'Hosted by: ' +
+							workshop.hosts.map(h => `${h.firstName} ${h.lastName}`).join(', ')
+						: 'No host marked'
+				} - ${workshop.sessionCount} ${pluralize('session', workshop.sessionCount)}`,
+				count: workshop.uniqueAttendeeCount,
+				sessionsCountLabel: `${workshop.sessionCount} ${pluralize('session', workshop.sessionCount)}`,
+				linkTo: `/events/${eventId}/workshops?workshop=${workshop.id}`,
+				fill:
+					fillIndex % 2 === 0
+						? darkenHexColor('#EA570C', fillIndex * 10)
+						: lightenHexColor('#EA570C', fillIndex * 10),
+			}
+		})
 
-	const medianTimeSpentAtEvent = calculateMedianTimeSpentAtEvent(guests)
-	const rsvpedGuests = guests.filter(guest => Boolean(guest.rsvpedAt))
-	const rsvpedYesCount = rsvpedGuests.filter(
-		guest => guest.rsvp === Rsvp.YES,
-	).length
+		const totalWorkshopSessions = aggregatedWorkshops.reduce(
+			(acc, curr) => (acc += curr.sessionCount),
+			0,
+		)
 
-	const medianTimeToRsvp = event.campaignSentAt
-		? calculateMedianTimeSpent(
-				rsvpedGuests.map(g =>
-					differenceInSeconds(g.rsvpedAt!, event.campaignSentAt!),
-				),
+		const totalVisitSessions = aggregatedVisits.reduce(
+			(acc, curr) => (acc += curr.sessionCount),
+			0,
+		)
+
+		const medianWorkshopSessionDuration = calculateMedianTimeSpent(
+			aggregatedWorkshops.map(v => v.totalSessionSecondsDuration),
+		)
+
+		const medianVisitSessionDuration = calculateMedianTimeSpent(
+			aggregatedVisits.map(v => v.totalSessionSecondsDuration),
+		)
+
+		fillIndex = 0
+		const formationSouhaiteeCustomFieldsParsed =
+			contactCustomFieldsParsed.filter(
+				field =>
+					field.customField.id === IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
 			)
-		: null
+		const formationSouhaiteeData = formationSouhaiteeCustomFieldsParsed
+			.filter(field => field.data?.value)
+			.reduce(
+				(acc, field) => {
+					const value = field.data.value as string
+					const existing = acc.find(item => item.name === value)
 
-	const totalGuestsAttended = guests.filter(
-		guest => guest.eventCheckIns.length > 0,
-	).length
+					if (existing) {
+						existing.total++
+					} else {
+						acc.push({
+							name: value,
+							total: 1,
+							fill:
+								fillIndex % 2 === 0
+									? darkenHexColor('#EA570C', fillIndex * 10)
+									: lightenHexColor('#EA570C', fillIndex * 10),
+						})
+					}
+					fillIndex++
+					if (fillIndex >= 9) fillIndex = 0
 
-	const totalWalkIns = guests.filter(
-		guest => guest.eventCheckIns.length > 0 && !guest.rsvpedAt,
-	).length
+					return acc
+				},
+				[] as Array<{name: string; total: number; fill: string}>,
+			)
+			.sort((a, b) => b.total - a.total)
 
-	const attendedAndWorkshopPercentage = Math.round(
-		(totalGuestsWithWorkshop / totalGuestsAttended) * 100,
-	)
+		fillIndex = 0
+		const niveauDetudesContactCustomFields = contactCustomFieldsParsed.filter(
+			field => field.customField.id === IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+		)
+		const niveauDetudesData = niveauDetudesContactCustomFields
+			.filter(field => field.data?.value)
+			.reduce(
+				(acc, field) => {
+					const value = field.data.value as string
+					const existing = acc.find(item => item.name === value)
 
-	const attendedAndVisitedPercentage = Math.round(
-		(totalGuestsWithVisits / totalGuestsAttended) * 100,
-	)
+					if (existing) {
+						existing.total++
+					} else {
+						acc.push({
+							name: value,
+							total: 1,
+							fill:
+								fillIndex % 2 === 0
+									? darkenHexColor('#EA570C', fillIndex * 10)
+									: lightenHexColor('#EA570C', fillIndex * 10),
+						})
+					}
+					fillIndex++
+					if (fillIndex >= 9) fillIndex = 0
 
-	const attendanceNumber = guests.filter(
-		guest => guest.eventCheckIns.length > 0,
-	).length
-	const noShowNumber = guests.filter(
-		guest =>
-			guest.rsvp === Rsvp.YES &&
-			guest.rsvpedAt &&
-			guest.eventCheckIns.length === 0,
-	).length
-	const attendanceRate = Math.round(
-		handleNaN(attendanceNumber / rsvpedYesCount) * 100,
-	)
-	const noShowRate = Math.round(handleNaN(noShowNumber / rsvpedYesCount) * 100)
+					return acc
+				},
+				[] as Array<{name: string; total: number; fill: string}>,
+			)
+			.sort((a, b) => b.total - a.total)
 
-	return {
-		event,
-		ownedEvent,
-		thirdPartyEvent,
-		salesPeopleData,
-		totalLeadsCaptured,
-		totalMeetingsBooked,
-		isIpagClient,
-		guests,
-		medianTimeToRsvp,
-		rsvpedYesCount,
-		medianTimeSpentAtEvent,
-		totalWalkIns,
-		totalGuestsAttended,
-		noShowNumber,
-		noShowRate,
-		attendanceNumber,
-		attendanceRate,
-		visitsChartData,
-		visitsByFormationSouhaitee,
-		totalVisitSessions,
-		totalGuestsWithVisits,
-		medianVisitSessionDuration,
-		attendedAndVisitedPercentage,
-		totalWorkshopSessions,
-		workshopsChartData,
-		workshopAttendancesCombinations,
-		medianWorkshopSessionDuration,
-		attendedAndWorkshopPercentage,
-		totalGuestsWithWorkshop,
-		guestsByOrigineType,
-		guestsByDepartement,
-		niveauDetudesData,
-		formationSouhaiteeData,
+		fillIndex = 0
+		const origineTypeContactCustomFieldsParsed =
+			contactCustomFieldsParsed.filter(
+				field => field.customField.id === IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
+			)
+		const guestsByOrigineType = guests
+			.map(g => g.contact.id)
+			.map(
+				contactId =>
+					origineTypeContactCustomFieldsParsed.find(
+						field => field.contact.id === contactId,
+					) ?? null,
+			)
+			.reduce<{type: string; count: number; fill: string}[]>((acc, field) => {
+				if (!field) {
+					const value = 'No data'
+					const existing = acc.find(item => item.type === value)
+					if (existing) {
+						existing.count++
+					} else {
+						acc.push({
+							type: value,
+							count: 1,
+							fill: '#D1D5DB',
+						})
+					}
+				} else {
+					const value = field.data.value as string
+					const existing = acc.find(item => item.type === value)
+					if (existing) {
+						existing.count++
+					} else {
+						acc.push({
+							type: value,
+							count: 1,
+							fill:
+								fillIndex % 2 === 0
+									? darkenHexColor('#EA570C', fillIndex * 25)
+									: lightenHexColor('#EA570C', fillIndex * 25),
+						})
+					}
+					fillIndex++
+					if (fillIndex >= 9) fillIndex = 0
+				}
+				return acc
+			}, [])
+
+		fillIndex = 0
+		const departementContactCustomFieldsParsed =
+			contactCustomFieldsParsed.filter(
+				field => field.customField.id === IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
+			)
+		const guestsByDepartement = guests
+			.map(g => g.contact.id)
+			.map(
+				contactId =>
+					departementContactCustomFieldsParsed.find(
+						field => field.contact.id === contactId,
+					) ?? null,
+			)
+			.reduce<{departement: string; count: number; fill: string}[]>(
+				(acc, field) => {
+					if (!field) {
+						const value = 'No data'
+						const existing = acc.find(item => item.departement === value)
+						if (existing) {
+							existing.count++
+						} else {
+							acc.push({
+								departement: value,
+								count: 1,
+								fill: '#D1D5DB',
+							})
+						}
+					} else {
+						const value = field.data.value as string
+						const existing = acc.find(item => item.departement === value)
+						if (existing) {
+							existing.count++
+						} else {
+							acc.push({
+								departement: value,
+								count: 1,
+								fill:
+									fillIndex % 2 === 0
+										? darkenHexColor('#EA570C', fillIndex * 10)
+										: lightenHexColor('#EA570C', fillIndex * 10),
+							})
+						}
+						fillIndex++
+						if (fillIndex >= 9) fillIndex = 0
+					}
+					return acc
+				},
+				[],
+			)
+
+		fillIndex = 0
+		const visitsByFormationSouhaitee = guestsWithVisits
+			.map(g => guests.find(guest => guest.id === g)!.contact.id)
+			.map(
+				contactId =>
+					formationSouhaiteeCustomFieldsParsed.find(
+						field => field.contact.id === contactId,
+					) ?? null,
+			)
+			.reduce<{name: string; count: number; fill: string}[]>((acc, field) => {
+				if (!field) {
+					const value = 'No data'
+					const existing = acc.find(item => item.name === value)
+					if (existing) {
+						existing.count++
+					} else {
+						acc.push({
+							name: value,
+							count: 1,
+							fill: '#D1D5DB',
+						})
+					}
+				} else {
+					const value = field.data.value as string
+					const existing = acc.find(item => item.name === value)
+					if (existing) {
+						existing.count++
+					} else {
+						acc.push({
+							name: value,
+							count: 1,
+							fill:
+								fillIndex % 2 === 0
+									? darkenHexColor('#EA570C', fillIndex * 10)
+									: lightenHexColor('#EA570C', fillIndex * 10),
+						})
+					}
+				}
+				fillIndex++
+				if (fillIndex >= 9) fillIndex = 0
+				return acc
+			}, [])
+
+		const medianTimeSpentAtEvent = calculateMedianTimeSpentAtEvent(guests)
+		const rsvpedGuests = guests.filter(guest => Boolean(guest.rsvpedAt))
+		const rsvpedYesCount = rsvpedGuests.filter(
+			guest => guest.rsvp === Rsvp.YES,
+		).length
+
+		const medianTimeToRsvp = event.campaignSentAt
+			? calculateMedianTimeSpent(
+					rsvpedGuests.map(g =>
+						differenceInSeconds(g.rsvpedAt!, event.campaignSentAt!),
+					),
+				)
+			: null
+
+		const totalGuestsAttended = guests.filter(
+			guest => guest.eventCheckIns.length > 0,
+		).length
+
+		const totalWalkIns = guests.filter(
+			guest => guest.eventCheckIns.length > 0 && !guest.rsvpedAt,
+		).length
+
+		const attendedAndWorkshopPercentage = Math.round(
+			(totalGuestsWithWorkshop / totalGuestsAttended) * 100,
+		)
+
+		const attendedAndVisitedPercentage = Math.round(
+			(totalGuestsWithVisits / totalGuestsAttended) * 100,
+		)
+
+		const attendanceNumber = guests.filter(
+			guest => guest.eventCheckIns.length > 0,
+		).length
+		const noShowNumber = guests.filter(
+			guest =>
+				guest.rsvp === Rsvp.YES &&
+				guest.rsvpedAt &&
+				guest.eventCheckIns.length === 0,
+		).length
+		const attendanceRate = Math.round(
+			handleNaN(attendanceNumber / rsvpedYesCount) * 100,
+		)
+		const noShowRate = Math.round(
+			handleNaN(noShowNumber / rsvpedYesCount) * 100,
+		)
+
+		return {
+			event,
+			ownedEvent,
+			thirdPartyEvent,
+			salesPeopleData,
+			totalLeadsCaptured,
+			totalMeetingsBooked,
+			isIpagClient,
+			guests,
+			medianTimeToRsvp,
+			rsvpedYesCount,
+			medianTimeSpentAtEvent,
+			totalWalkIns,
+			totalGuestsAttended,
+			noShowNumber,
+			noShowRate,
+			attendanceNumber,
+			attendanceRate,
+			visitsChartData,
+			visitsByFormationSouhaitee,
+			totalVisitSessions,
+			totalGuestsWithVisits,
+			medianVisitSessionDuration,
+			attendedAndVisitedPercentage,
+			totalWorkshopSessions,
+			workshopsChartData,
+			workshopAttendancesCombinations,
+			medianWorkshopSessionDuration,
+			attendedAndWorkshopPercentage,
+			totalGuestsWithWorkshop,
+			guestsByOrigineType,
+			guestsByDepartement,
+			niveauDetudesData,
+			formationSouhaiteeData,
+		}
+	} catch (error) {
+		console.error(error)
+		throw error
 	}
 }
 
