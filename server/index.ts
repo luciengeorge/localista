@@ -145,6 +145,7 @@ app.use(
 					'https://api.trigger.dev/realtime/',
 					'https://ipapi.co/json',
 					'https://api.openpanel.dev',
+					'https://app.localista.ai',
 				].filter(Boolean),
 				'default-src': ["'self'"],
 				'script-src': [
