@@ -1,7 +1,7 @@
 import {getClientIPAddress} from 'remix-utils/get-client-ip-address'
 const clientId = process.env.OPENPANEL_CLIENT_ID
 const clientSecret = process.env.OPENPANEL_SECRET
-const environment = process.env.MODE ?? 'development'
+const environment = process.env.NODE_ENV ?? 'development'
 
 export async function trackOpEvent(
 	eventName: string,
