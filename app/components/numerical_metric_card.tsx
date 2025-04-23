@@ -33,7 +33,7 @@ export default function NumericalMetricCard({
 	return (
 		<Card
 			className={cn(
-				'flex flex-col justify-between rounded-md bg-background',
+				'flex flex-col justify-between rounded-md bg-background flex-1',
 				className,
 			)}
 		>
@@ -43,7 +43,7 @@ export default function NumericalMetricCard({
 				})}
 			>
 				<CardTitle
-					className={cn('text-sm font-medium', {
+					className={cn('text-sm font-medium min-w-0', {
 						'min-h-[2.5rem]': variant !== 'compact',
 					})}
 				>

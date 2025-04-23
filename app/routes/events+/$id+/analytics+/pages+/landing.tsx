@@ -219,18 +219,18 @@ export default function Analytics() {
 				variant="compact"
 				infoText="Total number of clicks on the update RSVP button"
 			/>
-			<div className="col-span-5 hidden lg:block"></div>
+			<div className="col-span-full hidden lg:block"></div>
 
 			<VisitsByBreakdown
 				osChartData={visitsByOSChartData}
 				browserChartData={visitsByBrowserChartData}
 				deviceChartData={visitsByDeviceChartData}
-				className="col-span-1 md:col-span-2"
+				className="col-span-2"
 			/>
 
 			<VisitsByCountryCode
 				visitsByCountry={visitsByCountry}
-				className="col-span-1 md:col-span-2"
+				className="col-span-2"
 			/>
 		</MetricsGroup>
 	)

@@ -204,7 +204,8 @@ export default function RegisterPageAnalytics() {
 				variant="compact"
 				infoText="Total number of submit attempts on the registration form"
 			/>
-			<div className="col-span-5 hidden lg:block"></div>
+			<div className="col-span-full hidden lg:block"></div>
+
 			<VisitsByBreakdown
 				osChartData={visitsByOSChartData}
 				browserChartData={visitsByBrowserChartData}
