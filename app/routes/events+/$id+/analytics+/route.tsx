@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet, redirect} from '@remix-run/react'
 import {prisma} from '~/utils/data/db.server'
 
 export const handle = {
@@ -35,9 +35,16 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	]
 }
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({request, params}: LoaderFunctionArgs) {
 	const {id} = params
 	invariantResponse(id, 'Missing event ID', {status: 400})
+
+	const url = new URL(request.url)
+	const isExactPath = url.pathname === `/events/${id}/analytics`
+
+	if (isExactPath) {
+		return redirect(`/events/${id}/analytics/event`)
+	}
 
 	const event = await prisma.event.findUnique({
 		where: {id},

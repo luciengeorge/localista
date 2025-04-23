@@ -27,7 +27,7 @@ export function GeneralErrorBoundary({
 		typeof document !== 'undefined' &&
 		process.env.NODE_ENV !== 'production'
 	) {
-		console.error(error)
+		console.error('Error boundary log: (DEV)', error)
 	}
 
 	return isRouteErrorResponse(error)

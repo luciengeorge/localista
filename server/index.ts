@@ -28,6 +28,16 @@ const viteDevServer = IS_PROD
 
 const app = express()
 
+// skip future CORS affecting middlewares by allowing Cross origin requests to the openpanel track-event api route
+app.options('/api/track-event', (req, res) => {
+	res.set({
+		'Access-Control-Allow-Origin': '*',
+		'Access-Control-Allow-Headers': '*',
+		'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+	})
+	res.sendStatus(204)
+})
+
 const getHost = (req: {get: (key: string) => string | undefined}) =>
 	req.get('X-Forwarded-Host') ?? req.get('host') ?? ''
 
