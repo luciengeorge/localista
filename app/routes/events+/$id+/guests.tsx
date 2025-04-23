@@ -315,6 +315,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		waitlistEnabledAt: event.waitlistEnabledAt,
 		searchQuery,
 		showAllLeads,
+		showCustomFields: true,
 		tab: currentTab.data,
 		userId: user.id,
 		isThirdPartyEvent: !ownedEvent,
