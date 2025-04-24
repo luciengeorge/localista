@@ -37,7 +37,6 @@ import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
 import {EmptyState} from '~/components/empty-state'
 import {Field, SwitchField} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
@@ -108,7 +107,7 @@ function getRegistrationFormFieldProps({
 	}
 }
 
-export default function RegistrationFormBuilder({
+export function RegistrationFormBuilder({
 	form,
 	eventConfig,
 	customFields,
@@ -981,7 +980,7 @@ export default function RegistrationFormBuilder({
 									}}
 								/>
 								<Button type="button" disabled={isPending} onClick={updateForm}>
-									Save <Spinner active={isLoading} className="size-4" />
+									Save
 								</Button>
 							</updateFormFetcher.Form>
 						</DialogContent>
@@ -1025,8 +1024,7 @@ export default function RegistrationFormBuilder({
 									disabled={isPending}
 									onClick={updateConsent}
 								>
-									{form.termsConsentUrl ? 'Save' : 'Add'}{' '}
-									<Spinner active={isLoading} className="size-4" />
+									{form.termsConsentUrl ? 'Save' : 'Add'}
 								</Button>
 							</updateConsentFetcher.Form>
 						</DialogContent>
@@ -1073,8 +1071,7 @@ export default function RegistrationFormBuilder({
 									disabled={isPending}
 									onClick={updateMarketingConsent}
 								>
-									{form.marketingConsentUrl ? 'Save' : 'Add'}{' '}
-									<Spinner active={isLoading} className="size-4" />
+									{form.marketingConsentUrl ? 'Save' : 'Add'}
 								</Button>
 							</updateConsentFetcher.Form>
 						</DialogContent>

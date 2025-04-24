@@ -1,7 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 // import {ReviewStatus} from '@prisma/client'
 import {useQueryState} from 'nuqs'
-import {redirect, useLoaderData, useParams} from 'react-router'
+import {redirect, useParams} from 'react-router'
 import {Error} from '~/components/error'
 import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
@@ -260,9 +260,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	}
 }
 
-export default function GuestPane() {
-	const loaderData = useLoaderData<typeof loader>()
-
+export default function GuestPane({loaderData}: Route.ComponentProps) {
 	return <GuestSheetInner loaderData={loaderData} />
 }
 

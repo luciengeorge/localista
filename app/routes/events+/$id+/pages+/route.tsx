@@ -29,7 +29,7 @@ import {shiftHexColor} from '~/utils/misc/colors.ts'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
 import {type Route} from './+types/route'
-import RegistrationFormBuilder from './__registration_form_builder__+/index.tsx'
+import {RegistrationFormBuilder} from './__registration_form_builder__+/index.tsx'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
