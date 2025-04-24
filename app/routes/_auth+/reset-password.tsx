@@ -1,37 +1,30 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	data,
-	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Form, useActionData} from '@remix-run/react'
+import {Form, data, redirect} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {ErrorList, Field} from '~/components/forms.tsx'
+import {Logo} from '~/components/icons/logo.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
+import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {ResetPasswordSchema} from '~/utils/auth/auth-schemas.ts'
 import {requireAnonymous, resetUserPassword} from '~/utils/auth/auth.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {verifySessionStorage} from '~/utils/cookies/verify.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
-import {type VerifyFunctionArgs} from './verify.tsx'
-
-import {Logo} from '~/components/icons/logo.tsx'
-import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import type {Route} from './+types/reset-password'
+import {type VerifyFunctionArgs} from './verify.tsx'
 
 const RESET_PASSWORD_USERNAME_SESSION_KEY = 'resetPasswordUsername'
 
-export const meta: MetaFunction = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -117,13 +110,13 @@ export const requireResetPasswordEmail = serverOnly$(
 	},
 )
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const resetPasswordUsername = await requireResetPasswordEmail!(request)
 
 	return {resetPasswordUsername}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const resetPasswordUsername = await requireResetPasswordEmail!(request)
 	const formData = await validatePostRequest(request)
 
@@ -160,8 +153,7 @@ export async function action({request}: ActionFunctionArgs) {
 	)
 }
 
-export default function ResetPassword() {
-	const actionData = useActionData<typeof action>()
+export default function ResetPassword({actionData}: Route.ComponentProps) {
 	const [form, fields] = useForm({
 		id: 'reset_password_form',
 		constraint: getZodConstraint(ResetPasswordSchema),

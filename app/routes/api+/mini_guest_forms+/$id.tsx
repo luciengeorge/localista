@@ -1,22 +1,19 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {CustomFieldDataType, ViewFieldType} from '@prisma/client'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
 import {camelCase} from 'change-case'
+import {data} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 
 import {parseWithZod} from '@conform-to/zod'
-import {type ShouldRevalidateFunction} from '@remix-run/react'
+import {type ShouldRevalidateFunction} from 'react-router'
 import {z} from 'zod'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/$id'
 
 const miniGuestFormFormSchema = z.object({
 	guestId: z.string(),
@@ -29,7 +26,7 @@ function normalizeFieldName(name: string) {
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => false
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -221,7 +218,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)

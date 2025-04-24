@@ -30,7 +30,7 @@ Your task involves several steps:
 1. Analyze the CSV content and match columns to core fields:
    - email (String)
    - firstName (String)
-   - channel (${Object.values(Channel).join(', ')})
+   - preferredCommunicationChannel (${Object.values(Channel).join(', ')})
    - lastName (String)
    - birthdate (DateTime)
    - description (String)

@@ -1,6 +1,6 @@
 import {ModernTvIcon, ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Link, useLoaderData} from 'react-router'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
@@ -44,8 +44,8 @@ export function EventMenu() {
 					<div className="relative z-10">
 						<Card
 							className="hidden lg:block
-            after:absolute after:-z-[2] after:top-2 after:left-2 after:right-[-8px]
-            after:bottom-[-8px] after:bg-accent after:border after:rounded-xl"
+        after:absolute after:-z-[2] after:top-2 after:left-2 after:right-[-8px]
+        after:bottom-[-8px] after:bg-accent after:border after:rounded-xl"
 						>
 							{ownedEvent ? (
 								<>

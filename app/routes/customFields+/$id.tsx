@@ -1,20 +1,17 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
+import {redirect} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/$id'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 	return redirect('/contacts')
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const id = params.id
 	invariantResponse(id, 'No id provided', {status: 400})
 

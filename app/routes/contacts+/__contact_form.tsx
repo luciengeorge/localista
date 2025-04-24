@@ -14,15 +14,6 @@ import {
 	type CustomField,
 	type Guest,
 } from '@prisma/client'
-import {type ActionFunctionArgs} from '@remix-run/node'
-import {
-	Link,
-	data,
-	useFetcher,
-	useLocation,
-	useParams,
-	useSearchParams,
-} from '@remix-run/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import IntlTelInput from 'intl-tel-input/react'
 import {AnimatePresence, motion} from 'motion/react'
@@ -30,6 +21,14 @@ import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
+import {
+	Link,
+	data,
+	useFetcher,
+	useLocation,
+	useParams,
+	useSearchParams,
+} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -89,11 +88,12 @@ import {getData} from '~/utils/web-http/response.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
+import type {Route} from './+types/new'
 
 export const action = serverOnly$(async function ({
 	request,
 	params,
-}: ActionFunctionArgs) {
+}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -215,10 +215,10 @@ export const action = serverOnly$(async function ({
 			eventId,
 			event,
 			rating,
-			crmProvider,
-			crmConnection,
+			crmProvider: _crmProvider,
+			crmConnection: _crmConnection,
 			checkIn: shouldCheckIn,
-			phone_full,
+			phone_full: _phone_full,
 			imageUrl,
 			company,
 			enrichmentId,
@@ -865,7 +865,7 @@ export function ContactForm({
 														}),
 														useFullscreenPopup: false,
 														loadUtils: () =>
-															// @ts-expect-error
+															// @ts-expect-error - this is a dynamic import
 															import('intl-tel-input/build/js/utils.js'),
 														geoIpLookup: (success, failure) => {
 															fetch('https://ipapi.co/json')

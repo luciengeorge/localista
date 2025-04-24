@@ -1,5 +1,4 @@
 import {DashboardSquare01Icon} from '@hugeicons/react'
-import {Link, useFetcher, useLoaderData, useParams} from '@remix-run/react'
 import {
 	getSortedRowModel,
 	type ColumnDef,
@@ -13,6 +12,7 @@ import type {
 } from '@unified-api/typescript-sdk/sdk/models/shared'
 import {ArrowLeft, ArrowRight, Loader2} from 'lucide-react'
 import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react'
+import {Link, useFetcher, useLoaderData, useParams} from 'react-router'
 import {toast} from 'sonner'
 import type {loader as guestList} from '~/routes/api+/events+/$id+/guests+/list'
 import type {action} from '~/routes/api+/oauth+/contact'
@@ -286,13 +286,13 @@ export function ImportContactFromCrm() {
 			const indexNumber = parseInt(index)
 
 			return {
-				...(list[indexNumber].emails?.length &&
-					list[indexNumber].emails[0].email && {
-						email: list[indexNumber].emails[0].email,
+				...(list[indexNumber]?.emails?.length &&
+					list[indexNumber]?.emails[0]?.email && {
+						email: list[indexNumber]?.emails[0]?.email,
 					}),
-				firstName: list[indexNumber].name?.split(' ')[0],
-				lastName: list[indexNumber].name?.split(' ')[1],
-				crmId: list[indexNumber].id,
+				firstName: list[indexNumber]?.name?.split(' ')[0],
+				lastName: list[indexNumber]?.name?.split(' ')[1],
+				crmId: list[indexNumber]?.id,
 				crmProvider: connections?.providerName,
 				crmModule: 'contact',
 			}

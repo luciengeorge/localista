@@ -1,4 +1,5 @@
-import {Links, Meta, Scripts, ScrollRestoration} from '@remix-run/react'
+import {Analytics} from '@vercel/analytics/react'
+import {Links, Meta, Scripts, ScrollRestoration} from 'react-router'
 import {Toaster} from 'sonner'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {useNonce} from '~/providers/nonce_provider'
@@ -44,6 +45,7 @@ export function Document({
 				className="min-height-100 flex flex-col justify-start relative isolate"
 				style={bodyBgColor ? {backgroundColor: bodyBgColor} : {}}
 			>
+				<Analytics />
 				<GlobalLoading />
 				<Toaster
 					position="top-center"

@@ -1,13 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getTranscript} from '~/utils/media/stt/helpers.server'
 import {TranscribeAudioActionSchema} from '~/utils/media/stt/schemas'
 import {getData} from '~/utils/web-http/response.server'
-
-export async function action({request}: ActionFunctionArgs) {
+import type {Route} from './+types/transcribe_audio'
+export async function action({request}: Route.ActionArgs) {
 	try {
 		await requireUser(request)
 		const formData = await validatePostRequest(request)
@@ -25,7 +24,7 @@ export async function action({request}: ActionFunctionArgs) {
 		}
 
 		const {audioBase64, service, language} = submission.value
-		const audioBuffer = Buffer.from(audioBase64.split(',')[1], 'base64')
+		const audioBuffer = Buffer.from(audioBase64.split(',')?.[1] ?? '', 'base64')
 
 		const result = await getTranscript({
 			audioBuffer,

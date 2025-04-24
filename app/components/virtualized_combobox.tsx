@@ -1,6 +1,6 @@
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {useVirtualizer} from '@tanstack/react-virtual'
-import * as React from 'react'
+import {useRef, useState} from 'react'
 import {Button} from '~/components/ui/button'
 import {
 	Command,
@@ -33,9 +33,8 @@ const VirtualizedCommand = ({
 	selectedOption,
 	onSelectOption,
 }: VirtualizedCommandProps) => {
-	const [filteredOptions, setFilteredOptions] =
-		React.useState<Option[]>(options)
-	const parentRef = React.useRef(null)
+	const [filteredOptions, setFilteredOptions] = useState<Option[]>(options)
+	const parentRef = useRef(null)
 
 	const virtualizer = useVirtualizer({
 		count: filteredOptions.length,
@@ -90,20 +89,20 @@ const VirtualizedCommand = ({
 									height: `${virtualOption.size}px`,
 									transform: `translateY(${virtualOption.start}px)`,
 								}}
-								key={filteredOptions[virtualOption.index].value}
-								value={filteredOptions[virtualOption.index].value}
+								key={filteredOptions[virtualOption.index]?.value}
+								value={filteredOptions[virtualOption.index]?.value}
 								onSelect={onSelectOption}
 							>
 								<Tick02Icon
 									className={cn(
 										'mr-2 h-4 w-4',
 										selectedOption ===
-											filteredOptions[virtualOption.index].value
+											filteredOptions[virtualOption.index]?.value
 											? 'opacity-100'
 											: 'opacity-0',
 									)}
 								/>
-								{filteredOptions[virtualOption.index].label}
+								{filteredOptions[virtualOption.index]?.label}
 							</CommandItem>
 						))}
 					</div>
@@ -126,8 +125,8 @@ export function VirtualizedCombobox({
 	width = '400px',
 	height = '400px',
 }: VirtualizedComboboxProps) {
-	const [open, setOpen] = React.useState<boolean>(false)
-	const [selectedOption, setSelectedOption] = React.useState<string>('')
+	const [open, setOpen] = useState<boolean>(false)
+	const [selectedOption, setSelectedOption] = useState<string>('')
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>

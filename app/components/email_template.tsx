@@ -1,7 +1,7 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Relativeness, type TemplateType} from '@prisma/client'
-import {useActionData, useLoaderData} from '@remix-run/react'
+import {useActionData, useLoaderData} from 'react-router'
 import {
 	getCommunicationChannel,
 	type loader as templateLoader,

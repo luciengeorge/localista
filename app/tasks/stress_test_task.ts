@@ -26,7 +26,7 @@ export const stressTestTask = task({
 
 			const response = await sendEmail({
 				to: {
-					name: to.split('@')[0],
+					name: to.split('@')[0] ?? '',
 					address: to,
 				},
 				from: {

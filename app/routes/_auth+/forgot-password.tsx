@@ -1,7 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {data, type ActionFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useActionData} from '@remix-run/react'
+import {Link, data} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
@@ -16,13 +15,13 @@ import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 import {sendEmail} from '~/utils/providers/resend.server.ts'
+import type {Route} from './+types/forgot-password'
 import {prepareVerification} from './verify.tsx'
-
 export const FIFTEEN_MINUTES = 15 * 60 // 15 minutes in seconds
 
-export const meta: MetaFunction = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -48,7 +47,7 @@ export const meta: MetaFunction = ({matches}) => {
 	]
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireAnonymous(request)
 	const formData = await validatePostRequest(request)
 
@@ -124,8 +123,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 }
 
-export default function ForgotPassword() {
-	const actionData = useActionData<typeof action>()
+export default function ForgotPassword({actionData}: Route.ComponentProps) {
 	const [form, fields] = useForm({
 		id: 'forgot_password',
 		constraint: getZodConstraint(ForgotPasswordSchema),

@@ -456,7 +456,7 @@ function FormInner({
 									.filter(([, status]) => status)
 									.map(
 										([fieldName]) =>
-											fieldName[0].toUpperCase() +
+											fieldName[0]?.toUpperCase() +
 											fieldName.slice(1) +
 											' color',
 									)

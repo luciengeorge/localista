@@ -1,12 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {useLoaderData, useRouteLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
+import {useRouteLoaderData} from 'react-router'
 import {ContactAvatar} from '~/components/contacts/contact-avatar'
 import {buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
@@ -18,13 +13,14 @@ import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {cn} from '~/utils/misc/misc'
 import {ContactForm} from '../__contact_form'
+import type {Route} from './+types/edit'
 import {ROUTE_ID, type LoaderReturnType} from './route'
 
 export const handle = {
 	breadcrumb: 'edit',
 }
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{
 			rel: 'stylesheet',
@@ -32,9 +28,9 @@ export const links: LinksFunction = () => {
 		},
 	]
 }
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -60,7 +56,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const contactId = params.id
 	invariantResponse(contactId, 'Contact ID is required', {status: 400})
@@ -80,8 +76,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {contactId, customFields, client}
 }
 
-export default function ContactEdit() {
-	const {customFields} = useLoaderData<typeof loader>()
+export default function ContactEdit({loaderData}: Route.ComponentProps) {
+	const {customFields} = loaderData
 	const data = useRouteLoaderData<LoaderReturnType>(ROUTE_ID)
 	const contact = data?.contact
 	if (!contact) throw new Response('Contact not found', {status: 404})

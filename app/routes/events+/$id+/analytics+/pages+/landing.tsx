@@ -6,8 +6,7 @@ import {
 	MouseLeftClick04Icon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {type LoaderFunctionArgs} from 'react-router'
 import VisitsByBreakdown from '~/components/events/visits-by-breakdown'
 import VisitsByCountryCode from '~/components/events/visits-by-country-code'
 import NumericalMetricCard from '~/components/numerical_metric_card'
@@ -20,6 +19,7 @@ import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {handleNaN} from '~/utils/misc/numbers'
 import {MetricsGroup} from '../event'
+import {type Route} from './+types/landing'
 
 function getColorForOS(os: string): string {
 	const colorMap: Record<string, string> = {
@@ -153,7 +153,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function Analytics() {
+export default function Analytics({loaderData}: Route.ComponentProps) {
 	const {
 		visitsByOSChartData,
 		visitsByBrowserChartData,
@@ -164,7 +164,7 @@ export default function Analytics() {
 		updateRsvpClickCount,
 		registerConversionRate,
 		uniqueVisitorPercentage,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 
 	return (
 		<MetricsGroup

@@ -89,8 +89,8 @@ function Calendar({
 				...classNames,
 			}}
 			components={{
-				IconLeft: ({...props}) => <ChevronLeftIcon className="h-4 w-4" />,
-				IconRight: ({...props}) => <ChevronRightIcon className="h-4 w-4" />,
+				IconLeft: () => <ChevronLeftIcon className="h-4 w-4" />,
+				IconRight: () => <ChevronRightIcon className="h-4 w-4" />,
 			}}
 			{...props}
 		/>
@@ -205,7 +205,9 @@ export function DateTimePicker(props: DateTimePickerProps) {
 				? differenceInHours(endDateValue, startDateValue!)
 				: 0
 			const newDate = new Date(startDateValue!)
-			newDate.setHours(hours, minutes, 0, 0)
+			if (hours) {
+				newDate.setHours(hours, minutes, 0, 0)
+			}
 			changeStartDate(newDate.toISOString())
 			if (endDateValue) {
 				const newEndDate = add(newDate, {hours: diff})
@@ -220,7 +222,9 @@ export function DateTimePicker(props: DateTimePickerProps) {
 			if (!endDateValue) return
 
 			const newDate = new Date(endDateValue)
-			newDate.setHours(hours, minutes, 0, 0)
+			if (hours) {
+				newDate.setHours(hours, minutes, 0, 0)
+			}
 			changeEndDate(newDate.toISOString())
 		},
 		[changeEndDate, endDateValue],
@@ -245,9 +249,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 		<>
 			<div className="flex flex-col">
 				<div>
-					{props.label ? (
-						<Label children={props.label} className="mb-2" />
-					) : null}
+					{props.label ? <Label className="mb-2">{props.label}</Label> : null}
 					{required ? (
 						<abbr
 							title="required"

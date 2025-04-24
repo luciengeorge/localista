@@ -1,11 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs, data} from '@remix-run/node'
+import {data} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/eventConfig.reset'
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const eventId = params.id
 	invariantResponse(eventId, 'Event ID Required', {status: 400})
 

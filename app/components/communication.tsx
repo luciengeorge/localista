@@ -10,7 +10,7 @@ import {
 	UserIcon,
 } from '@hugeicons/react'
 import {type JSONContent, Maily} from '@maily-to/render'
-import {useFetcher, useLoaderData} from '@remix-run/react'
+import {type JsonValue} from '@prisma/client/runtime/library'
 import {camelCase, capitalCase} from 'change-case'
 import {isAfter, isBefore} from 'date-fns'
 import {format, toZonedTime} from 'date-fns-tz'
@@ -23,6 +23,7 @@ import {
 	useRef,
 	useState,
 } from 'react'
+import {useFetcher, useLoaderData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {
 	type action as communicationAction,
@@ -101,9 +102,9 @@ export function Communication({
 			)
 			if (!customField) continue
 			const customFieldData = {
-				...((customField?.defaultData ?? {}) as Record<string, any>),
-				...((contactCustomField.data ?? {}) as Record<string, any>),
-			}
+				...((customField?.defaultData ?? {}) as Record<string, unknown>),
+				...((contactCustomField.data ?? {}) as Record<string, unknown>),
+			} as JsonValue
 			data[camelCase(customField.name)] =
 				parseCustomFieldData({
 					datatype: customField.datatype,
@@ -148,7 +149,7 @@ export function Communication({
 				communication.template.rawBody ||
 				{}) as JSONContent,
 		)
-		// @ts-expect-error
+		// @ts-expect-error - variables has a react element in it
 		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
 	}, [communication.rawBody, communication.template.rawBody, variables])

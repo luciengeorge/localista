@@ -10,6 +10,7 @@ export type ProviderUser = {
 }
 
 export interface AuthProvider {
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	getAuthStrategy(): OAuth2Strategy<ProviderUser, any, any>
 }
 

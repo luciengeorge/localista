@@ -15,7 +15,6 @@ export interface TimePickerInputProps
 	date: string | undefined
 	setDate: (date: string | undefined) => void
 	period?: Period
-	timezone?: string
 	onRightFocus?: () => void
 	onLeftFocus?: () => void
 }
@@ -39,7 +38,6 @@ const TimePickerInput = React.forwardRef<
 			period,
 			onLeftFocus,
 			onRightFocus,
-			timezone,
 			...props
 		},
 		ref,

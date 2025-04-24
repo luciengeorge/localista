@@ -1,13 +1,14 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {GuestPlusOneSchema} from '~/utils/guests/schemas'
+import type {Route} from './+types/plusOnes'
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {id} = params
 	invariantResponse(id, 'Guest ID is required', {status: 400})
 

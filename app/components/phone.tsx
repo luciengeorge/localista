@@ -1,4 +1,5 @@
-import React, {useEffect, useRef, useState} from 'react'
+import type React from 'react'
+import {useEffect, useRef, useState} from 'react'
 import deviceAssetUrl from '~/assets/images/device.webp'
 import dynamicIslandAssetUrl from '~/assets/images/dynamic-island.webp'
 import statusBarBlackAssetUrl from '~/assets/images/status-bar-black.webp'

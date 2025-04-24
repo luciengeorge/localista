@@ -26,22 +26,27 @@ export function ContactAutofillScanner({
 	async function extractFields(base64ImageString: string) {
 		if (extractFieldsFetcher.state !== 'idle') return
 
-		const extractPromise = new Promise<string>(async (res, rej) => {
-			const resp = await extractFieldsFetcher.submit(
-				{base64ImageString, csrf: csrfToken},
-				{method: 'POST', action: '/api/contacts/extract-fields'},
-			)
-			if (resp && resp.status === 'success') {
-				if (resp.data.textQuality === 'good') {
-					onMatches(resp.data.matches)
-					res(
-						`Text processed successfully, ${resp.data.matches.length} ${pluralize('field', resp.data.matches.length)} found`,
-					)
-				} else {
-					rej('Insufficient text/quality to process, please try again')
-				}
-			}
-			rej('Something went wrong, please try again')
+		const extractPromise = new Promise<string>((res, rej) => {
+			extractFieldsFetcher
+				.submit(
+					{base64ImageString, csrf: csrfToken},
+					{method: 'POST', action: '/api/contacts/extract-fields'},
+				)
+				.then(resp => {
+					if (resp && resp.status === 'success') {
+						if (resp.data.textQuality === 'good') {
+							onMatches(resp.data.matches)
+							res(
+								`Text processed successfully, ${resp.data.matches.length} ${pluralize('field', resp.data.matches.length)} found`,
+							)
+						} else {
+							rej('Insufficient text/quality to process, please try again')
+						}
+					} else {
+						rej('Something went wrong, please try again')
+					}
+				})
+				.catch(() => rej('Something went wrong, please try again'))
 		})
 
 		toast.promise(extractPromise, {

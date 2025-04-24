@@ -1,7 +1,7 @@
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import parsecurrency from 'parsecurrency'
-import {z, type ZodTypeAny} from 'zod'
-import {type ContactsSchema} from '~/routes/import'
+import {z} from 'zod'
+import {type ContactsSchema} from '../contacts/schemas'
 import {getCode} from '../misc/currencies'
 import {
 	CustomFieldBooleanSchema,
@@ -62,19 +62,19 @@ export function getSelectCustomFieldValues(
 
 	contacts.forEach(contact => {
 		const {
-			channel,
-			firstName,
-			lastName,
-			email,
-			phone,
-			description,
-			instagramHandle,
-			birthdate,
-			photoUrl,
-			tags,
-			company,
-			companyPosition,
-			linkedinProfileUrl,
+			channel: _channel,
+			firstName: _firstName,
+			lastName: _lastName,
+			email: _email,
+			phone: _phone,
+			description: _description,
+			instagramHandle: _instagramHandle,
+			birthdate: _birthdate,
+			photoUrl: _photoUrl,
+			tags: _tags,
+			company: _company,
+			companyPosition: _companyPosition,
+			linkedinProfileUrl: _linkedinProfileUrl,
 			...customFields
 		} = contact
 
@@ -94,9 +94,7 @@ export function getSelectCustomFieldValues(
 	return selectFieldValues
 }
 
-export function getCustomFieldFormDataSchema(
-	datatype: CustomFieldDataType,
-): ZodTypeAny {
+export function getCustomFieldFormDataSchema(datatype: CustomFieldDataType) {
 	switch (datatype) {
 		case CustomFieldDataType.MONEY:
 			return z.object({
@@ -155,8 +153,8 @@ export function getCustomFieldFormDataSchema(
 	}
 }
 
-function processMoneyField(value: any) {
-	const money = parsecurrency(value?.toString())
+function processMoneyField(value: unknown) {
+	const money = parsecurrency(String(value))
 	const currency =
 		money && Boolean(money.symbol)
 			? getCode(money.symbol)
@@ -171,7 +169,7 @@ function processMoneyField(value: any) {
 }
 
 export function processFieldValue(
-	value: any,
+	value: unknown,
 	datatype: CustomFieldDataType,
 	possibleValues?: Array<{value: string}>,
 ) {
@@ -185,7 +183,7 @@ export function processFieldValue(
 		case CustomFieldDataType.SELECT:
 		case CustomFieldDataType.MULTICHOICE:
 			return {
-				value,
+				value: String(value),
 				possibleValues,
 			}
 		default:

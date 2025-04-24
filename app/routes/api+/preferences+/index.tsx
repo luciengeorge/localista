@@ -1,11 +1,10 @@
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-
-export async function action({request}: ActionFunctionArgs) {
+import type {Route} from './+types/index'
+export async function action({request}: Route.ActionArgs) {
 	try {
 		const {client} = await requireUser(request)
 

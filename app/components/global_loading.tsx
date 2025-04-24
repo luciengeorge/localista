@@ -1,5 +1,5 @@
-import {useNavigation} from '@remix-run/react'
 import {useEffect, useRef, useState} from 'react'
+import {useNavigation} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {cn} from '~/utils/misc/misc'
 import {Spinner} from './spinner'

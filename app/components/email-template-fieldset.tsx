@@ -24,7 +24,6 @@ import {
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -38,6 +37,7 @@ import {
 	useState,
 	type ReactElement,
 } from 'react'
+import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
@@ -45,7 +45,7 @@ import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
-import {type loader as templateLoader} from '~/routes/events+/$id+/communication+/$slug'
+import {type LoaderReturnType as TemplateLoaderReturnType} from '~/routes/events+/$id+/communication+/$slug'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {preserveTime} from '~/utils/date-time/timepicker'
@@ -92,8 +92,6 @@ import {
 } from './ui/select'
 import {Skeleton} from './ui/skeleton'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
-
-type TemplateLoaderReturnType = Awaited<ReturnType<typeof templateLoader>>
 
 export function EmailTemplateFieldset({
 	fields,
@@ -254,7 +252,7 @@ export function EmailTemplateFieldset({
 
 	useEffect(() => {
 		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
-		// @ts-expect-error
+		// @ts-expect-error variables are either string or ReactElement
 		maily.setVariableValues(variables)
 		maily.render().then(setPreviewHtml)
 	}, [variables, rawBody.value])

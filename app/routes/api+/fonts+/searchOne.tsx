@@ -1,10 +1,11 @@
 import {parseWithZod} from '@conform-to/zod'
 import {type FontInfo} from '@prisma/client'
-import {type ActionFunctionArgs, data, redirect} from '@remix-run/node'
+import {data, redirect} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/searchOne'
 
 const QuerySchema = z.object({
 	query: z.string().optional(),
@@ -49,7 +50,7 @@ export async function loader() {
 	return redirect('/')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)

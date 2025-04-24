@@ -6,8 +6,7 @@ import {
 	PencilEdit01Icon,
 	PlusSignSquareIcon,
 } from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, Outlet, useFetcher} from 'react-router'
 import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {
 	Accordion,
@@ -16,7 +15,6 @@ import {
 	AccordionTrigger,
 } from '~/components/ui/accordion'
 import {Button} from '~/components/ui/button'
-import {H2} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 
@@ -34,11 +32,12 @@ import {
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '~/routes/api+/workshops+/$id'
 import {cn} from '~/utils/misc/misc'
+import type {Route} from './+types/index'
 import {WorkshopTypeSchema} from './route'
 
-export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
+export const meta: Route.MetaFunction = ({data, matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -64,7 +63,7 @@ export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -179,8 +178,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function Workshops() {
-	const {event, workshops, workshopType} = useLoaderData<typeof loader>()
+export default function Workshops({loaderData}: Route.ComponentProps) {
+	const {event, workshops, workshopType} = loaderData
 	const [focusedWorkshop, setFocusedWorkshop] = useQueryState('workshop')
 
 	const csrfToken = useAuthenticityToken()
@@ -208,7 +207,7 @@ export default function Workshops() {
 		<>
 			<div className="space-y-3">
 				<div className="w-full sm:flex items-center justify-between">
-					<H2 className="mb-0">Your Workshops</H2>
+					<h2 className="mb-0">Your Workshops</h2>
 				</div>
 				<p>
 					{workshops.length > 0

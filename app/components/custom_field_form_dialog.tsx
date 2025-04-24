@@ -8,9 +8,9 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ColumnInsertIcon, PlusSignCircleIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
 import IntlTelInput from 'intl-tel-input/react'
 import {useCallback, useEffect} from 'react'
+import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -234,7 +234,7 @@ export function CustomFieldFormDialog({
 															phone: `${inputProps.name}_full`,
 														}),
 														loadUtils: () =>
-															// @ts-expect-error
+															// @ts-expect-error - this is a dynamic import
 															import('intl-tel-input/build/js/utils.js'),
 														geoIpLookup: (success, failure) => {
 															fetch('https://ipapi.co/json')

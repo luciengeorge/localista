@@ -1,14 +1,13 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
 import {ContactNew} from '~/components/contacts/contact_new'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
+import {type Route} from './+types/new'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
@@ -47,8 +46,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function NewGuest() {
-	const {customFields, guestListFieldInfos} = useLoaderData<typeof loader>()
+export default function NewGuest({loaderData}: Route.ComponentProps) {
+	const {customFields, guestListFieldInfos} = loaderData
 
 	return (
 		<ContactNew

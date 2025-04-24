@@ -7,16 +7,16 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {z} from 'zod'
+import {ContactCustomFieldFieldset} from '~/components/contacts/contact_custom_field_fieldset'
+import {CalendarField, ErrorList, Field} from '~/components/forms'
+import {INPUT_CLASSNAMES} from '~/components/ui/input'
+import {Label} from '~/components/ui/label'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as submitMiniGuestFormFieldAction} from '~/routes/api+/mini_guest_forms+/$id.submit_field'
 import {getCustomFieldInputType} from '~/utils/custom-field/custom_field'
 import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
 import {cn} from '~/utils/misc/misc'
-import {ContactCustomFieldFieldset} from '../../../contacts/contact_custom_field_fieldset'
-import {CalendarField, ErrorList, Field} from '../../../forms'
-import {INPUT_CLASSNAMES} from '../../../ui/input'
-import {Label} from '../../../ui/label'
 
 interface MiniGuestFormFieldProps {
 	guestId: string
@@ -102,7 +102,7 @@ export function MiniGuestFormField({
 					setErrors(
 						Object.entries(data.result.error)
 							.flatMap(e => e[1])
-							.filter(e => e !== null),
+							.filter((e): e is string => e !== null),
 					)
 				} else {
 					setErrors([])
@@ -174,7 +174,7 @@ export function MiniGuestFormField({
 												phone: `${name}_full`,
 											}),
 											loadUtils: () =>
-												// @ts-expect-error
+												// @ts-expect-error - this is a dynamic import
 												import('intl-tel-input/build/js/utils.js'),
 											geoIpLookup: (success, failure) => {
 												fetch('https://ipapi.co/json')

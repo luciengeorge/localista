@@ -1,16 +1,14 @@
-import {Link, useNavigate} from '@remix-run/react'
 import {useCallback} from 'react'
+import {Link, useNavigate} from 'react-router'
 import {type CommandMenuGroupType} from './command_menu'
 import {CommandGroup, CommandItem} from './ui/command'
 import {useSidebar} from './ui/sidebar'
 
 export function CommandMenuGroup({
 	group,
-	open,
 	setOpen,
 }: {
 	group: CommandMenuGroupType
-	open: boolean
 	setOpen: React.Dispatch<React.SetStateAction<boolean>>
 }) {
 	const navigate = useNavigate()

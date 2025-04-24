@@ -1,6 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
@@ -10,6 +9,7 @@ import {
 	uploadToCloudflare,
 } from '~/utils/providers/cloudflare.server'
 import {getData} from '~/utils/web-http/response.server'
+import type {Route} from './+types/logo'
 
 export const ALLOWED_FILE_TYPES = [
 	'image/png',
@@ -23,7 +23,7 @@ const LogoUploadRouteSchema = z.object({
 	intent: z.union([z.literal('add-change'), z.literal('remove')]),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required')

@@ -1,8 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
-import {data, Link, redirect, useActionData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
+import {Link, data, redirect} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
@@ -15,23 +14,23 @@ import {EmailSchema} from '~/utils/auth/auth-schemas'
 import {requireAnonymous} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
+import {OnboardingTypeSchema} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {sendEmail} from '~/utils/providers/resend.server'
-import {OnboardingTypeSchema} from '../emails+/$slug.preview'
+import type {Route} from './+types/signup'
 import {FIFTEEN_MINUTES} from './forgot-password'
 import {prepareVerification} from './verify'
-
 const SignupSchema = z.object({
 	email: EmailSchema,
 	redirectTo: z.string().optional(),
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
 	return {}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireAnonymous(request)
 	const formData = await validatePostRequest(request)
 
@@ -115,8 +114,7 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 }
 
-export default function Signup() {
-	const actionData = useActionData<typeof action>()
+export default function Signup({actionData}: Route.ComponentProps) {
 	const [redirectTo] = useQueryState('redirectTo')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(SignupSchema),

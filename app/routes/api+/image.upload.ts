@@ -1,8 +1,9 @@
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
+import type {Route} from './+types/image.upload'
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await request.formData()
 	const hasFile = formData.has('file')

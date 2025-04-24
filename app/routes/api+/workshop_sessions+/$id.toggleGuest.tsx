@@ -1,8 +1,9 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
 import pluralize from 'pluralize'
+import {data} from 'react-router'
 import {z} from 'zod'
+import type {Route} from './+types/$id.toggleGuest'
 
 import {requireUser} from '~/utils/auth/auth.server'
 import {
@@ -24,7 +25,7 @@ export const WorkshopSessionGuestToggleSchema = z.object({
 		.optional(),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)

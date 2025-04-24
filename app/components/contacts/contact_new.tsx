@@ -1,5 +1,5 @@
 import {UserAdd01Icon} from '@hugeicons/react'
-import {useLocation} from '@remix-run/react'
+import {useLocation} from 'react-router'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {type LoaderReturnType as ContactLoaderReturnType} from '~/routes/contacts+/new'
 import {type LoaderReturnType as GuestLoaderReturnType} from '~/routes/events+/$id+/guests+/new'

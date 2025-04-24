@@ -17,6 +17,7 @@ export function Spinner({active, className, ...props}: SpinnerProps) {
 				stroke="currentColor"
 				className={cn('size-5 text-white', className)}
 				data-testid="oval-svg"
+				{...props}
 			>
 				<g fill="none" fillRule="evenodd">
 					<g

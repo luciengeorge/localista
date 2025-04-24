@@ -1,5 +1,4 @@
 import {parseWithZod} from '@conform-to/zod'
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {ClientOverrideSchema} from '~/utils/auth/auth-schemas'
 import {requireAdmin} from '~/utils/auth/auth.server'
@@ -8,8 +7,9 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
+import type {Route} from './+types/clients'
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {user} = await requireAdmin(request)
 	const formData = await validatePostRequest(request)
 	const referrer = getReferrerRoute(request)

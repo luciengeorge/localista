@@ -1,22 +1,16 @@
 import {getLocalTimeZone} from '@internationalized/date'
-import {
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
-import {H1} from '~/components/ui/heading.tsx'
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {getClientTimezone} from '~/utils/web-http/request.server.ts'
 import {getReferrerRoute} from '~/utils/web-http/web.ts'
+import {type Route} from './+types/new'
 import {EventForm, action} from './__event_form.tsx'
 
 export {action}
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
 }
 
@@ -24,9 +18,9 @@ export const handle = {
 	breadcrumb: 'New Event',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -52,7 +46,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	const response = await getClientTimezone(request)
@@ -82,12 +76,11 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 }
 
-export default function NewEvent() {
-	const {localTimezone, timezones, countries, referrerRoute} =
-		useLoaderData<typeof loader>()
+export default function NewEvent({loaderData}: Route.ComponentProps) {
+	const {localTimezone, timezones, countries, referrerRoute} = loaderData
 	return (
 		<div className="max-w-screen-2xl mx-auto">
-			<H1>Enter your event details</H1>
+			<h1>Enter your event details</h1>
 			<EventForm
 				localTimezone={localTimezone}
 				timezones={timezones}

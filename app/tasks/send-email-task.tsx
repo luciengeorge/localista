@@ -1,4 +1,5 @@
 import {Maily, type JSONContent} from '@maily-to/render'
+import {type JsonValue} from '@prisma/client/runtime/library'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {camelCase} from 'change-case'
 import {format} from 'date-fns'
@@ -198,9 +199,9 @@ export const sendEmailTask = task({
 			for (const contactCustomField of guest.contact.contactCustomFields) {
 				const customField = contactCustomField.customField
 				const data = {
-					...((customField.defaultData ?? {}) as Record<string, any>),
-					...((contactCustomField.data ?? {}) as Record<string, any>),
-				}
+					...((customField.defaultData ?? {}) as Record<string, unknown>),
+					...((contactCustomField.data ?? {}) as Record<string, unknown>),
+				} as JsonValue
 				variables[camelCase(customField.name)] =
 					parseCustomFieldData({
 						datatype: customField.datatype,
@@ -208,7 +209,7 @@ export const sendEmailTask = task({
 						id: customField.id,
 					})?.value?.toString() ?? ''
 			}
-			// @ts-expect-error
+			// @ts-expect-error - variables contain a react element
 			maily.setVariableValues(variables)
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})

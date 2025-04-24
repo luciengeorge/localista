@@ -1,13 +1,14 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {CustomFieldDataType, FieldType} from '@prisma/client'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {string, z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getData} from '~/utils/web-http/response.server'
+import type {Route} from './+types/$stepId.fields'
 
 export const FieldSchema = z.object({
 	name: string(),
@@ -31,7 +32,7 @@ export const FieldSchema = z.object({
 		.pipe(z.boolean()),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	try {
 		const {
 			client: {id: clientId},

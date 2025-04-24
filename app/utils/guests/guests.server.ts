@@ -8,9 +8,9 @@ import {
 import {type DefaultArgs} from '@prisma/client/runtime/library'
 import {type z} from 'zod'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
-import {ContactSchema} from '~/routes/import'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {CAMPAIGN_TEMPLATES} from '../communication/emails/schemas'
+import {ContactSchema} from '../contacts/schemas'
 import {prisma} from '../data/db.server'
 
 export async function getGuests({

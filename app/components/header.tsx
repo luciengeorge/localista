@@ -1,6 +1,6 @@
 import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
-import {Link, useLocation, useMatches} from '@remix-run/react'
-import React from 'react'
+import type React from 'react'
+import {Link, useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -107,14 +107,14 @@ export function Header() {
 		: []
 	if ((isMobile && breadcrumbs.length > 3) || breadcrumbs.length > 4) {
 		breadcrumbs = [
-			breadcrumbs[0],
+			breadcrumbs[0]!,
 			{
 				id: 'ellipsis',
-				to: breadcrumbs[breadcrumbs.length - 3].to,
+				to: breadcrumbs[breadcrumbs.length - 3]!.to,
 				label: '...',
 			},
-			breadcrumbs[breadcrumbs.length - 2],
-			breadcrumbs[breadcrumbs.length - 1],
+			breadcrumbs[breadcrumbs.length - 2]!,
+			breadcrumbs[breadcrumbs.length - 1]!,
 		]
 	}
 

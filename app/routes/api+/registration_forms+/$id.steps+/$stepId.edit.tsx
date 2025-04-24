@@ -1,11 +1,12 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/$stepId.edit'
 
 export const EditFormStepSchema = z.object({
 	title: z.preprocess(val => (val === '' ? null : val), z.string().nullish()),
@@ -15,7 +16,7 @@ export const EditFormStepSchema = z.object({
 	),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)

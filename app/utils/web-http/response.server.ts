@@ -1,9 +1,9 @@
 import {type SubmissionResult} from '@conform-to/react'
-import {redirect, data as remixData} from '@remix-run/node'
+import {redirect, data as remixData} from 'react-router'
 import {createToastHeaders} from '../cookies/toast.server'
 import {combineHeaders} from './web'
 
-export async function getData<ExtraData extends Record<string, any>>({
+export async function getData<ExtraData extends Record<string, unknown>>({
 	status = 'success',
 	error,
 	result,

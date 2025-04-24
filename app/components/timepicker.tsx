@@ -37,7 +37,6 @@ export function TimePicker({date, setDate, timezone = 'UTC'}: TimePickerProps) {
 					}}
 					ref={hourRef}
 					onRightFocus={() => minuteRef.current?.focus()}
-					timezone={timezone}
 				/>
 			</div>
 			<div className="grid gap-1 text-center">
@@ -55,7 +54,6 @@ export function TimePicker({date, setDate, timezone = 'UTC'}: TimePickerProps) {
 					}}
 					ref={minuteRef}
 					onLeftFocus={() => hourRef.current?.focus()}
-					timezone={timezone}
 				/>
 			</div>
 			<div className="flex h-10 items-center">

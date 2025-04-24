@@ -1,7 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
@@ -10,7 +10,9 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
-export async function action({request, params}: ActionFunctionArgs) {
+import type {Route} from './+types/review'
+
+export async function action({request, params}: Route.ActionArgs) {
 	const {id: guestId} = params
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
 

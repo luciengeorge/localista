@@ -1,16 +1,16 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
-import type {ShouldRevalidateFunction} from '@remix-run/react'
-import {Outlet} from '@remix-run/react'
+import type {ShouldRevalidateFunction} from 'react-router'
+import {Outlet} from 'react-router'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/$id'
 
 export const shouldRevalidate: ShouldRevalidateFunction = () => true
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 
 	const id = params.id
@@ -68,7 +68,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {contact}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Contact ID is required', {status: 400})
 

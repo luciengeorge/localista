@@ -1,5 +1,5 @@
-import {useNavigate} from '@remix-run/react'
 import {useCallback} from 'react'
+import {useNavigate} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -25,19 +25,23 @@ export function CreateEnrichedGuestScanner({
 		async function (base64ImageString: string) {
 			if (fetcher.state !== 'idle') return
 
-			const extractPromise = new Promise<string>(async (resolve, reject) => {
-				const response = await fetcher.submit(
-					{base64ImageString, csrf: csrfToken, eventId},
-					{method: 'POST', action: '/api/contacts/extract-enrichment-fields'},
-				)
-				if (response && response.status === 'error') {
-					reject(response.error || 'Something went wrong')
-				} else if (response && response.status === 'success') {
-					resolve('Guest scanned successfully')
-					navigate(response.redirectTo)
-				} else {
-					reject('Something went wrong')
-				}
+			const extractPromise = new Promise<string>((resolve, reject) => {
+				fetcher
+					.submit(
+						{base64ImageString, csrf: csrfToken, eventId},
+						{method: 'POST', action: '/api/contacts/extract-enrichment-fields'},
+					)
+					.then(response => {
+						if (response && response.status === 'error') {
+							reject(response.error || 'Something went wrong')
+						} else if (response && response.status === 'success') {
+							resolve('Guest scanned successfully')
+							navigate(response.redirectTo)
+						} else {
+							reject('Something went wrong')
+						}
+					})
+					.catch(reject)
 			})
 
 			toast.promise(extractPromise, {

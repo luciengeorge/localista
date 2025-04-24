@@ -1,19 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	data,
-	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
-	Link,
-	useActionData,
-	useLoaderData,
-	useSearchParams,
-} from '@remix-run/react'
+import {Link, data, redirect, useSearchParams} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -50,6 +38,7 @@ import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import type {Route} from './+types/onboarding'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*localista.*/i,
@@ -59,9 +48,9 @@ export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*blog.*/,
 ]
 
-export const meta: MetaFunction = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -137,7 +126,7 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 	return {email, clientId, verificationId}
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	console.log('onboarding loader')
 	const {email, clientId, verificationId} =
 		await requireOnboardingInfo!(request)
@@ -173,7 +162,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	return {email, client, verification}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {email, clientId} = await requireOnboardingInfo!(request)
 	const formData = await validatePostRequest(request)
 
@@ -290,9 +279,11 @@ export async function action({request}: ActionFunctionArgs) {
 	)
 }
 
-export default function Onboarding() {
-	const actionData = useActionData<typeof action>()
-	const {email, client, verification} = useLoaderData<typeof loader>()
+export default function Onboarding({
+	loaderData,
+	actionData,
+}: Route.ComponentProps) {
+	const {email, client, verification} = loaderData
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({

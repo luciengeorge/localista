@@ -16,10 +16,10 @@ export function TemplateVariables({
 	return (
 		<Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
 			<PopoverTrigger asChild className="flex items-center gap-1">
-				<span role="button" onClick={handleOnClick}>
+				<button type="button" onClick={handleOnClick}>
 					Personalise with variables
 					<InformationCircleIcon className="text-gray-400 size-4 transition-colors hover:text-primary" />
-				</span>
+				</button>
 			</PopoverTrigger>
 			<PopoverContent className="pb-3 !max-w-full max-h-[500px] overflow-y-auto">
 				<h6 className="text-sm font-bold bg-gray-100 p-3 rounded-t">

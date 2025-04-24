@@ -1,7 +1,7 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import {ChevronDownIcon} from '@radix-ui/react-icons'
-import {Link} from '@remix-run/react'
 import * as React from 'react'
+import {Link} from 'react-router'
 import {cn} from '~/utils/misc/misc'
 
 const Accordion = AccordionPrimitive.Root
@@ -23,9 +23,8 @@ const AccordionTrigger = React.forwardRef<
 	React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & {
 		hideIcon?: boolean
 		to?: string
-		target?: string
 	}
->(({className, to, target, hideIcon = false, children, ...props}, ref) => (
+>(({className, to, hideIcon = false, children, ...props}, ref) => (
 	<AccordionPrimitive.Header className="flex">
 		<AccordionPrimitive.Trigger
 			ref={ref}

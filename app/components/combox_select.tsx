@@ -1,7 +1,7 @@
 import {Cancel01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
-import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
+import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
 import {cn} from '~/utils/misc/misc'

@@ -1,12 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {EventType} from '@prisma/client'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet} from 'react-router'
 import {prisma} from '~/utils/data/db.server'
+import {type Route} from './+types/route'
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({params}: Route.LoaderArgs) {
 	const id = params.id
 
 	invariantResponse(id, 'Invalid event ID', {status: 400})

@@ -45,5 +45,7 @@ export function isPersonalEmail(email: string) {
 		'trashmail',
 	]
 	const emailDomain = email.split('@')[1]
-	return personalEmailDomains.some(domain => emailDomain.includes(domain))
+	return personalEmailDomains.some(domain =>
+		emailDomain?.toLowerCase().includes(domain),
+	)
 }

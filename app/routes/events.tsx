@@ -1,6 +1,6 @@
-import {type MetaFunction} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet} from 'react-router'
 import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
+import {type Route} from './+types/events'
 
 export const handle = {
 	breadcrumb: 'Events',
@@ -13,7 +13,7 @@ export const handle = {
 	],
 }
 
-export const meta: MetaFunction = () => []
+export const meta: Route.MetaFunction = () => []
 
 export async function loader() {
 	return {}

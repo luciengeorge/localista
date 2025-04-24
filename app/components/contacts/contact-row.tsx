@@ -6,15 +6,19 @@ import {
 	PencilEdit02Icon,
 } from '@hugeicons/react'
 import {type CustomField as CustomFieldModel} from '@prisma/client'
-import {Link, useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link, useFetcher} from 'react-router'
 import {match} from 'ts-pattern'
 import {type action as createCustomTagAction} from '~/routes/api+/contacts+/$id.contactTags'
 import {type LoaderReturnType, serialize} from '~/routes/contacts'
+import {
+	type ContactSchema,
+	type EditableContact,
+} from '~/utils/contacts/schemas'
 import {cn} from '~/utils/misc/misc'
-import {ChannelForm} from '../channel_form'
+import {ChannelForm} from '../channel-form'
 import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
 import {CustomField} from '../custom_field'
 import {Button, buttonVariants} from '../ui/button'
@@ -53,7 +57,9 @@ export function ContactRow({
 }: {
 	contact: LoaderReturnType['contacts'][number]
 	page?: number
-	visibleColumns: string[]
+	visibleColumns:
+		| Array<keyof typeof ContactSchema.shape>
+		| Array<keyof EditableContact>
 	visibleCustomFields: Array<
 		Pick<CustomFieldModel, 'id' | 'name' | 'label' | 'datatype' | 'defaultData'>
 	>
@@ -109,7 +115,6 @@ export function ContactRow({
 					onChange={onChange}
 				/>
 			</TableCell>
-
 			<TableCell className="td" data-label="Avatar" scope="row">
 				<ContactAvatar contact={contact} />
 			</TableCell>
@@ -123,7 +128,9 @@ export function ContactRow({
 					{match(column)
 						.with('birthdate', () => birthdate)
 						.with('phone', () => phoneNumber)
-						.with('channel', () => <ChannelForm contact={contact} />)
+						.with('preferredCommunicationChannel', () => (
+							<ChannelForm contact={contact} />
+						))
 						.with('instagramHandle', () =>
 							contact.instagramHandle ? (
 								<Link
@@ -133,6 +140,7 @@ export function ContactRow({
 										'px-0',
 									)}
 									target="_blank"
+									rel="noreferrer"
 								>
 									{contact.instagramHandle}
 								</Link>
@@ -193,6 +201,7 @@ export function ContactRow({
 											<Link
 												to={contact.company.linkedinUrl}
 												target="_blank"
+												rel="noreferrer"
 												className="absolute inset-0"
 											>
 												<span className="sr-only">LinkedIn URL</span>
@@ -206,19 +215,24 @@ export function ContactRow({
 						)
 						.with('linkedinProfileUrl', () =>
 							contact.linkedinProfileUrl ? (
-								<Link to={contact.linkedinProfileUrl} target="_blank">
+								<Link
+									to={contact.linkedinProfileUrl}
+									target="_blank"
+									rel="noreferrer"
+								>
 									{contact.linkedinProfileUrl}
 								</Link>
 							) : (
 								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
 							),
 						)
-						.otherwise(
-							() =>
-								// @ts-ignore
-								contact[column] || (
-									<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
-								),
+						.otherwise(() =>
+							column in contact ? (
+								// @ts-expect-error - contact is of type EditableContact
+								contact[column]
+							) : (
+								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
+							),
 						)}
 				</TableCell>
 			))}

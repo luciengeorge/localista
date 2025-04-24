@@ -11,12 +11,12 @@ import {
 	VariableExtension,
 	getVariableSuggestions,
 } from '@maily-to/core/extensions'
-import {useFetcher, useLoaderData} from '@remix-run/react'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
+import {useFetcher, useLoaderData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'

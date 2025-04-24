@@ -1,8 +1,4 @@
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data} from 'react-router'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
@@ -16,8 +12,9 @@ import {
 	HubspotCreateMeetingLinkSchema,
 	HubspotExtraAuthSchema,
 } from '~/utils/hubspot/schemas'
+import type {Route} from './+types/meeting-links'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client, user} = await requireUser(request)
 	const connection = await prisma.connection.findFirst({
 		where: {
@@ -85,7 +82,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 

@@ -140,7 +140,7 @@ export function EnrichmentForm({
 									}),
 									useFullscreenPopup: false,
 									loadUtils: () =>
-										// @ts-expect-error
+										// @ts-expect-error dynamic import
 										import('intl-tel-input/build/js/utils.js'),
 									geoIpLookup: (success, failure) => {
 										fetch('https://ipapi.co/json')

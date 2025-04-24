@@ -5,9 +5,9 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Link, useFetcher} from '@remix-run/react'
 import {ExternalLinkIcon} from 'lucide-react'
 import {useEffect, useRef, useState} from 'react'
+import {Link, useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -142,6 +142,7 @@ export function ConnectHubspotMeetingForm({
 													<Link
 														to={meetingLink.link}
 														target="_blank"
+														rel="noreferrer"
 														className="text-muted-foreground flex items-baseline gap-1"
 														onClick={e => e.stopPropagation()}
 													>

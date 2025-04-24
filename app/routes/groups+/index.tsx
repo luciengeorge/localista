@@ -1,17 +1,15 @@
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
+import {Link, Outlet} from 'react-router'
 import {Group} from '~/components/group'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {H1} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {cn} from '~/utils/misc/misc'
-
-export const meta: MetaFunction = ({matches}) => {
+import {type Route} from './+types/index'
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -37,7 +35,7 @@ export const meta: MetaFunction = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 
 	const groups = await prisma.group.findMany({
@@ -87,13 +85,13 @@ export async function loader({request}: LoaderFunctionArgs) {
 	return {groups}
 }
 
-export default function Groups() {
-	const {groups} = useLoaderData<typeof loader>()
+export default function Groups({loaderData}: Route.ComponentProps) {
+	const {groups} = loaderData
 
 	return (
 		<>
 			<div className="flex flex-col h-full grow">
-				<H1>Groups</H1>
+				<h1>Groups</h1>
 
 				{groups.length > 0 ? (
 					<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

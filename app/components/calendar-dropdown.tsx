@@ -1,10 +1,10 @@
 import {ArrowDown01Icon} from '@hugeicons/react'
 import {type Address, type Event} from '@prisma/client'
-import {Link} from '@remix-run/react'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
+import {Link} from 'react-router'
 import {getAbbreviation} from '~/utils/date-time/date-time'
 import {formatAddress} from '~/utils/events/events'
 import {lightenHexColor} from '~/utils/misc/colors'
@@ -179,6 +179,7 @@ export function CalendarDropdown({
 						key={to}
 						to={to}
 						target="_blank"
+						rel="noreferrer"
 						className={cn(
 							buttonVariants({variant: 'link'}),
 							'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-secondary-100 transition-all',

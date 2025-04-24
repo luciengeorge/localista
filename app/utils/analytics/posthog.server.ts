@@ -19,7 +19,7 @@ function getDistinctId(request: Request) {
 	const cookieMatch = cookieString.match(new RegExp(cookieName + '=([^;]+)'))
 
 	if (cookieMatch) {
-		const parsedValue = JSON.parse(decodeURIComponent(cookieMatch[1]))
+		const parsedValue = JSON.parse(decodeURIComponent(cookieMatch[1] ?? '{}'))
 		if (parsedValue && parsedValue.distinct_id) {
 			return parsedValue.distinct_id
 		} else {

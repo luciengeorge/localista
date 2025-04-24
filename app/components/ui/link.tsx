@@ -1,6 +1,5 @@
-import {Link as RemixLink} from '@remix-run/react'
-import {type RemixLinkProps} from '@remix-run/react/dist/components'
 import {forwardRef, type ComponentProps} from 'react'
+import {Link as RemixLink} from 'react-router'
 import {cn} from '~/utils/misc/misc'
 import {buttonVariants, type Button} from './button'
 
@@ -11,7 +10,8 @@ type ButtonProps = Pick<
 
 export const Link = forwardRef<
 	HTMLAnchorElement,
-	RemixLinkProps & ButtonProps & {disabled?: boolean}
+	React.ComponentPropsWithoutRef<typeof RemixLink> &
+		ButtonProps & {disabled?: boolean}
 >(({disabled, ...props}, ref) => {
 	return (
 		<RemixLink
@@ -21,9 +21,9 @@ export const Link = forwardRef<
 			className={cn(
 				props.className,
 				buttonVariants({
-					variant: props.variant ?? 'unset',
-					size: props.size ?? 'unset',
-					shape: props.shape ?? 'unset',
+					variant: props.variant ?? 'link',
+					size: props.size ?? 'default',
+					shape: props.shape ?? 'rounded',
 				}),
 				{'opacity-50 pointer-events-none touch-none': disabled},
 			)}

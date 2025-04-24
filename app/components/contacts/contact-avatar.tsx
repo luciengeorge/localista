@@ -17,7 +17,7 @@ export function ContactAvatar({
 	return (
 		<Avatar className={className}>
 			<AvatarImage
-				src={contact.image?.variants[0].url}
+				src={contact.image?.variants[0]?.url}
 				alt={fullName}
 				loading="lazy"
 				className="object-cover"

@@ -1,5 +1,5 @@
 import {Mistral} from '@mistralai/mistralai'
-import {type z} from 'zod'
+import {type ZodSchema} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 
 export async function extractTextFromBase64Image(base64ImageString: string) {
@@ -31,19 +31,17 @@ Return only the text that you can read with high confidence, preserving the orig
 			],
 		})
 
-		return (chatResponse.choices?.[0].message.content ?? '') as string
+		return (chatResponse.choices?.[0]?.message.content ?? '') as string
 	} catch (error) {
 		setAppsignalError(error)
 		return null
 	}
 }
 
-export async function extractJSONFromBase64Image<
-	T extends z.ZodSchema<any> | undefined,
->(
+export async function extractJSONFromBase64Image<T>(
 	base64ImageString: string,
-	promptOptions: {prompt: string; schema: z.ZodSchema<any>},
-): Promise<T extends z.ZodSchema<any> ? z.infer<T> | null : null> {
+	promptOptions: {prompt: string; schema: ZodSchema<T>},
+) {
 	try {
 		const {prompt, schema} = promptOptions
 
@@ -73,7 +71,7 @@ export async function extractJSONFromBase64Image<
 				},
 			],
 		})
-		const response = chatResponse.choices?.[0].message.content
+		const response = chatResponse.choices?.[0]?.message.content
 
 		if (!response) throw new Error('No response from Mistral')
 
@@ -82,10 +80,10 @@ export async function extractJSONFromBase64Image<
 		if (parsedResult.success) {
 			return parsedResult.data
 		} else {
-			return null as any
+			return null
 		}
 	} catch (error) {
 		setAppsignalError(error)
-		return null as any
+		return null
 	}
 }

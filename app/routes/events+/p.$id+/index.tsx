@@ -1,13 +1,8 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type EventConfig, Rsvp} from '@prisma/client'
-import {
-	type LoaderFunctionArgs,
-	type MetaFunction,
-	redirect,
-} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {Rsvp, type EventConfig} from '@prisma/client'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
+import {redirect} from 'react-router'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {EventDetails} from '~/components/events/details/details'
 import ArticleContainer from '~/components/ui/article-container'
@@ -17,6 +12,7 @@ import {registrationStorage} from '~/utils/cookies/registration.server'
 import {prisma} from '~/utils/data/db.server'
 import {getEventPublicUrl} from '~/utils/events/events'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
+import {type Route} from './+types/index'
 import EventConfigForm from './__event_config_form'
 
 interface RelativeFontSizeValue {
@@ -80,9 +76,9 @@ export const RelativeFontSizeValuesByType: Record<
 	},
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -144,7 +140,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.id
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
@@ -285,7 +281,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	invariantResponse(event, 'Event not found', {status: 404})
 	const isEventAdmin = event.client.id === user?.client.id
 	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0].url
+	const eventLogoUrl = event?.logo?.variants[0]?.url
 	if (event.draft && !isEventAdmin) throw new Response(null, {status: 404})
 
 	const recommendedFontNames = [
@@ -343,7 +339,7 @@ export type PreviewEventConfig = {
 	showLocation: boolean
 }
 
-export default function PublicEvent() {
+export default function PublicEvent({loaderData}: Route.ComponentProps) {
 	const {
 		event,
 		isEventAdmin,
@@ -352,7 +348,7 @@ export default function PublicEvent() {
 		eventLogoAdded,
 		eventLogoUrl,
 		googleMapsAPIKey,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)

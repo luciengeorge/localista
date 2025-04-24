@@ -8,7 +8,10 @@ function processAppSignalError(error: unknown) {
 	return error instanceof Error ? error : new Error(JSON.stringify(error))
 }
 
-export function setAppsignalError(error: unknown, info?: Record<string, any>) {
+export function setAppsignalError(
+	error: unknown,
+	info?: Record<string, unknown>,
+) {
 	const uid = getUid()
 
 	setError(processAppSignalError(error))
@@ -17,7 +20,10 @@ export function setAppsignalError(error: unknown, info?: Record<string, any>) {
 	return uid
 }
 
-export function sendAppsignalError(error: unknown, info?: Record<string, any>) {
+export function sendAppsignalError(
+	error: unknown,
+	info?: Record<string, unknown>,
+) {
 	if (process.env.NODE_ENV !== 'production') return
 	const uid = getUid()
 

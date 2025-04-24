@@ -1,4 +1,4 @@
-import {Form, useSearchParams} from '@remix-run/react'
+import {Form, useSearchParams} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Spinner} from '~/components/spinner.tsx'

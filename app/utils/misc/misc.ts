@@ -47,11 +47,11 @@ export function getErrorMessage(error: unknown) {
 	return 'Unknown Error'
 }
 
-export function isEmpty(array: Array<any>) {
+export function isEmpty(array: Array<unknown>) {
 	return array.length === 0
 }
 
-export function isNotEmpty(array: Array<any>) {
+export function isNotEmpty(array: Array<unknown>) {
 	return array.length > 0
 }
 
@@ -104,12 +104,8 @@ export function castValue(value: string, type: string | null) {
 	return value
 }
 
-export function getEnumValues(enumObj: Object) {
-	return Object.values(enumObj)
-}
-
 export function isObjectEmpty(
-	obj?: Record<string, any> | Prisma.JsonValue,
+	obj?: Record<string, unknown> | Prisma.JsonValue,
 ): boolean {
 	if (!obj) return true
 	return Object.keys(obj).length === 0

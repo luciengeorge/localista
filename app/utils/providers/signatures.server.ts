@@ -1,5 +1,5 @@
-import {data} from '@remix-run/react'
 import {createHmac, timingSafeEqual} from 'crypto'
+import {data} from 'react-router'
 
 export async function verifyInstagramSignature(request: Request) {
 	const headers = request.headers
@@ -14,7 +14,7 @@ export async function verifyInstagramSignature(request: Request) {
 		const hmac = createHmac('sha256', process.env.INSTAGRAM_APP_SECRET)
 		hmac.update(payload, 'utf-8')
 		const digest = hmac.digest('hex')
-		if (!timingSafeEqual(Buffer.from(signature), Buffer.from(digest))) {
+		if (!timingSafeEqual(Buffer.from(signature ?? ''), Buffer.from(digest))) {
 			throw data({status: 'error', error: 'Invalid request.'} as const, {
 				status: 400,
 			})

@@ -1,9 +1,9 @@
-import {type MetaFunction} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet} from 'react-router'
 import {BorderTrail} from '~/components/ui/border-trail'
 import {cn} from '~/utils/misc/misc'
+import {type Route} from './+types/_auth'
 
-export const meta: MetaFunction = () => []
+export const meta: Route.MetaFunction = () => []
 
 export default function Auth() {
 	return (

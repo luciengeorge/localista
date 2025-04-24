@@ -1,16 +1,16 @@
-import {Outlet, useLoaderData, useLocation, useNavigate} from '@remix-run/react'
 import {useEffect, useState} from 'react'
+import {Outlet, useLocation, useNavigate} from 'react-router'
 
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
 import {prisma} from '~/utils/data/db.server'
 import {WorkshopTypeSchema} from '../../../../route'
+import type {Route} from './+types/route'
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({params}: Route.LoaderArgs) {
 	const {sessionId, workshopType} = params
 	invariantResponse(sessionId, 'Session ID is required', {status: 400})
 
@@ -32,8 +32,10 @@ export async function loader({params}: LoaderFunctionArgs) {
 	return {session, type}
 }
 
-export default function WorkshopSessionGuestsRoute() {
-	const {session, type} = useLoaderData<typeof loader>()
+export default function WorkshopSessionGuestsRoute({
+	loaderData,
+}: Route.ComponentProps) {
+	const {session, type} = loaderData
 	const {pathname} = useLocation()
 	const [open, setOpen] = useState(pathname.includes('guests'))
 	const navigate = useNavigate()

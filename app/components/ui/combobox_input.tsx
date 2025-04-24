@@ -276,7 +276,7 @@ export default function ComboBoxInput({
 							</div>
 						) : (
 							placeholder ||
-							`Select ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0].toLowerCase()) ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
+							`Select ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0]?.toLowerCase() ?? '') ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
 						)}
 						{loading ? (
 							<Spinner active={true} className="size-4 text-primary" />
@@ -293,7 +293,7 @@ export default function ComboBoxInput({
 						<CommandInput
 							placeholder={
 								searchPlaceholder ||
-								`Search for ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0].toLowerCase()) ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
+								`Search for ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0]?.toLowerCase() ?? '') ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
 							}
 							onValueChange={value => setQueryValue(value)}
 						/>

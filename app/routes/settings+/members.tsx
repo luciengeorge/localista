@@ -1,31 +1,16 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {data, useActionData, useLoaderData} from '@remix-run/react'
+import {SentIcon} from '@hugeicons/react'
 import {useRef} from 'react'
+import {data} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
 import {ErrorList, Field, Form} from '~/components/forms.tsx'
+import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
 import {Spinner} from '~/components/spinner.tsx'
 import {TeamMember} from '~/components/team_member.tsx'
 import {Button} from '~/components/ui/button.tsx'
-import {REDIRECT_TO_QUERY_PARAM, UserSchema} from '~/utils/auth/auth-schemas.ts'
-import {requireUser} from '~/utils/auth/auth.server.ts'
-import {requireClient} from '~/utils/client/client.server.ts'
-import {createToastHeaders} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/data/db.server.ts'
-import {validatePostRequest} from '~/utils/forms/forms.server.ts'
-import {sendEmail} from '~/utils/providers/resend.server.ts'
-import {prepareVerification} from '../_auth+/verify.tsx'
-
-import {SentIcon} from '@hugeicons/react'
-import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
-import {H1} from '~/components/ui/heading.tsx'
 import {
 	Table,
 	TableBody,
@@ -35,6 +20,15 @@ import {
 } from '~/components/ui/table.tsx'
 import {VerificationRow} from '~/components/verification_row.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
+import {REDIRECT_TO_QUERY_PARAM, UserSchema} from '~/utils/auth/auth-schemas.ts'
+import {requireUser} from '~/utils/auth/auth.server.ts'
+import {requireClient} from '~/utils/client/client.server.ts'
+import {createToastHeaders} from '~/utils/cookies/toast.server.ts'
+import {prisma} from '~/utils/data/db.server.ts'
+import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import {sendEmail} from '~/utils/providers/resend.server.ts'
+import {prepareVerification} from '../_auth+/verify.tsx'
+import {type Route} from './+types/members'
 
 export const THREE_DAYS = 60 * 60 * 24 * 3 // 3 days in seconds
 
@@ -42,9 +36,9 @@ export const handle = {
 	breadcrumb: 'Member Access',
 }
 
-export const meta: MetaFunction = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -70,7 +64,7 @@ export const meta: MetaFunction = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {user: currentUser, client} = await requireUser(request)
 	const users = await prisma.user.findMany({
 		where: {client: {id: client.id}},
@@ -93,7 +87,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	return {users, verifications, currentUser}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const client = await requireClient(request)
 	const formData = await validatePostRequest(request)
 
@@ -180,9 +174,11 @@ export async function action({request}: ActionFunctionArgs) {
 	}
 }
 
-export default function MembersSettings() {
-	const {users, currentUser, verifications} = useLoaderData<typeof loader>()
-	const actionData = useActionData<typeof action>()
+export default function MembersSettings({
+	loaderData,
+	actionData,
+}: Route.ComponentProps) {
+	const {users, currentUser, verifications} = loaderData
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(UserSchema),
 		lastResult: actionData?.status === 'error' ? actionData.result : undefined,
@@ -198,7 +194,7 @@ export default function MembersSettings() {
 
 	return (
 		<div>
-			<H1>Your team</H1>
+			<h1>Your team</h1>
 			<Form method="POST" {...getFormProps(form)}>
 				<div className="flex items-end justify-between gap-3">
 					<div className="grow">

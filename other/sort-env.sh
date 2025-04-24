@@ -12,11 +12,11 @@ sort-env() {
 
   # Add DB section header and database URLs
   echo "# ---- DB ----" >> "$temp_file"
-  grep -E '^(DATABASE_URL|ACCELERATE_DATABASE_URL|DIRECT_URL)=' "$env_file" | sort >> "$temp_file"
+  grep -E '^(DATABASE_URL|ACCELERATE_DATABASE_URL|DATABASE_URL_UNPOOLED)=' "$env_file" | sort >> "$temp_file"
   echo "# ---------" >> "$temp_file"
 
   # Add remaining sorted variables
-  grep -v '^#' "$env_file" | grep -v -E '^(DATABASE_URL|ACCELERATE_DATABASE_URL|DIRECT_URL)=' | sort >> "$temp_file"
+  grep -v '^#' "$env_file" | grep -v -E '^(DATABASE_URL|ACCELERATE_DATABASE_URL|DATABASE_URL_UNPOOLED)=' | sort >> "$temp_file"
 
   # Combine comments with sorted content
   cat "$temp_file.comments" "$temp_file" > "$env_file"

@@ -5,27 +5,21 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {
+	Cancel01Icon,
+	CloudDownloadIcon,
+	CloudUploadIcon,
+	File01Icon,
+} from '@hugeicons/react'
+import {
 	Channel,
 	ReviewStatus,
 	Rsvp,
 	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {data, Link, useFetcher} from '@remix-run/react'
-
-import {
-	Cancel01Icon,
-	CloudDownloadIcon,
-	CloudUploadIcon,
-	File01Icon,
-} from '@hugeicons/react'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
+import {Link, data, useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -54,8 +48,13 @@ import {
 } from '~/tasks/upsert_contact_tags_task'
 import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
-import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
+import {
+	ContactSchema,
+	ContactsSchema,
+	MatchesSchema,
+	RowsSchema,
+} from '~/utils/contacts/schemas'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {getSelectCustomFieldValues} from '~/utils/custom-field/custom_field'
 import {type UpsertCustomFieldArgs} from '~/utils/custom-field/custom_field.server'
@@ -64,30 +63,8 @@ import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getDuplicates, toSentence} from '~/utils/misc/array'
 import {cn, isEmpty, isNotEmpty} from '~/utils/misc/misc'
+import {type Route} from './+types/import'
 
-export const MatchesSchema = z.record(z.string(), z.string().optional())
-export const RowSchema = z.record(z.string(), z.any().optional())
-export const RowsSchema = z.array(RowSchema)
-export const ContactSchema = z
-	.object({
-		channel: z.nativeEnum(Channel).optional(),
-		firstName: NameSchema,
-		lastName: NameSchema,
-		email: EmailSchema.optional().nullable(),
-		owner: z.string().optional().nullable(),
-		company: z.string().optional().nullable(),
-		companyPosition: z.string().optional().nullable(),
-		linkedinProfileUrl: z.string().optional().nullable(),
-		phone: z.string().optional().nullable(),
-		birthdate: z.string().optional().nullable(),
-		photoUrl: z.string().url().optional().nullable(),
-		instagramHandle: z.string().optional().nullable(),
-		description: z.string().optional().nullable(),
-		tags: z.string().optional().nullable(),
-	})
-	.passthrough()
-
-export const ContactsSchema = z.array(ContactSchema)
 const convertRowKeys = serverOnly$(
 	(
 		rows: z.infer<typeof RowsSchema>,
@@ -100,7 +77,7 @@ const convertRowKeys = serverOnly$(
 			customFields.map(cf => [cf.name, cf.datatype]),
 		)
 		return rows.map(row => {
-			const newRow: {[key: string]: any} = {}
+			const newRow: {[key: string]: unknown} = {}
 			for (const [header, value] of Object.entries(row)) {
 				if (ignoredColumns.includes(header)) {
 					continue
@@ -149,9 +126,9 @@ export const handle = {
 	breadcrumb: 'import',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -177,13 +154,13 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	return {}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const searchParams = new URL(request.url).searchParams
@@ -242,7 +219,7 @@ export async function action({request}: ActionFunctionArgs) {
 				return z.NEVER
 			}
 			const parsedMatchesKeys = Object.keys(parsedMatches.data)
-			const parsedRowsKeys = Object.keys(parsedRows.data[0]).filter(
+			const parsedRowsKeys = Object.keys(parsedRows.data[0] ?? {}).filter(
 				key => !data.ignoredColumns.includes(key),
 			)
 			const diff = parsedRowsKeys.filter(
@@ -282,7 +259,7 @@ export async function action({request}: ActionFunctionArgs) {
 					const row =
 						typeof error.path[0] === 'string'
 							? parseInt(error.path[0], 10) + 1
-							: error.path[0] + 1
+							: error.path[0]! + 1
 					return `${error.path[1]} ${error.message} at row ${row}`
 				})
 				const message =
@@ -332,7 +309,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 			for (const contact of batch) {
 				const {
-					channel,
+					preferredCommunicationChannel,
 					firstName,
 					lastName,
 					email,
@@ -345,9 +322,10 @@ export async function action({request}: ActionFunctionArgs) {
 					company: companyName,
 					companyPosition,
 					linkedinProfileUrl,
-					owner,
+					owner: _owner,
 					...customFields
 				} = contact
+
 				await prisma.$transaction(async tx => {
 					const mappedCustomFields = Object.entries(
 						customFields as Record<
@@ -357,7 +335,7 @@ export async function action({request}: ActionFunctionArgs) {
 					).map(([name, properties]) => ({name, ...properties}))
 
 					const data = {
-						preferredCommunicationChannel: channel,
+						preferredCommunicationChannel,
 						firstName,
 						lastName,
 						email,

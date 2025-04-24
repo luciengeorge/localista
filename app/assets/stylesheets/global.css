@@ -129,35 +129,3 @@ textarea {
 		}
 	}
 }
-
-[data-state='open'][role='dialog'],
-[data-state='closed'][role='dialog'] {
-	animation-duration: 200ms !important;
-	animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1) !important;
-}
-
-[role='dialog'][data-state='open'] {
-	animation-name: dialog-fade-in !important;
-}
-
-[role='dialog'][data-state='closed'] {
-	animation-name: dialog-fade-out !important;
-}
-
-@keyframes dialog-fade-in {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
-}
-
-@keyframes dialog-fade-out {
-	from {
-		opacity: 1;
-	}
-	to {
-		opacity: 0;
-	}
-}

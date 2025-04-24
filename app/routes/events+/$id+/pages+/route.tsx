@@ -1,10 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
+import {Link} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {EventDetails} from '~/components/events/details/details.tsx'
@@ -20,7 +19,6 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from '~/components/ui/dialog'
-import {H2} from '~/components/ui/heading.tsx'
 import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
@@ -30,6 +28,7 @@ import {prisma} from '~/utils/data/db.server.ts'
 import {shiftHexColor} from '~/utils/misc/colors.ts'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
+import {type Route} from './+types/route'
 import RegistrationFormBuilder from './__registration_form_builder__+/index.tsx'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -45,7 +44,7 @@ export const handle = {
 	],
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -179,7 +178,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	})
 
 	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0].url
+	const eventLogoUrl = event?.logo?.variants[0]?.url
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId},
@@ -212,7 +211,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function ConfigBase() {
+export default function ConfigBase({loaderData}: Route.ComponentProps) {
 	const {
 		event,
 		form,
@@ -221,7 +220,7 @@ export default function ConfigBase() {
 		eventLogoAdded,
 		eventLogoUrl,
 		googleMapsAPIKey,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -260,7 +259,7 @@ export default function ConfigBase() {
 				}
 			>
 				<div>
-					<H2 className="mb-0">Event Pages</H2>
+					<h2 className="mb-0">Event Pages</h2>
 					<TabsList className="w-fit items-start">
 						<TabsTrigger value="main">Main Page</TabsTrigger>
 						{ownedEvent && form ? (
@@ -358,6 +357,7 @@ export default function ConfigBase() {
 								to={`/events/p/${event.id}`}
 								className={buttonVariants({variant: 'default'})}
 								target="_blank"
+								rel="noreferrer"
 							>
 								<span className="max-sm:sr-only">Preview event page</span>
 								<EyeIcon className="size-4" />
@@ -408,6 +408,7 @@ export default function ConfigBase() {
 								to={`/events/p/${event.id}/register?step=${currentTab?.split('_')[1] ?? '1'}`}
 								className={buttonVariants({variant: 'default'})}
 								target="_blank"
+								rel="noreferrer"
 							>
 								Preview form
 								<EyeIcon className="size-4" />

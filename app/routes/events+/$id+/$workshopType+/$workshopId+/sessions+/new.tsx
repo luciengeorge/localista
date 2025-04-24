@@ -7,15 +7,10 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Clock01Icon} from '@hugeicons/react'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
-import {useActionData, useLoaderData, useNavigate} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import pluralize from 'pluralize'
 import {useState} from 'react'
+import {data, useActionData, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, ErrorList, Form, WarningList} from '~/components/forms'
@@ -45,6 +40,7 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {WorkshopTypeSchema} from '../../route'
+import type {Route} from './+types/new'
 
 export const WorkshopSessionCreateSchema = z.object({
 	workshopId: z.string(),
@@ -53,7 +49,7 @@ export const WorkshopSessionCreateSchema = z.object({
 	plannedEndTime: z.string().nullable().optional(),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -120,7 +116,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	)
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -184,9 +180,9 @@ const validateSessionTime = (
 	return warnings
 }
 
-export default function NewSessionRoute() {
+export default function NewSessionRoute({loaderData}: Route.ComponentProps) {
 	const navigate = useNavigate()
-	const {workshop, clientUsers} = useLoaderData<typeof loader>()
+	const {workshop, clientUsers} = loaderData
 	const actionData = useActionData<typeof action>()
 
 	const [open, setOpen] = useState(true)

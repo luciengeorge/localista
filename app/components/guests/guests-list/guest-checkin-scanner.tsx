@@ -1,6 +1,6 @@
-import {useFetcher} from '@remix-run/react'
 import QrScanner from 'qr-scanner'
 import {useCallback, useEffect, useId, useRef, useState} from 'react'
+import {useFetcher} from 'react-router'
 import {
 	Drawer,
 	DrawerContent,
@@ -134,7 +134,9 @@ export function GuestCheckInScanner({
 						autoPlay
 						playsInline
 						className="w-full h-full object-cover animate-bg-pulse z-0"
-					/>
+					>
+						<track kind="captions" />
+					</video>
 				</div>
 			</DrawerContent>
 		</Drawer>

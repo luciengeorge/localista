@@ -83,7 +83,8 @@ async function findMostSimilarCustomField(
 		(a, b) => b.similarity - a.similarity,
 	)
 
-	return sortedSimilarities[0].similarity > 0.4
+	return sortedSimilarities[0]?.similarity &&
+		sortedSimilarities[0].similarity > 0.4
 		? sortedSimilarities[0].customField
 		: null
 }
@@ -94,12 +95,13 @@ function inferCustomFieldDataType(value: unknown): CustomFieldDataType {
 	}
 
 	switch (typeof value) {
-		case 'string':
+		case 'string': {
 			const parsedDate = castDate(value)
 			if (parsedDate) {
 				return CustomFieldDataType.DATETIME
 			}
 			return CustomFieldDataType.TEXT
+		}
 		case 'number':
 			return CustomFieldDataType.NUMBER
 		case 'boolean':
@@ -170,7 +172,7 @@ async function handleCustomFields(
 
 export const handleFramerSubmissionTask = task({
 	id: 'framer-submission',
-	run: async (payload: any) => {
+	run: async (payload: unknown) => {
 		const payloadResult = FramerSubmission.safeParse(payload)
 		if (!payloadResult.success) {
 			setAppsignalError(payloadResult.error.errors)

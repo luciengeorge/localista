@@ -1,5 +1,11 @@
-import {isRouteErrorResponse, useParams, useRouteError} from '@remix-run/react'
-import {type ErrorResponse} from '@remix-run/router'
+import {useEffect} from 'react'
+import {
+	isRouteErrorResponse,
+	useParams,
+	useRouteError,
+	type ErrorResponse,
+} from 'react-router'
+import {captureError} from '~/utils/analytics/appsignal.client'
 import {getErrorMessage} from '~/utils/misc/misc'
 
 type StatusHandler = (info: {
@@ -29,6 +35,12 @@ export function GeneralErrorBoundary({
 	) {
 		console.error('Error boundary log: (DEV)', error)
 	}
+
+	useEffect(() => {
+		if (error) {
+			captureError(error)
+		}
+	}, [error])
 
 	return isRouteErrorResponse(error)
 		? (statusHandlers?.[error.status] ?? defaultStatusHandler)({

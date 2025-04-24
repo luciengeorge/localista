@@ -1,9 +1,9 @@
 import {
-	closestCenter,
 	DndContext,
 	DragOverlay,
 	KeyboardSensor,
 	PointerSensor,
+	closestCenter,
 	useSensor,
 	useSensors,
 	type DragEndEvent,
@@ -41,7 +41,6 @@ import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
-import {H1} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
 import {Tabs, TabsContent} from '~/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -57,8 +56,8 @@ import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
 import {type loader} from '../route'
-import RegistrationFormField from './field'
-import FieldForm from './field_form'
+import {RegistrationFormField} from './field'
+import {FieldForm} from './field_form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']
@@ -75,11 +74,11 @@ function getRegistrationFormFieldProps({
 	contrastingTextColor,
 }: {
 	eventConfig?: {textColor?: string; bgColor?: string} | null
-	headerEventConfigProps: {props: Record<string, any>}
+	headerEventConfigProps: {props: Record<string, unknown>}
 	form: {id: string}
 	step: {id: string}
 	field: FormFieldType
-	setEditField: (field: any) => void
+	setEditField: (field: string) => void
 	contrastingTextColor?: string
 }) {
 	return {
@@ -128,7 +127,9 @@ export default function RegistrationFormBuilder({
 
 	const [currentTab, setCurrentTab] = useQueryState('tab')
 	const stepNumber = parseInt(currentTab?.split('_')[1] ?? '1')
-	const [formStepId, setFormStepId] = useState<string>(form.steps[0].id)
+	const [formStepId, setFormStepId] = useState<string | undefined>(
+		form.steps[0]?.id,
+	)
 
 	const [editField, setEditField] = useState<string | null>(null)
 	const formFields = form.steps.flatMap(step => step.fields)
@@ -146,7 +147,7 @@ export default function RegistrationFormBuilder({
 	useEffect(() => {
 		setFormStepId(
 			form.steps.find(step => step.number === stepNumber)?.id ??
-				form.steps[0].id,
+				form.steps[0]?.id,
 		)
 	}, [form, stepNumber])
 
@@ -399,7 +400,7 @@ export default function RegistrationFormBuilder({
 									) : null}
 									{step.title ? (
 										<div className="flex items-center gap-x-3">
-											<H1
+											<h1
 												className={cn(
 													titleEventConfigProps.className,
 													'font-unbounded',
@@ -407,7 +408,7 @@ export default function RegistrationFormBuilder({
 												{...titleEventConfigProps.props}
 											>
 												{step.title}
-											</H1>
+											</h1>
 											<div className="flex items-center">
 												<Tooltip>
 													<TooltipTrigger asChild>
@@ -460,7 +461,7 @@ export default function RegistrationFormBuilder({
 										</div>
 									) : (
 										<div className="flex items-center gap-x-3">
-											<H1
+											<h1
 												className={cn(
 													titleEventConfigProps.className,
 													'text-muted-foreground font-unbounded opacity-25',
@@ -468,7 +469,7 @@ export default function RegistrationFormBuilder({
 												{...titleEventConfigProps.props}
 											>
 												Title
-											</H1>
+											</h1>
 											<Tooltip>
 												<TooltipTrigger asChild>
 													<Button
@@ -680,6 +681,7 @@ export default function RegistrationFormBuilder({
 																	<Link
 																		to={form.marketingConsentUrl}
 																		target="_blank"
+																		rel="noreferrer"
 																	>
 																		<SquareArrowUpRightIcon className="size-4" />
 																	</Link>
@@ -775,6 +777,7 @@ export default function RegistrationFormBuilder({
 																	<Link
 																		to={form.termsConsentUrl}
 																		target="_blank"
+																		rel="noreferrer"
 																	>
 																		<SquareArrowUpRightIcon className="size-4" />
 																	</Link>
@@ -944,7 +947,7 @@ export default function RegistrationFormBuilder({
 							setSuggestedCustomFieldId(undefined)
 						}
 						formId={form.id}
-						formStepId={formStepId}
+						formStepId={formStepId ?? ''}
 						customFields={customFields}
 						existingCustomFieldIds={formFields
 							.filter(f => f.type === FieldType.CONTACTCUSTOM)

@@ -17,7 +17,7 @@ export const handleInstagramWebhookTask = task({
 		data,
 	}: {
 		cookieHeader: string | null
-		data: any
+		data: unknown
 	}) => {
 		const connectionSession =
 			await connectionSessionStorage.getSession(cookieHeader)

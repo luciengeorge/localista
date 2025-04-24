@@ -1,7 +1,6 @@
 import {ChevronRightIcon, DotsHorizontalIcon} from '@radix-ui/react-icons'
-import {Link} from '@remix-run/react'
-import {type RemixLinkProps} from '@remix-run/react/dist/components'
 import * as React from 'react'
+import {Link} from 'react-router'
 
 import {useIsMobile} from '~/hooks/use-mobile'
 import {cn} from '~/utils/misc/misc'
@@ -48,11 +47,10 @@ BreadcrumbItem.displayName = 'BreadcrumbItem'
 
 const BreadcrumbLink = React.forwardRef<
 	HTMLAnchorElement,
-	RemixLinkProps & {
-		asChild?: boolean
+	React.ComponentPropsWithoutRef<typeof Link> & {
 		label: string
 	}
->(({asChild, label, className, ...props}, ref) => {
+>(({label, className, ...props}, ref) => {
 	const isMobile = useIsMobile()
 	const maxLength = isMobile ? 10 : 20
 	return (

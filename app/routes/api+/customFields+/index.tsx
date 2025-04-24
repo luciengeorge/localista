@@ -1,9 +1,10 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {data, type LoaderFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/index'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	try {
 		const {client} = await requireUser(request)
 		const url = new URL(request.url)
@@ -45,7 +46,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 			}),
 		])
 
-		return {fields: result[1], total: result[0], status: 'success'} as const
+		return data(
+			{fields: result[1], total: result[0], status: 'success'} as const,
+			{status: 200},
+		)
 	} catch (error: PrismaClientKnownRequestError | unknown) {
 		return data(
 			{

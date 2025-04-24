@@ -1,25 +1,18 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {getLocalTimeZone} from '@internationalized/date'
-import {
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
 import {countries as countriesList} from 'countries-list'
 import {convert} from 'html-to-text'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
-import {H2} from '~/components/ui/heading'
 import {EventForm, action} from '~/routes/events+/__event_form'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {getClientTimezone} from '~/utils/web-http/request.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
-
+import {type Route} from './+types/edit'
 export {action}
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [{rel: 'stylesheet', href: eventFormStylesheetUrl}]
 }
 
@@ -27,9 +20,9 @@ export const handle = {
 	breadcrumb: 'edit',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -72,7 +65,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -139,13 +132,12 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function EditEvent() {
-	const {localTimezone, timezones, event, countries, referrerRoute} =
-		useLoaderData<typeof loader>()
+export default function EditEvent({loaderData}: Route.ComponentProps) {
+	const {localTimezone, timezones, event, countries, referrerRoute} = loaderData
 
 	return (
 		<div className="max-w-screen-2xl mx-auto">
-			<H2>Edit your event details</H2>
+			<h2>Edit your event details</h2>
 			<EventForm
 				event={event}
 				localTimezone={localTimezone}

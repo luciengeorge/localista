@@ -25,13 +25,15 @@ export async function transcribeAudioBuffer(
 			},
 		)
 		if (error) throw error
-		const alternative = result.results.channels[0].alternatives[0]
-		const transcript = alternative.transcript
-		const words = alternative.words
-		const paragraphs = alternative.paragraphs
-		const wordCount = words.length
+		const alternative = result.results.channels[0]?.alternatives[0]
+		const transcript = alternative?.transcript
+		const words = alternative?.words
+		const paragraphs = alternative?.paragraphs
+		const wordCount = words?.length
 		const qualityPercentage =
-			wordCount > 0 ? Math.round(alternative.confidence * 100) : undefined
+			wordCount && alternative?.confidence
+				? Math.round(alternative.confidence * 100)
+				: undefined
 		const audioQuality = getAudioQuality(qualityPercentage)
 
 		if (!transcript) {

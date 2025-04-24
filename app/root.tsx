@@ -1,23 +1,11 @@
 import {setSessionData} from '@appsignal/nodejs'
 import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
 import {type Client} from '@prisma/client'
-import {
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
-	data,
-	Outlet,
-	redirect,
-	useLoaderData,
-	useLocation,
-	useRouteError,
-} from '@remix-run/react'
-import {NuqsAdapter} from 'nuqs/adapters/remix'
-import posthog from 'posthog-js'
+import {NuqsAdapter} from 'nuqs/adapters/react-router/v7'
+import posthogClient from 'posthog-js'
 import {useCallback, useEffect} from 'react'
 import {IntlProvider} from 'react-intl'
+import {Outlet, data, redirect, useLoaderData, useLocation} from 'react-router'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
@@ -32,6 +20,7 @@ import {csrf} from '~/utils/cookies/csrf.server.ts'
 import {getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
 import {honeypot} from '~/utils/web-http/honeypot.server'
+import {type Route} from './+types/root'
 import {BreakpointDebugger} from './components/breakpoint_debugger'
 import {Document} from './components/document'
 import {MainLayout} from './components/main-layout'
@@ -41,7 +30,7 @@ import {TouchProvider} from './providers/touch-provider'
 import {EVENT_PATH_REGEX} from './routes/events+/$id+'
 import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
-import {appsignal, captureError} from './utils/analytics/appsignal.client'
+import {appsignal} from './utils/analytics/appsignal.client'
 import {getHints} from './utils/client/client-hints'
 import {getClient} from './utils/client/client.server'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
@@ -49,12 +38,11 @@ import {prisma} from './utils/data/db.server'
 import {getFontStyleTagContents} from './utils/misc/fonts'
 import {getLocaleFromRequest} from './utils/web-http/request.server'
 import {combineHeaders} from './utils/web-http/web'
-
 export const PROD_DOMAIN = 'https://app.localista.ai'
-const BLOG_DOMAIN = 'https://localista.ai/blog'
-const HEALTHCHECK_PATH = '/api/healthcheck'
+// const BLOG_DOMAIN = 'https://localista.ai/blog'
+// const HEALTHCHECK_PATH = '/api/healthcheck'
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{
 			rel: 'apple-touch-icon',
@@ -99,7 +87,7 @@ export const links: LinksFunction = () => {
 	].filter(Boolean)
 }
 
-export const meta: MetaFunction<typeof loader> = ({data}) => {
+export const meta: Route.MetaFunction = ({data}) => {
 	return [
 		{title: data ? 'Localista' : 'Error | Localista'},
 		{
@@ -188,7 +176,7 @@ export const meta: MetaFunction<typeof loader> = ({data}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const client = await getClient(request)
@@ -214,28 +202,28 @@ export async function loader({request}: LoaderFunctionArgs) {
 	try {
 		const url = new URL(request.url)
 		const path = url.pathname
-		const subdomain = url.hostname.split('.')[0]
-		const searchParams = url.searchParams
+		// const subdomain = url.hostname.split('.')[0]
+		// const searchParams = url.searchParams
 		const eventPathMatch = path.match(EVENT_PATH_REGEX)
 		const eventPublicMatch = path.match(EVENT_PUBLIC_PATH_REGEX)
 		const eventsIndexMatch = path.match(EVENTS_INDEX_PATH_REGEX)
 		const isPublicEventPage = Boolean(eventPublicMatch)
 		const isEventsIndexPage = Boolean(eventsIndexMatch)
 		const navbarCollapsed = getNavbarCookieValue(request)
-		const pathWithSearchParams = [path, searchParams.toString()]
-			.filter(Boolean)
-			.join('?')
-		if (
-			!isPublicEventPage &&
-			subdomain !== 'app' &&
-			path !== HEALTHCHECK_PATH &&
-			process.env.NODE_ENV === 'production'
-		) {
-			if (subdomain === 'blog') {
-				return redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
-			}
-			return redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
-		}
+		// const pathWithSearchParams = [path, searchParams.toString()]
+		// .filter(Boolean)
+		// .join('?')
+		// if (
+		// 	!isPublicEventPage &&
+		// 	subdomain !== 'app' &&
+		// 	path !== HEALTHCHECK_PATH &&
+		// 	process.env.NODE_ENV === 'production'
+		// ) {
+		// 	if (subdomain === 'blog') {
+		// 		return redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
+		// 	}
+		// 	return redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
+		// }
 
 		const eventId =
 			eventPathMatch?.groups!['eventId'] ??
@@ -252,8 +240,8 @@ export async function loader({request}: LoaderFunctionArgs) {
 					eventConfig.accentFont,
 					eventConfig.textFont,
 				]
-					.filter(Boolean)
-					.map(fontName => fontName.split('#')[0])
+					.map(fontName => fontName?.split('#')?.[0])
+					.filter((fontName): fontName is string => Boolean(fontName))
 
 				const fonts = await prisma.fontInfo.findMany({
 					where: {family: {in: fontNames}},
@@ -306,23 +294,37 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 }
 
-function App() {
-	const {env, toast, user, fontStyleTagContents, bodyBgColor, client} =
+export function Layout({children}: {children: React.ReactNode}) {
+	const {env, bodyBgColor, fontStyleTagContents} =
 		useLoaderData<typeof loader>()
+
+	return (
+		<Document
+			env={env}
+			bodyBgColor={bodyBgColor}
+			fontStyleTagContents={fontStyleTagContents}
+		>
+			{children}
+		</Document>
+	)
+}
+
+function App({loaderData}: {loaderData: Route.ComponentProps['loaderData']}) {
+	const {env, toast, user, client} = loaderData
 	const breakpoint = useCurrentBreakpoint()
 	const location = useLocation()
 
 	useEffect(() => {
-		posthog.capture('$pageview')
+		posthogClient.capture('$pageview')
 	}, [location])
 
 	useEffect(() => {
 		if (user && env.MODE === 'production') {
-			posthog?.identify(user.id, {
+			posthogClient.identify(user.id, {
 				userId: user.id,
 				email: user.email,
 			})
-			posthog?.group('company', user.client?.id)
+			posthogClient.group('company', user.client?.id)
 		}
 	}, [client?.id, env.MODE, user])
 
@@ -342,11 +344,7 @@ function App() {
 	}, [])
 
 	return (
-		<Document
-			env={env}
-			bodyBgColor={bodyBgColor}
-			fontStyleTagContents={fontStyleTagContents}
-		>
+		<>
 			{toast ? <ShowToast toast={toast} /> : null}
 			<MainLayout>
 				<Outlet />
@@ -354,22 +352,21 @@ function App() {
 			{env.MODE === 'development' && breakpoint ? (
 				<BreakpointDebugger breakpoint={breakpoint} />
 			) : null}
-		</Document>
+		</>
 	)
 }
 
-export default function AppWithProviders() {
-	const data = useLoaderData<typeof loader>()
+export default function AppWithProviders({loaderData}: Route.ComponentProps) {
 	const fallback = useCallback(() => <ErrorBoundary />, [])
 	return (
 		<AppsignalErrorBoundary instance={appsignal} fallback={fallback}>
-			<IntlProvider locale={data.locale}>
+			<IntlProvider locale={loaderData.locale}>
 				<NuqsAdapter>
 					<TouchProvider>
 						<TooltipProvider delayDuration={0}>
-							<HoneypotProvider {...data.honeyProps}>
-								<AuthenticityTokenProvider token={data.csrfToken}>
-									<App />
+							<HoneypotProvider {...loaderData.honeyProps}>
+								<AuthenticityTokenProvider token={loaderData.csrfToken}>
+									<App loaderData={loaderData} />
 								</AuthenticityTokenProvider>
 							</HoneypotProvider>
 						</TooltipProvider>
@@ -381,9 +378,6 @@ export default function AppWithProviders() {
 }
 
 export function ErrorBoundary() {
-	const error = useRouteError()
-
-	if (error) captureError?.(error)
 	return (
 		<Document>
 			<GeneralErrorBoundary

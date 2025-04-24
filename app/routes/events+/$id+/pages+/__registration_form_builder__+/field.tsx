@@ -84,7 +84,7 @@ type EditModeProps = BaseProps & {
 
 type RegistrationFormFieldProps = DefaultModeProps | EditModeProps
 
-export default function RegistrationFormField({
+export function RegistrationFormField({
 	formId,
 	stepId,
 	field,
@@ -192,7 +192,7 @@ export default function RegistrationFormField({
 												phone: `${inputProps?.name}_full`,
 											}),
 											loadUtils: () =>
-												// @ts-expect-error
+												// @ts-expect-error - this is a dynamic import
 												import('intl-tel-input/build/js/utils.js'),
 											geoIpLookup: (success, failure) => {
 												fetch('https://ipapi.co/json')

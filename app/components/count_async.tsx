@@ -1,5 +1,5 @@
-import {Await} from '@remix-run/react'
 import {Suspense} from 'react'
+import {Await} from 'react-router'
 
 function CountFrame({count}: {count?: number}) {
 	return (

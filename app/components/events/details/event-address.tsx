@@ -1,7 +1,7 @@
 import {PinLocation03Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
 import {type Address} from '@prisma/client'
-import {Link} from '@remix-run/react'
 import {createMapLink} from 'create-map-link'
+import {Link} from 'react-router'
 import {formatAddress} from '~/utils/events/events'
 import {lightenHexColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
@@ -43,6 +43,7 @@ export function EventAddress({address, color, bgColor}: EventAddressProps) {
 			{address ? (
 				<Link
 					target="_blank"
+					rel="noreferrer"
 					className={cn(
 						buttonVariants({variant: 'ghost'}),
 						'w-max flex-1 md:flex-none h-auto flex items-center gap-3 px-0',

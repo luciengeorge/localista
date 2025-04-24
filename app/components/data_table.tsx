@@ -1,28 +1,4 @@
 import {
-	flexRender,
-	getCoreRowModel,
-	useReactTable,
-	type Column,
-	type Header,
-	type RowData,
-	type TableOptions,
-} from '@tanstack/react-table'
-
-import {ArrowDown, ArrowUp, ArrowUpDown, GripVertical} from 'lucide-react'
-
-import {
-	memo,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type CSSProperties,
-} from 'react'
-
-import {useVirtualizer} from '@tanstack/react-virtual'
-
-import {
 	DndContext,
 	KeyboardSensor,
 	MouseSensor,
@@ -32,18 +8,43 @@ import {
 	useSensors,
 	type DragEndEvent,
 } from '@dnd-kit/core'
-
 import {restrictToHorizontalAxis} from '@dnd-kit/modifiers'
-
 import {
 	SortableContext,
 	arrayMove,
 	horizontalListSortingStrategy,
 	useSortable,
 } from '@dnd-kit/sortable'
-
 import {CSS} from '@dnd-kit/utilities'
-
+import {
+	flexRender,
+	getCoreRowModel,
+	useReactTable,
+	type Column,
+	type Header,
+	type RowData,
+	type TableOptions,
+} from '@tanstack/react-table'
+import {useVirtualizer} from '@tanstack/react-virtual'
+import {ArrowDown, ArrowUp, ArrowUpDown, GripVertical} from 'lucide-react'
+import {
+	memo,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type CSSProperties,
+} from 'react'
+import {cn} from '~/utils/misc/misc'
+import {Button} from './ui/button'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from './ui/dropdown-menu'
+import {Skeleton} from './ui/skeleton'
 import {
 	Table,
 	TableBody,
@@ -52,20 +53,7 @@ import {
 	TableHeader,
 	TableRow,
 } from './ui/table'
-
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from './ui/dropdown-menu'
-
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
-
-import {Skeleton} from './ui/skeleton'
-
-import {cn} from '~/utils/misc/misc'
-import {Button} from './ui/button'
 
 type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 	isFetching: boolean
@@ -86,11 +74,11 @@ declare module '@tanstack/table-core' {
 	}
 }
 
-export function CellHeaderSortable({
+export function CellHeaderSortable<TData>({
 	column,
 	title,
 }: {
-	column: Column<any>
+	column: Column<TData>
 	title: string
 }) {
 	const onClick = (value: boolean) => {
@@ -335,7 +323,7 @@ function LocalistaTable({
 					key={i}
 					style={{height: table.options.meta?.rowHeight ?? 'auto'}}
 				>
-					{table.getAllColumns().map((col, p) => (
+					{table.getAllColumns().map((_, p) => (
 						<TableCell key={p}>
 							<Skeleton className="h-4 max-w-[200px]" />
 						</TableCell>
@@ -345,11 +333,12 @@ function LocalistaTable({
 	} else if (table.getRowModel().rows?.length) {
 		componentTableBody = virtualizer.getVirtualItems().map(virtualRow => {
 			const row = rows[virtualRow.index]
+			if (!row) return null
 
 			return (
 				<TableRow
 					key={row.id}
-					data-state={row.getIsSelected() && 'selected'}
+					data-state={row.getIsSelected() ? 'selected' : undefined}
 					style={{
 						height: `${virtualRow.size}px`,
 					}}

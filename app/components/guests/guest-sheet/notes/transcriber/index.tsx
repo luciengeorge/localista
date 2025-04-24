@@ -128,36 +128,46 @@ export default function NoteTranscriber({
 	async function transcribe() {
 		setLoading(true)
 		if (audioUrl && fetcher.state === 'idle') {
-			const transcribePromise = new Promise<string>(async (res, rej) => {
+			const transcribePromise = new Promise<string>((res, rej) => {
 				const formData = new FormData()
 				formData.append('csrf', csrfToken)
 				formData.append('audioBase64', audioUrl)
 				formData.append('service', 'deepgram')
 				formData.append('language', languageCode)
 
-				const data = await fetcher.submit(formData, {
-					action: '/api/notes/transcribe_audio',
-					method: 'POST',
-				})
-				setLoading(false)
-				resetRecording()
+				fetcher
+					.submit(formData, {
+						action: '/api/notes/transcribe_audio',
+						method: 'POST',
+					})
+					.then(data => {
+						setLoading(false)
+						resetRecording()
 
-				let reqErrorMessage = ''
-				if (data && data.status === 'success') {
-					if (data.paragraphs?.transcript || data.transcript) {
-						res(
-							'We successfully transcribed your note, please review it and make any edits you need',
-						)
-						onResult(data?.paragraphs?.transcript || data.transcript)
-						setOpen(false)
-					} else {
-						reqErrorMessage = `We had some trouble listening to your note. ${data.audioQuality === 'average' || data.audioQuality === 'poor' ? 'Try speaking more clearly or minimizing background noise' : 'Please try again'}`
-						setErrorMessage(reqErrorMessage)
-						rej(reqErrorMessage)
-					}
-				} else {
-					rej('We had some trouble listening to your note, please try again')
-				}
+						let reqErrorMessage = ''
+						if (data && data.status === 'success') {
+							if (data.paragraphs?.transcript || data.transcript) {
+								res(
+									'We successfully transcribed your note, please review it and make any edits you need',
+								)
+								onResult(data?.paragraphs?.transcript || data.transcript)
+								setOpen(false)
+							} else {
+								reqErrorMessage = `We had some trouble listening to your note. ${data.audioQuality === 'average' || data.audioQuality === 'poor' ? 'Try speaking more clearly or minimizing background noise' : 'Please try again'}`
+								setErrorMessage(reqErrorMessage)
+								rej(reqErrorMessage)
+							}
+						} else {
+							rej(
+								'We had some trouble listening to your note, please try again',
+							)
+						}
+					})
+					.catch(() => {
+						setLoading(false)
+						resetRecording()
+						rej('We had some trouble listening to your note, please try again')
+					})
 			})
 
 			toast.promise(transcribePromise, {
@@ -285,7 +295,9 @@ export default function NoteTranscriber({
 								)
 							) : (
 								<>
-									<audio src={audioUrl} controls />
+									<audio src={audioUrl} controls>
+										<track kind="captions" />
+									</audio>
 									<div className="flex items-center gap-x-2">
 										<Button
 											type="button"

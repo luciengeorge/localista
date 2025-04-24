@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import {type MessageCreateParamsBase} from '@anthropic-ai/sdk/resources/messages.mjs'
-import {type z} from 'zod'
+import {type ZodSchema, type z} from 'zod'
 
 function generateExamplesPrompt(examples: AnthropicExample[] = []) {
 	const examplesJoined =
@@ -25,9 +25,9 @@ interface RequestAnthrophicProps {
 	model?: string
 	max_tokens?: number
 	temperature?: number
-	jsonSchema?: z.ZodSchema<any>
+	jsonSchema?: ZodSchema
 }
-export async function requestAnthropic<T extends z.ZodSchema<any> | undefined>({
+export async function requestAnthropic<T extends ZodSchema = never>({
 	prompt,
 	systemPrompt,
 	examples,
@@ -35,9 +35,9 @@ export async function requestAnthropic<T extends z.ZodSchema<any> | undefined>({
 	model = 'claude-3-5-sonnet-20241022',
 	max_tokens = 8_192,
 	temperature = 0,
-}: RequestAnthrophicProps): Promise<
-	T extends z.ZodSchema<any> ? z.infer<T> | null : string | null
-> {
+}: Omit<RequestAnthrophicProps, 'jsonSchema'> & {
+	jsonSchema?: T
+}): Promise<T extends never ? string | null : z.infer<T> | null> {
 	const anthropic = new Anthropic({
 		apiKey: process.env.ANTHROPIC_API_KEY,
 	})
@@ -65,21 +65,26 @@ export async function requestAnthropic<T extends z.ZodSchema<any> | undefined>({
 	})
 
 	const content = response.content[0]
-	if (content.type === 'text') {
+	if (content?.type === 'text') {
 		const text = content.text
 		if (jsonSchema) {
-			const parsedResult = jsonSchema.safeParse(JSON.parse(text))
-			if (parsedResult.success) {
-				return parsedResult.data
-			} else {
-				return null as any
+			try {
+				const parsedResult = jsonSchema.safeParse(JSON.parse(text))
+				if (parsedResult.success) {
+					return parsedResult.data as T extends never
+						? string | null
+						: z.infer<T>
+				}
+			} catch (error) {
+				console.error('Failed to parse JSON response:', error)
 			}
+			return null as T extends never ? string | null : z.infer<T> | null
 		} else {
-			return text as any
+			return text as T extends never ? string | null : z.infer<T> | null
 		}
 	}
 
-	return null as any
+	return null as T extends never ? string | null : z.infer<T> | null
 }
 
 export async function requestTokenCountAnthropic({

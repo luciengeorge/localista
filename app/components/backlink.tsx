@@ -1,11 +1,12 @@
 import {ArrowLeft01Icon} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
-import {type RemixLinkProps} from '@remix-run/react/dist/components'
 import {useEffect, useState} from 'react'
+import {Link} from 'react-router'
 import {cn} from '~/utils/misc/misc'
 
 export default function BackLink(
-	props: Omit<RemixLinkProps, 'to'> & {to?: string},
+	props: Omit<React.ComponentPropsWithoutRef<typeof Link>, 'to'> & {
+		to?: string
+	},
 ) {
 	const [previousUrl, setPreviousUrl] = useState<string | null>(null)
 

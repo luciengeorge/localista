@@ -1,7 +1,7 @@
 import {type JSONContent, Maily} from '@maily-to/render'
 import {type Template, type User} from '@prisma/client'
-import {Link} from '@remix-run/react'
 import {useEffect, useState} from 'react'
+import {Link} from 'react-router'
 import {SAMPLE_DATA} from '~/utils/events/campaigns/templates/schemas'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {AspectRatio} from './ui/aspect-ratio'

@@ -4,10 +4,10 @@ import {
 	type CustomField,
 	CustomFieldDataType,
 } from '@prisma/client'
-import {Link} from '@remix-run/react'
 import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link} from 'react-router'
 import {match} from 'ts-pattern'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {formatDateTime} from '~/utils/date-time/date-time'
@@ -114,6 +114,7 @@ export function CustomField({
 						<Link
 							to={value}
 							target="_blank"
+							rel="noreferrer"
 							className={buttonVariants({variant: 'link', shape: 'sharp'})}
 						>
 							{value}

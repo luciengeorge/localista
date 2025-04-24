@@ -1,6 +1,6 @@
 import {CorporateIcon} from '@hugeicons/react'
 import {EnrichmentStatus, type Enrichment} from '@prisma/client'
-import {Link} from '@remix-run/react'
+import {Link} from 'react-router'
 import {Spinner} from '~/components/spinner'
 import {Badge} from '~/components/ui/badge'
 import {Card} from '~/components/ui/card'

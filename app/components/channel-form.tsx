@@ -6,15 +6,15 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {Channel, type Contact} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useRef, useState} from 'react'
+import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {
 	ChannelFormSchema,
 	type action as channelAction,
 } from '~/routes/api+/contacts+/$id.channel'
-import {cn, getEnumValues} from '~/utils/misc/misc'
+import {cn} from '~/utils/misc/misc'
 import {
 	Select,
 	SelectContent,
@@ -48,7 +48,7 @@ export function ChannelForm({
 	const preferredCommunicationChannelField = useInputControl(
 		fields.preferredCommunicationChannel,
 	)
-	const channelValues = getEnumValues(Channel)
+	const channelValues = Object.keys(Channel)
 	const onValueChange = useCallback(
 		(value: string) => {
 			if (preferredCommunicationChannelField.value === value) return

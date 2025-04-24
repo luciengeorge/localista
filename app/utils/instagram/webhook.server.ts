@@ -182,9 +182,9 @@ export async function manageReaction({
 export async function getMessage({
 	instagramApi,
 	messageId,
-	userId,
-	providerId,
-	clientId,
+	userId: _userId,
+	providerId: _providerId,
+	clientId: _clientId,
 }: {
 	instagramApi: InstagramApi
 	messageId: string

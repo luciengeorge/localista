@@ -1,4 +1,4 @@
-import {Outlet, useParams} from '@remix-run/react'
+import {Outlet, useParams} from 'react-router'
 import {Error} from '~/components/error'
 
 export async function loader() {
@@ -11,6 +11,7 @@ export default function SessionGuest() {
 
 export function ErrorBoundary() {
 	const {id, workshopId, sessionId} = useParams()
+
 	return (
 		<Error statusCode={404}>
 			<Error.Title>Guest not found</Error.Title>

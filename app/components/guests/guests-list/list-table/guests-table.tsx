@@ -8,7 +8,6 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {type Contact, type Guest, ReviewStatus} from '@prisma/client'
-import {Link, useLoaderData, useSearchParams} from '@remix-run/react'
 import {
 	type ColumnDef,
 	type ColumnPinningState,
@@ -17,6 +16,7 @@ import {
 } from '@tanstack/react-table'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useMemo, useState} from 'react'
+import {Link, useLoaderData, useSearchParams} from 'react-router'
 import {Checkbox} from '~/components/checkbox'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {CellHeaderSortable, DataTable} from '~/components/data_table'
@@ -77,7 +77,7 @@ export function GuestsTable({
 			{
 				id: 'avatar',
 				accessorFn: row =>
-					`${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`,
+					`${row.contact.firstName[0]?.toUpperCase()}${row.contact.lastName[0]?.toUpperCase()}`,
 				header: '',
 				cell: ({getValue}) => (
 					<div className="flex justify-center">

@@ -123,7 +123,7 @@ export function calculateMedianTimeSpent(timesSpent: number[]) {
 	const mid = Math.floor(timesSpent.length / 2)
 	return timesSpent.length % 2 !== 0
 		? timesSpent[mid]
-		: (timesSpent[mid - 1] + timesSpent[mid]) / 2
+		: ((timesSpent[mid - 1] ?? 0) + (timesSpent[mid] ?? 0)) / 2
 }
 
 export function formatTimeDuration(duration: number): string {
@@ -153,7 +153,7 @@ export function castDate(value: string) {
 		return isoDate.toISOString()
 	}
 
-	for (let format of formats) {
+	for (const format of formats) {
 		const parsedDate = parse(value, format, new Date())
 
 		if (isValid(parsedDate)) {

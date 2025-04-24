@@ -52,7 +52,7 @@ export default function FontSizeSelect({
 											'text-sm': size !== 'smaller' && size !== 'larger',
 										})}
 									>
-										<span>{size[0].toUpperCase() + size.substring(1)}</span>
+										<span>{size[0]?.toUpperCase() + size.substring(1)}</span>
 										<span className="text-xs text-gray-500 mr-6">
 											{valueOptions[size].toPX}px
 										</span>

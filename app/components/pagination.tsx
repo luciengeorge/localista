@@ -1,4 +1,4 @@
-import {useNavigation, useSearchParams} from '@remix-run/react'
+import {useNavigation, useSearchParams} from 'react-router'
 import {
 	PaginationContent,
 	PaginationItem,

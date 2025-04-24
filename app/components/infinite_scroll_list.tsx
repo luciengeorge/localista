@@ -56,7 +56,12 @@ export function InfiniteScrollList({
 	const loadingRef = useRef<boolean>(false)
 
 	const onSelect = (index: number) => {
-		if (onValueChange) {
+		if (
+			onValueChange &&
+			itemsBatch[index] &&
+			defaultItemSelectedIndex &&
+			list[defaultItemSelectedIndex]
+		) {
 			onValueChange(
 				itemsBatch[index],
 				defaultItemSelectedIndex !== null
@@ -101,6 +106,7 @@ export function InfiniteScrollList({
 				try {
 					await onLoadMore()
 				} catch (error) {
+					console.error(error)
 				} finally {
 					loadingRef.current = false
 				}
@@ -129,7 +135,9 @@ export function InfiniteScrollList({
 		const handler = setTimeout(async () => {
 			try {
 				await onInputChange(search)
-			} catch (error) {}
+			} catch (error) {
+				console.error(error)
+			}
 		}, 300)
 
 		return () => {

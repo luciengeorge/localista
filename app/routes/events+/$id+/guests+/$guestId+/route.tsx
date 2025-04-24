@@ -1,10 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Outlet, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
+import {Outlet, useParams} from 'react-router'
 import {Error} from '~/components/error'
 import {prisma} from '~/utils/data/db.server'
 import {serialize} from '../../guests'
+import {type Route} from './+types/route'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -15,7 +15,7 @@ export const handle = {
 			: '',
 }
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({params}: Route.LoaderArgs) {
 	const guestId = params.guestId
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
 
@@ -44,6 +44,7 @@ export function ErrorBoundary() {
 	const [query] = useQueryState('q')
 	const [tab] = useQueryState('tab')
 	const {id} = useParams()
+
 	return (
 		<Error statusCode={404}>
 			<Error.Title>Guest not found</Error.Title>

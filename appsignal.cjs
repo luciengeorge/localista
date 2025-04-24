@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 const {Appsignal} = require('@appsignal/nodejs')
 const {RemixInstrumentation} = require('opentelemetry-instrumentation-remix')
 

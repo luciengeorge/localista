@@ -3,6 +3,7 @@ import {type CustomField} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts'
+import {type ContactSchema} from '~/utils/contacts/schemas'
 import {cn} from '~/utils/misc/misc'
 import {CustomFieldFormDialog} from '../custom_field_form_dialog'
 import {type PaginationProps} from '../pagination'
@@ -42,7 +43,7 @@ export function Contacts({
 	children,
 	actions = [],
 }: {
-	visibleColumns: Array<string>
+	visibleColumns: Array<keyof typeof ContactSchema.shape>
 	hiddenColumns: Array<string>
 	columns: Array<string>
 	contacts: LoaderReturnType['contacts']

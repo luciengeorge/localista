@@ -1,6 +1,6 @@
 import {CameraOff01Icon} from '@hugeicons/react'
-import {Link, useFetcher} from '@remix-run/react'
 import {useEffect} from 'react'
+import {Link, useFetcher} from 'react-router'
 import {useDebounce} from 'use-debounce'
 import {type loader as linksLoader} from '~/routes/api+/links'
 import {type LinkType} from './instagram_template_fieldset'
@@ -40,6 +40,7 @@ export function InstagramMessageLink({link}: {link: LinkType}) {
 		<Link
 			to={debouncedLink.href}
 			target="_blank"
+			rel="noreferrer"
 			className="rounded-[18px] w-[300px] min-h-[157px] bg-gray-200 flex flex-col"
 		>
 			{imageUrl ? (

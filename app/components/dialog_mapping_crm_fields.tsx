@@ -1,6 +1,5 @@
 import {ConnectIcon, PlusSignIcon} from '@hugeicons/react'
 import type {MappedCrmField} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
 import {Trash2} from 'lucide-react'
 import pluralize from 'pluralize'
 import {
@@ -11,6 +10,7 @@ import {
 	type Dispatch,
 	type SetStateAction,
 } from 'react'
+import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
@@ -156,12 +156,16 @@ export function DialogMappingCrmFields({
 	const onDeleteMapp = (index: number) => {
 		const newMap = [...map]
 
-		keysMapped.current.get('from')?.delete(newMap[index].fromValue)
-		keysMapped.current.get('to')?.delete(newMap[index].toValue)
+		if (newMap[index]?.fromValue) {
+			keysMapped.current.get('from')?.delete(newMap[index]?.fromValue)
+		}
+		if (newMap[index]?.toValue) {
+			keysMapped.current.get('to')?.delete(newMap[index]?.toValue)
+		}
 
 		const rest = newMap.splice(index, 1)
 
-		if (rest[0].id) {
+		if (rest[0]?.id) {
 			setGarbage(garbage.concat(rest))
 		}
 
@@ -183,7 +187,7 @@ export function DialogMappingCrmFields({
 		if (fetcherFields.data?.status === 'error') return
 		if (fetcherFields.data?.hasMore === false) return
 
-		if (fromFields[fromFieldsPageFetched.current].length) {
+		if (fromFields[fromFieldsPageFetched.current]?.length) {
 			fromFieldsPageFetched.current += 1
 		}
 
@@ -195,12 +199,16 @@ export function DialogMappingCrmFields({
 	const onGetToFields = async () => {
 		if (fetcherLocalistaFields.data?.status === 'error') return
 
-		if (toFields[toFieldsPageFetched.current].length) {
+		if (toFields[toFieldsPageFetched.current]?.length) {
 			toFieldsPageFetched.current += 1
 		}
 
+		const lastPage = toFields[toFields.length - 1] || []
+		const lastItem = lastPage[lastPage.length - 1]
+		const cursorId = lastItem?.cursorId || ''
+
 		fetcherLocalistaFields.load(
-			`/api/customFields?limit=${fetchLimitItemsParams.current}&cursor=${toFields[toFields.length - 1][toFields[toFields.length - 1].length - 1].cursorId}`,
+			`/api/customFields?limit=${fetchLimitItemsParams.current}&cursor=${cursorId}`,
 		)
 	}
 
@@ -212,6 +220,10 @@ export function DialogMappingCrmFields({
 	) => {
 		if (fetcherFieldsMapped.data?.status === 'error') return
 		const newMap = [...map]
+		const mapItem = newMap[childIndex]
+
+		if (!mapItem) return
+
 		const setter = keysMapped.current.get(typeField)
 
 		if (setter) {
@@ -225,16 +237,15 @@ export function DialogMappingCrmFields({
 			keysMapped.current.set(typeField, setter)
 		}
 
-		newMap[childIndex][typeField] = newItem.label
-		newMap[childIndex][`${typeField}Value`] = newItem.value
-		newMap[childIndex].isDirty = newMap[childIndex].id
+		mapItem[typeField] = newItem.label
+		mapItem[`${typeField}Value`] = newItem.value
+		mapItem.isDirty = mapItem.id
 			? newItem.value ===
-				fetcherFieldsMapped.data?.fields[childIndex][`${typeField}Value`]
+				fetcherFieldsMapped.data?.fields[childIndex]?.[`${typeField}Value`]
 				? false
 				: true
 			: true
-		newMap[childIndex].isValid =
-			newMap[childIndex].from && newMap[childIndex].to ? true : false
+		mapItem.isValid = mapItem.from && mapItem.to ? true : false
 
 		setMap(newMap)
 	}

@@ -8,8 +8,8 @@ import {type ProviderUser} from '~/utils/providers/provider.ts'
 export const postSalesforceConnectionTask = task({
 	id: 'post-salesforce-connection',
 	run: async ({
-		profile,
-		clientId,
+		profile: _profile,
+		clientId: _clientId,
 		// connection,
 	}: {
 		profile: ProviderUser
@@ -21,7 +21,7 @@ export const postSalesforceConnectionTask = task({
 	// 	clientId,
 	// 	connection,
 	// }),
-	handleError: async ({clientId}, error) => {
+	handleError: async ({clientId: _clientId}, error) => {
 		console.error(error)
 		// await prisma.account.deleteMany({where: {clientId: clientId}})
 		// await prisma.url.deleteMany({where: {clientId: clientId}})

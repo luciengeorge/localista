@@ -1,21 +1,17 @@
 import {parseWithZod} from '@conform-to/zod'
-import {
-	type ActionFunctionArgs,
-	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
-	data,
-	type LoaderFunctionArgs,
-	unstable_parseMultipartFormData as parseMultipartFormData,
-	redirect,
-} from '@remix-run/node'
+import {parseFormData} from '@mjackson/form-data-parser'
 import {CsvError} from 'csv-parse'
+import {data, redirect} from 'react-router'
 import {z} from 'zod'
-import {MAX_FILE_SIZE} from '~/routes/events+/__event_form'
 import {request as mapCsvColumns} from '~/utils/anthropic/requests/map-csv-columns.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {parseCSV} from '~/utils/csv/helpers.server'
 import {prisma} from '~/utils/data/db.server'
+import {MAX_FILE_SIZE} from '~/utils/media/media'
+import {createMemoryUploadHandler} from '~/utils/media/upload.server'
 import {checkHoneypot} from '~/utils/web-http/honeypot.server'
+import type {Route} from './+types/parse'
 
 export const UPLOAD_FILE_INTENT = 'UPLOAD_FILE'
 
@@ -26,21 +22,23 @@ export const UploadFileSchema = z.object({
 	}, 'File size must be less than 5MB'),
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	return redirect('/import')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
 
-	const uploadHandler = createMemoryUploadHandler({
-		maxPartSize: MAX_FILE_SIZE,
-	})
-	const formData = await parseMultipartFormData(request, uploadHandler)
+	const formData = await parseFormData(
+		request,
+		createMemoryUploadHandler({
+			maxPartSize: MAX_FILE_SIZE,
+		}),
+	)
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
@@ -53,7 +51,7 @@ export async function action({request}: ActionFunctionArgs) {
 
 			try {
 				const mappedColumns = await mapCsvColumns(
-					fileContent.split('\n')[0],
+					fileContent.split('\n')[0] ?? '',
 					clientId,
 				)
 				const result = await parseCSV(fileContent, mappedColumns)

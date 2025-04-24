@@ -3,7 +3,7 @@ import {type FontInfo} from '@prisma/client'
 function getFontCDNLink(font: FontInfo) {
 	const {id, version, weights} = font
 
-	let weight = weights.reduce(
+	const weight = weights.reduce(
 		(maxWeight, w) => (w > maxWeight ? w : maxWeight),
 		400,
 	)
@@ -18,7 +18,7 @@ export function getFontStyleTagContents(
 	const {temporary} = options ?? {}
 	const cdnLink = getFontCDNLink(font)
 
-	let weight = font.weights.reduce(
+	const weight = font.weights.reduce(
 		(maxWeight, w) => (w > maxWeight ? w : maxWeight),
 		400,
 	)

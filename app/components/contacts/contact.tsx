@@ -1,15 +1,14 @@
 import {MinusSignIcon} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link} from 'react-router'
 import {serialize} from '~/routes/contacts'
 import {type LoaderReturnType} from '~/routes/contacts+/$id+/route'
 import {formatDate} from '~/utils/date-time/date-time'
 import {cn} from '~/utils/misc/misc'
-// TODO switch to ui component badge
-import {Badge} from '../badge'
 import {CustomContactPanelData} from '../custom_contact_panel_data'
+import {Badge} from '../ui/badge'
 import {buttonVariants} from '../ui/button'
 import {
 	ResponsiveSheetHeader,

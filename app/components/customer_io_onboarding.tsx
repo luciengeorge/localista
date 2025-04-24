@@ -7,7 +7,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ArrowRight01Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
 import {CustomerIoRegion} from '@prisma/client'
-import {Link, useFetcher, useLoaderData} from '@remix-run/react'
+import {Link, useFetcher, useLoaderData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -93,6 +93,7 @@ export function CustomerIoOnboarding() {
 							<Link
 								to="https://fly.customer.io/workspaces"
 								target="_blank"
+								rel="noreferrer"
 								className="flex items-center gap-1 font-body text-base normal-case"
 							>
 								Go to your workspace on Customer.io
@@ -154,6 +155,7 @@ export function CustomerIoOnboarding() {
 							<Link
 								to="https://fly.customer.io/settings/privacy"
 								target="_blank"
+								rel="noreferrer"
 								className="flex items-center gap-1 font-body text-base normal-case"
 							>
 								Finally navigate to your account's settings and find the region

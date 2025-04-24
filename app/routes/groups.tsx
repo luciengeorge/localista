@@ -1,6 +1,6 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet, redirect} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
+import {type Route} from './+types/groups'
 
 export const handle = {
 	breadcrumb: 'Groups',
@@ -12,9 +12,9 @@ export const handle = {
 	],
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
-	return {}
+	return redirect('/events')
 }
 
 export default function Groups() {

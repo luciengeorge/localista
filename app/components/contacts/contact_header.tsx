@@ -7,9 +7,9 @@ import {
 	ViewOffIcon,
 } from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
-import {Link, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
+import {Link, useSearchParams} from 'react-router'
 import {createPageLink} from '~/utils/web-http/web'
 import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
 import {RenameCustomFieldDialog} from '../rename_custom_field_dialog'
@@ -47,7 +47,9 @@ export function ContactHeader({
 		<>
 			<DropdownMenu>
 				<DropdownMenuTrigger className="flex items-center gap-3 !outline-0 !ring-0">
-					{capitalCase(column)}
+					{column === 'preferredCommunicationChannel'
+						? 'Channel'
+						: capitalCase(column)}
 					{sortBy === sorting && direction === 'asc' ? (
 						<ArrowUp01Icon className="size-4" />
 					) : sortBy === sorting && direction === 'desc' ? (

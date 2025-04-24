@@ -1,5 +1,5 @@
 import {type Group, type User} from '@prisma/client'
-import {Link} from '@remix-run/react'
+import {Link} from 'react-router'
 import {type Member} from '~/routes/groups+/$id'
 import {formatDateTime} from '~/utils/date-time/date-time'
 import {cn} from '~/utils/misc/misc'

@@ -5,21 +5,6 @@ import {
 	UserGroupIcon,
 	type HugeiconsProps,
 } from '@hugeicons/react'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
-	Link,
-	Outlet,
-	useLoaderData,
-	useLocation,
-	useNavigate,
-	useSearchParams,
-} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {
@@ -30,6 +15,14 @@ import {
 	useQueryState,
 } from 'nuqs'
 import {useEffect, useState} from 'react'
+import {
+	Link,
+	Outlet,
+	data,
+	useLocation,
+	useNavigate,
+	useSearchParams,
+} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Contacts as ContactsComponent} from '~/components/contacts/contacts'
@@ -38,16 +31,17 @@ import {Form} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {H1} from '~/components/ui/heading'
 import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
 } from '~/components/ui/responsive-sheet'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {ContactSchema} from '~/routes/import'
 import {requireUser} from '~/utils/auth/auth.server'
 import {fetchContacts} from '~/utils/contacts/contacts.server'
-import {ColumnVisibilityFormSchema} from '~/utils/contacts/schemas'
+import {
+	ColumnVisibilityFormSchema,
+	ContactSchema,
+} from '~/utils/contacts/schemas'
 import {
 	CRM_COOKIE_KEY,
 	crmStorage,
@@ -57,6 +51,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {cn} from '~/utils/misc/misc'
+import {type Route} from './+types/contacts'
 
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 
@@ -97,7 +92,7 @@ export const ContactsActionSchema = z.object({
 	columns: z.array(z.string()),
 })
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{
 			rel: 'stylesheet',
@@ -106,9 +101,9 @@ export const links: LinksFunction = () => {
 	]
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -134,7 +129,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client, user} = await requireUser(request)
 
 	const crmSession = await crmStorage.getSession(request.headers.get('cookie'))
@@ -157,16 +152,16 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		},
 		orderBy: {createdAt: 'asc'},
 	})
-	const columns = [
-		...Object.keys(ContactSchema.shape),
-		...customFields.map(cf => cf.name),
-	].filter(col => !(col === 'photoUrl'))
+	const contactColumns = [...ContactSchema.keyof().options]
+	const customFieldsColumns = customFields.map(cf => cf.name)
+	const columns = [...contactColumns, ...customFieldsColumns].filter(
+		col => !(col === 'photoUrl'),
+	)
 	const visibleCustomFields = customFields.filter(
 		cf => !hiddenColumns.includes(cf.name),
 	)
-	const visibleColumns = columns.filter(
-		col =>
-			!hiddenColumns.includes(col) && !customFields.some(cf => cf.name === col),
+	const visibleColumns = contactColumns.filter(
+		col => !hiddenColumns.includes(col),
 	)
 
 	const {contacts, nextCursor, previousCursor, searchQuery} =
@@ -192,7 +187,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
 
 	const formData = await validatePostRequest(request)
@@ -231,7 +226,7 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 }
 
-export default function Contacts() {
+export default function Contacts({loaderData}: Route.ComponentProps) {
 	const {
 		contacts,
 		visibleCustomFields,
@@ -241,7 +236,7 @@ export default function Contacts() {
 		searchQuery,
 		hiddenColumns,
 		visibleColumns,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 	const [searchParams] = useSearchParams()
 	const [page] = useQueryState('page', parseAsInteger)
 	const navigate = useNavigate()
@@ -291,7 +286,7 @@ export default function Contacts() {
 
 	return (
 		<div className="flex flex-col grow">
-			<H1>Contacts</H1>
+			<h1>Contacts</h1>
 			<ContactsComponent
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}

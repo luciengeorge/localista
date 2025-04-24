@@ -1,15 +1,15 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Outlet, redirect} from '@remix-run/react'
+import {Outlet, redirect, type LoaderFunctionArgs} from 'react-router'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/route'
 
 export const handle = {
 	breadcrumb: 'Analytics',
 }
 
-export const meta: MetaFunction<typeof loader> = ({data, matches}) => {
+export function meta({data, matches}: Route.MetaArgs) {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&

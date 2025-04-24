@@ -110,6 +110,7 @@ export function Meeting({meeting, eventId}: Props) {
 						<Link
 							to={meeting.location}
 							target="_blank"
+							rel="noreferrer"
 							className={buttonVariants()}
 						>
 							Join meeting
