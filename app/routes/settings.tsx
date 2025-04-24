@@ -3,16 +3,15 @@ import {
 	UserAccountIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {NavLink, Outlet, useLocation} from '@remix-run/react'
+import {NavLink, Outlet, useLocation} from 'react-router'
 import {cn} from '~/utils/misc/misc'
-
-import type {MetaFunction} from '@remix-run/node'
+import {type Route} from './+types/settings'
 
 export const handle = {
 	breadcrumb: 'Settings',
 }
 
-export const meta: MetaFunction = () => []
+export const meta: Route.MetaFunction = () => []
 
 export default function Settings() {
 	const location = useLocation()

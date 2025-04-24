@@ -1,8 +1,8 @@
 import {type FieldMetadata, type FormMetadata} from '@conform-to/react'
 import {Rsvp} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
 import {type ColumnDef, type RowSelectionState} from '@tanstack/react-table'
 import {useEffect, useMemo, useState} from 'react'
+import {useFetcher} from 'react-router'
 import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
 import {

@@ -1,11 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {ContactCoreField} from '@prisma/client'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
@@ -14,6 +10,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {toSentence} from '~/utils/misc/array'
 import {getReferrerUrl} from '~/utils/web-http/request.server'
 import {getData} from '~/utils/web-http/response.server'
+import type {Route} from './+types/$id.edit'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 
@@ -38,7 +35,7 @@ export const MiniGuestFormSchema = z.object({
 	showRating: z.string().transform(val => val === 'on'),
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const customFields = await prisma.customField.findMany({
 		where: {
@@ -48,7 +45,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	return {customFields}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 

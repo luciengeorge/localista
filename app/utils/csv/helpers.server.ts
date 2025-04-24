@@ -14,13 +14,14 @@ export async function parseCSV(
 		throw new Error('CSV is empty')
 	}
 
-	const headers = lines[0].split(',').map(h => h.trim())
-	const skipColumnIndices = headers
-		.map((header, _) => header === '')
-		.reduce<number[]>((acc, isEmpty, index) => {
-			if (isEmpty) acc.push(index)
-			return acc
-		}, [])
+	const headers = lines[0]?.split(',').map(h => h.trim())
+	const skipColumnIndices =
+		headers
+			?.map((header, _) => header === '')
+			.reduce<number[]>((acc, isEmpty, index) => {
+				if (isEmpty) acc.push(index)
+				return acc
+			}, []) ?? []
 
 	const filteredContent = lines
 		.map(line => {

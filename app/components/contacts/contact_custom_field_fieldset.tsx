@@ -214,7 +214,7 @@ export function ContactCustomFieldFieldset({
 										? {value: pv.initialValue.value}
 										: null,
 								)
-								.filter(option => option !== null)}
+								.filter((option): option is {value: string} => option !== null)}
 							loading={loading}
 							errors={errors ?? contactCustomField.value.errors}
 							onNewOption={publicMode ? undefined : createPossibleValue}
@@ -262,7 +262,7 @@ export function ContactCustomFieldFieldset({
 										? {value: pv.initialValue.value}
 										: null,
 								)
-								.filter(option => option !== null)}
+								.filter((option): option is {value: string} => option !== null)}
 							errors={errors ?? contactCustomField.value.errors}
 							onNewOption={publicMode ? undefined : createPossibleValue}
 							onOptionRemove={
@@ -316,7 +316,7 @@ export function ContactCustomFieldFieldset({
 												phone: `${customFieldValueProps.name}_full`,
 											}),
 											loadUtils: () =>
-												// @ts-expect-error
+												// @ts-expect-error - this is a dynamic import
 												import('intl-tel-input/build/js/utils.js'),
 											geoIpLookup: (success, failure) => {
 												fetch('https://ipapi.co/json')

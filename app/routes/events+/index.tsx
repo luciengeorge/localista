@@ -1,6 +1,5 @@
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
+import {Link} from 'react-router'
 import {z} from 'zod'
 import {CountAsync} from '~/components/count_async'
 import {EmptyState} from '~/components/empty-state'
@@ -10,11 +9,11 @@ import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
 import {RocketIcon} from '~/components/icons/rocket_icon'
 import {buttonVariants} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
-import {H1} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {cn, isEmpty} from '~/utils/misc/misc'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
+import {type Route} from './+types/index'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -22,9 +21,9 @@ export const EVENTS_INDEX_PATH_REGEX = /^\/events\/?$/
 
 const TabsSchema = z.enum(['current', 'past', 'draft', 'cancelled'])
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -50,7 +49,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const locale = getLocaleFromRequest(request)
 	const url = new URL(request.url)
@@ -133,7 +132,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 }
 
-export default function Events() {
+export default function Events({loaderData}: Route.ComponentProps) {
 	const {
 		events,
 		locale,
@@ -142,7 +141,7 @@ export default function Events() {
 		pastEventCount,
 		draftEventCount,
 		cancelledEventCount,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 	const [currentTab] = useQueryState('tab', {
 		defaultValue: tab,
 	})
@@ -162,7 +161,7 @@ export default function Events() {
 
 	return (
 		<div className="flex flex-col grow">
-			<H1>Events</H1>
+			<h1>Events</h1>
 			<nav className="flex gap-x-8 w-full items-center relative mb-3 overflow-x-auto">
 				{tabs.map(tab => (
 					<Link

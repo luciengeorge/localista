@@ -1,14 +1,14 @@
 import {parseWithZod} from '@conform-to/zod'
 import {ReviewStatus, Rsvp} from '@prisma/client'
-import {type ActionFunctionArgs, data} from '@remix-run/node'
 import pluralize from 'pluralize'
+import {data} from 'react-router'
 import {z} from 'zod'
-
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getData} from '~/utils/web-http/response.server'
+import type {Route} from './+types/route'
 
 export const BulkDeleteGuestsSchema = z.object({
 	eventId: z.string(),
@@ -72,7 +72,7 @@ function getUpdateDataFromIntent(
 	}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {
 		user: {id: userId},
 	} = await requireUser(request)

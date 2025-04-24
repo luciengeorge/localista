@@ -3,7 +3,9 @@ import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {UserEdit01Icon} from '@hugeicons/react'
 import {EnrichmentStatus} from '@prisma/client'
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
+import {useRealtimeRun} from '@trigger.dev/react-hooks'
+import {AnimatePresence, motion} from 'motion/react'
+import {useRef, useState} from 'react'
 import {
 	data,
 	Link,
@@ -11,10 +13,7 @@ import {
 	useFetcher,
 	useLoaderData,
 	useNavigation,
-} from '@remix-run/react'
-import {useRealtimeRun} from '@trigger.dev/react-hooks'
-import {AnimatePresence, motion} from 'motion/react'
-import {useRef, useState} from 'react'
+} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -38,12 +37,13 @@ import {prisma} from '~/utils/data/db.server'
 import {EnrichmentFormSchema} from '~/utils/enrichment/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {cn} from '~/utils/misc/misc'
+import {type Route} from './+types/enrichments.$enrichmentId'
 
 const TabsSchema = z.enum(['About', 'Notes'])
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {enrichmentId, id: eventId} = params
 	const {client, user} = await requireUser(request)
 
@@ -107,7 +107,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {enrichment, event, accessToken, runId, isAdmin: user.admin}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {enrichmentId, id: eventId} = params
 	const {client} = await requireUser(request)
 

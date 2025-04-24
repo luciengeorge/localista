@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
 import {auth} from '@trigger.dev/sdk/v3'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {enrichTask} from '~/tasks/enrich-task'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -9,6 +9,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {extractJSONFromBase64Image} from '~/utils/media/ocr/mistral.server'
 import {ResponseDataSchema} from '~/utils/media/ocr/schemas.server'
 import {getData} from '~/utils/web-http/response.server'
+import type {Route} from './+types/extract-enrichment-fields'
 
 const PROMPT = `You are an expert system designed to parse, analyze, and process text from an image. Your task is to interpret the provided content, identify relevant data patterns, and match them to specific fields. Follow these instructions carefully:
 
@@ -57,7 +58,7 @@ const ActionSchema = z.object({
 	eventId: z.string(),
 })
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -92,13 +93,12 @@ export async function action({request}: ActionFunctionArgs) {
 
 	const {base64ImageString, eventId} = submission.value
 
-	const imageData = await extractJSONFromBase64Image<typeof ResponseDataSchema>(
-		base64ImageString,
-		{
-			prompt: PROMPT,
-			schema: ResponseDataSchema,
-		},
-	)
+	const imageData = await extractJSONFromBase64Image<
+		z.infer<typeof ResponseDataSchema>
+	>(base64ImageString, {
+		prompt: PROMPT,
+		schema: ResponseDataSchema,
+	})
 	const firstName = imageData?.firstName
 	const lastName = imageData?.lastName
 	const companyName = imageData?.companyName

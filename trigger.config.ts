@@ -21,7 +21,7 @@ export default defineConfig({
 			prismaExtension({
 				schema: 'prisma/schema.prisma',
 				migrate: true,
-				directUrlEnvVarName: 'DIRECT_URL',
+				directUrlEnvVarName: 'DATABASE_URL_UNPOOLED',
 			}),
 		],
 		external: ['@appsignal/nodejs', 'isomorphic-dompurify'],

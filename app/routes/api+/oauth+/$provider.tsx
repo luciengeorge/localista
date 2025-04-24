@@ -1,15 +1,10 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type Prisma} from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {
-	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type Session,
-} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {type Connection} from '@unified-api/typescript-sdk/sdk/models/shared'
 import {capitalCase} from 'change-case'
+import {redirect, type Session} from 'react-router'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	ProviderNameSchema,
@@ -24,6 +19,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {recoverMeetingLinks} from '~/utils/hubspot/helpers.server'
 import {HubspotExtraAuthSchema} from '~/utils/hubspot/schemas'
 import {unified} from '~/utils/providers/unified.server'
+import type {Route} from './+types/$provider'
 
 async function redirectWithErrorToast(
 	error: Error | PrismaClientKnownRequestError | SDKError,
@@ -48,7 +44,7 @@ async function redirectWithErrorToast(
 	)
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	let newUnifiedConnection: Connection | null = null
 	const connectionStorage = await connectionSessionStorage.getSession(
 		request.headers.get('Cookie'),
@@ -206,7 +202,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const connectionStorage = await connectionSessionStorage.getSession(
 		request.headers.get('Cookie'),
 	)
@@ -227,7 +223,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		})
 
 		switch (intent) {
-			case 'post':
+			case 'post': {
 				const state = {
 					user_id: user.id,
 					timestamp: Date.now(),
@@ -268,6 +264,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 							await connectionSessionStorage.commitSession(connectionStorage),
 					},
 				})
+			}
 			case 'delete': {
 				const idQueryParams = new URL(request.url).searchParams.get('id')
 				invariantResponse(idQueryParams, 'Id query params should be defined')
@@ -330,7 +327,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			err = new Error(message)
 		}
 
-		sendAppsignalError(error, request)
+		sendAppsignalError(error, {request})
 		return redirectWithErrorToast(err, connectionStorage)
 	}
 }

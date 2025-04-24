@@ -13,12 +13,12 @@ import {
 	TextStrikethroughIcon,
 	TextUnderlineIcon,
 } from '@hugeicons/react'
-import Link from '@tiptap/extension-link'
-import Placeholder from '@tiptap/extension-placeholder'
-import TextStyle from '@tiptap/extension-text-style'
-import Underline from '@tiptap/extension-underline'
+import LinkExtension from '@tiptap/extension-link'
+import PlaceholderExtension from '@tiptap/extension-placeholder'
+import TextStyleExtension from '@tiptap/extension-text-style'
+import UnderlineExtension from '@tiptap/extension-underline'
 import {type Editor, EditorContent, useEditor} from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
+import StarterKitExtension from '@tiptap/starter-kit'
 import * as linkify from 'linkifyjs'
 import React, {useCallback, useState} from 'react'
 import {toast} from 'sonner'
@@ -38,7 +38,7 @@ import {Label} from './ui/label'
 import {Skeleton} from './ui/skeleton'
 import {ToggleGroup, ToggleGroupItem} from './ui/toggle-group'
 
-export interface EditorProps extends React.ComponentProps<'div'> {
+export interface EditorProps extends React.ComponentProps<'button'> {
 	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
 	field: {
 		value: string | undefined
@@ -52,14 +52,14 @@ const DEFAULT_DESCRIPTION =
 	'<p>Secure your spot by <strong>[[RSVP deadline]]</strong> to ensure you receive personalized event details and further information about our agenda. Don’t miss out on this exclusive opportunity to be part of <strong>[[Event Name]].</strong></p><p></p><h4>Insightful Sessions</h4><p>Hear from leading experts on <strong>[[relevant topics]],</strong> offering fresh perspectives and actionable strategies tailored to <strong>[industry or focus area]</strong>. Participate in interactive sessions, from <strong>[[mention key activities, e.g., roundtable discussions, live demos, or team-building exercises]]</strong>, designed to deepen your connection with fellow attendees.</p><p></p><h4>Personalized Networking</h4><p>Connect with peers and influencers in a relaxed atmosphere. Our team ensures personalized introductions to make every interaction meaningful.</p><p></p><h4>Drinks and Bites</h4><p>Savor a curated selection of drinks and bites throughout the event, giving you the perfect opportunity to unwind and enjoy casual conversations with fellow attendees. From refreshing beverages to delicious appetizers, every moment is designed to elevate your experience.</p>'
 
 const extensions = [
-	TextStyle,
-	Underline,
-	StarterKit,
-	Placeholder.configure({
+	TextStyleExtension,
+	UnderlineExtension,
+	StarterKitExtension,
+	PlaceholderExtension.configure({
 		placeholder: 'Write something...',
 		emptyEditorClass: 'text-slate-400',
 	}),
-	Link.configure({
+	LinkExtension.configure({
 		protocols: ['mailto', 'http', 'https', 'tel'],
 		autolink: true,
 		openOnClick: true,
@@ -444,7 +444,8 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 
 		return (
 			<>
-				<div
+				<button
+					type="button"
 					className={cn(
 						'flex flex-col gap-4 min-h-[240px] rounded-md border border-border bg-accent text-sm shadow-sm placeholder:text-muted-foreground has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
 						className,
@@ -465,7 +466,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 						ref={ref}
 						className={cn('w-full')}
 					/>
-				</div>
+				</button>
 				<Button
 					type="button"
 					variant="link"

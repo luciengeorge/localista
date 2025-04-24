@@ -10,6 +10,10 @@ export const CustomFieldPossibleValueSchema = z.object({
 		.transform(v => v as string),
 })
 
+export const CustomFieldPossibleValuesSchema = z.array(
+	CustomFieldPossibleValueSchema,
+)
+
 export const CustomFieldFormDataSchema = z.union(
 	[
 		z
@@ -171,7 +175,7 @@ export const CustomFieldMoneySchema = z.object({
 
 export const CustomFieldSelectMultiChoiceSchema = z.object({
 	value: z.string().optional(),
-	possibleValues: z.array(CustomFieldPossibleValueSchema),
+	possibleValues: CustomFieldPossibleValuesSchema,
 })
 
 export const CustomFieldDateTimeSchema = z.object({

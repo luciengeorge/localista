@@ -4,21 +4,15 @@ import {z} from 'zod'
 import {NameSchema} from '~/utils/auth/auth-schemas'
 
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {data, useActionData, useLoaderData} from '@remix-run/react'
 import {kebabCase} from 'change-case'
 import {useState} from 'react'
+import {data} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {ClientFieldset} from '~/components/client_fieldset'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {Field, Form} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
-import {H1} from '~/components/ui/heading'
 import {Separator} from '~/components/ui/separator'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -27,7 +21,7 @@ import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {NOT_ALLOWED_COMPANY_NAMES} from '../_auth+/onboarding'
-
+import {type Route} from './+types/index'
 export const ClientSchema = z.object({
 	name: z.string(),
 	emailAccountId: z.string().optional(),
@@ -44,9 +38,9 @@ export const handle = {
 	breadcrumb: 'Account',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -72,7 +66,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 		user: {id},
@@ -119,7 +113,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 
 	return {client, user, emailAccounts}
 }
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -223,9 +217,11 @@ export async function action({request}: ActionFunctionArgs) {
 	})
 }
 
-export default function AccountSettings() {
-	const {client, user} = useLoaderData<typeof loader>()
-	const actionData = useActionData<typeof action>()
+export default function AccountSettings({
+	loaderData,
+	actionData,
+}: Route.ComponentProps) {
+	const {client, user} = loaderData
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(AccountSettingsSchema),
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
@@ -250,7 +246,7 @@ export default function AccountSettings() {
 
 	return (
 		<div>
-			<H1>Account Settings</H1>
+			<h1>Account Settings</h1>
 			<h3 className="text-sm text-muted-foreground font-semibold">Profile</h3>
 			<Form method="POST" {...getFormProps(form)} className="mb-6">
 				<div className="grid grid-cols-2 gap-3">

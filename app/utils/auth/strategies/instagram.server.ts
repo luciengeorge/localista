@@ -74,7 +74,7 @@ export class InstagramStrategy<User> extends OAuth2Strategy<
 		return searchParams
 	}
 
-	protected override async userProfile(params: any): Promise<InstagramProfile> {
+	protected override async userProfile(): Promise<InstagramProfile> {
 		return {
 			provider: INSTAGRAM_PROVIDER_NAME,
 		}

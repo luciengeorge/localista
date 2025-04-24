@@ -1,5 +1,5 @@
 import {Cancel01Icon, CheckmarkCircle01Icon} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
+import {Link} from 'react-router'
 import {type z} from 'zod'
 import {ContactAvatar} from '~/components/contacts/contact-avatar'
 import {type loader as sessionLoader} from '~/routes/events+/$id+/$workshopType+/$workshopId+/sessions+/$sessionId+/route'

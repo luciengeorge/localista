@@ -1,11 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
 import {parseAsInteger, useQueryState} from 'nuqs'
+import {Outlet} from 'react-router'
 import {Error} from '~/components/error'
 import {serialize} from '~/routes/contacts'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/route'
 
 export const ROUTE_ID = 'routes/contacts+/$id+/route'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -15,9 +15,9 @@ export const handle = {
 		data?.contact ? `${data.contact.firstName} ${data.contact.lastName}` : '',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -43,7 +43,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const contactId = params.id
 	invariantResponse(contactId, 'Contact ID is required', {status: 400})
@@ -118,6 +118,7 @@ export default function ContactID() {
 export function ErrorBoundary() {
 	const [query] = useQueryState('q')
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
+
 	return (
 		<Error statusCode={404}>
 			<Error.Title>Contact not found</Error.Title>

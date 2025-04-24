@@ -1,15 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type MappedCrmField} from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data} from 'react-router'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/index'
 
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
 type MapField = MappedCrmField & {isDirty: boolean; isValid: boolean}
@@ -17,7 +14,7 @@ type DataParsedItems = Array<
 	MakeOptional<MapField, 'id' | 'isValid' | 'isDirty'>
 >
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	try {
 		const {client} = await requireUser(request)
 		const url = new URL(request.url)
@@ -48,7 +45,10 @@ export async function loader({request}: LoaderFunctionArgs) {
 				},
 			}),
 		])
-		return {status: 'success', fields: result[1], total: result[0]} as const
+		return data(
+			{status: 'success', fields: result[1], total: result[0]} as const,
+			{status: 200},
+		)
 	} catch (error: Error | PrismaClientKnownRequestError | unknown) {
 		return data(
 			{
@@ -64,7 +64,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	try {
 		const formData = await validatePostRequest(request)
 		const formDataAsObject = Object.fromEntries([...formData.entries()])
@@ -82,9 +82,9 @@ export async function action({request}: ActionFunctionArgs) {
 
 				const arr = indexPart?.match(/\d+/)
 
-				if (arr === null) return acc
+				if (!arr) return acc
 
-				const index = parseInt(arr[0])
+				const index = arr[0] ? parseInt(arr[0]) : -1
 
 				if (!acc.items[index]) {
 					acc.items[index] = {

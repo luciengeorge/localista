@@ -1,18 +1,19 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getData} from '~/utils/web-http/response.server'
+import type {Route} from './+types/guestlistFields'
 
 const ToggleFieldSchema = z.object({
 	field: z.string(),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	try {
 		const {
 			client: {id: clientId},

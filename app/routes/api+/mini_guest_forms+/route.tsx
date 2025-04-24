@@ -1,10 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {ContactCoreField} from '@prisma/client'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {serialize} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -16,7 +12,7 @@ import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {toSentence} from '~/utils/misc/array'
 import {getReferrerUrl} from '~/utils/web-http/request.server'
-
+import type {Route} from './+types/route'
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)
 
 export const MiniGuestFormFieldSchema = z.discriminatedUnion('fieldType', [
@@ -42,7 +38,7 @@ export const MiniGuestFormSchema = z.object({
 	showRating: z.boolean(),
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const customFields = await prisma.customField.findMany({
 		where: {
@@ -52,7 +48,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	return {customFields}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 

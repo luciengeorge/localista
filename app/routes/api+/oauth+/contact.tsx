@@ -1,4 +1,4 @@
-import {redirect, type ActionFunctionArgs} from '@remix-run/node'
+import {redirect} from 'react-router'
 import {z} from 'zod'
 import {
 	HUBSPOT_PROVIDER_NAME,
@@ -9,6 +9,7 @@ import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/contact'
 
 export const ContactZodSchema = z.array(
 	z.object({
@@ -22,7 +23,7 @@ export const ContactZodSchema = z.array(
 )
 export type Contact = z.infer<typeof ContactZodSchema>
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	try {
 		const {client, user} = await requireUser(request)
 		const body = await request.json()

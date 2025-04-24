@@ -11,9 +11,8 @@ import {
 	TemplateType,
 	TimeRelation,
 } from '@prisma/client'
-import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
-import {useActionData, useLoaderData} from '@remix-run/react'
 import {add, sub} from 'date-fns'
+import {useActionData, useLoaderData} from 'react-router'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplateFieldset} from '~/components/email-template-fieldset'
 import {Form} from '~/components/forms'
@@ -21,9 +20,10 @@ import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {prisma} from '~/utils/data/db.server'
 import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
+import type {Route} from './+types/$templateId'
 import {action} from './route'
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [{rel: 'stylesheet', href: campaignFormStylesheetUrl}]
 }
 
@@ -31,7 +31,7 @@ export const handle = {
 	breadcrumb: 'Edit',
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)

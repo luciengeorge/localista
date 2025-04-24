@@ -59,8 +59,8 @@ export function EnrichmentProgress({
 			if (activeIndex < services.length) {
 				setServices(prev => {
 					const updated = [...prev]
-					updated[activeIndex].status = 'error'
-					updated[activeIndex].error = errorMessage || 'Service failed'
+					updated[activeIndex]!.status = 'error'
+					updated[activeIndex]!.error = errorMessage || 'Service failed'
 					return updated
 				})
 			}
@@ -88,7 +88,7 @@ export function EnrichmentProgress({
 
 		setServices(prev => {
 			const updated = [...prev]
-			updated[activeIndex].status = 'processing'
+			updated[activeIndex]!.status = 'processing'
 			return updated
 		})
 
@@ -96,7 +96,7 @@ export function EnrichmentProgress({
 			() => {
 				setServices(prev => {
 					const updated = [...prev]
-					updated[activeIndex].status = 'completed'
+					updated[activeIndex]!.status = 'completed'
 					return updated
 				})
 

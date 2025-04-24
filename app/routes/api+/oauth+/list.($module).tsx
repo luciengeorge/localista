@@ -1,5 +1,4 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {
 	CrmDeal,
@@ -8,13 +7,14 @@ import type {
 	MarketingList,
 	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
+import {data} from 'react-router'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import {unified} from '~/utils/providers/unified.server'
-
-export async function loader({request, params}: LoaderFunctionArgs) {
+import type {Route} from './+types/list.($module)'
+export async function loader({request, params}: Route.LoaderArgs) {
 	let connection
 
 	try {
@@ -132,7 +132,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			)
 		}
 
-		sendAppsignalError(error, request)
+		sendAppsignalError(error, {request})
 		return data(
 			{
 				status: 'error',

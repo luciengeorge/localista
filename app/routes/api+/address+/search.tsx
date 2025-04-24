@@ -1,15 +1,11 @@
 import {parseWithZod} from '@conform-to/zod'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
 import ky from 'ky'
+import {data, redirect} from 'react-router'
 import {z} from 'zod'
 import {type ComboboxRecord} from '~/components/forms'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
+import type {Route} from './+types/search'
 
 const QuerySchema = z.object({
 	query: z.string().optional(),
@@ -61,13 +57,13 @@ async function getPredictions(query?: string) {
 	}
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	return redirect('/')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)

@@ -209,7 +209,9 @@ export default function VisitsByCountryCode({
 							<ChartTooltip
 								content={({active, payload}) => {
 									if (active && payload && payload.length) {
-										const data = payload[0].payload as CountryData
+										const data = payload[0]?.payload as CountryData | undefined
+										if (!data) return null
+
 										return (
 											<div className="rounded-lg border bg-background p-2 shadow-sm">
 												<div className="flex items-center gap-2 mb-1">

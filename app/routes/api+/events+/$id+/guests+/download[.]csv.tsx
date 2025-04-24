@@ -2,12 +2,11 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	CustomFieldDataType,
 	EventType,
-	type Prisma,
 	ReviewStatus,
 	Rsvp,
 	WorkshopType,
+	type Prisma,
 } from '@prisma/client'
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {capitalCase, snakeCase} from 'change-case'
 import currency from 'currency.js'
 import {differenceInSeconds, format} from 'date-fns'
@@ -26,10 +25,63 @@ import {
 import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 import {toSentence} from '~/utils/misc/array'
 import {getSymbol} from '~/utils/misc/currencies'
+import type {Route} from './+types/download[.]csv'
 
-type ContactSelect = Prisma.ContactSelect
+interface FieldInfo {
+	name: string
+	hidden: boolean
+	custom: boolean
+}
 
-export async function loader({request, params}: ActionFunctionArgs) {
+type WorkshopAttendanceType = {
+	id: string
+	session: {
+		startedAt: Date | null
+		endedAt: Date | null
+		workshop: {
+			title: string
+			type: WorkshopType
+		}
+	}
+}
+
+type EventCheckInType = {
+	checkedInAt: Date
+	checkedOutAt: Date | null
+}
+
+type ContactTagType = {
+	tag: {
+		name: string
+	}
+}
+
+type GuestWithContactTags = {
+	id: string
+	rsvp: Rsvp
+	rsvpedAt: Date | null
+	createdAt: Date
+	eventId: string
+	notes: string | null
+	scans: {id: string}[]
+	eventCheckIns: EventCheckInType[]
+	contact: {
+		[key: string]: any
+		owner: {
+			firstName: string | null
+			lastName: string | null
+		} | null
+		contactCustomFields: {
+			id: string
+			data: any
+			customFieldId: string
+		}[]
+		contactTags: ContactTagType[]
+	}
+	workshopAttendances: WorkshopAttendanceType[]
+}
+
+export async function loader({request, params}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'eventId is required', {status: 400})
@@ -55,43 +107,35 @@ export async function loader({request, params}: ActionFunctionArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
-	const visibleContactFields = guestListFieldInfos
-		.filter(
-			field => !field.custom && !field.hidden && field.name !== 'photoUrl',
-		)
-		.map(field =>
-			field.name === 'channel' ? 'preferredCommunicationChannel' : field.name,
-		)
+	const guestListFieldInfos = (await getGuestlistFieldInfos(
+		eventId,
+	)) as FieldInfo[]
+	const visibleContactFields = guestListFieldInfos.filter(
+		field => !field.custom && !field.hidden && field.name !== 'photoUrl',
+	)
 	const visibleCustomFields = guestListFieldInfos
 		.filter(field => field.custom && !field.hidden)
 		.map(field => field.name)
 
-	const selectedContactFields: ContactSelect = visibleContactFields.reduce(
-		(acc, field) => {
-			const selectedField =
-				field === 'channel'
-					? {preferredCommunicationChannel: true}
-					: field === 'tags'
-						? {
-								contactTags: {
-									select: {
-										tag: {
-											select: {
-												name: true,
-											},
-										},
-									},
-								},
-							}
-						: {[field]: true}
-			return {
-				...acc,
-				...selectedField,
+	// Build the select object for the contact fields
+	const selectedContactFields = visibleContactFields.reduce<
+		Record<string, boolean | object>
+	>((acc, field) => {
+		if (field.name === 'tags') {
+			acc.contactTags = {
+				select: {
+					tag: {
+						select: {
+							name: true,
+						},
+					},
+				},
 			}
-		},
-		{},
-	)
+		} else {
+			acc[field.name] = true
+		}
+		return acc
+	}, {})
 
 	const customFields = await prisma.customField.findMany({
 		where: {
@@ -122,7 +166,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 			: {}),
 	}
 
-	const guests = await prisma.guest.findMany({
+	const guests = (await prisma.guest.findMany({
 		where: {
 			event: {
 				id: eventId,
@@ -171,21 +215,15 @@ export async function loader({request, params}: ActionFunctionArgs) {
 												},
 												reviewStatus: ReviewStatus.REJECTED,
 											}
-										: parsedTab === TabsSchema.Values.recentlyScanned
+										: parsedTab === TabsSchema.Values.bookedMeetings
 											? {
-													scans: {
-														some: {},
+													contact: {
+														meetingParticipants: {
+															some: {},
+														},
 													},
 												}
-											: parsedTab === TabsSchema.Values.bookedMeetings
-												? {
-														contact: {
-															meetingParticipants: {
-																some: {},
-															},
-														},
-													}
-												: {}),
+											: {}),
 		},
 		select: {
 			id: true,
@@ -243,23 +281,26 @@ export async function loader({request, params}: ActionFunctionArgs) {
 				},
 			},
 		},
-	})
+	})) as unknown as GuestWithContactTags[]
 
-	const rows = guests.map(guest => {
+	const rows = guests.map((guest: GuestWithContactTags) => {
 		const lastCheckout = guest.eventCheckIns
-			.filter(checkin => checkin.checkedOutAt)
-			.sort((a, b) => b.checkedOutAt!.getTime() - a.checkedOutAt!.getTime())[0]
+			.filter((checkin: EventCheckInType) => checkin.checkedOutAt)
+			.sort(
+				(a: EventCheckInType, b: EventCheckInType) =>
+					b.checkedOutAt!.getTime() - a.checkedOutAt!.getTime(),
+			)[0]
 		const firstCheckin = guest.eventCheckIns[0]
 		const values = [
 			`${process.env.NODE_ENV === 'production' ? PROD_DOMAIN : 'http://localhost:3000'}/events/${eventId}/guests/${guest.id}`,
 			guest.contact.owner
-				? `${guest.contact?.owner?.firstName} ${guest.contact?.owner?.lastName}`.trim()
+				? `${guest.contact.owner.firstName || ''} ${guest.contact.owner.lastName || ''}`.trim()
 				: '',
 			...(event.type === EventType.THIRD_PARTY
 				? [pluralize('time', guest.scans.length, true)]
 				: [
 						guest.eventCheckIns.length > 0 ? 'Yes' : 'No',
-						guest.eventCheckIns.length > 0
+						guest.eventCheckIns.length > 0 && firstCheckin
 							? format(firstCheckin.checkedInAt, 'yyyy-MM-dd HH:mm:ss')
 							: '',
 						lastCheckout
@@ -275,15 +316,13 @@ export async function loader({request, params}: ActionFunctionArgs) {
 							: '',
 						guest.rsvp,
 					]),
-			...visibleContactFields.map(field => {
-				if (field === 'tags') {
-					// @ts-expect-error
-					const contactTags = guest.contact.contactTags as {
-						tag: {name: string}
-					}[]
-					return contactTags.map(contactTag => contactTag.tag.name).join(', ')
+			...visibleContactFields.map((field: FieldInfo) => {
+				if (field.name === 'tags') {
+					return guest.contact.contactTags
+						.map((contactTag: ContactTagType) => contactTag.tag.name)
+						.join(', ')
 				}
-				return guest.contact[field as keyof typeof guest.contact]
+				return guest.contact[field.name]
 			}),
 			guest.rsvpedAt ? format(guest.rsvpedAt, 'yyyy-MM-dd HH:mm:ss') : '',
 			guest.notes,
@@ -292,18 +331,24 @@ export async function loader({request, params}: ActionFunctionArgs) {
 			toSentence(
 				guest.workshopAttendances
 					.filter(
-						attendance =>
+						(attendance: WorkshopAttendanceType) =>
 							attendance.session.workshop.type === WorkshopType.WORKSHOP,
 					)
-					.map(attendance => attendance.session.workshop.title),
+					.map(
+						(attendance: WorkshopAttendanceType) =>
+							attendance.session.workshop.title,
+					),
 			),
 			toSentence(
 				guest.workshopAttendances
 					.filter(
-						attendance =>
+						(attendance: WorkshopAttendanceType) =>
 							attendance.session.workshop.type === WorkshopType.VISIT,
 					)
-					.map(attendance => attendance.session.workshop.title),
+					.map(
+						(attendance: WorkshopAttendanceType) =>
+							attendance.session.workshop.title,
+					),
 			),
 			secondsToDhms(
 				guest.workshopAttendances.reduce((acc, attendance) => {
@@ -395,7 +440,7 @@ export async function loader({request, params}: ActionFunctionArgs) {
 					'Stayed for',
 					'RSVP',
 				]),
-		...visibleContactFields.map(field => capitalCase(field)),
+		...visibleContactFields.map(field => capitalCase(field.name)),
 		'RSVPed At',
 		'Notes',
 		'Created At',

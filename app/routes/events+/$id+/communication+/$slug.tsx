@@ -2,19 +2,13 @@ import {invariantResponse} from '@epic-web/invariant'
 import {AlertCircleIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {redirect, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
+import {data, redirect} from 'react-router'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
+import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
@@ -42,6 +36,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
+import {type Route} from './+types/$slug'
 
 export const CommTypeSchema = z.enum(['automated', 'campaign'])
 
@@ -80,9 +75,9 @@ export function getCommunicationChannel(
 	}
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -108,14 +103,15 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{rel: 'stylesheet', href: campaignFormStylesheetUrl},
 		{rel: 'stylesheet', href: mailyStylesheet},
+		{rel: 'stylesheet', href: overrideDialogStylesheet},
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		user,
 		client: {id: clientId},
@@ -311,7 +307,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const eventId = params.id
@@ -439,9 +435,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 }
 
-export default function Template() {
+export default function Template({loaderData}: Route.ComponentProps) {
 	const {slug, event, templates, template, skippedTemplateSelection} =
-		useLoaderData<typeof loader>()
+		loaderData
 	const isMobile = useIsMobile()
 	const [commType] = useQueryState('commType', {
 		defaultValue: event.waitlistEnabledAt

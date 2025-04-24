@@ -1,13 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Outlet, useLoaderData, useLocation} from '@remix-run/react'
+import {Outlet, useLocation} from 'react-router'
 import {EventFloatingMenu} from '~/components/events/event-floating-menu'
-import {H2} from '~/components/ui/heading'
 import {TabsLink} from '~/components/ui/tabs'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/route'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required', {status: 400})
@@ -43,14 +42,14 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {event}
 }
 
-export default function PagesAnalytics() {
+export default function PagesAnalytics({loaderData}: Route.ComponentProps) {
 	const location = useLocation()
-	const {event} = useLoaderData<typeof loader>()
+	const {event} = loaderData
 
 	return (
 		<>
 			<div className="flex flex-col">
-				<H2 className="mb-1 sm:mb-3">Pages Analytics</H2>
+				<h2 className="mb-1 sm:mb-3">Pages Analytics</h2>
 				<nav className="flex gap-x-8 grow items-center relative overflow-x-auto mb-2">
 					<TabsLink
 						to={`/events/${event.id}/analytics/pages/landing`}

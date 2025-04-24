@@ -1,6 +1,6 @@
-import {Link} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {useState} from 'react'
+import {Link} from 'react-router'
 import {
 	Command,
 	CommandEmpty,
@@ -56,6 +56,7 @@ function ListOptionItem({option}: {option: ListOption}) {
 			<Link
 				to={option.link.to}
 				target={option.link.newTab ? '_blank' : undefined}
+				rel={option.link.newTab ? 'noreferrer' : undefined}
 			>
 				<span className={option.labelClassName}>
 					{option.label || option.value}
@@ -130,7 +131,7 @@ export default function SearchableListDialog({
 					<CommandInput
 						placeholder={
 							searchPlaceholder ||
-							`Search for ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0].toLowerCase()) ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
+							`Search for ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0]?.toLowerCase() ?? '') ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
 						}
 						onValueChange={value => setQueryValue(value)}
 						className="bg-transparent"

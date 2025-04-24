@@ -1,6 +1,6 @@
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {trackOpEvent} from '~/utils/analytics/openpanel/openpanel.server'
+import type {Route} from './+types/track-event'
 
 const EventSchema = z.object({
 	eventName: z.string(),
@@ -14,14 +14,14 @@ const CORS_HEADERS = {
 	'Content-Type': 'application/json',
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader() {
 	return new Response(JSON.stringify({status: 'success'}), {
 		status: 200,
 		headers: CORS_HEADERS,
 	})
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	if (request.method === 'OPTIONS') {
 		return new Response(null, {status: 204, headers: CORS_HEADERS})
 	}

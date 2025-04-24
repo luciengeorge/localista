@@ -6,8 +6,7 @@ import {
 	type ContactImageVariant,
 	type Group,
 } from '@prisma/client'
-import {type ActionFunctionArgs} from '@remix-run/node'
-import {Form, data, useActionData} from '@remix-run/react'
+import {Form, data, useActionData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -21,15 +20,14 @@ import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {type Route} from './+types/index'
 
 export const NewGroupFormSchema = z.object({
 	id: z.string().optional(),
 	name: z.string({message: 'Please enter a name for the group.'}),
 })
 
-export const action = serverOnly$(async function ({
-	request,
-}: ActionFunctionArgs) {
+export const action = serverOnly$(async function ({request}: Route.ActionArgs) {
 	const {user, client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 

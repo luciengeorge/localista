@@ -1,17 +1,15 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ChartLineData01Icon,
-	type HugeiconsProps,
 	MentoringIcon,
 	TeacherIcon,
 	UserMultiple02Icon,
+	type HugeiconsProps,
 } from '@hugeicons/react'
 import {EventType, ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
 import {differenceInSeconds} from 'date-fns'
 import pluralize from 'pluralize'
-import React, {type ReactNode, useState} from 'react'
+import React, {useState, type ReactNode} from 'react'
 import SalesLeaderboard, {
 	type SalespersonLeaderboardData,
 } from '~/components/analytics/sales-leaderboard'
@@ -19,7 +17,6 @@ import BarChartCard from '~/components/bar_chart_card'
 import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import NumericalMetricCard from '~/components/numerical_metric_card'
 import PieChartCard from '~/components/pie_chart_card'
-import {H2} from '~/components/ui/heading'
 import SearchableListDialog from '~/components/ui/searchable_list_dialog'
 import {requireUser} from '~/utils/auth/auth.server'
 import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client/client.server'
@@ -39,12 +36,13 @@ import {calculateMedianTimeSpentAtEvent} from '~/utils/events/events.server'
 import {darkenHexColor, lightenHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
 import {handleNaN} from '~/utils/misc/numbers'
+import {type Route} from './+types/event'
 
 export const handle = {
 	breadcrumb: 'general',
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	try {
 		const {client} = await requireUser(request)
 		const eventId = params.id
@@ -156,7 +154,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 				const existingIndex = scanAcc.findIndex(sp => sp.userId === id)
 
 				if (existingIndex >= 0) {
-					scanAcc[existingIndex].leadsCaptured.add(guest.id)
+					scanAcc[existingIndex]?.leadsCaptured.add(guest.id)
 					return scanAcc
 				}
 
@@ -805,7 +803,7 @@ export function MetricsGroup({
 	)
 }
 
-export default function EventAnalytics() {
+export default function Analytics({loaderData}: Route.ComponentProps) {
 	const {
 		event,
 		thirdPartyEvent,
@@ -840,14 +838,14 @@ export default function EventAnalytics() {
 		guestsByDepartement,
 		niveauDetudesData,
 		formationSouhaiteeData,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 	const [guestTimeSpentDialogOpen, setGuestTimeSpentDialogOpen] =
 		useState(false)
 
 	return (
 		<>
 			<div className="flex flex-col">
-				<H2 className="mb-1 sm:mb-3">Analytics</H2>
+				<h2 className="mb-1 sm:mb-3">Analytics</h2>
 				{thirdPartyEvent ? (
 					<MetricsGroup
 						title="General"
@@ -927,7 +925,7 @@ export default function EventAnalytics() {
 
 							<SearchableListDialog
 								title="Time spent by Guest"
-								description={`Median - ${secondsToDhm(medianTimeSpentAtEvent)}`}
+								description={`Median - ${secondsToDhm(medianTimeSpentAtEvent ?? 0)}`}
 								open={guestTimeSpentDialogOpen}
 								setOpen={setGuestTimeSpentDialogOpen}
 								options={guests
@@ -937,10 +935,12 @@ export default function EventAnalytics() {
 										badge: {
 											label: secondsToDhm(g.timeSpentAtEvent),
 											className:
+												medianTimeSpentAtEvent &&
 												g.timeSpentAtEvent > medianTimeSpentAtEvent + 3600
 													? 'bg-green-200 text-green-800'
-													: g.timeSpentAtEvent <
-														  Math.max(900, medianTimeSpentAtEvent - 3600)
+													: medianTimeSpentAtEvent &&
+														  g.timeSpentAtEvent <
+																Math.max(900, medianTimeSpentAtEvent - 3600)
 														? 'bg-red-200 text-red-800'
 														: 'bg-gray-200 text-gray-800',
 										},
@@ -954,7 +954,7 @@ export default function EventAnalytics() {
 
 							<NumericalMetricCard
 								title="Median time spent"
-								value={secondsToDhm(medianTimeSpentAtEvent, true)}
+								value={secondsToDhm(medianTimeSpentAtEvent ?? 0, true)}
 								className="col-span-1"
 								onViewMore={() => setGuestTimeSpentDialogOpen(true)}
 								viewMoreText="View by Guest"
@@ -980,7 +980,7 @@ export default function EventAnalytics() {
 
 								<NumericalMetricCard
 									title="Median visit duration"
-									value={secondsToDhm(medianVisitSessionDuration, true)}
+									value={secondsToDhm(medianVisitSessionDuration ?? 0, true)}
 									className="col-span-1"
 									infoText="Median duration of visits carried out by runners"
 								/>
@@ -1015,7 +1015,7 @@ export default function EventAnalytics() {
 
 								<NumericalMetricCard
 									title="Median workshops duration"
-									value={secondsToDhm(medianWorkshopSessionDuration, true)}
+									value={secondsToDhm(medianWorkshopSessionDuration ?? 0, true)}
 									className="col-span-1"
 									infoText="Median duration of workshops that were run"
 								/>

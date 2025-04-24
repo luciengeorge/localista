@@ -1,14 +1,17 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
-import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
-import {H1} from '~/components/ui/heading'
+import {Link} from 'react-router'
+import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/$id_.edit'
 import {TemplateForm, action} from './__template_form'
 
-export const links: LinksFunction = () => {
-	return [{rel: 'stylesheet', href: mailyStylesheet}]
+export const links: Route.LinksFunction = () => {
+	return [
+		{rel: 'stylesheet', href: mailyStylesheet},
+		{rel: 'stylesheet', href: overrideDialogStylesheet},
+	]
 }
 
 export {action}
@@ -19,7 +22,7 @@ export const handle = {
 	breadcrumb: (data: LoaderReturnType) => data.template?.name,
 }
 
-export async function loader({params}: LoaderFunctionArgs) {
+export async function loader({params}: Route.LoaderArgs) {
 	const templateId = params.id
 	invariantResponse(templateId, 'Template ID is required', {status: 400})
 
@@ -32,15 +35,15 @@ export async function loader({params}: LoaderFunctionArgs) {
 	return {template}
 }
 
-export default function EditTemplate() {
-	const {template} = useLoaderData<typeof loader>()
+export default function EditTemplate({loaderData}: Route.ComponentProps) {
+	const {template} = loaderData
 	return (
 		<div className="space-y-3">
 			<Link to="/admin/templates" className="flex items-center gap-1">
 				<ArrowLeft01Icon className="size-4" />
 				<span>back to templates</span>
 			</Link>
-			<H1>Edit template</H1>
+			<h1>Edit template</h1>
 			<TemplateForm template={template} />
 		</div>
 	)

@@ -13,8 +13,6 @@ import {
 	Tick02Icon,
 	UnfoldMoreIcon,
 } from '@hugeicons/react'
-import {Form as RemixForm} from '@remix-run/react'
-import {type RemixFormProps} from '@remix-run/react/dist/components'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import React, {
@@ -25,6 +23,7 @@ import React, {
 	useState,
 	type ComponentProps,
 } from 'react'
+import {Form as RemixForm} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {booleanToString} from '~/utils/forms/forms.ts'
@@ -458,7 +457,7 @@ export function ComboboxField({
 
 	const {
 		className: inputClassName,
-		children,
+		children: _children,
 		onChange: inputOnChange,
 		...props
 	} = inputProps
@@ -535,7 +534,7 @@ export function ComboboxField({
 								}}
 								onFocus={event => event.target.select()}
 								onBlur={() => setQuery('')}
-								// @ts-ignore
+								// @ts-expect-error defaultValue is not typed
 								defaultValue={defaultValue}
 								displayValue={records => records.map(r => r?.name).join(', ')}
 								{...props}
@@ -553,7 +552,6 @@ export function ComboboxField({
 							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm empty:invisible">
 								{({option}: {option: ComboboxRecord}) => (
 									<ComboboxOption
-										// @ts-ignore
 										key={option.id}
 										value={option}
 										className={cn(
@@ -604,22 +602,23 @@ export function ComboboxField({
 	)
 }
 
-export const Form = forwardRef<HTMLFormElement, RemixFormProps>(
-	({method, children, ...props}, ref) => {
-		const postMethodRegex = /^post$/i
-		return (
-			<RemixForm {...props} method={method} ref={ref}>
-				{method?.match(postMethodRegex) ? (
-					<>
-						<AuthenticityTokenInput />
-						<HoneypotInputs />
-					</>
-				) : null}
-				{children}
-			</RemixForm>
-		)
-	},
-)
+export const Form = forwardRef<
+	HTMLFormElement,
+	React.ComponentPropsWithoutRef<typeof RemixForm>
+>(({method, children, ...props}, ref) => {
+	const postMethodRegex = /^post$/i
+	return (
+		<RemixForm {...props} method={method} ref={ref}>
+			{method?.match(postMethodRegex) ? (
+				<>
+					<AuthenticityTokenInput />
+					<HoneypotInputs />
+				</>
+			) : null}
+			{children}
+		</RemixForm>
+	)
+})
 Form.displayName = 'Form'
 
 type SwitchFieldBaseProps = {

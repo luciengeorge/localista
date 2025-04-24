@@ -1,6 +1,6 @@
 import {type FormMetadata, getInputProps} from '@conform-to/react'
 import {type Client} from '@prisma/client'
-import {Link} from '@remix-run/react'
+import {Link} from 'react-router'
 import {type z} from 'zod'
 import {type OnboardingFormSchema} from '~/utils/auth/auth-schemas'
 import {CheckboxField, ErrorList, Field} from './forms'

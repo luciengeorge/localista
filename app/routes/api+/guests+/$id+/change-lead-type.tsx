@@ -1,19 +1,19 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {ContactLeadType} from '@prisma/client'
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getData} from '~/utils/web-http/response.server'
+import type {Route} from './+types/change-lead-type'
 
 const ChangeLeadTypeSchema = z.object({
 	leadType: z.nativeEnum(ContactLeadType),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	try {
 		const {id} = params
 		invariantResponse(id, 'Guest ID is required', {status: 400})

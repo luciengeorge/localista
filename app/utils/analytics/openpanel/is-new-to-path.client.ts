@@ -1,6 +1,6 @@
 const KEY_PREFIX = 'visited_path_'
 
-function getCookie(key: string): string | null {
+function getCookie(key: string) {
 	const match = document.cookie.match(new RegExp(`(^| )${key}=([^;]+)`))
 	return match ? match[2] : null
 }

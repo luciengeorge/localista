@@ -17,6 +17,7 @@ import {
 	UnfoldMoreIcon,
 	Upload04Icon,
 } from '@hugeicons/react'
+import {parseFormData} from '@mjackson/form-data-parser'
 import {
 	ContactCoreField,
 	EventType,
@@ -30,17 +31,12 @@ import {
 	type PrismaClient,
 } from '@prisma/client'
 import {type DefaultArgs} from '@prisma/client/runtime/library'
-import {
-	unstable_createMemoryUploadHandler as createMemoryUploadHandler,
-	unstable_parseMultipartFormData as parseMultipartFormData,
-	type ActionFunctionArgs,
-} from '@remix-run/node'
-import {Link, data, useActionData, useFetcher} from '@remix-run/react'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
 import {useCallback, useEffect, useState} from 'react'
+import {Link, data, useActionData, useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
@@ -84,12 +80,13 @@ import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
 import {initializeDate, preserveTime} from '~/utils/date-time/timepicker'
-import {sanitizeFilename} from '~/utils/media/media'
+import {MAX_FILE_SIZE, sanitizeFilename} from '~/utils/media/media'
+import {createMemoryUploadHandler} from '~/utils/media/upload.server'
 import {cn} from '~/utils/misc/misc'
 import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
 import {checkHoneypot} from '~/utils/web-http/honeypot.server'
+import {type Route} from './+types/new'
 
-export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 
 export const ImageFieldsetSchema = z.object({
@@ -160,14 +157,17 @@ export const EventFormSchema = z
 export const action = serverOnly$(async function ({
 	request,
 	params,
-}: ActionFunctionArgs) {
+}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
-	const uploadHandler = createMemoryUploadHandler({
-		maxPartSize: MAX_FILE_SIZE,
-	})
 	const eventId = params.id
 
-	const formData = await parseMultipartFormData(request, uploadHandler)
+	const formData = await parseFormData(
+		request,
+		createMemoryUploadHandler({
+			maxPartSize: MAX_FILE_SIZE,
+		}),
+	)
+
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
@@ -259,7 +259,7 @@ export const action = serverOnly$(async function ({
 				endDate: endDateUtc,
 				clientId: client.id,
 				draft: data.submit === SubmitSchema.Values.draft,
-				waitlistEnabledAt: data.waitlistEnabled ? new Date() : null,
+				waitlistEnabledAt: waitlistEnabled ? new Date() : null,
 				capacity,
 				description: data.description
 					? DomPurify.sanitize(data.description, {
@@ -301,8 +301,15 @@ export const action = serverOnly$(async function ({
 		)
 	}
 
-	const {id, submit, address, image, userId, clientId, ...eventData} =
-		submission.value
+	const {
+		id,
+		submit: _submit,
+		address,
+		image,
+		userId,
+		clientId,
+		...eventData
+	} = submission.value
 
 	const createMode = id == '__new_event__'
 
@@ -562,7 +569,7 @@ export function EventForm({
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
 	const [previewImage, setPreviewImage] = useState<string | null>(
-		event?.image?.variants?.[0].url || null,
+		event?.image?.variants?.[0]?.url || null,
 	)
 	const [showDescription, setShowDescription] = useState(true)
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
@@ -791,8 +798,10 @@ export function EventForm({
 											immediate: true,
 											onChange: selectedValue => {
 												if (Array.isArray(selectedValue)) {
-													timezoneField.change(selectedValue[0].value)
-													setTimezone(selectedValue[0].value)
+													timezoneField.change(
+														selectedValue[0]?.value ?? localTimezone,
+													)
+													setTimezone(selectedValue[0]?.value ?? localTimezone)
 												} else {
 													timezoneField.change(
 														selectedValue?.value ?? localTimezone,

@@ -1,17 +1,14 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
+import type {Route} from './+types/route'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client, user} = await requireUser(request)
 
 	const id = params.id
@@ -112,7 +109,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	} as const)
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	await requireUser(request)
 	const guestId = params.id
 	invariantResponse(guestId, 'No guest id provided', {status: 400})

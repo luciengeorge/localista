@@ -1,3 +1,4 @@
+import {type CSSProperties} from 'react'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 
 interface RelativeFontSizeValue {
@@ -73,9 +74,9 @@ export function getEventConfigComponentProps({
 }: {
 	type: EventConfigStyleType
 	eventConfig: PreviewEventConfig | null | undefined
-}): {className: string; props: Record<string, any>} {
+}): {className: string; props: {style: CSSProperties}} {
 	if (!eventConfig) {
-		return {className: '', props: {}}
+		return {className: '', props: {style: {}}}
 	}
 
 	const fontFamily =

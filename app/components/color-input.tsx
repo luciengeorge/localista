@@ -1,5 +1,6 @@
 import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
-import React, {useCallback, useEffect, useId, useState} from 'react'
+import type React from 'react'
+import {useCallback, useEffect, useId, useState} from 'react'
 import {HexAlphaColorPicker} from 'react-colorful'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'

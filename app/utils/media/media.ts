@@ -1,3 +1,5 @@
+export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
+
 export async function imageValid(url: string) {
 	try {
 		const response = await fetch(url, {method: 'HEAD'})

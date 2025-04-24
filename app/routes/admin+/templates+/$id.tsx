@@ -1,15 +1,14 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {redirect} from '@remix-run/node'
-
-import {type ActionFunctionArgs} from '@remix-run/node'
+import {redirect} from 'react-router'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/$id'
 
 export async function loader() {
 	return redirect('/admin/templates')
 }
 
-export async function action({params}: ActionFunctionArgs) {
+export async function action({params}: Route.ActionArgs) {
 	const templateId = params.id
 	invariantResponse(templateId, 'Template ID is required', {status: 400})
 

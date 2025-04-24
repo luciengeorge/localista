@@ -1,7 +1,6 @@
-import {Link} from '@remix-run/react'
+import {Link} from 'react-router'
 import {buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardHeader} from '~/components/ui/card'
-import {H1} from '~/components/ui/heading'
 import {channels} from '~/routes/events+/$id+/communication'
 import {cn} from '~/utils/misc/misc'
 
@@ -13,7 +12,7 @@ export default function TemplatesIndex() {
 	return (
 		<div className="grow">
 			<div className="border p-6 rounded-xl -mt-px max-w-screen-md mx-auto w-full">
-				<H1>Pick a channel</H1>
+				<h1>Pick a channel</h1>
 				<div className="flex flex-col gap-3">
 					{channels.map(channel => (
 						<Card

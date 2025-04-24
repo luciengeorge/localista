@@ -1,7 +1,7 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth/auth.server'
+import {type Route} from './+types/csv.download[.]csv'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	const headers = [

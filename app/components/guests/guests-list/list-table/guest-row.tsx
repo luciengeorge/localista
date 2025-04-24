@@ -11,11 +11,11 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
-import {Link, useFetcher, useSearchParams} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link, useFetcher, useSearchParams} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
@@ -144,6 +144,7 @@ export function GuestRow({
 						to={`https://instagram.com/${contact.instagramHandle?.startsWith('@') ? contact.instagramHandle.substring(1) : contact.instagramHandle}`}
 						className={buttonVariants({variant: 'link', shape: 'sharp'})}
 						target="_blank"
+						rel="noreferrer"
 					>
 						{contact.instagramHandle}
 					</Link>

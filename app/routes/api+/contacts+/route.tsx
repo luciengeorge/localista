@@ -1,10 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
 import pluralize from 'pluralize'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -14,12 +10,13 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/route'
 
 const DeleteContactsSchema = z.object({
 	ids: z.array(z.string()),
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 
 	const contacts = await prisma.contact.findMany({
@@ -38,7 +35,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	return {contacts}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)

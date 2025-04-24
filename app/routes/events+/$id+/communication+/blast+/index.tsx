@@ -3,12 +3,12 @@ import {EmptyState} from '~/components/empty-state'
 
 import {invariantResponse} from '@epic-web/invariant'
 import {TemplateType} from '@prisma/client'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
+import {useLoaderData} from 'react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/index'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required', {status: 400})

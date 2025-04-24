@@ -1,33 +1,28 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Link, data, useActionData} from '@remix-run/react'
+import {useQueryState} from 'nuqs'
+import {Link, data} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
+import {Logo} from '~/components/icons/logo'
 import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {LoginSchema} from '~/utils/auth/auth-schemas'
 import {login, requireAnonymous, sessionKey} from '~/utils/auth/auth.server'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-
-import {useQueryState} from 'nuqs'
-import {Logo} from '~/components/icons/logo'
-import {useIsPending} from '~/hooks/use-is-pending'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {combineResponseInits} from '~/utils/web-http/web'
+import type {Route} from './+types/login'
 
-export const meta: MetaFunction = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -93,13 +88,13 @@ export const handleNewSession = serverOnly$(
 	},
 )
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
 
 	return {}
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireAnonymous(request)
 	const formData = await validatePostRequest(request)
 
@@ -154,8 +149,7 @@ export async function action({request}: ActionFunctionArgs) {
 	return await handleNewSession!({session, remember, request, redirectTo})
 }
 
-export default function Login() {
-	const actionData = useActionData<typeof action>()
+export default function Login({actionData}: Route.ComponentProps) {
 	const [redirectTo] = useQueryState('redirectTo')
 	const [form, fields] = useForm({
 		id: 'login-form',

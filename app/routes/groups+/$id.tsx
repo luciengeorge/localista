@@ -6,24 +6,19 @@ import {
 	type ContactImageVariant,
 	type GroupMember,
 } from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
+import {Link, Outlet} from 'react-router'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {GroupMemberCard} from '~/components/group_member_card'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {H1} from '~/components/ui/heading'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {cn} from '~/utils/misc/misc'
+import {type Route} from './+types/$id'
 
 export type Member = Pick<GroupMember, 'id'> & {
 	contact: Pick<Contact, 'id' | 'firstName' | 'lastName' | 'email'> & {
@@ -41,9 +36,9 @@ export const handle = {
 	breadcrumb: (data: LoaderReturnType) => data.group?.name,
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -69,7 +64,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {user, client} = await requireUser(request)
 
 	const id = params.id
@@ -111,7 +106,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {group, user}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	await validatePostRequest(request)
 
@@ -131,8 +126,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 }
 
-export default function Group() {
-	const {group, user} = useLoaderData<typeof loader>()
+export default function Group({loaderData}: Route.ComponentProps) {
+	const {group, user} = loaderData
 
 	const [open, setOpen] = useState(false)
 	const redirectTo = new URLSearchParams({
@@ -152,7 +147,7 @@ export default function Group() {
 		<>
 			<div className="flex flex-col">
 				<div className="flex items-center justify-between mb-3 grow">
-					<H1>{group.name}</H1>
+					<h1>{group.name}</h1>
 					<div className="flex items-center justify-end gap-3">
 						<Link
 							to="./edit"

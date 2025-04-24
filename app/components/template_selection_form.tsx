@@ -7,7 +7,7 @@ import {
 import {getZodConstraint} from '@conform-to/zod'
 import {Tick02Icon} from '@hugeicons/react'
 import {type Channel, type TemplateType} from '@prisma/client'
-import {useLoaderData} from '@remix-run/react'
+import {useLoaderData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {TemplateSelectionFormSchema} from '~/routes/api+/templates+/select'

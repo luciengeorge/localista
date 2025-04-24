@@ -1,8 +1,8 @@
 import {SentIcon} from '@hugeicons/react'
-import {Link, useLoaderData} from '@remix-run/react'
 import {convert} from 'html-to-text'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
+import {Link, useLoaderData} from 'react-router'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {getEventPublicUrl} from '~/utils/events/events'
 import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
@@ -102,6 +102,7 @@ export function ShareEventDialog() {
 								className="flex items-center space-x-4"
 								to={`https://wa.me/?text=${prefilledText}`}
 								target="_blank"
+								rel="noreferrer"
 							>
 								<WhatsappIcon className="size-12" />
 								<div>
@@ -117,6 +118,7 @@ export function ShareEventDialog() {
 								className="flex items-center space-x-4"
 								to={`sms:?body=${prefilledText}`}
 								target="_blank"
+								rel="noreferrer"
 							>
 								<SmsIcon className="size-10" />
 								<div>

@@ -1,17 +1,14 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
 import DomPurify from 'isomorphic-dompurify'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {computeSendAt} from '~/utils/events/campaigns/campaigns.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/$id'
 
 export const CommunicationSchema = z.object({
 	body: z.string(),
@@ -20,7 +17,7 @@ export const CommunicationSchema = z.object({
 	previewText: z.string(),
 })
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	await requireUser(request)
 	const communicationId = params.id
 	invariantResponse(communicationId, 'Communication ID is required', {
@@ -83,7 +80,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	return {communication: {...communication, sendAt}, email}
 }
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const communicationId = params.id
@@ -92,7 +89,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 
 	const submission = parseWithZod(formData, {
-		schema: CommunicationSchema.transform((data, ctx) => {
+		schema: CommunicationSchema.transform(data => {
 			const rawBody = JSON.parse(data.rawBody)
 			const body = DomPurify.sanitize(data.body.trim().replace(/\n/g, ''), {
 				ADD_ATTR: ['target'],

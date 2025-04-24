@@ -14,9 +14,9 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {
+	FieldType,
 	type CustomField,
 	type CustomFieldDataType,
-	FieldType,
 } from '@prisma/client'
 import ComboBoxInput from '~/components/ui/combobox_input'
 import HintTooltip from '~/components/ui/hint-tooltip'
@@ -32,7 +32,7 @@ type FormFieldType = NonNullable<
 	LoaderReturnType['form']
 >['steps'][number]['fields'][number]
 
-export default function FieldForm({
+export function FieldForm({
 	open,
 	setOpen,
 	existingCoreFieldNames,

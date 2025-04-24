@@ -197,7 +197,7 @@ export const sendBlastEmailTask = task({
 						id: customField.id,
 					})?.value?.toString() ?? ''
 			}
-			// @ts-expect-error
+			// @ts-expect-error variables is a Record<string, string | ReactElement>
 			maily.setVariableValues(variables)
 			const renderedHtml = await maily.render()
 			const renderedText = await maily.render({plainText: true})

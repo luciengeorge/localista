@@ -7,15 +7,9 @@ import {
 	UserGroupIcon,
 } from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {Outlet, useLoaderData, useParams} from '@remix-run/react'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
+import {Outlet, data, useParams} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
 import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
@@ -26,7 +20,6 @@ import {SearchForm} from '~/components/search_form'
 import {Spinner} from '~/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button} from '~/components/ui/button'
-import {H1} from '~/components/ui/heading'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
@@ -39,15 +32,17 @@ import {
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/summary'
+
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const handle = {
 	breadcrumb: 'summary',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -73,7 +68,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {user, client} = await requireUser(request)
 	const eventId = params.id
 	const url = new URL(request.url)
@@ -252,7 +247,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {
 		user,
 		client: {id: clientId},
@@ -328,9 +323,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 	)
 }
 
-export default function Campaign() {
+export default function Campaign({loaderData}: Route.ComponentProps) {
 	const {event, emailAccount, accessToken, runId, isEmailAccountValid} =
-		useLoaderData<typeof loader>()
+		loaderData
 	const {guestId} = useParams()
 	const formAction = '/auth/email'
 	const isPending = useIsPending({formAction})
@@ -344,7 +339,7 @@ export default function Campaign() {
 				</TriggerAuthContext.Provider>
 			) : null}
 			<div className="flex items-center justify-between">
-				<H1 className="mb-0">Communication summary</H1>
+				<h1 className="mb-0">Communication summary</h1>
 				<div className="flex items-center justify-end gap-3">
 					{emailAccount?.email && isEmailAccountValid ? (
 						<LaunchCampaignForm event={event} emailAccount={emailAccount} />

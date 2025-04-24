@@ -1,7 +1,7 @@
 import {CheckmarkBadge01Icon, Settings02Icon} from '@hugeicons/react'
-import {Await, useLoaderData} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {Suspense, useMemo, useState} from 'react'
+import {Await, useLoaderData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {Badge} from '~/components/ui/badge'
 import {useIsPending} from '~/hooks/use-is-pending'

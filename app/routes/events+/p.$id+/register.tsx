@@ -1,32 +1,22 @@
 import {
-	type FieldMetadata,
 	getFormProps,
 	getInputProps,
 	useForm,
+	type FieldMetadata,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Channel,
-	CustomerIoRegion,
-	type CustomField,
 	CustomFieldDataType,
-	type EventConfig,
+	CustomerIoRegion,
 	ReviewStatus,
 	Rsvp,
 	TemplateType,
+	type CustomField,
+	type EventConfig,
 } from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-	redirect,
-	type TypedResponse,
-} from '@remix-run/node'
-import {Link, useActionData, useLoaderData} from '@remix-run/react'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -34,6 +24,7 @@ import {convert} from 'html-to-text'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
+import {Link, data, redirect} from 'react-router'
 import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
@@ -46,7 +37,6 @@ import {ErrorList, Form} from '~/components/forms'
 import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
-import {H1} from '~/components/ui/heading'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
@@ -81,9 +71,10 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn, isObjectEmpty} from '~/utils/misc/misc'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
-import RegistrationFormField from '../$id+/pages+/__registration_form_builder__+/field'
+import {RegistrationFormField} from '../$id+/pages+/__registration_form_builder__+/field'
+import {type Route} from './+types/register'
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{
 			rel: 'stylesheet',
@@ -152,9 +143,9 @@ export const RelativeFontSizeValuesByType: Record<
 	},
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -252,8 +243,7 @@ const mapFieldToZod = ({name, required}: FieldInfoPrimitive) => {
 	return required ? schema : schema.optional()
 }
 
-type NotNever<T> = T extends TypedResponse<never> ? never : T
-type LoaderReturnType = NotNever<Awaited<ReturnType<typeof loader>>>
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type EventFormStepsType = NonNullable<
 	LoaderReturnType['data']['event']['form']
 >['steps']
@@ -296,7 +286,7 @@ function generateDynamicSchema(
 	})
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {id} = params
 	invariantResponse(id, 'Event ID missing', {status: 400})
 	const formData = await validatePostRequest(request)
@@ -434,7 +424,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 		event.form?.steps
 			.flatMap(step => step.fields)
 			.map(field => field.customFieldId)
-			.filter(id => id !== null) ?? []
+			.filter((id): id is string => id !== null) ?? []
 	const customFields = await prisma.customField.findMany({
 		where: {
 			id: {
@@ -985,7 +975,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	}
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.id
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
@@ -1146,7 +1136,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const isEventAdmin = event.clientId === user?.client.id
 
 	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0].url
+	const eventLogoUrl = event?.logo?.variants[0]?.url
 
 	if (
 		process.env.NODE_ENV === 'production' &&
@@ -1175,7 +1165,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		event.form?.steps
 			.flatMap(step => step.fields)
 			.map(field => field.customFieldId)
-			.filter(id => id !== null) ?? []
+			.filter((id): id is string => id !== null) ?? []
 	const customFields = await prisma.customField.findMany({
 		where: {
 			id: {
@@ -1263,7 +1253,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	)
 }
 
-export default function Register() {
+export default function Register({
+	loaderData,
+	actionData,
+}: Route.ComponentProps) {
 	const {
 		event,
 		customFields,
@@ -1272,7 +1265,7 @@ export default function Register() {
 		eventLogoAdded,
 		eventLogoUrl,
 		isEventAdmin,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 	useLogPathView()
 	const startedFillingRef = useRef(false)
 	const isSubmittingRef = useRef(false)
@@ -1290,8 +1283,6 @@ export default function Register() {
 	const formCustomFields = formFields.filter(
 		field => field.customFieldId !== null,
 	)
-
-	const actionData = useActionData<typeof action>()
 
 	function handleFieldChange() {
 		if (!startedFillingRef.current) {
@@ -1481,7 +1472,7 @@ export default function Register() {
 								hidden: step.number !== (formStepNumber ?? 1),
 							})}
 						>
-							<H1
+							<h1
 								className={cn(
 									titleEventConfigProps.className,
 									'font-unbounded',
@@ -1489,7 +1480,7 @@ export default function Register() {
 								{...titleEventConfigProps.props}
 							>
 								{step.title}
-							</H1>
+							</h1>
 							<h2
 								className="text-lg font-unbounded"
 								{...titleEventConfigProps.props}
@@ -1610,6 +1601,7 @@ export default function Register() {
 																	to={form.marketingConsentUrl}
 																	target="_blank"
 																	className="text-primary hover:opacity-85"
+																	rel="noreferrer"
 																>
 																	View here
 																</Link>
@@ -1621,6 +1613,7 @@ export default function Register() {
 																	to={form.marketingConsentUrl}
 																	target="_blank"
 																	className="text-primary hover:opacity-85"
+																	rel="noreferrer"
 																>
 																	marketing conditions
 																</Link>
@@ -1660,6 +1653,7 @@ export default function Register() {
 																	to={form.termsConsentUrl}
 																	target="_blank"
 																	className="text-primary hover:opacity-85"
+																	rel="noreferrer"
 																>
 																	View here
 																</Link>
@@ -1671,6 +1665,7 @@ export default function Register() {
 																	to={form.termsConsentUrl}
 																	target="_blank"
 																	className="text-primary hover:opacity-85"
+																	rel="noreferrer"
 																>
 																	terms & conditions
 																</Link>

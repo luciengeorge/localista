@@ -1,4 +1,4 @@
-import {createCookieSessionStorage} from '@remix-run/node'
+import {createCookieSessionStorage} from 'react-router'
 
 export const REGISTRATION_KEY = 'registration'
 export const registrationStorage = createCookieSessionStorage({

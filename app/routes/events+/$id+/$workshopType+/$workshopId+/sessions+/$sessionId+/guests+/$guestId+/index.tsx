@@ -1,13 +1,12 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
 import * as QrCode from 'qrcode'
 import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
+import type {Route} from './+types/index'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 		user,
@@ -174,8 +173,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function GuestPane() {
-	const loaderData = useLoaderData<typeof loader>()
-
+export default function GuestPane({loaderData}: Route.ComponentProps) {
 	return <GuestSheetInner loaderData={loaderData} />
 }

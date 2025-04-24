@@ -1,4 +1,4 @@
-import {Link} from '@remix-run/react'
+import {Link} from 'react-router'
 import {
 	Bar,
 	BarChart,
@@ -108,6 +108,7 @@ export default function BarChartCard({
 										<Link
 											to={item.linkTo}
 											target="_blank"
+											rel="noreferrer"
 											className="absolute w-full h-full top-0 left-0"
 										>
 											<span className="sr-only">See more</span>

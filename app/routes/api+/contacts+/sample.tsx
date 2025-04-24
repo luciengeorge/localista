@@ -1,17 +1,18 @@
 import {faker} from '@faker-js/faker'
-import {redirect, type ActionFunctionArgs} from '@remix-run/node'
+import {redirect} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {type Route} from './+types/sample'
 
 export async function loader() {
 	return redirect('/contacts')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 

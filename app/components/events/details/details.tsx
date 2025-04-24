@@ -13,7 +13,6 @@ import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {cn} from '~/utils/misc/misc'
 import {CalendarDropdown} from '../../calendar-dropdown'
-import {H1, H2} from '../../ui/heading'
 import EventLogo from '../logo'
 import AdminWidget from './admin-widget'
 import EventCancel from './cancel'
@@ -136,7 +135,7 @@ export function EventDetails({
 						) : null}
 						<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
 							<div>
-								<H1
+								<h1
 									className={cn(
 										titleEventConfigProps.className,
 										'mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap',
@@ -144,8 +143,8 @@ export function EventDetails({
 									{...titleEventConfigProps.props}
 								>
 									{event.title}
-								</H1>
-								<H2
+								</h1>
+								<h2
 									className={cn(
 										'flex sm:hidden',
 										titleEventConfigProps.className,
@@ -153,7 +152,7 @@ export function EventDetails({
 									{...titleEventConfigProps.props}
 								>
 									<span>Hosted by {event.client.name}</span>
-								</H2>
+								</h2>
 							</div>
 							<div className="flex items-center gap-2 justify-end">
 								{mode === 'preview' ? (
@@ -200,7 +199,7 @@ export function EventDetails({
 									bgColor={eventConfig?.bgColor}
 								/>
 							) : null}
-							<H2
+							<h2
 								className={cn(
 									'hidden sm:flex flex-col',
 									titleEventConfigProps.className,
@@ -209,7 +208,7 @@ export function EventDetails({
 							>
 								<span className="text-base">Hosted by</span>
 								<span className="text-2xl">{event.client.name}</span>
-							</H2>
+							</h2>
 							{mode === 'preview' && event.type === EventType.OWNED ? (
 								<EventPreviewActions event={event} eventConfig={eventConfig} />
 							) : (

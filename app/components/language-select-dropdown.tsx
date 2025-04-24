@@ -1,4 +1,4 @@
-import ReactCountryFlag from 'react-country-flag'
+import ReactCountryFlagComponent from 'react-country-flag'
 import {convertLangToCountryCode} from '~/utils/misc/language'
 import {
 	Select,
@@ -33,7 +33,7 @@ export function LanguageSelectDropdown({
 					<SelectTrigger className={className}>
 						<SelectValue className="w-fit">
 							{countryCode ? (
-								<ReactCountryFlag countryCode={countryCode} svg />
+								<ReactCountryFlagComponent countryCode={countryCode} svg />
 							) : (
 								code
 							)}
@@ -55,7 +55,7 @@ export function LanguageSelectDropdown({
 							<div className="flex items-center justify-between w-full min-w-0">
 								{optionCountryCode ? (
 									<>
-										<ReactCountryFlag
+										<ReactCountryFlagComponent
 											countryCode={optionCountryCode}
 											className="!m-0"
 											svg

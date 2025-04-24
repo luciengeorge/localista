@@ -1,6 +1,6 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {Outlet} from '@remix-run/react'
+import {Outlet} from 'react-router'
 import {requireAdmin} from '~/utils/auth/auth.server'
+import {type Route} from './+types/admin'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -8,7 +8,7 @@ export const handle = {
 	breadcrumb: 'Admin',
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {user} = await requireAdmin(request)
 
 	return {user}

@@ -1,23 +1,22 @@
 import {invariantResponse} from '@epic-web/invariant'
 // import {ReviewStatus} from '@prisma/client'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {redirect, useLoaderData, useParams} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
+import {redirect, useLoaderData, useParams} from 'react-router'
 import {Error} from '~/components/error'
 import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
+import {TabsSchema, serialize} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
-
+import {type Route} from './+types/index'
 export const CONVERSATION_CREATE_KEY = 'conversationCreate'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -43,7 +42,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client,
 		client: {id: clientId},
@@ -270,6 +269,7 @@ export default function GuestPane() {
 export function ErrorBoundary() {
 	const {id: eventId} = useParams()
 	const [query] = useQueryState('q')
+
 	return (
 		<Error statusCode={404}>
 			<Error.Title>Guest not found</Error.Title>

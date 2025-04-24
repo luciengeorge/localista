@@ -1,7 +1,6 @@
 import {AlertCircleIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
 import {tasks} from '@trigger.dev/sdk/v3'
+import {Link} from 'react-router'
 import {Connection} from '~/components/connection'
 import {CustomerIoIcon} from '~/components/icons/customer_io_icon'
 import {EmailIcon} from '~/components/icons/email-icon'
@@ -16,17 +15,17 @@ import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
-	providerNames,
 	SALESFORCE_PROVIDER_NAME,
+	providerNames,
 } from '~/components/provider_connection_form.tsx'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
-import {H1} from '~/components/ui/heading'
-import {ContactSchema} from '~/routes/import'
 import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
+import {ContactSchema} from '~/utils/contacts/schemas'
 import {prisma} from '~/utils/data/db.server.ts'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
+import {type Route} from './+types/integrations'
 
 export const icons = {
 	instagram: InstagramIcon,
@@ -45,9 +44,9 @@ export const handle = {
 	breadcrumb: 'Integrations',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -73,7 +72,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client, user} = await requireUser(request)
 	const url = new URL(request.url)
 	const oauthSigninQueryParams = url.searchParams.get('oauth_status')
@@ -294,7 +293,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 }
 
-export default function SettingsIndex() {
+export default function SettingsIndex({loaderData}: Route.ComponentProps) {
 	const {
 		connections,
 		missingProviders,
@@ -302,11 +301,11 @@ export default function SettingsIndex() {
 		defaultEmailAccount,
 		mappedCrmFields,
 		isDefaultEmailAccountValid,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 
 	return (
 		<div className="w-full">
-			<H1>Integrations</H1>
+			<h1>Integrations</h1>
 			{defaultEmailAccount && !isDefaultEmailAccountValid ? (
 				<Alert variant="destructive" className="mb-3">
 					<AlertCircleIcon />

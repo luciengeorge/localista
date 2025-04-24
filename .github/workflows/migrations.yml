@@ -56,7 +56,7 @@ jobs:
           --script > script.sql
         env:
           DATABASE_URL: ${{ steps.create_branch.outputs.db_url_with_pooler }}
-          DIRECT_URL: ${{ steps.create_branch.outputs.db_url }}
+          DATABASE_URL_UNPOOLED: ${{ steps.create_branch.outputs.db_url }}
 
       - name: Check for Empty Migration
         run: |

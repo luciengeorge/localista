@@ -1,11 +1,14 @@
-import {Outlet} from '@remix-run/react'
-
 import {invariantResponse} from '@epic-web/invariant'
 import {EventType} from '@prisma/client'
-import {type LoaderFunctionArgs} from '@remix-run/node'
+import {Outlet} from 'react-router'
+import {TruncatedText} from '~/components/truncated_text'
+import {Badge} from '~/components/ui/badge'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {action} from '~/routes/events+/$id+/index'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import {getSemanticEventTypeName} from '~/utils/events/events'
+import {type Route} from './+types/route'
 
 export {action}
 
@@ -32,7 +35,7 @@ export const handle = {
 	},
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'eventId is required', {status: 400})
@@ -50,9 +53,23 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {event}
 }
 
-export default function Id() {
+export default function Id({loaderData}: Route.ComponentProps) {
+	const isMobile = useIsMobile()
+	const {event} = loaderData
+
 	return (
 		<div className="flex flex-col">
+			<div className="flex gap-x-3 justify-between md:justify-start items-center mb-3">
+				<h1 className="!mb-0">
+					<TruncatedText maxLength={isMobile ? 15 : 25} text={event.title} />
+				</h1>
+				<Badge
+					size="large"
+					className="bg-gray-200 text-gray-700 !whitespace-nowrap"
+				>
+					{getSemanticEventTypeName(event.type)} Event
+				</Badge>
+			</div>
 			<Outlet />
 		</div>
 	)

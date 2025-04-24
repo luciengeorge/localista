@@ -1,11 +1,11 @@
 import {parseWithZod} from '@conform-to/zod'
 import {Maily} from '@maily-to/render'
-import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {camelCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {type ReactElement} from 'react'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {QrCode} from '~/components/emails/qr_code'
 import {saveEmailToDbTask} from '~/tasks/save-email-to-db-task'
@@ -18,6 +18,7 @@ import {prisma} from '~/utils/data/db.server'
 import {formatAddress} from '~/utils/events/events'
 import {QR_CODE_URL} from '~/utils/misc/misc'
 import {getDomainUrl} from '~/utils/web-http/web'
+import type {Route} from './+types/test'
 
 const SendEmailSchema = z.object({
 	json: z.string(),
@@ -27,7 +28,7 @@ const SendEmailSchema = z.object({
 	eventId: z.string(),
 })
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {
 		user,
 		client: {id: clientId},
@@ -166,7 +167,7 @@ export async function action({request}: ActionFunctionArgs) {
 			parseCustomFieldData(customField)?.value?.toString() ??
 			`[${camelCase(customField.name)}]`
 	}
-	// @ts-expect-error
+	// @ts-expect-error - variables is a Record<string, string | ReactElement>
 	maily.setVariableValues(variables)
 	const renderedHtml = await maily.render()
 	const renderedText = await maily.render({plainText: true})

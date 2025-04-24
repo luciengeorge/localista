@@ -10,9 +10,9 @@ import {
 	UserIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {Await, Link, NavLink, useLoaderData} from '@remix-run/react'
 import {ChevronDown, ChevronUp} from 'lucide-react'
 import {Suspense, useId, useState} from 'react'
+import {Await, Link, NavLink, useLoaderData} from 'react-router'
 import {match} from 'ts-pattern'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc/misc'

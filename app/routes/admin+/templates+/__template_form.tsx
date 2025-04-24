@@ -14,10 +14,9 @@ import {
 } from '@maily-to/core/extensions'
 import {Maily} from '@maily-to/render'
 import {Channel, type Template} from '@prisma/client'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
-import {useActionData} from '@remix-run/react'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {useEffect, useState} from 'react'
+import {data, useActionData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -49,6 +48,7 @@ import {SAMPLE_DATA} from '~/utils/events/campaigns/templates/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {uploadImage} from '~/utils/media/media.client'
 import {cn} from '~/utils/misc/misc'
+import type {Route} from './+types/new'
 
 const TemplateSchema = z.object({
 	name: z.string(),
@@ -58,7 +58,7 @@ const TemplateSchema = z.object({
 })
 
 export const action = serverOnly$(
-	async ({request, params}: ActionFunctionArgs) => {
+	async ({request, params}: Route.ActionArgs) => {
 		const templateId = params.id
 		const formData = await validatePostRequest(request)
 		const submission = parseWithZod(formData, {

@@ -6,10 +6,10 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {EventType, type Connection, type Event, type User} from '@prisma/client'
-import {useFetcher} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useMemo, useState} from 'react'
+import {Link, useFetcher} from 'react-router'
 import {
 	AuthenticityTokenInput,
 	useAuthenticityToken,
@@ -19,7 +19,6 @@ import {ConfirmDialog} from '~/components/confirm_dialog'
 import {ImportContactFromCrm} from '~/components/guests/guests-list/add-from-crm-submenu'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
 import {Spinner} from '~/components/spinner'
-import {Link} from '~/components/ui/link'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -254,7 +253,7 @@ export function GuestsBulkActions({
 						</MenubarContent>
 					</MenubarMenu>
 					<MenubarMenu>
-						<div tabIndex={0} className="shrink-0">
+						<div className="shrink-0">
 							<pushToCrmFetcher.Form
 								action="/api/oauth/resources"
 								method="POST"

@@ -1,5 +1,5 @@
-import {type SubmitFunction, useFetcher} from '@remix-run/react'
 import {useCallback, useEffect, useRef} from 'react'
+import {type SubmitFunction, useFetcher} from 'react-router'
 
 export function useAsyncFetcher<T>(args: {key?: string} = {}) {
 	const fetcher = useFetcher<T>(args)

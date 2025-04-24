@@ -20,7 +20,7 @@ export default function EventImage({
 }: EventImageProps) {
 	const [loaded, setLoaded] = useState(false)
 
-	return event.image?.variants[0].url ? (
+	return event.image?.variants[0]?.url ? (
 		<img
 			src={event.image.variants[0].url}
 			alt={event.title}

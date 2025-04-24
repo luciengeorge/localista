@@ -1,13 +1,13 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Reference, TemplateType} from '@prisma/client'
-import {type ActionFunctionArgs} from '@remix-run/node'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
+import type {Route} from './+types/$id'
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	await requireUser(request)
 	const {id: templateId} = params
 	invariantResponse(templateId, 'Template ID is required', {status: 400})

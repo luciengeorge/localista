@@ -1,7 +1,8 @@
-import {data, type LoaderFunctionArgs} from '@remix-run/node'
 import ogs from 'open-graph-scraper'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
+import type {Route} from './+types/links'
 
 const LinkSchema = z
 	.string()
@@ -11,7 +12,7 @@ const LinkSchema = z
 	})
 	.transform(value => value.toLowerCase().trim())
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	const url = new URL(request.url)

@@ -1,29 +1,18 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {createId} from '@paralleldrive/cuid2'
 import {Rsvp} from '@prisma/client'
-import {render} from '@react-email/render'
-import {type LoaderFunctionArgs} from '@remix-run/node'
-import {data, useLoaderData} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import * as QrCode from 'qrcode'
-import {match} from 'ts-pattern'
-import {z} from 'zod'
-import {EventCancelledEmail} from '~/components/emails/event_cancelled_email'
-import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email'
-import {RsvpEmail} from '~/components/emails/rsvp_email'
-import {VerificationEmail} from '~/components/emails/verification_email'
 import {prisma} from '~/utils/data/db.server'
+import {getIframeHtml} from '~/utils/emails/helpers.server'
+import {
+	OnboardingTypeSchema,
+	RsvpSchema,
+	SlugSchema,
+} from '~/utils/emails/schemas'
+import {type Route} from './+types/$slug.preview'
 
-const SlugSchema = z.enum([
-	'forgot_password',
-	'verification',
-	'rsvp',
-	'event_cancelled',
-])
-export const OnboardingTypeSchema = z.enum(['onboarding', 'signup'])
-export const RsvpSchema = z.nativeEnum(Rsvp)
-
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	if (process.env.NODE_ENV === 'production') {
 		throw new Response('Not Found', {status: 404})
 	}
@@ -63,43 +52,22 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	const typeResult = OnboardingTypeSchema.safeParse(type)
 	invariantResponse(typeResult.success, 'Type is invalid', {status: 400})
 	const qrcode = await QrCode.toDataURL(createId())
-
-	return data({
+	const iframeHtml = await getIframeHtml({
 		slug: slugResult,
-		event,
 		type: typeResult.data,
-		qrcode,
+		event,
 		rsvp: RsvpSchema.parse(rsvp),
+		qrcode,
 	})
+
+	return {
+		slug,
+		iframeHtml,
+	}
 }
 
-export default function PreviewEmail() {
-	const {slug, event, type, qrcode, rsvp} = useLoaderData<typeof loader>()
-	const iframeHtml = match(slug)
-		.with(SlugSchema.Values.forgot_password, () =>
-			render(
-				<ForgotPasswordEmail
-					verificationCode="123456"
-					onboardingUrl="http://localhost:3000/onboarding"
-				/>,
-			),
-		)
-		.with(SlugSchema.Values.verification, () =>
-			render(
-				<VerificationEmail
-					verificationCode="123456"
-					onboardingUrl="http://localhost:3000/onboarding"
-					type={type}
-				/>,
-			),
-		)
-		.with(SlugSchema.Values.rsvp, () =>
-			render(<RsvpEmail rsvp={rsvp} event={event} qrCodeUrl={qrcode} />),
-		)
-		.with(SlugSchema.Values.event_cancelled, () =>
-			render(<EventCancelledEmail event={event} />),
-		)
-		.exhaustive()
+export default function PreviewEmail({loaderData}: Route.ComponentProps) {
+	const {iframeHtml, slug} = loaderData
 
 	return (
 		<div className="space-y-4 container flex flex-col grow">

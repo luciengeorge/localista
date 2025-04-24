@@ -1,12 +1,15 @@
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
-import type {LinksFunction} from '@remix-run/node'
-import {Link} from '@remix-run/react'
-import {H1} from '~/components/ui/heading'
+import {Link} from 'react-router'
+import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
+import type {Route} from './+types/new'
 import {TemplateForm, action} from './__template_form'
 
-export const links: LinksFunction = () => {
-	return [{rel: 'stylesheet', href: mailyStylesheet}]
+export const links: Route.LinksFunction = () => {
+	return [
+		{rel: 'stylesheet', href: mailyStylesheet},
+		{rel: 'stylesheet', href: overrideDialogStylesheet},
+	]
 }
 
 export {action}
@@ -26,7 +29,7 @@ export default function NewTemplate() {
 				<ArrowLeft01Icon className="size-4" />
 				<span>back to templates</span>
 			</Link>
-			<H1>Create a template</H1>
+			<h1>Create a template</h1>
 			<TemplateForm />
 		</div>
 	)

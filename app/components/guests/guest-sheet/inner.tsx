@@ -10,17 +10,19 @@ import {
 	Video02Icon,
 } from '@hugeicons/react'
 import {ContactLeadType, EventType, ReviewStatus} from '@prisma/client'
-import {Await, useNavigate, useNavigation} from '@remix-run/react'
+import {ExternalLinkIcon} from 'lucide-react'
 import {motion} from 'motion/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
+import {Await, useNavigate, useNavigation} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {ContactAvatar} from '~/components/contacts/contact-avatar'
+import {EmptyState} from '~/components/empty-state'
 import {GuestSheetAbout} from '~/components/guests/guest-sheet/about'
 import {MiniGuestForm} from '~/components/guests/guest-sheet/mini-form/mini-guest-form'
 import {
-	type MiniGuestFormType,
 	MiniGuestFormForm,
+	type MiniGuestFormType,
 } from '~/components/guests/guest-sheet/mini-form/mini-guest-form-form'
 import {GuestSheetNotes} from '~/components/guests/guest-sheet/notes'
 import {CalendarIcon} from '~/components/icons/calendar-icon'
@@ -28,28 +30,19 @@ import {ChecklistIcon} from '~/components/icons/checklist-icon'
 import {CloudIcon} from '~/components/icons/cloud-icon'
 import {FlameIcon} from '~/components/icons/flame-icon'
 import {MicrophoneIcon} from '~/components/icons/microphone-icon'
+import {UserCrownIcon} from '~/components/icons/user_crown_icon'
 import {ReviewRegistrationForm} from '~/components/review-registration-form'
 import {Button} from '~/components/ui/button'
-import {Link} from '~/components/ui/link'
-import {
-	ResponsiveSheetHeader,
-	ResponsiveSheetTitle,
-} from '~/components/ui/responsive-sheet'
-import {TabsLink} from '~/components/ui/tabs'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
-import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc/misc'
-
-import {ExternalLinkIcon} from 'lucide-react'
-import {EmptyState} from '~/components/empty-state'
-import {UserCrownIcon} from '~/components/icons/user_crown_icon'
 import {
 	HybridTooltip,
 	HybridTooltipContent,
 	HybridTooltipTrigger,
 } from '~/components/ui/hybrid-tooltip'
+import {Link} from '~/components/ui/link'
+import {
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from '~/components/ui/responsive-sheet'
 import {
 	Select,
 	SelectContent,
@@ -57,8 +50,13 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '~/components/ui/select'
-
+import {TabsLink} from '~/components/ui/tabs'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {useIsMobile} from '~/hooks/use-mobile'
+import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
+import {TabsSchema, serialize} from '~/routes/events+/$id+/guests'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+/index'
+import {cn} from '~/utils/misc/misc'
 
 interface GuestSheetInnerProps {
 	loaderData: Pick<
@@ -77,13 +75,9 @@ interface GuestSheetInnerProps {
 		connection?: LoaderReturnType['connection']
 		meetingLinks?: LoaderReturnType['meetingLinks']
 	}
-	workshopsMode?: boolean
 }
 
-export function GuestSheetInner({
-	loaderData,
-	workshopsMode,
-}: GuestSheetInnerProps) {
+export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 	const {
 		guest,
 		user,
@@ -124,14 +118,10 @@ export function GuestSheetInner({
 			value: 'about',
 			label: 'About this contact',
 		},
-		...(!workshopsMode
-			? [
-					{
-						value: 'notes',
-						label: 'Notes',
-					},
-				]
-			: []),
+		{
+			value: 'notes',
+			label: 'Notes',
+		},
 	]
 	const [existingForm, setExistingForm] = useState<MiniGuestFormType | null>(
 		null,
@@ -289,9 +279,7 @@ export function GuestSheetInner({
 						</div>
 					</div>
 				</div>
-				{!guestContactLeadType &&
-				!workshopsMode &&
-				(!detailsTab || detailsTab === 'about') ? (
+				{!guestContactLeadType && (!detailsTab || detailsTab === 'about') ? (
 					<div>
 						<div className="flex justify-center items-center gap-x-4 mt-2">
 							<Button
@@ -345,68 +333,62 @@ export function GuestSheetInner({
 							</TabsLink>
 						))}
 
-						{!workshopsMode ? (
-							<>
-								{miniGuestForms && miniGuestForms.length > 0
-									? miniGuestForms.map(miniGuestForm => (
-											<TabsLink
-												key={miniGuestForm.id}
-												to={`?${serialize({
-													detailsTab: miniGuestForm.title,
-													tab: currentTab,
-													showAllLeads,
-													q: query,
-												})}`}
-												active={
-													detailsTab?.split('-')[0] === miniGuestForm.title
-												}
-											>
-												{miniGuestForm.title}
-												<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-													<DocumentValidationIcon className="size-4 text-gray-500" />
-												</div>
-											</TabsLink>
-										))
-									: null}
-								{event.type === EventType.THIRD_PARTY && connection?.id ? (
+						{miniGuestForms && miniGuestForms.length > 0
+							? miniGuestForms.map(miniGuestForm => (
 									<TabsLink
+										key={miniGuestForm.id}
 										to={`?${serialize({
-											detailsTab: 'bookedMeetings',
+											detailsTab: miniGuestForm.title,
 											tab: currentTab,
 											showAllLeads,
 											q: query,
 										})}`}
-										active={detailsTab === 'bookedMeetings'}
+										active={detailsTab?.split('-')[0] === miniGuestForm.title}
 									>
-										Meetings
-									</TabsLink>
-								) : null}
-								{event.waitlistEnabledAt ? (
-									<TabsLink
-										to={`?${serialize({
-											detailsTab: 'registration-review',
-											tab: currentTab,
-											showAllLeads,
-											q: query,
-										})}`}
-										active={detailsTab === 'registration-review'}
-									>
-										<span>Registration</span>
+										{miniGuestForm.title}
 										<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
-											{guest.reviewStatus === ReviewStatus.PENDING ? (
-												<AlertCircleIcon className="size-4 text-warning" />
-											) : guest.reviewStatus === ReviewStatus.APPROVED ? (
-												<Tick02Icon className="size-4 text-success" />
-											) : (
-												<Cancel01Icon className="size-4 text-destructive" />
-											)}
+											<DocumentValidationIcon className="size-4 text-gray-500" />
 										</div>
 									</TabsLink>
-								) : null}
-							</>
+								))
+							: null}
+						{event.type === EventType.THIRD_PARTY && connection?.id ? (
+							<TabsLink
+								to={`?${serialize({
+									detailsTab: 'bookedMeetings',
+									tab: currentTab,
+									showAllLeads,
+									q: query,
+								})}`}
+								active={detailsTab === 'bookedMeetings'}
+							>
+								Meetings
+							</TabsLink>
+						) : null}
+						{event.waitlistEnabledAt ? (
+							<TabsLink
+								to={`?${serialize({
+									detailsTab: 'registration-review',
+									tab: currentTab,
+									showAllLeads,
+									q: query,
+								})}`}
+								active={detailsTab === 'registration-review'}
+							>
+								<span>Registration</span>
+								<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+									{guest.reviewStatus === ReviewStatus.PENDING ? (
+										<AlertCircleIcon className="size-4 text-warning" />
+									) : guest.reviewStatus === ReviewStatus.APPROVED ? (
+										<Tick02Icon className="size-4 text-success" />
+									) : (
+										<Cancel01Icon className="size-4 text-destructive" />
+									)}
+								</div>
+							</TabsLink>
 						) : null}
 					</nav>
-				) : !workshopsMode ? (
+				) : (
 					<div className="flex items-center justify-center gap-x-3 mt-2">
 						<Button
 							type="button"
@@ -443,7 +425,10 @@ export function GuestSheetInner({
 								type="button"
 								variant="default"
 								size="icon-lg"
-								onClick={() => setDetailsTab(miniGuestForms[0].title)}
+								onClick={() =>
+									miniGuestForms[0]?.title &&
+									setDetailsTab(miniGuestForms[0].title)
+								}
 								className={cn(
 									'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
 									detailsTab?.split('-')[0] === miniGuestForms[0].title
@@ -496,7 +481,7 @@ export function GuestSheetInner({
 							</Button>
 						) : null}
 					</div>
-				) : null}
+				)}
 			</ResponsiveSheetHeader>
 
 			{detailsTab === 'about' ? (
@@ -517,7 +502,7 @@ export function GuestSheetInner({
 						customFields={customFields}
 					/>
 				</motion.div>
-			) : !workshopsMode ? (
+			) : (
 				<>
 					{detailsTab === 'notes' ? (
 						<motion.div
@@ -602,6 +587,7 @@ export function GuestSheetInner({
 												<Link
 													to={selectedMeetingLink}
 													target="_blank"
+													rel="noreferrer"
 													className="text-sm text-muted-foreground"
 												>
 													Open in new tab{' '}
@@ -653,7 +639,7 @@ export function GuestSheetInner({
 						}}
 					/>
 				</>
-			) : null}
+			)}
 		</>
 	)
 }

@@ -1,6 +1,6 @@
 import {type HugeiconsProps} from '@hugeicons/react'
-import {Link} from '@remix-run/react'
 import * as React from 'react'
+import {Link} from 'react-router'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {cn} from '~/utils/misc/misc'
 type ArrayOfLength<

@@ -1,10 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {
-	data,
-	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data, redirect} from 'react-router'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
 import {prepareVerification} from '~/routes/_auth+/verify'
@@ -22,18 +17,19 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {sendEmail} from '~/utils/providers/resend.server'
+import type {Route} from './+types/code'
 
 export const NewCodeSchema = z.object({
 	target: z.string(),
 	type: VerificationTypeSchema,
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
 	return redirect('/login')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireAnonymous(request)
 	const formData = await validatePostRequest(request)
 	const submission = await parseWithZod(formData, {

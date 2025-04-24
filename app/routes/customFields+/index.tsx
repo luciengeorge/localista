@@ -1,11 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
 import {camelCase, capitalCase} from 'change-case'
+import {data, redirect} from 'react-router'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
@@ -13,13 +8,14 @@ import {mapCustomFieldData} from '~/utils/custom-field/custom_field'
 import {NewCustomFieldSchema} from '~/utils/custom-field/schema'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/index'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 	throw redirect('/contacts')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 

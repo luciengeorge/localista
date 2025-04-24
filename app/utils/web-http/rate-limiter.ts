@@ -48,7 +48,7 @@ export class RateLimiter {
 			)
 
 			if (this.requestTimes.length >= this.maxRequests) {
-				const oldestRequest = this.requestTimes[0]
+				const oldestRequest = this.requestTimes[0] ?? 0
 				const waitTime = this.timeframeMs - (now - oldestRequest)
 				await new Promise(resolve => setTimeout(resolve, waitTime + 100))
 				continue

@@ -7,21 +7,10 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
-	data,
-	useActionData,
-	useFetcher,
-	useLoaderData,
-	useSearchParams,
-} from '@remix-run/react'
 import {add, isAfter} from 'date-fns'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
+import {data, useFetcher, useSearchParams} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -60,12 +49,13 @@ import {
 import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 import {getDomainUrl} from '~/utils/web-http/web.ts'
+import type {Route} from './+types/verify'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'
 
-export const meta: MetaFunction = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -319,7 +309,7 @@ const validateRequest = serverOnly$(
 	},
 )
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
 	console.log('entering verify loader')
 	console.log('request method', request.method)
@@ -360,7 +350,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	return validateRequest!(request, params)
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireAnonymous(request)
 
 	const formData = await validatePostRequest(request)
@@ -368,12 +358,10 @@ export async function action({request}: ActionFunctionArgs) {
 	return validateRequest!(request, formData)
 }
 
-export default function Verify() {
+export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 	const [searchParams] = useSearchParams()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const loaderData = useLoaderData<typeof loader>()
-	const actionData = useActionData<typeof action>()
 	const target = searchParams.get(TARGET_QUERY_PARAM) ?? ''
 	const [form, fields] = useForm({
 		id: 'verify-form',

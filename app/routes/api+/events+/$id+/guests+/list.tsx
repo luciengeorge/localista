@@ -1,10 +1,11 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {data, type LoaderFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/list'
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	try {
 		await requireUser(request)
 		const eventId = params.id

@@ -6,16 +6,15 @@ import {
 	UserCheck02Icon,
 } from '@hugeicons/react'
 import {EventType} from '@prisma/client'
-import {Link} from '@remix-run/react'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-// TODO switch to ui component badge
-import {Badge} from '~/components/badge'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
+import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -219,6 +218,7 @@ export function GuestSheetAbout({
 										<Link
 											to={contact.linkedinProfileUrl}
 											target="_blank"
+											rel="noopener noreferrer"
 											className="text-sm text-gray-500"
 										>
 											<span className="w-full text-ellipsis overflow-hidden whitespace-nowrap">

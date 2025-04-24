@@ -1,13 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Cancel01Icon, EyeIcon} from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
@@ -21,7 +14,6 @@ import {EventMenu} from '~/components/events/event-menu'
 import {ShareEventDialog} from '~/components/share_event_dialog'
 import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
-import {H1} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
 import {Separator} from '~/components/ui/separator'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -31,14 +23,15 @@ import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {cn} from '~/utils/misc/misc'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
+import {type Route} from './+types/index'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const EVENT_PATH_REGEX = /\/events\/(?!p\/)(?<eventId>\w+)\/?.*/
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -82,11 +75,11 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [{rel: 'stylesheet', href: calendarStylesheetUrl}]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -141,7 +134,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {event, locale, client, apiKey: process.env.GOOGLE_MAPS_API_KEY}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
@@ -166,8 +159,8 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 }
 
-export default function EventPDP() {
-	const {event} = useLoaderData<typeof loader>()
+export default function EventPDP({loaderData}: Route.ComponentProps) {
+	const {event} = loaderData
 	const [imageLoaded, setImageLoaded] = useState(false)
 	const [open, setOpen] = useState(false)
 	const startDate = toZonedTime(event.startDate, event.timezone)
@@ -181,9 +174,9 @@ export default function EventPDP() {
 					<div className="border p-6 rounded-xl flex flex-col gap-3 ">
 						<div className="flex flex-col gap-3">
 							<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
-								<H1 className="mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap">
+								<h1 className="mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap">
 									{event.title}
-								</H1>
+								</h1>
 								<div className="flex items-center gap-x-2">
 									{event.type === EventType.OWNED ? (
 										<Tooltip>
@@ -253,7 +246,7 @@ export default function EventPDP() {
 								<div
 									className={cn(
 										'flex flex-col gap-3 order-2 lg:order-1 col-span-8',
-										{'lg:col-span-6': event.image?.variants[0].url},
+										{'lg:col-span-6': event.image?.variants[0]?.url},
 									)}
 								>
 									<EventCountdown
@@ -278,7 +271,7 @@ export default function EventPDP() {
 										</Link>
 									) : null}
 								</div>
-								{event.image?.variants[0].url ? (
+								{event.image?.variants[0]?.url ? (
 									<img
 										src={event.image.variants[0].url}
 										alt={event.title}

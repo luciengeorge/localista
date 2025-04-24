@@ -6,10 +6,10 @@ import {
 	Contact01Icon,
 	CursorInWindowIcon,
 	File02Icon,
-	type HugeiconsProps,
 	QrCodeIcon,
 	ViewIcon,
 	ViewOffIcon,
+	type HugeiconsProps,
 } from '@hugeicons/react'
 import {
 	Channel,
@@ -17,27 +17,20 @@ import {
 	EventType,
 	ReviewStatus,
 } from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-	type MetaFunction,
-} from '@remix-run/node'
-import {
-	Await,
-	data,
-	Outlet,
-	redirect,
-	useFetcher,
-	useLoaderData,
-	useLocation,
-	useNavigate,
-	useSearchParams,
-} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
 import {Suspense, useCallback, useEffect, useState} from 'react'
+import {
+	Await,
+	Outlet,
+	data,
+	redirect,
+	useFetcher,
+	useLocation,
+	useNavigate,
+	useSearchParams,
+} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
@@ -98,7 +91,7 @@ import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
-import {getCrmViewCookieValue, ViewSchema} from '~/utils/cookies/crmView'
+import {ViewSchema, getCrmViewCookieValue} from '~/utils/cookies/crmView'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -111,6 +104,7 @@ import {cn} from '~/utils/misc/misc'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 import {mergeSearchParams} from '~/utils/web-http/web'
+import {type Route} from './+types/guests'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'
 
@@ -152,7 +146,7 @@ export const handle = {
 	},
 }
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{
 			rel: 'stylesheet',
@@ -161,9 +155,9 @@ export const links: LinksFunction = () => {
 	]
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -189,7 +183,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {user, client} = await requireUser(request)
 	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
@@ -437,7 +431,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 
@@ -565,8 +559,9 @@ export async function action({request, params}: ActionFunctionArgs) {
 	return await redirectWithToast('/contacts', toast)
 }
 
-function useGuestListFieldInfos() {
-	const {guestListFieldInfos} = useLoaderData<typeof loader>()
+function useGuestListFieldInfos(
+	guestListFieldInfos: LoaderReturnType['guestListFieldInfos'],
+) {
 	const fetcher = useFetcher<typeof columnsAction>({
 		key: 'guests-field-toggle',
 	})
@@ -574,11 +569,19 @@ function useGuestListFieldInfos() {
 	const field = fetcher.formData?.get('field')
 	const localGuestListFieldInfos = [...guestListFieldInfos]
 	const fieldIndex = localGuestListFieldInfos.findIndex(f => f.name === field)
-	if (intent === 'hide' && fieldIndex !== -1) {
+	if (
+		intent === 'hide' &&
+		fieldIndex !== -1 &&
+		localGuestListFieldInfos[fieldIndex]
+	) {
 		localGuestListFieldInfos[fieldIndex].hidden = true
 		return localGuestListFieldInfos
 	}
-	if (intent === 'show' && fieldIndex !== -1) {
+	if (
+		intent === 'show' &&
+		fieldIndex !== -1 &&
+		localGuestListFieldInfos[fieldIndex]
+	) {
 		localGuestListFieldInfos[fieldIndex].hidden = false
 		return localGuestListFieldInfos
 	}
@@ -772,8 +775,7 @@ function GuestsInner({
 	)
 }
 
-export default function Guests() {
-	const loaderData = useLoaderData<typeof loader>()
+export default function Guests({loaderData}: Route.ComponentProps) {
 	const {
 		user,
 		connections,
@@ -789,6 +791,7 @@ export default function Guests() {
 		bookedMeetingsCount,
 		tabs,
 		ownedEvent,
+		guestListFieldInfos,
 	} = loaderData
 
 	const {pathname} = useLocation()
@@ -869,7 +872,9 @@ export default function Guests() {
 		[checkInFetcher, csrfToken, event.id],
 	)
 
-	const aboutTabAvailableFields = useGuestListFieldInfos().filter(
+	const aboutTabAvailableFields = useGuestListFieldInfos(
+		guestListFieldInfos,
+	).filter(
 		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
 	)
 	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>({

@@ -368,13 +368,14 @@ async function fetchMessages({
 	const results = messages.flat(Infinity)
 	const emailsSent: Record<string, number> = {}
 	for (const result of results) {
-		if (emailsSent[result.to[0].address]) {
-			emailsSent[result.to[0].address] = emailsSent[result.to[0].address] + 1
-		} else {
-			emailsSent[result.to[0].address] = 1
+		const toAddress = result.to[0]?.address
+		if (toAddress && emailsSent[toAddress]) {
+			emailsSent[toAddress] = emailsSent[toAddress] + 1
+		} else if (toAddress) {
+			emailsSent[toAddress] = 1
 		}
 	}
-	console.log(results.map(result => result.to[0].address))
+	console.log(results.map(result => result.to[0]?.address))
 	console.log(JSON.stringify(emailsSent, null, 2))
 	return emailsSent
 }

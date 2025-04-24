@@ -1,7 +1,7 @@
 import {type FieldMetadata, getTextareaProps} from '@conform-to/react'
 import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
-import {useFetcher} from '@remix-run/react'
 import {useCallback, useRef, useState} from 'react'
+import {useFetcher} from 'react-router'
 import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
 import {type action as enrichmentAction} from '~/routes/events+/$id+/guests+/enrichments.$enrichmentId'
@@ -56,8 +56,8 @@ export function EnrichmentNotes({
 	const debouncedEditSubmit = useDebouncedCallback(submit, 1000)
 
 	return (
-		<div
-			role="button"
+		<button
+			type="button"
 			className={cn(
 				'border rounded-md bg-accent w-full relative grow',
 				focused ? 'border-primary ring-primary' : 'border-border',
@@ -98,6 +98,6 @@ export function EnrichmentNotes({
 					isAdmin={isAdmin}
 				/>
 			</div>
-		</div>
+		</button>
 	)
 }

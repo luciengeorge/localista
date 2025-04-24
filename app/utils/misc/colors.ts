@@ -40,7 +40,7 @@ function getLuminance(r: number, g: number, b: number): number {
 		return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
 	})
 
-	return 0.2126 * rr + 0.7152 * gg + 0.0722 * bb
+	return 0.2126 * (rr ?? 0) + 0.7152 * (gg ?? 0) + 0.0722 * (bb ?? 0)
 }
 
 export function isLowContrast(hexColor1: string, hexColor2: string): boolean {
@@ -71,9 +71,9 @@ export function darkenHexColor(hex: string, amount: number = 20): string {
 
 	const darken = (color: number) => Math.max(0, color - amount)
 
-	const darkenedR = Math.round(darken(r))
-	const darkenedG = Math.round(darken(g))
-	const darkenedB = Math.round(darken(b))
+	const darkenedR = Math.round(darken(r ?? 0))
+	const darkenedG = Math.round(darken(g ?? 0))
+	const darkenedB = Math.round(darken(b ?? 0))
 
 	return rgbToHex([darkenedR, darkenedG, darkenedB])
 }
@@ -83,9 +83,9 @@ export function lightenHexColor(hex: string, amount: number = 20): string {
 
 	const lighten = (color: number) => Math.min(255, color + amount)
 
-	const lightenedR = Math.round(lighten(r))
-	const lightenedG = Math.round(lighten(g))
-	const lightenedB = Math.round(lighten(b))
+	const lightenedR = Math.round(lighten(r ?? 0))
+	const lightenedG = Math.round(lighten(g ?? 0))
+	const lightenedB = Math.round(lighten(b ?? 0))
 
 	return rgbToHex([lightenedR, lightenedG, lightenedB])
 }

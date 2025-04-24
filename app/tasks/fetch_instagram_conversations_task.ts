@@ -20,7 +20,7 @@ export const fetchInstagramConversationsTask = task({
 		const conversations: z.infer<typeof InstagramConversationsSchema>['data'] =
 			[]
 		const fetchedConversations = new Set<string>()
-		let response = await api.conversations()
+		const response = await api.conversations()
 		conversations.push(...response.data)
 		let next = response.paging.next
 

@@ -1,18 +1,13 @@
 import {parseWithZod} from '@conform-to/zod'
 import {CustomerIoRegion} from '@prisma/client'
-import {
-	data,
-	redirect,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data, redirect} from 'react-router'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
-
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import type {Route} from './+types/customerio'
 
 export const CustomerIoFormSchema = z.object({
 	siteId: z.string(),
@@ -20,12 +15,12 @@ export const CustomerIoFormSchema = z.object({
 	region: z.nativeEnum(CustomerIoRegion),
 })
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 	return redirect('/settings')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: CustomerIoFormSchema})

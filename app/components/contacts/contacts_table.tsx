@@ -4,6 +4,7 @@ import diff from 'arr-diff'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts'
+import {type ContactSchema} from '~/utils/contacts/schemas'
 import {cn, computeNewIds, isEmpty} from '~/utils/misc/misc'
 import {Pagination, type PaginationProps} from '../pagination'
 import {Button} from '../ui/button'
@@ -32,7 +33,7 @@ export function ContactsTable({
 	setSelectedContactIds,
 	children,
 }: {
-	visibleColumns: Array<string>
+	visibleColumns: Array<keyof typeof ContactSchema.shape>
 	contacts: LoaderReturnType['contacts']
 	pagination: PaginationProps
 	visibleCustomFields: Array<

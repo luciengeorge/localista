@@ -8,17 +8,12 @@ import {
 	Segmentation,
 	TemplateType,
 } from '@prisma/client'
-import {
-	type ActionFunctionArgs,
-	data,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
-import {Link, Outlet, useLoaderData} from '@remix-run/react'
 import diff from 'arr-diff'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
+import {data, Link, Outlet, useLoaderData} from 'react-router'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
+import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import {Badge} from '~/components/ui/badge'
 import {buttonVariants} from '~/components/ui/button'
 import {
@@ -28,7 +23,6 @@ import {
 	CardHeader,
 	CardTitle,
 } from '~/components/ui/card'
-import {H2} from '~/components/ui/heading'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {scheduleBlastEmailTask} from '~/tasks/schedule-blast-email-task'
@@ -51,11 +45,13 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
+import type {Route} from './+types/route'
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{rel: 'stylesheet', href: campaignFormStylesheetUrl},
 		{rel: 'stylesheet', href: mailyStylesheet},
+		{rel: 'stylesheet', href: overrideDialogStylesheet},
 	]
 }
 
@@ -63,7 +59,7 @@ export const handle = {
 	breadcrumb: 'Blast',
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	await requireUser(request)
 	const {id: eventId} = params
 	invariantResponse(eventId, 'Event ID is required')
@@ -151,7 +147,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {event, templates, templateId: params.templateId}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const {id: eventId} = params
@@ -353,7 +349,7 @@ export default function BlastEmail() {
 
 	return (
 		<div>
-			<H2>Blast emails</H2>
+			<h2>Blast emails</h2>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
 					<Link

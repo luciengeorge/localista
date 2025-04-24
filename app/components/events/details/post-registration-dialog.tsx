@@ -11,7 +11,6 @@ import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
-import {H2} from '~/components/ui/heading'
 import {Link} from '~/components/ui/link'
 import {
 	ResponsiveDialog,
@@ -121,7 +120,7 @@ export default function PostRegistrationDialog({
 		>
 			<ResponsiveDialogContent>
 				<ResponsiveDialogTitle>
-					<H2>You're registered!</H2>
+					<h2>You're registered!</h2>
 				</ResponsiveDialogTitle>
 				<div className="flex items-center gap-x-3">
 					<Calendar
@@ -181,6 +180,7 @@ export default function PostRegistrationDialog({
 							key={to}
 							to={to}
 							target="_blank"
+							rel="noreferrer"
 							size="default"
 							variant="default"
 							className="flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-secondary-100 transition-all"

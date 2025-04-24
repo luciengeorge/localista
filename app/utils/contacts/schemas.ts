@@ -7,6 +7,7 @@ import {
 	type ContactImageVariant,
 	type ContactTag,
 	type Tag,
+	type User,
 } from '@prisma/client'
 import {z} from 'zod'
 import {type ResponseDataSchema} from '~/routes/api+/contacts+/extract-fields'
@@ -49,6 +50,30 @@ export const ContactFormSchema = z.object({
 		.transform(value => value === 'true'),
 })
 
+export const MatchesSchema = z.record(z.string(), z.string().optional())
+export const RowSchema = z.record(z.string(), z.any().optional())
+export const RowsSchema = z.array(RowSchema)
+export const ContactSchema = z
+	.object({
+		preferredCommunicationChannel: z.nativeEnum(Channel).optional(),
+		firstName: NameSchema,
+		lastName: NameSchema,
+		email: EmailSchema.optional().nullable(),
+		owner: z.string().optional().nullable(),
+		company: z.string().optional().nullable(),
+		companyPosition: z.string().optional().nullable(),
+		linkedinProfileUrl: z.string().optional().nullable(),
+		phone: z.string().optional().nullable(),
+		birthdate: z.string().optional().nullable(),
+		photoUrl: z.string().url().optional().nullable(),
+		instagramHandle: z.string().optional().nullable(),
+		description: z.string().optional().nullable(),
+		tags: z.string().optional().nullable(),
+	})
+	.passthrough()
+
+export const ContactsSchema = z.array(ContactSchema)
+
 export type EditableContact = Omit<
 	Contact,
 	'createdAt' | 'updatedAt' | 'accountId'
@@ -70,6 +95,8 @@ export type EditableContact = Omit<
 	>
 } & {
 	company: Pick<Company, 'id' | 'name'> | null
+} & {
+	owner: Pick<User, 'id' | 'firstName' | 'lastName'> | null
 }
 
 export type ExtractFieldsMatch = z.infer<

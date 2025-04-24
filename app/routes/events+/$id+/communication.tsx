@@ -1,8 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Mail01Icon} from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Outlet, redirect, useLoaderData} from '@remix-run/react'
+import {Outlet, redirect} from 'react-router'
 import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
@@ -10,9 +9,9 @@ import {SmsIcon} from '~/components/icons/sms_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
-import {} from '~/components/main-layout'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import {type Route} from './+types/communication'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -64,9 +63,9 @@ export const channels = [
 	},
 ]
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -92,7 +91,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const eventId = params.id
 	const slug = params.slug
@@ -141,8 +140,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {event, slug}
 }
 
-export default function Campaign() {
-	const {event} = useLoaderData<typeof loader>()
+export default function Campaign({loaderData}: Route.ComponentProps) {
+	const {event} = loaderData
 	return (
 		<>
 			<Outlet />

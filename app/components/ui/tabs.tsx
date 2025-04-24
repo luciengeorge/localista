@@ -1,7 +1,6 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs'
-import {type LinkProps} from '@remix-run/react'
 import * as React from 'react'
-import {Link} from 'react-router-dom'
+import {Link, type LinkProps} from 'react-router'
 import {cn} from '~/utils/misc/misc'
 import {ScrollArea} from './scroll-area'
 

@@ -5,18 +5,19 @@
  */
 
 import {setSessionData} from '@appsignal/nodejs'
+import {createReadableStreamFromReadable} from '@react-router/node'
+import chalk from 'chalk'
+import crypto from 'crypto'
+import {isbot} from 'isbot'
+import {PassThrough} from 'node:stream'
+import {renderToPipeableStream} from 'react-dom/server'
 import type {
 	ActionFunctionArgs,
 	AppLoadContext,
 	EntryContext,
 	LoaderFunctionArgs,
-} from '@remix-run/node'
-import {createReadableStreamFromReadable} from '@remix-run/node'
-import {RemixServer} from '@remix-run/react'
-import chalk from 'chalk'
-import {isbot} from 'isbot'
-import {PassThrough} from 'node:stream'
-import {renderToPipeableStream} from 'react-dom/server'
+} from 'react-router'
+import {ServerRouter} from 'react-router'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 import {setAppsignalError} from './utils/analytics/appsignal.server.ts'
@@ -45,7 +46,7 @@ export async function handleError(
 	}
 }
 
-const ABORT_DELAY = 10_000
+export const streamTimeout = 10_000
 
 init()
 global.ENV = getEnv()
@@ -59,30 +60,32 @@ export default async function handleRequest(
 	request: Request,
 	responseStatusCode: number,
 	responseHeaders: Headers,
-	remixContext: EntryContext,
-	// This is ignored so we can keep it in the template for visibility.  Feel
-	// free to delete this parameter in your app if you're not using it!
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	reactRouterContext: EntryContext,
 	loadContext: AppLoadContext,
 ) {
 	if (isSitemapUrl(request)) {
-		// @ts-ignore
-		return await sitemap(request, remixContext)
+		return await sitemap(
+			request,
+			reactRouterContext as unknown as Parameters<typeof sitemap>[1],
+		)
 	}
+	const nonce = crypto.randomBytes(16).toString('hex')
+	loadContext.cspNonce = nonce
+	console.log({loadContext})
 
 	return isbot(request.headers.get('user-agent') || '')
 		? handleBotRequest(
 				request,
 				responseStatusCode,
 				responseHeaders,
-				remixContext,
+				reactRouterContext,
 				loadContext,
 			)
 		: handleBrowserRequest(
 				request,
 				responseStatusCode,
 				responseHeaders,
-				remixContext,
+				reactRouterContext,
 				loadContext,
 			)
 }
@@ -91,23 +94,21 @@ async function handleBotRequest(
 	request: Request,
 	responseStatusCode: number,
 	responseHeaders: Headers,
-	remixContext: EntryContext,
+	reactRouterContext: EntryContext,
 	loadContext: AppLoadContext,
 ) {
-	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
 	return new Promise((resolve, reject) => {
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
-			<NonceProvider value={nonce}>
-				<RemixServer
-					context={remixContext}
+			<NonceProvider value={loadContext.cspNonce}>
+				<ServerRouter
+					context={reactRouterContext}
 					url={request.url}
-					abortDelay={ABORT_DELAY}
-					nonce={nonce}
+					nonce={loadContext.cspNonce}
 				/>
 			</NonceProvider>,
 			{
-				nonce: nonce,
+				nonce: loadContext.cspNonce,
 				onAllReady() {
 					shellRendered = true
 					const body = new PassThrough()
@@ -140,7 +141,7 @@ async function handleBotRequest(
 			},
 		)
 
-		setTimeout(abort, ABORT_DELAY)
+		setTimeout(abort, streamTimeout + 1_000)
 	})
 }
 
@@ -148,23 +149,21 @@ async function handleBrowserRequest(
 	request: Request,
 	responseStatusCode: number,
 	responseHeaders: Headers,
-	remixContext: EntryContext,
+	reactRouterContext: EntryContext,
 	loadContext: AppLoadContext,
 ) {
-	const nonce = loadContext.cspNonce ? String(loadContext.cspNonce) : ''
 	return new Promise((resolve, reject) => {
 		let shellRendered = false
 		const {pipe, abort} = renderToPipeableStream(
-			<NonceProvider value={nonce}>
-				<RemixServer
-					context={remixContext}
+			<NonceProvider value={loadContext.cspNonce}>
+				<ServerRouter
+					context={reactRouterContext}
 					url={request.url}
-					abortDelay={ABORT_DELAY}
-					nonce={nonce}
+					nonce={loadContext.cspNonce}
 				/>
 			</NonceProvider>,
 			{
-				nonce: nonce,
+				nonce: loadContext.cspNonce,
 				onShellReady() {
 					shellRendered = true
 					const body = new PassThrough()
@@ -197,6 +196,6 @@ async function handleBrowserRequest(
 			},
 		)
 
-		setTimeout(abort, ABORT_DELAY)
+		setTimeout(abort, streamTimeout + 1_000)
 	})
 }

@@ -47,7 +47,7 @@ export const handleHubspotWebhookTask = schemaTask({
 			if (!acc[event.portalId]) {
 				acc[event.portalId] = []
 			}
-			acc[event.portalId].push(event)
+			acc[event.portalId]?.push(event)
 			return acc
 		}, {})
 
@@ -93,7 +93,7 @@ export const handleHubspotWebhookTask = schemaTask({
 				if (!acc[event.objectId]) {
 					acc[event.objectId] = []
 				}
-				acc[event.objectId].push(event)
+				acc[event.objectId]?.push(event)
 				return acc
 			}, {})
 
@@ -125,7 +125,7 @@ export const handleHubspotWebhookTask = schemaTask({
 					switch (event.subscriptionType) {
 						case 'object.creation':
 						case 'object.propertyChange':
-						case 'object.restore':
+						case 'object.restore': {
 							const hubspotMeeting = await hubspotClient.getMeeting(
 								event.objectId,
 							)
@@ -294,6 +294,7 @@ export const handleHubspotWebhookTask = schemaTask({
 								})
 							}
 							break
+						}
 						case 'object.deletion': {
 							await prisma.meeting
 								.delete({

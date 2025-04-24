@@ -12,18 +12,12 @@ import {
 	UserIcon,
 } from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
-import {
-	data,
-	type ActionFunctionArgs,
-	type LinksFunction,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
-import {Link, Outlet, useFetcher, useLoaderData} from '@remix-run/react'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useCallback, useEffect, useRef, useState} from 'react'
+import {Link, Outlet, data, useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
@@ -38,7 +32,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
-import {H1} from '~/components/ui/heading'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {
 	Select,
@@ -62,6 +55,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getGuests} from '~/utils/guests/guests.server'
 import {cn} from '~/utils/misc/misc'
 import {WorkshopTypeSchema} from '../../../route'
+import type {Route} from './+types/route'
 
 export const GUEST_ATTENDANCE_FETCHER_KEY = 'guest-attendance'
 
@@ -79,7 +73,7 @@ export const handle = {
 		`${session.workshop.title.length > 15 ? session.workshop.title.slice(0, 15) + '...' : session.workshop.title} - Session ${session.number}`,
 }
 
-export const links: LinksFunction = () => {
+export const links: Route.LinksFunction = () => {
 	return [
 		{
 			rel: 'stylesheet',
@@ -88,7 +82,7 @@ export const links: LinksFunction = () => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 		user: {id: userId},
@@ -247,7 +241,7 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -303,7 +297,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	)
 }
 
-export default function SessionRoute() {
+export default function SessionRoute({loaderData}: Route.ComponentProps) {
 	const [searchQuery] = useQueryState('q')
 	const [tab, setTab] = useQueryState('tab')
 	const [filter, setFilter] = useQueryState('filter')
@@ -315,7 +309,7 @@ export default function SessionRoute() {
 		guests,
 		sessionDuration,
 		type,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 
 	const filteredGuests = guests.filter(
 		guest => filter !== 'attending' || guest.attending,
@@ -402,9 +396,9 @@ export default function SessionRoute() {
 	return (
 		<>
 			<div className="flex items-center justify-between">
-				<H1>
+				<h1>
 					{session.workshop.title} - Session {session.number}
-				</H1>
+				</h1>
 				<div className="flex items-center gap-x-2">
 					<Tooltip>
 						<TooltipTrigger asChild>

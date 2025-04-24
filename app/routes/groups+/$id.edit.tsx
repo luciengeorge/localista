@@ -1,8 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData, useNavigate} from '@remix-run/react'
 import {useEffect, useState} from 'react'
+import {useNavigate} from 'react-router'
 import {
 	Dialog,
 	DialogContent,
@@ -12,12 +11,13 @@ import {
 import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import {type Route} from './+types/$id.edit'
 
 export {action}
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -43,7 +43,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 
 	const groupId = params.id
@@ -86,8 +86,8 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 
 	return {group}
 }
-export default function EditGroup() {
-	const {group} = useLoaderData<typeof loader>()
+export default function EditGroup({loaderData}: Route.ComponentProps) {
+	const {group} = loaderData
 	const [open, setOpen] = useState(false)
 	const navigate = useNavigate()
 	const onOpenChange = (value: boolean) => {

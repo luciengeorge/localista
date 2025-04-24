@@ -3,7 +3,7 @@ import {camelCase, capitalCase} from 'change-case'
 import {type z} from 'zod'
 import {
 	type CustomFieldDataSchema,
-	type CustomFieldPossibleValueSchema,
+	CustomFieldSelectMultiChoiceSchema,
 } from '~/utils/custom-field/schema'
 import {prisma} from '~/utils/data/db.server'
 import {prepareCustomFieldData, processFieldValue} from './custom_field'
@@ -48,10 +48,12 @@ export async function upsertCustomField(args: UpsertCustomFieldArgs) {
 		const label = capitalCase(customFieldName)
 		const existingField = existingFieldsMap.get(name)
 
-		const currentPossibleValues = ((existingField?.defaultData as any)
-			?.possibleValues || []) as z.output<
-			typeof CustomFieldPossibleValueSchema
-		>[]
+		const parsedDefaultData = CustomFieldSelectMultiChoiceSchema.safeParse(
+			existingField?.defaultData,
+		)
+		const currentPossibleValues = parsedDefaultData.success
+			? parsedDefaultData.data.possibleValues
+			: []
 
 		const mergedValues =
 			datatype === CustomFieldDataType.SELECT
@@ -98,9 +100,9 @@ export async function upsertCustomField(args: UpsertCustomFieldArgs) {
 		.map((customField, index) => {
 			if (!customField) return null
 
-			const {properties, mergedValues} = customFieldsData[index]
+			const {properties, mergedValues} = customFieldsData[index] ?? {}
 			const fieldValue = processFieldValue(
-				properties.value,
+				properties?.value,
 				customField.datatype,
 				mergedValues,
 			)

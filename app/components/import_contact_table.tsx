@@ -21,7 +21,11 @@ import {format} from 'date-fns'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
-import {ContactSchema, type RowSchema, type RowsSchema} from '~/routes/import'
+import {
+	ContactSchema,
+	type RowSchema,
+	type RowsSchema,
+} from '~/utils/contacts/schemas'
 import {cn} from '~/utils/misc/misc'
 import {type MatchesControl} from './contacts/contact_import_form'
 import {Button} from './ui/button'
@@ -224,7 +228,7 @@ function Header({
 	setIgnoredColumns,
 	customFields,
 }: {
-	header: TanstaskHeader<z.infer<typeof RowSchema>, any>
+	header: TanstaskHeader<z.infer<typeof RowSchema>, unknown>
 	matchesControl: MatchesControl
 	ignoredColumns: string[]
 	setIgnoredColumns: React.Dispatch<React.SetStateAction<string[]>>
@@ -243,8 +247,9 @@ function Header({
 	const headerId = header.column.columnDef.id || undefined
 	const matched = headerId ? Boolean(matches[headerId]) : false
 	const headerValue = matched && headerId ? matches[headerId] : 'Select Field'
-	const allowHide = !['channel', 'firstName', 'lastName', 'email'].includes(
-		headerValue,
+	const allowHide = Boolean(
+		headerValue &&
+			!['channel', 'firstName', 'lastName', 'email'].includes(headerValue),
 	)
 	const [open, setOpen] = useState(false)
 	const usedColumns = Object.values(matches).filter(col => fields.includes(col))
@@ -308,7 +313,7 @@ function Header({
 							)}
 							onClick={() => setOpen(prev => !prev)}
 						>
-							{capitalCase(headerValue)}
+							{capitalCase(headerValue ?? '')}
 							<ArrowDown01Icon
 								className="-mr-1 size-3 text-secondary-900"
 								aria-hidden="true"

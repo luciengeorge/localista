@@ -194,8 +194,8 @@ export default function SalesLeaderboard({
 															'bg-accent shrink-0 rounded-none size-full font-heading',
 														)}
 													>
-														{person.name.split(' ')[0][0]?.toUpperCase()}
-														{person.name.split(' ')[1][0]?.toUpperCase()}
+														{person.name.split(' ')[0]?.[0]?.toUpperCase()}
+														{person.name.split(' ')[1]?.[0]?.toUpperCase()}
 													</AvatarFallback>
 												</Avatar>
 												<div className="flex flex-col items-start">

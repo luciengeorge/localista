@@ -1,7 +1,10 @@
-import {type JSONContent, Maily} from '@maily-to/render'
+import {Maily, type JSONContent} from '@maily-to/render'
 import {
-	type Address,
 	Channel,
+	ReviewStatus,
+	Rsvp,
+	TemplateType,
+	type Address,
 	type Client,
 	type Communication,
 	type Contact,
@@ -11,12 +14,10 @@ import {
 	type Event,
 	type EventCheckIn,
 	type Guest,
-	ReviewStatus,
-	Rsvp,
 	type Template,
-	TemplateType,
 	type User,
 } from '@prisma/client'
+import {type JsonValue} from '@prisma/client/runtime/library'
 import {camelCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -254,9 +255,9 @@ export async function sendWaitlistAutomatedEmail({
 	for (const contactCustomField of guest.contact.contactCustomFields) {
 		const customField = contactCustomField.customField
 		const data = {
-			...((customField.defaultData ?? {}) as Record<string, any>),
-			...((contactCustomField.data ?? {}) as Record<string, any>),
-		}
+			...((customField.defaultData ?? {}) as Record<string, unknown>),
+			...((contactCustomField.data ?? {}) as Record<string, unknown>),
+		} as JsonValue
 		variables[camelCase(customField.name)] =
 			parseCustomFieldData({
 				datatype: customField.datatype,
@@ -264,7 +265,7 @@ export async function sendWaitlistAutomatedEmail({
 				id: customField.id,
 			})?.value?.toString() ?? ''
 	}
-	// @ts-expect-error
+	// @ts-expect-error - variables contain a react element
 	maily.setVariableValues(variables)
 	const renderedHtml = await maily.render()
 	const renderedText = await maily.render({plainText: true})

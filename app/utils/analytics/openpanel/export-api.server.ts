@@ -175,7 +175,9 @@ export async function getEventScreenViewsByParam({
 			const [value] = series.names
 			const count = series.metrics.sum
 
-			visitsByParam[value] = (visitsByParam[value] || 0) + count
+			if (value) {
+				visitsByParam[value] = (visitsByParam[value] || 0) + count
+			}
 		}
 		return visitsByParam
 	} catch (err) {
@@ -249,7 +251,7 @@ export async function getPageViewData(path: string): Promise<PageViewData> {
 		const events = data.series.map(series => {
 			const [durationStr, isNewStr] = series.id.split('-')
 			return {
-				duration: parseInt(durationStr, 10),
+				duration: parseInt(durationStr ?? '0', 10),
 				isNew: isNewStr === 'true',
 				count: series.metrics.sum,
 			}

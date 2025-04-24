@@ -1,5 +1,5 @@
-import {Link} from '@remix-run/react'
 import {ExternalLinkIcon} from 'lucide-react'
+import {Link} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type LoaderReturnType} from '~/routes/settings+/integrations'
@@ -22,6 +22,7 @@ export function MeetingLink({
 				<Link
 					to={meetingLink.link}
 					target="_blank"
+					rel="noreferrer"
 					className="flex items-baseline gap-1 text-foreground"
 				>
 					{meetingLink.name} <ExternalLinkIcon className="size-[13px]" />

@@ -1,9 +1,8 @@
-import {useNavigate} from '@remix-run/react'
+import {useNavigate} from 'react-router'
 import {GroupForm, action} from '~/routes/groups+/__group_form'
 import {requireUser} from '~/utils/auth/auth.server'
 
 import {UserGroupIcon} from '@hugeicons/react'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
 import {useEffect, useState} from 'react'
 import {
 	Dialog,
@@ -11,12 +10,12 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from '~/components/ui/dialog'
-
+import {type Route} from './+types/new'
 export {action}
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -42,7 +41,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	return {}

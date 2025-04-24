@@ -14,9 +14,8 @@ import {saveEmailToDbTask} from './save-email-to-db-task'
 
 export const handleEmailWebhookTask = task({
 	id: 'handle-email-webhook',
-	run: async ({data}: any) => {
+	run: async ({data}: {data: unknown}) => {
 		const result = EmailEngineWebhookSchema.safeParse(data)
-		logger.log(data.event)
 		if (!result.success) {
 			setAppsignalError(result.error)
 			return

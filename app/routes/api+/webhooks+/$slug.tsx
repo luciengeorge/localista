@@ -1,4 +1,3 @@
-import {type ActionFunctionArgs, type LoaderFunctionArgs} from '@remix-run/node'
 import {
 	APOLLO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
@@ -15,8 +14,9 @@ import {
 	verifyHubspotSignature,
 	verifyInstagramSignature,
 } from '~/utils/providers/signatures.server'
+import type {Route} from './+types/$slug'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const searchParams = new URLSearchParams(request.url.split('?')[1])
 	const challenge = searchParams.get('hub.challenge')
 
@@ -25,7 +25,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 		: Response.json({status: 'error'} as const, {status: 400})
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const slug = params.slug
 
 	switch (slug) {

@@ -1,7 +1,7 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, TemplateType} from '@prisma/client'
-import {data, redirect, type ActionFunctionArgs} from '@remix-run/node'
+import {data, redirect} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -16,6 +16,7 @@ import {redirectWithToast} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
+import type {Route} from './+types/select'
 
 export const TemplateSelectionFormSchema = z.object({
 	templateId: z.string(),
@@ -29,7 +30,7 @@ export async function loader() {
 	return redirect('/')
 }
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {
@@ -48,7 +49,7 @@ export async function action({request}: ActionFunctionArgs) {
 		request.headers.get('cookie'),
 	)
 	switch (templateData.intent) {
-		case TemplateSelectionFormSchema.shape.intent.Values.save:
+		case TemplateSelectionFormSchema.shape.intent.Values.save: {
 			const template = await prisma.template.findUnique({
 				where: {
 					id: templateData.templateId,
@@ -74,6 +75,7 @@ export async function action({request}: ActionFunctionArgs) {
 				},
 			})
 			break
+		}
 		case TemplateSelectionFormSchema.shape.intent.Values.skip:
 			templateSession.set(skippedKey, true)
 			templateSession.set(eventIdKey, templateData.eventId)

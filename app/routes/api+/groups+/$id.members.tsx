@@ -1,15 +1,9 @@
-import {
-	type ActionFunctionArgs,
-	data,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
-import {requireUser} from '~/utils/auth/auth.server'
-
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {data, redirect} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {AddContactsSchema} from '~/components/contacts/contacts_bulk_actions'
+import {requireUser} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -17,14 +11,15 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {combineHeaders, getReferrerRoute} from '~/utils/web-http/web'
+import type {Route} from './+types/$id.members'
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 	const referrer = getReferrerRoute(request)
 	return redirect(referrer)
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {client} = await requireUser(request)
 	const id = params.id
 	invariantResponse(id, 'Group ID is required', {status: 400})

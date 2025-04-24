@@ -1,18 +1,18 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {useLoaderData} from '@remix-run/react'
 import {motion} from 'motion/react'
 import {ContactEdit} from '~/components/contacts/contact_edit'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
+import {type Route} from './+types/edit'
+
 export const handle = {
 	breadcrumb: 'edit',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
+export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -38,7 +38,7 @@ export const meta: MetaFunction<typeof loader> = ({matches, data}) => {
 	]
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const guestId = params.guestId
 	invariantResponse(guestId, 'Guest ID is required', {status: 400})
@@ -122,9 +122,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {guest, guestListFieldInfos, customFields, client, accessToken, runId}
 }
 
-export default function GuestEdit() {
+export default function GuestEdit({loaderData}: Route.ComponentProps) {
 	const {guest, guestListFieldInfos, customFields, accessToken, runId} =
-		useLoaderData<typeof loader>()
+		loaderData
 	const contact = guest.contact
 
 	return (

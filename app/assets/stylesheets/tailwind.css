@@ -119,12 +119,12 @@
 	}
 
 	h1 {
-		@apply text-2xl uppercase sm:text-3xl;
+		@apply text-2xl font-medium uppercase sm:text-3xl;
 		font-family: 'Affect';
 	}
 
 	h2 {
-		@apply text-xl uppercase sm:text-2xl;
+		@apply text-xl font-medium uppercase sm:text-2xl;
 		font-family: 'Affect';
 	}
 

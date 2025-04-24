@@ -1,11 +1,12 @@
 import {Alert01Icon} from '@hugeicons/react'
-import {Link, useLoaderData} from '@remix-run/react'
+import {Link} from 'react-router'
 import {TemplateCard} from '~/components/template_card'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {buttonVariants} from '~/components/ui/button'
 import {useRouteData} from '~/hooks/use-route-data'
 import {type LoaderReturnType} from '~/routes/admin'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/index'
 
 export async function loader() {
 	const templates = await prisma.template.findMany({
@@ -15,8 +16,8 @@ export async function loader() {
 	return {templates}
 }
 
-export default function Templates() {
-	const {templates} = useLoaderData<typeof loader>()
+export default function Templates({loaderData}: Route.ComponentProps) {
+	const {templates} = loaderData
 	const adminRoute = useRouteData<LoaderReturnType>('routes/admin')
 	const user = adminRoute?.user
 

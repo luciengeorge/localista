@@ -11,9 +11,9 @@ import {
 	UserGroupIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {useFetcher} from '@remix-run/react'
 import {CommandLoading} from 'cmdk'
 import {useEffect} from 'react'
+import {useFetcher} from 'react-router'
 import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
 import {CommandMenuGroup} from './command_menu_group'
@@ -123,7 +123,7 @@ export function CommandMenu({
 			<CommandInput placeholder="Type a command or search..." />
 			<CommandList className="h-96 overflow-scroll">
 				<CommandEmpty>No results found.</CommandEmpty>
-				<CommandMenuGroup group={firstGroup} open={open} setOpen={setOpen} />
+				<CommandMenuGroup group={firstGroup!} setOpen={setOpen} />
 				{loading ? (
 					<CommandLoading>Loading...</CommandLoading>
 				) : (
@@ -132,7 +132,6 @@ export function CommandMenu({
 						.map(group => (
 							<CommandMenuGroup
 								group={group}
-								open={open}
 								setOpen={setOpen}
 								key={group.name}
 							/>

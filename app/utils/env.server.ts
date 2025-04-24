@@ -6,8 +6,6 @@ export const schema = z.object({
 	APOLLO_API_KEY: z.string(),
 	APPSIGNAL_FRONTEND_KEY: z.string(),
 	APPSIGNAL_PUSH_API_KEY: z.string(),
-	AWS_ACCESS_KEY: z.string(),
-	AWS_SECRET_ACCESS_KEY: z.string(),
 	CLIENT_SECRET: z.string(),
 	CLOUDFLARE_ACCOUNT_ID: z.string(),
 	CLOUDFLARE_API_TOKEN: z.string(),
@@ -16,8 +14,8 @@ export const schema = z.object({
 	CRM_SECRET: z.string(),
 	CSRF_SECRET: z.string(),
 	DATABASE_URL: z.string(),
+	DATABASE_URL_UNPOOLED: z.string(),
 	DEEPGRAM_API_KEY: z.string(),
-	DIRECT_URL: z.string(),
 	DOMAIN: z.string(),
 	EMAIL_ENGINE_TOKEN: z.string(),
 	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
@@ -37,7 +35,7 @@ export const schema = z.object({
 	MICROSOFT_APPLICATION_ID: z.string(),
 	MISTRAL_API_KEY: z.string(),
 	NAVBAR_SECRET: z.string(),
-	NODE_ENV: z.enum(['production', 'development', 'test'] as const),
+	NODE_ENV: z.enum(['production', 'development', 'preview', 'test'] as const),
 	OAUTH_SIGNATURE: z.string(),
 	OPENAI_API_KEY: z.string(),
 	PASSCREATOR_API_KEY: z.string(),
@@ -65,12 +63,13 @@ export const schema = z.object({
 })
 
 declare global {
+	// eslint-disable-next-line @typescript-eslint/no-namespace
 	namespace NodeJS {
 		interface ProcessEnv extends z.infer<typeof schema> {}
 	}
 }
 
-export function init(config?: Record<string, any>) {
+export function init(config?: Record<string, unknown>) {
 	const parsed = schema.safeParse(config || process.env)
 
 	if (parsed.success === false) {
@@ -105,6 +104,7 @@ export function getEnv() {
 type ENV = ReturnType<typeof getEnv>
 
 declare global {
+	// eslint-disable-next-line no-var
 	var ENV: ENV
 	interface Window {
 		ENV: ENV

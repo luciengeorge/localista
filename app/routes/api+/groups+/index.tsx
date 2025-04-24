@@ -1,6 +1,6 @@
-import {type LoaderFunctionArgs} from '@remix-run/node'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import type {Route} from './+types/index'
 
 export const GROUP_PATH_REGEX = /\/groups\/(?<groupId>\w+)/
 
@@ -8,7 +8,7 @@ export const handle = {
 	breadcrumb: 'Groups',
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 	const groupId = new URL(request.url).searchParams.get('groupId')
 

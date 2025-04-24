@@ -1,5 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data} from 'react-router'
 import {z} from 'zod'
 import {
 	createToastHeaders,
@@ -8,6 +8,7 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
+import type {Route} from './+types/check-in'
 
 export const CheckInRequestSchema = z.object({
 	guestId: z.string(),
@@ -18,7 +19,7 @@ export const CheckInRequestSchema = z.object({
 		.optional(),
 })
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const formData = await validatePostRequest(request)
 	const referrer = getReferrerRoute(request)
 	const submission = await parseWithZod(formData, {

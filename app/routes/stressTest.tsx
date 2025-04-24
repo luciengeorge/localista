@@ -1,8 +1,4 @@
-import {
-	data,
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-} from '@remix-run/node'
+import {data} from 'react-router'
 import {stressTestTask} from '~/tasks/stress_test_task'
 import {requireAdmin} from '~/utils/auth/auth.server'
 
@@ -14,13 +10,13 @@ import {Button} from '~/components/ui/button'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-
+import {type Route} from './+types/stressTest'
 const StressTestFormSchema = z.object({
 	to: z.string().email(),
 	count: z.number().int().min(1).max(500),
 })
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	await requireAdmin(request)
 	const formData = await validatePostRequest(request)
 	const submission = parseWithZod(formData, {schema: StressTestFormSchema})
@@ -63,7 +59,7 @@ export async function action({request}: ActionFunctionArgs) {
 	)
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	await requireAdmin(request)
 	return {}
 }

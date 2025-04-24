@@ -2,13 +2,13 @@ import {invariantResponse} from '@epic-web/invariant'
 import {Alert01Icon, Cancel01Icon, MinusSignIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, Rsvp, TemplateType} from '@prisma/client'
-import {type LinksFunction, type LoaderFunctionArgs} from '@remix-run/node'
-import {Link, useLoaderData, useRouteError} from '@remix-run/react'
 import {capitalCase} from 'change-case'
 import * as QrCode from 'qrcode'
 import {useEffect, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
+import {Link} from 'react-router'
 import {match} from 'ts-pattern'
+import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import {ContactAvatar} from '~/components/contacts/contact-avatar'
 import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
 import {EmailCampaignPreview} from '~/components/email_campaign_preview'
@@ -28,19 +28,22 @@ import {
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {Separator} from '~/components/ui/separator'
 import {useBreakpoint} from '~/hooks/use-breakpoint'
-import {captureError} from '~/utils/analytics/appsignal.client'
 import {requireUser} from '~/utils/auth/auth.server'
 import {upsertCommunication} from '~/utils/communication/communication.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {prisma} from '~/utils/data/db.server'
 import {formatDate} from '~/utils/date-time/date-time'
+import {type Route} from './+types/summary.$guestId'
 
-export const links: LinksFunction = () => {
-	return [{rel: 'stylesheet', href: mailyStylesheet}]
+export const links: Route.LinksFunction = () => {
+	return [
+		{rel: 'stylesheet', href: mailyStylesheet},
+		{rel: 'stylesheet', href: overrideDialogStylesheet},
+	]
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {user, client} = await requireUser(request)
 	const guestId = params.guestId
 	const eventId = params.id
@@ -283,8 +286,10 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function SummaryGuestCommunication() {
-	const {guest, customFields} = useLoaderData<typeof loader>()
+export default function SummaryGuestCommunication({
+	loaderData,
+}: Route.ComponentProps) {
+	const {guest, customFields} = loaderData
 	const contact = guest.contact
 	const [open, setOpen] = useState(false)
 	const breakpoint = useBreakpoint()
@@ -484,9 +489,6 @@ export default function SummaryGuestCommunication() {
 }
 
 export function ErrorBoundary() {
-	const error = useRouteError()
-
-	if (error) captureError?.(error)
 	return (
 		<GeneralErrorBoundary
 			statusHandlers={{

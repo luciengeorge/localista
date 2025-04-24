@@ -10,9 +10,8 @@ import {
 	getCheckinsByCheckedInAtMonth,
 	getRsvpsByResponse,
 } from '@prisma/client/sql'
-import {type LoaderFunctionArgs, type MetaFunction} from '@remix-run/node'
-import {Link, useLoaderData} from '@remix-run/react'
 import {format} from 'date-fns'
+import {Link} from 'react-router'
 import {
 	Bar,
 	BarChart,
@@ -38,7 +37,6 @@ import {
 	ChartTooltip,
 	ChartTooltipContent,
 } from '~/components/ui/chart'
-import {H1} from '~/components/ui/heading'
 import {
 	HybridTooltip,
 	HybridTooltipContent,
@@ -46,14 +44,15 @@ import {
 } from '~/components/ui/hybrid-tooltip'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import {type Route} from './+types/dashboard'
 
 export const handle = {
 	breadcrumb: 'Dashboard',
 }
 
-export const meta: MetaFunction<typeof loader> = ({matches}) => {
+export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches
-		.flatMap(match => (match.id === 'root' ? (match.meta ?? []) : []))
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
 				!('title' in meta) &&
@@ -78,7 +77,7 @@ export const meta: MetaFunction<typeof loader> = ({matches}) => {
 	]
 }
 
-export async function loader({request}: LoaderFunctionArgs) {
+export async function loader({request}: Route.LoaderArgs) {
 	const {client} = await requireUser(request)
 
 	const rsvps = await prisma.guest.count({
@@ -220,7 +219,7 @@ export async function loader({request}: LoaderFunctionArgs) {
 	}
 }
 
-export default function Dashboard() {
+export default function Dashboard({loaderData}: Route.ComponentProps) {
 	const {
 		rsvps,
 		checkins,
@@ -231,11 +230,11 @@ export default function Dashboard() {
 		rsvpsByResponse,
 		guestCount,
 		pastEvents,
-	} = useLoaderData<typeof loader>()
+	} = loaderData
 
 	return (
 		<div className="flex flex-col grow gap-4">
-			<H1>Dashboard</H1>
+			<h1>Dashboard</h1>
 			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 				<Card>
 					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

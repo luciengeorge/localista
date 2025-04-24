@@ -2,14 +2,9 @@ import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {TeacherIcon} from '@hugeicons/react'
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	data,
-} from '@remix-run/node'
-import {useLoaderData, useLocation, useNavigate} from '@remix-run/react'
 import pluralize from 'pluralize'
 import {useEffect, useState} from 'react'
+import {data, useLocation, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Field, Form, TextAreaField} from '~/components/forms'
@@ -30,13 +25,14 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {WorkshopTypeSchema} from '../route'
+import type {Route} from './+types/edit'
 
 export const EventWorkshopEditSchema = z.object({
 	title: z.string().min(3),
 	description: z.string().nullable().optional(),
 })
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -74,7 +70,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			where: {id: workshopId},
 			data: {title, description},
 		})
-		.catch(async e => {
+		.catch(async () => {
 			throw data(
 				{status: 'error', result: 'Error updating workshop'},
 				{
@@ -93,7 +89,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 	})
 }
 
-export async function loader({request, params}: LoaderFunctionArgs) {
+export async function loader({request, params}: Route.LoaderArgs) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -117,9 +113,9 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	return {workshop, type}
 }
 
-export default function WorkshopForm() {
+export default function WorkshopForm({loaderData}: Route.ComponentProps) {
 	const navigate = useNavigate()
-	const {workshop, type} = useLoaderData<typeof loader>()
+	const {workshop, type} = loaderData
 	const [open, setOpen] = useState(true)
 	const {pathname} = useLocation()
 	const [form, fields] = useForm({

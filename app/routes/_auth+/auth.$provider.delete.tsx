@@ -1,28 +1,24 @@
-import {
-	type ActionFunctionArgs,
-	type LoaderFunctionArgs,
-	redirect,
-} from '@remix-run/node'
+import {redirect} from 'react-router'
 import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
 import {requireUser} from '~/utils/auth/auth.server'
 import {deleteAccount} from '~/utils/communication/email-engine/helpers.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-
-export async function loader({request}: LoaderFunctionArgs) {
+import type {Route} from './+types/auth.$provider.delete'
+export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	return redirect('/settings/integrations')
 }
 
-export async function action({request, params}: ActionFunctionArgs) {
+export async function action({request, params}: Route.ActionArgs) {
 	const {user, client} = await requireUser(request)
 	await validatePostRequest(request)
 
 	const providerName = ProviderNameSchema.parse(params.provider)
 	switch (providerName) {
-		case ProviderNameSchema.Values.email:
+		case ProviderNameSchema.Values.email: {
 			const emailAccount = await prisma.emailAccount.findUnique({
 				where: {
 					userId: user.id,
@@ -74,6 +70,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 				}
 			}
 			break
+		}
 		case ProviderNameSchema.Values.customerio:
 			await prisma.client
 				.update({

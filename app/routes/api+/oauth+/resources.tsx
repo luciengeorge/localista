@@ -1,9 +1,9 @@
 import {parseWithZod} from '@conform-to/zod'
-import {type CrmProvider} from '@prisma/client'
+import type {CrmProvider} from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {type ActionFunctionArgs, data} from '@remix-run/node'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
+import {data} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z, ZodError} from 'zod'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
@@ -15,6 +15,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import {unified} from '~/utils/providers/unified.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
+import type {Route} from './+types/resources'
 
 const FormSchema = z.object({
 	payload: z.string().refine(value => {
@@ -27,7 +28,7 @@ const FormSchema = z.object({
 	schema: z.literal('contact'),
 })
 
-export async function action({request}: ActionFunctionArgs) {
+export async function action({request}: Route.ActionArgs) {
 	const referrer = getReferrerRoute(request)
 
 	try {

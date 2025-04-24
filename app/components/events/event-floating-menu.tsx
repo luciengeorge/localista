@@ -1,7 +1,7 @@
 import {ModernTvIcon, ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
-import {Link, NavLink} from '@remix-run/react'
 import {useRef} from 'react'
+import {Link, NavLink} from 'react-router'
 import {BroadcastIcon} from '~/components/icons/broadcast_icon'
 import {DashboardIcon} from '~/components/icons/dashboard_icon'
 import {EnvelopePlusIcon} from '~/components/icons/envelope_plus_icon'
