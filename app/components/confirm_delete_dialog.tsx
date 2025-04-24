@@ -3,6 +3,7 @@ import {capitalCase, sentenceCase} from 'change-case'
 import {AnimatePresence, motion, useAnimation} from 'motion/react'
 import {useId, useRef, useState} from 'react'
 import {Form} from '~/components/forms'
+import {useIsPending} from '~/hooks/use-is-pending'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
@@ -58,6 +59,7 @@ export function ConfirmDeleteDialog({
 	const controls = useAnimation()
 	const formRef = useRef<HTMLFormElement>(null)
 	const formId = useId()
+	const isPending = useIsPending()
 	const handlePressStart = () => {
 		setIsPressing(true)
 		setCount(3)
@@ -131,7 +133,6 @@ export function ConfirmDeleteDialog({
 							value="delete"
 							onClick={() => {
 								if (longPress) return
-								setOpen(false)
 							}}
 							className="relative gap-0 w-full"
 							{...(longPress
@@ -141,6 +142,7 @@ export function ConfirmDeleteDialog({
 										onPointerLeave: handlePressEnd,
 									}
 								: {})}
+							disabled={isPending}
 						>
 							{capitalCase(action)}
 							<AnimatePresence>

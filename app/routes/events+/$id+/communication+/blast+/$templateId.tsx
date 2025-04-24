@@ -12,7 +12,7 @@ import {
 	TimeRelation,
 } from '@prisma/client'
 import {add, sub} from 'date-fns'
-import {useActionData, useLoaderData} from 'react-router'
+import {useActionData} from 'react-router'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import {EmailTemplateFieldset} from '~/components/email-template-fieldset'
 import {Form} from '~/components/forms'
@@ -217,9 +217,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
 
 export {action}
 
-export default function BlastEmail() {
-	const {event, emailAccounts, defaultEmailAccountId, template} =
-		useLoaderData<typeof loader>()
+export default function BlastEmail({loaderData}: Route.ComponentProps) {
+	const {event, emailAccounts, defaultEmailAccountId, template} = loaderData
 	const actionData = useActionData<typeof action>()
 
 	const [form, fields] = useForm({

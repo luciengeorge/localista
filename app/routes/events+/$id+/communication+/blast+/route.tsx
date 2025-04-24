@@ -11,7 +11,7 @@ import {
 import diff from 'arr-diff'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {data, Link, Outlet, useLoaderData} from 'react-router'
+import {data, Link, Outlet} from 'react-router'
 import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
 import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import {Badge} from '~/components/ui/badge'
@@ -343,8 +343,8 @@ export async function action({request, params}: Route.ActionArgs) {
 	}
 }
 
-export default function BlastEmail() {
-	const {event, templates, templateId} = useLoaderData<typeof loader>()
+export default function BlastEmail({loaderData}: Route.ComponentProps) {
+	const {event, templates, templateId} = loaderData
 	const isMobile = useIsMobile()
 
 	return (

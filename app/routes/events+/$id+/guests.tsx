@@ -23,6 +23,7 @@ import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
 import {Suspense, useCallback, useEffect, useState} from 'react'
 import {
 	Await,
+	Link,
 	Outlet,
 	data,
 	redirect,
@@ -66,7 +67,6 @@ import {
 	DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import {Label} from '~/components/ui/label'
-import {Link} from '~/components/ui/link'
 import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
@@ -717,7 +717,13 @@ function GuestsInner({
 									<span>{flow.title}</span>
 								</CardContent>
 								<CardFooter>
-									<Link to={flow.to} className={cn(buttonVariants(), 'w-full')}>
+									<Link
+										to={flow.to}
+										className={cn(
+											buttonVariants({variant: 'primary'}),
+											'w-full',
+										)}
+									>
 										{flow.cta}
 									</Link>
 								</CardFooter>
@@ -966,9 +972,10 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 								<TooltipTrigger asChild>
 									<Link
 										to={`/events/${event.id}/guests/new`}
-										variant="default"
-										className="w-fit"
-										size="default"
+										className={cn(
+											buttonVariants({variant: 'default', size: 'default'}),
+											'w-fit',
+										)}
 									>
 										<PlusIcon className="size-5" />
 										Quick Add
@@ -1006,7 +1013,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 						)}
 					</div>
 				</div>
-				<div className="relative flex flex-col grow h-[80vh]">
+				<div className="relative flex flex-col grow">
 					{isMobile ? (
 						<>
 							<Select

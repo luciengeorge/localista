@@ -58,7 +58,7 @@ export default function Id({loaderData}: Route.ComponentProps) {
 	const {event} = loaderData
 
 	return (
-		<div className="flex flex-col">
+		<div className="flex flex-col grow">
 			<div className="flex gap-x-3 justify-between md:justify-start items-center mb-3">
 				<h1 className="!mb-0">
 					<TruncatedText maxLength={isMobile ? 15 : 25} text={event.title} />

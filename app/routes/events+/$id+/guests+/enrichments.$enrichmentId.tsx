@@ -6,14 +6,7 @@ import {EnrichmentStatus} from '@prisma/client'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import {AnimatePresence, motion} from 'motion/react'
 import {useRef, useState} from 'react'
-import {
-	data,
-	Link,
-	redirect,
-	useFetcher,
-	useLoaderData,
-	useNavigation,
-} from 'react-router'
+import {data, Link, redirect, useFetcher, useNavigation} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
@@ -220,9 +213,10 @@ export async function action({request, params}: Route.ActionArgs) {
 	}
 }
 
-export default function EnrichmentsEnrichmentId() {
-	const {enrichment, event, accessToken, runId, isAdmin} =
-		useLoaderData<typeof loader>()
+export default function EnrichmentsEnrichmentId({
+	loaderData,
+}: Route.ComponentProps) {
+	const {enrichment, event, accessToken, runId, isAdmin} = loaderData
 	const navigation = useNavigation()
 	const [tab, setTab] = useState<z.infer<typeof TabsSchema>>(
 		TabsSchema.Values.About,
