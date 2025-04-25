@@ -124,7 +124,9 @@ export default function VisitsByCountryCode({
 							size="sm"
 							onClick={() => setViewMode('table')}
 							className={
-								viewMode === 'table' ? 'bg-accent text-accent-foreground' : ''
+								viewMode === 'table'
+									? 'bg-accent text-accent-foreground !border-foreground'
+									: ''
 							}
 						>
 							Table
@@ -134,7 +136,9 @@ export default function VisitsByCountryCode({
 							size="sm"
 							onClick={() => setViewMode('chart')}
 							className={
-								viewMode === 'chart' ? 'bg-accent text-accent-foreground' : ''
+								viewMode === 'chart'
+									? 'bg-accent text-accent-foreground !border-foreground'
+									: ''
 							}
 						>
 							Chart

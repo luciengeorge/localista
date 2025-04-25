@@ -47,7 +47,8 @@ export default function VisitsByBreakdown({
 						size="sm"
 						onClick={() => setPieChartBreakdown('os')}
 						className={cn({
-							'bg-accent text-accent-foreground': pieChartBreakdown === 'os',
+							'bg-accent text-accent-foreground !border-foreground':
+								pieChartBreakdown === 'os',
 						})}
 					>
 						OS
@@ -58,7 +59,7 @@ export default function VisitsByBreakdown({
 						size="sm"
 						onClick={() => setPieChartBreakdown('browser')}
 						className={cn({
-							'bg-accent text-accent-foreground':
+							'bg-accent text-accent-foreground !border-foreground':
 								pieChartBreakdown === 'browser',
 						})}
 					>
@@ -70,7 +71,7 @@ export default function VisitsByBreakdown({
 						size="sm"
 						onClick={() => setPieChartBreakdown('device')}
 						className={cn({
-							'bg-accent text-accent-foreground':
+							'bg-accent text-accent-foreground !border-foreground':
 								pieChartBreakdown === 'device',
 						})}
 					>

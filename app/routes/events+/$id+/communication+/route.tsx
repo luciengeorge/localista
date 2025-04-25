@@ -1,17 +1,18 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Mail01Icon} from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
-import {Outlet, redirect} from 'react-router'
-import {EventFloatingMenu} from '~/components/events/event-floating-menu'
+import {Outlet, redirect, useLocation} from 'react-router'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {SmsIcon} from '~/components/icons/sms_icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
+import {Link} from '~/components/ui/link'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
-import {type Route} from './+types/communication'
+import {cn} from '~/utils/misc/misc'
+import {type Route} from './+types/route'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
@@ -140,17 +141,56 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	return {event, slug}
 }
 
-export default function Campaign({loaderData}: Route.ComponentProps) {
+export default function EventCommunicationRoute({
+	loaderData,
+}: Route.ComponentProps) {
 	const {event} = loaderData
+	const {pathname, search} = useLocation()
+
+	const routes = [
+		{
+			title: 'Automated Emails',
+			to: `/events/${event.id}/communication/email?commType=automated`,
+		},
+		{
+			title: 'Email Campaigns',
+			to: `/events/${event.id}/communication/email?commType=campaign`,
+		},
+		{
+			title: 'Summary',
+			to: `/events/${event.id}/communication/summary`,
+		},
+		{
+			title: 'Blast',
+			to: `/events/${event.id}/communication/blast`,
+		},
+	]
+
 	return (
-		<>
+		<div className="flex flex-col">
+			<div className="mb-2">
+				<h1 className="font-unbounded">Communications</h1>
+				<h2 className="text-base font-heading uppercase">
+					Manage your event communications
+				</h2>
+			</div>
+			<div className="flex items-center gap-2 my-2">
+				{routes.map(route => (
+					<Link
+						key={route.to}
+						to={route.to}
+						variant="default"
+						className={cn({
+							'!bg-accent text-accent-foreground !border-foreground':
+								pathname === route.to.split('?')[0] &&
+								(!search || route.to.includes(search)),
+						})}
+					>
+						{route.title}
+					</Link>
+				))}
+			</div>
 			<Outlet />
-			<EventFloatingMenu
-				eventId={event.id}
-				eventType={event.type}
-				guestCount={event._count.guests}
-				cancelled={!!event.cancelledAt}
-			/>
-		</>
+		</div>
 	)
 }

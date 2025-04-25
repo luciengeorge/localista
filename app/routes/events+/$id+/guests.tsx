@@ -38,7 +38,6 @@ import {AddContactsSchema} from '~/components/contacts/contacts_bulk_actions'
 import {CountAsync} from '~/components/count_async'
 import {CRMViewSelect} from '~/components/crm_view_select'
 import {EmptyState} from '~/components/empty-state'
-import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
 import {GuestsBulkActions} from '~/components/guests/guests-list/guests-bulk-actions'
 import {EnrichmentCard} from '~/components/guests/guests-list/list-table/enrichment-card'
@@ -927,7 +926,14 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 	}, [pathname])
 
 	return (
-		<>
+		<div className="flex flex-col">
+			<div className="mb-2">
+				<h1 className="font-unbounded">Your guests</h1>
+				<h2 className="text-base font-heading uppercase">
+					Your guests will automatically be added once they’ve RSVP’d. Or you
+					can send out Invitations
+				</h2>
+			</div>
 			<div className="flex flex-col h-full grow">
 				<div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-2">
 					<SearchForm showClearButton className="max-w-lg grow" />
@@ -1154,13 +1160,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 					<Outlet />
 				</ResponsiveSheetContent>
 			</ResponsiveSheet>
-
-			<EventFloatingMenu
-				eventId={event.id}
-				eventType={event.type}
-				guestCount={event._count.guests}
-				cancelled={!!event.cancelledAt}
-			/>
-		</>
+		</div>
 	)
 }

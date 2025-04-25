@@ -1,6 +1,13 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {Outlet, redirect, type LoaderFunctionArgs} from 'react-router'
+import {
+	Outlet,
+	redirect,
+	useLocation,
+	type LoaderFunctionArgs,
+} from 'react-router'
+import {Link} from '~/components/ui/link'
 import {prisma} from '~/utils/data/db.server'
+import {cn} from '~/utils/misc/misc'
 import type {Route} from './+types/route'
 
 export const handle = {
@@ -68,6 +75,50 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 	}
 }
 
-export default function EventAnalyticsRoute() {
-	return <Outlet />
+export default function EventAnalyticsRoute({
+	loaderData,
+}: Route.ComponentProps) {
+	const {event} = loaderData
+	const {pathname} = useLocation()
+
+	const routes = [
+		{
+			title: 'General Analytics',
+			to: `/events/${event.id}/analytics/event`,
+		},
+		{
+			title: 'Landing Page',
+			to: `/events/${event.id}/analytics/pages/landing`,
+		},
+		{
+			title: 'Registration Page',
+			to: `/events/${event.id}/analytics/pages/register`,
+		},
+	]
+
+	return (
+		<div className="flex flex-col">
+			<div className="mb-2">
+				<h1 className="font-unbounded">Analytics</h1>
+				<h2 className="text-base font-heading uppercase">
+					See how your event is performing
+				</h2>
+			</div>
+			<div className="flex items-center gap-2 my-2">
+				{routes.map(route => (
+					<Link
+						to={route.to}
+						variant="default"
+						className={cn({
+							'!bg-accent text-accent-foreground !border-foreground':
+								pathname === route.to,
+						})}
+					>
+						{route.title}
+					</Link>
+				))}
+			</div>
+			<Outlet />
+		</div>
+	)
 }

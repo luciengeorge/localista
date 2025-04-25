@@ -25,7 +25,6 @@ import {
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {FieldType, type CustomField} from '@prisma/client'
-import {useQueryState} from 'nuqs'
 import {Fragment, useEffect, useRef, useState} from 'react'
 import {
 	AuthenticityTokenInput,
@@ -55,9 +54,9 @@ import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
-import {type loader} from '../route'
+import {type loader} from '../../../routes/events+/$id+/pages+/___route'
 import {RegistrationFormField} from './field'
-import {FieldForm} from './field_form'
+import {FieldForm} from './field-form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']
@@ -110,10 +109,14 @@ function getRegistrationFormFieldProps({
 
 export default function RegistrationFormBuilder({
 	form,
+	formStepNumber,
+	setFormStepNumber,
 	eventConfig,
 	customFields,
 }: {
 	form: FormType
+	formStepNumber: number
+	setFormStepNumber: React.Dispatch<React.SetStateAction<number>>
 	eventConfig?: PreviewEventConfig | null
 	customFields: CustomField[]
 }) {
@@ -125,8 +128,6 @@ export default function RegistrationFormBuilder({
 	)
 	const [activeId, setActiveId] = useState<string | null>(null)
 
-	const [currentTab, setCurrentTab] = useQueryState('tab')
-	const stepNumber = parseInt(currentTab?.split('_')[1] ?? '1')
 	const [formStepId, setFormStepId] = useState<string | undefined>(
 		form.steps[0]?.id,
 	)
@@ -140,16 +141,16 @@ export default function RegistrationFormBuilder({
 		string | undefined
 	>(undefined)
 
-	async function setFormStep(step: number | null) {
-		setCurrentTab(step ? `step_${step}` : null)
+	async function setFormStep(step: number) {
+		setFormStepNumber(step)
 	}
 
 	useEffect(() => {
 		setFormStepId(
-			form.steps.find(step => step.number === stepNumber)?.id ??
+			form.steps.find(step => step.number === formStepNumber)?.id ??
 				form.steps[0]?.id,
 		)
-	}, [form, stepNumber])
+	}, [form, formStepNumber])
 
 	const csrf = useAuthenticityToken()
 
@@ -263,8 +264,8 @@ export default function RegistrationFormBuilder({
 					method: 'POST',
 				},
 			)
-			if (stepNumber > 1 && data?.status === 'success')
-				setFormStep(stepNumber - 1)
+			if (formStepNumber > 1 && data?.status === 'success')
+				setFormStep(formStepNumber - 1)
 		}
 	}
 
@@ -324,10 +325,8 @@ export default function RegistrationFormBuilder({
 	return form ? (
 		<>
 			<Tabs
-				value={stepNumber ? `${stepNumber}` : '1'}
-				onValueChange={newValue =>
-					setFormStep(newValue !== '1' ? parseInt(newValue) : null)
-				}
+				value={`${formStepNumber}`}
+				onValueChange={newValue => setFormStepNumber(Number(newValue))}
 				className="w-full flex flex-col items-center"
 			>
 				<ArticleContainer>
@@ -622,7 +621,7 @@ export default function RegistrationFormBuilder({
 												))}
 										</SortableContext>
 										<DragOverlay>
-											{activeId && step.number === (stepNumber ?? 1) ? (
+											{activeId && step.number === formStepNumber ? (
 												<RegistrationFormField
 													{...getRegistrationFormFieldProps({
 														eventConfig,

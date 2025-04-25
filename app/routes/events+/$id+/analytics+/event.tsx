@@ -14,7 +14,6 @@ import SalesLeaderboard, {
 	type SalespersonLeaderboardData,
 } from '~/components/analytics/sales-leaderboard'
 import BarChartCard from '~/components/bar_chart_card'
-import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import NumericalMetricCard from '~/components/numerical_metric_card'
 import PieChartCard from '~/components/pie_chart_card'
 import SearchableListDialog from '~/components/ui/searchable_list_dialog'
@@ -845,7 +844,6 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 	return (
 		<>
 			<div className="flex flex-col">
-				<h2 className="mb-1 sm:mb-3">Analytics</h2>
 				{thirdPartyEvent ? (
 					<MetricsGroup
 						title="General"
@@ -880,6 +878,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 								value={rsvpedYesCount}
 								className="col-span-1"
 								infoText="Number of guests who RSVPd as Going"
+								variant="compact"
 							/>
 
 							<NumericalMetricCard
@@ -891,6 +890,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 								}
 								className="col-span-1"
 								infoText="Median time taken by guests to RSVP after receiving the event invite"
+								variant="compact"
 							/>
 
 							<NumericalMetricCard
@@ -898,6 +898,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 								value={totalGuestsAttended}
 								className="col-span-1"
 								infoText="Total number of guests + walk-ins that were checked in to the event"
+								variant="compact"
 							/>
 
 							<NumericalMetricCard
@@ -906,6 +907,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 								secondaryValue={attendanceNumber}
 								className="col-span-1"
 								infoText="Percentage of RSVP'd guests checked in to the event"
+								variant="compact"
 							/>
 
 							<NumericalMetricCard
@@ -914,6 +916,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 								secondaryValue={noShowNumber}
 								className="col-span-1"
 								infoText="Percentage + total number of guests who RSVPd as Going but did not check in to the event"
+								variant="compact"
 							/>
 
 							<NumericalMetricCard
@@ -921,6 +924,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 								value={totalWalkIns}
 								className="col-span-1"
 								infoText="Total number of walk-in guests that were not previously on the guestlist / had not RSVPd"
+								variant="compact"
 							/>
 
 							<SearchableListDialog
@@ -959,6 +963,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 								onViewMore={() => setGuestTimeSpentDialogOpen(true)}
 								viewMoreText="View by Guest"
 								infoText="Median time spent by guests at the event"
+								variant="compact"
 							/>
 						</MetricsGroup>
 						<MetricsGroup title="Visits" icon={MentoringIcon}>
@@ -968,6 +973,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 									value={totalVisitSessions}
 									className="col-span-1"
 									infoText="Total number of visits carried out by runners"
+									variant="compact"
 								/>
 
 								<NumericalMetricCard
@@ -976,6 +982,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 									secondaryValue={totalGuestsWithVisits}
 									className="col-span-1"
 									infoText="Percentage of checked-in + total number of guests who completed a visit"
+									variant="compact"
 								/>
 
 								<NumericalMetricCard
@@ -983,6 +990,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 									value={secondsToDhm(medianVisitSessionDuration ?? 0, true)}
 									className="col-span-1"
 									infoText="Median duration of visits carried out by runners"
+									variant="compact"
 								/>
 							</div>
 
@@ -1011,6 +1019,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 									value={totalWorkshopSessions}
 									className="col-span-1"
 									infoText="Total number of workshops that were run"
+									variant="compact"
 								/>
 
 								<NumericalMetricCard
@@ -1018,6 +1027,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 									value={secondsToDhm(medianWorkshopSessionDuration ?? 0, true)}
 									className="col-span-1"
 									infoText="Median duration of workshops that were run"
+									variant="compact"
 								/>
 
 								<NumericalMetricCard
@@ -1026,6 +1036,7 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 									secondaryValue={totalGuestsWithWorkshop}
 									className="col-span-1"
 									infoText="Percentage of checked-in + total number of guests who attended a workshop"
+									variant="compact"
 								/>
 							</div>
 
@@ -1092,13 +1103,6 @@ export default function Analytics({loaderData}: Route.ComponentProps) {
 					</div>
 				) : null}
 			</div>
-
-			<EventFloatingMenu
-				eventId={event.id}
-				eventType={event.type}
-				guestCount={event._count.guests}
-				cancelled={!!event.cancelledAt}
-			/>
 		</>
 	)
 }
