@@ -50,7 +50,7 @@ export function GuestsTable({
 		left: [],
 		right: ['actions'],
 	})
-	console.log(guestListFieldInfos)
+	//console.log(guestListFieldInfos)
 
 	const [tab] = useQueryState('tab', { defaultValue: TabsSchema.Values.invited })
 	const [searchParams] = useSearchParams()

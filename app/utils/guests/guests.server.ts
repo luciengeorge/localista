@@ -333,6 +333,20 @@ export async function getGuests({
 	}
 }
 
+export async function getGuestListColumnsOrder(eventId: string) {
+	const event = await prisma.event.findUnique({
+		where: {
+			id: eventId,
+		},
+		select: {
+			guestListColumnsOrder: true,
+		},
+	})
+
+	if (!event) throw new Error('Event not found')
+	return event
+}
+
 export async function getGuestlistFieldInfos(eventId: string) {
 	const event = await prisma.event.findUnique({
 		where: {id: eventId},

@@ -98,7 +98,7 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {getIsPaidEvent} from '~/utils/events/events.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
+import {getGuestListColumnsOrder, getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
@@ -347,6 +347,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
 
 	const crmView = getCrmViewCookieValue?.(request)
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
+	const eventColumnOrder = await getGuestListColumnsOrder(eventId)
+	console.log(eventColumnOrder, guestListFieldInfos);
 
 	const tabs = ownedEvent
 		? [
