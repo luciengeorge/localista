@@ -6,6 +6,7 @@ import {
 	type LoaderFunctionArgs,
 } from 'react-router'
 import {Link} from '~/components/ui/link'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {prisma} from '~/utils/data/db.server'
 import {cn} from '~/utils/misc/misc'
 import type {Route} from './+types/route'
@@ -104,20 +105,22 @@ export default function EventAnalyticsRoute({
 					See how your event is performing
 				</h2>
 			</div>
-			<div className="flex items-center gap-2 my-2">
-				{routes.map(route => (
-					<Link
-						to={route.to}
-						variant="default"
-						className={cn({
-							'!bg-accent text-accent-foreground !border-foreground':
-								pathname === route.to,
-						})}
-					>
-						{route.title}
-					</Link>
-				))}
-			</div>
+			<ScrollArea className="my-2" dir="ltr">
+				<div className="w-full flex items-center gap-2">
+					{routes.map(route => (
+						<Link
+							to={route.to}
+							variant="default"
+							className={cn({
+								'!bg-accent text-accent-foreground !border-foreground':
+									pathname === route.to,
+							})}
+						>
+							{route.title}
+						</Link>
+					))}
+				</div>
+			</ScrollArea>
 			<Outlet />
 		</div>
 	)
