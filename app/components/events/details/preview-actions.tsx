@@ -22,7 +22,14 @@ export default function EventPreviewActions({
 
 	return (
 		<div className="w-full grid grid-cols-1 md:grid-cols-2 gap-2">
-			<Link to={`/events/p/${event.id}`} prefetch="intent">
+			<Link
+				to={`/events/p/${event.id}`}
+				className={cn(
+					buttonVariants({variant: 'default'}),
+					buttonEventConfigProps.className,
+				)}
+				prefetch="intent"
+			>
 				Preview event page
 			</Link>
 			<Link

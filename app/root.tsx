@@ -38,6 +38,7 @@ import {prisma} from './utils/data/db.server'
 import {getFontStyleTagContents} from './utils/misc/fonts'
 import {getLocaleFromRequest} from './utils/web-http/request.server'
 import {combineHeaders} from './utils/web-http/web'
+
 export const PROD_DOMAIN = 'https://app.localista.ai'
 // const BLOG_DOMAIN = 'https://localista.ai/blog'
 // const HEALTHCHECK_PATH = '/api/healthcheck'

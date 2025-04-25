@@ -1,4 +1,5 @@
 import {Analytics} from '@vercel/analytics/react'
+import {SpeedInsights} from '@vercel/speed-insights/react'
 import {Links, Meta, Scripts, ScrollRestoration} from 'react-router'
 import {Toaster} from 'sonner'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -62,6 +63,7 @@ export function Document({
 						__html: `window.ENV = ${JSON.stringify(env)}`,
 					}}
 				/>
+				<SpeedInsights />
 			</body>
 		</html>
 	)
