@@ -9,6 +9,7 @@ import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {TwitterIcon} from '~/components/icons/twitter_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
 import {Link} from '~/components/ui/link'
+import {ScrollArea} from '~/components/ui/scroll-area'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {cn} from '~/utils/misc/misc'
@@ -174,22 +175,25 @@ export default function EventCommunicationRoute({
 					Manage your event communications
 				</h2>
 			</div>
-			<div className="flex items-center gap-2 my-2">
-				{routes.map(route => (
-					<Link
-						key={route.to}
-						to={route.to}
-						variant="default"
-						className={cn({
-							'!bg-accent text-accent-foreground !border-foreground':
-								pathname === route.to.split('?')[0] &&
-								(!search || route.to.includes(search)),
-						})}
-					>
-						{route.title}
-					</Link>
-				))}
-			</div>
+			<ScrollArea className="my-2" dir="ltr">
+				<div className="w-full flex items-center gap-x-2">
+					{routes.map(route => (
+						<Link
+							key={route.to}
+							prefetch="intent"
+							to={route.to}
+							variant="default"
+							className={cn({
+								'!bg-accent text-accent-foreground !border-foreground':
+									pathname === route.to.split('?')[0] &&
+									(!search || route.to.includes(search)),
+							})}
+						>
+							{route.title}
+						</Link>
+					))}
+				</div>
+			</ScrollArea>
 			<Outlet />
 		</div>
 	)

@@ -106,9 +106,11 @@ export default function EventAnalyticsRoute({
 				</h2>
 			</div>
 			<ScrollArea className="my-2" dir="ltr">
-				<div className="w-full flex items-center gap-2">
+				<div className="w-full flex items-center gap-x-2">
 					{routes.map(route => (
 						<Link
+							key={route.to}
+							prefetch="intent"
 							to={route.to}
 							variant="default"
 							className={cn({

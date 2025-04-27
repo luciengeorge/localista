@@ -54,7 +54,7 @@ import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
-import {type loader} from '../../../routes/events+/$id+/pages+/___route'
+import {type loader} from '../../../routes/events+/$id+/pages+/form'
 import {RegistrationFormField} from './field'
 import {FieldForm} from './field-form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>

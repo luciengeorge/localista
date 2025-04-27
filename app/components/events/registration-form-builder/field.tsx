@@ -46,7 +46,7 @@ import {getCustomFieldTypeDecoratorProps} from '~/utils/custom-field/custom_fiel
 import {type CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
 import {shiftHexColor} from '~/utils/misc/colors'
 import {cn, getParsedPhoneNumber} from '~/utils/misc/misc'
-import {type loader} from '../../../routes/events+/$id+/pages+/___route'
+import {type loader} from '../../../routes/events+/$id+/pages+/form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']

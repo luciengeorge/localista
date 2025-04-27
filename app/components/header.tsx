@@ -1,5 +1,6 @@
 import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
 import type React from 'react'
+import {ReactNode} from 'react'
 import {Link, useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
@@ -13,13 +14,13 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from './ui/breadcrumb'
-import {buttonVariants} from './ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
+import {ScrollArea} from './ui/scroll-area'
 import {Separator} from './ui/separator'
 import {SidebarTrigger} from './ui/sidebar'
 
@@ -69,12 +70,25 @@ const MatchesSchema = z.object({
 			.optional(),
 		to: z.string().optional(),
 		actions: ActionsSchema.optional().default([]),
-		menuLinks: z.array(
-			z.object({
-				label: z.string(),
-				to: z.string(),
-			}),
-		),
+		menuLinks: z
+			.function()
+			.args(z.any())
+			.returns(
+				z.array(
+					z.object({
+						label: z.string(),
+						to: z.string(),
+						active: z
+							.function()
+							.args(z.string())
+							.returns(z.boolean())
+							.optional(),
+					}),
+				),
+			)
+			.optional(),
+		left: z.function().args(z.any()).returns(z.custom<ReactNode>()).optional(),
+		right: z.function().args(z.any()).returns(z.custom<ReactNode>()).optional(),
 	}),
 	data: z.record(z.string(), z.any()).optional().nullable(),
 })
@@ -100,11 +114,15 @@ export function Header() {
 								to: matchData.handle.to ?? match.pathname,
 							}
 						: undefined,
-					menuLinks: matchData.handle.menuLinks,
+					menuLinks: matchData.handle.menuLinks
+						? matchData.handle.menuLinks(matchData.data)
+						: [],
 					actions:
 						typeof matchData.handle.actions === 'function'
 							? matchData.handle.actions(matchData.data)
 							: matchData.handle.actions,
+					left: matchData.handle.left?.(matchData.data),
+					right: matchData.handle.right?.(matchData.data),
 				}
 			}
 			return null
@@ -124,15 +142,26 @@ export function Header() {
 			},
 			...breadcrumbs.slice(-2),
 		]
-	const actions = matchesData.find(match => match.current)?.actions ?? []
+	const actions = matchesData.find(match => match.current)!.actions ?? []
+	const menuLinksMatches = matchesData
+		.filter(match => match.menuLinks.length > 0)
+		.map(match => match.menuLinks)
+	const menuLinks = menuLinksMatches.at(-1) ?? []
+	const leftMatches = matchesData.map(match => match.left).filter(Boolean)
+
+	const left = leftMatches.at(-1) ?? null
+
+	const rightMatches = matchesData.map(match => match.right).filter(Boolean)
+
+	const right = rightMatches.at(-1) ?? null
 
 	return (
 		<header className="flex sticky top-0 bg-background h-16 shrink-0 items-center justify-between gap-2 border-b px-4 z-20">
 			<div className="flex items-center gap-2">
 				<SidebarTrigger id="sidebar-trigger" className="-ml-1" />
+				<Separator orientation="vertical" className="mr-2 h-4" />
 				{BREADCRUMBS_ACTIVE ? (
 					<>
-						<Separator orientation="vertical" className="mr-2 h-4" />
 						<Breadcrumb>
 							<BreadcrumbList>
 								{breadcrumbs.map(({id, to, label}, index) => (
@@ -156,64 +185,52 @@ export function Header() {
 								))}
 							</BreadcrumbList>
 						</Breadcrumb>
+						<Separator orientation="vertical" className="mr-2 h-4" />
 					</>
 				) : null}
+				{left}
 			</div>
-			{actions.length > 0 ? (
-				<>
-					<div className="hidden md:flex items-center gap-2">
-						{actions.map(action => (
+			{menuLinks.length > 0 ? (
+				<ScrollArea className="-mb-2 shrink" dir="ltr">
+					<div className="flex items-center gap-x-2 md:gap-x-3">
+						{menuLinks.map(link => (
 							<Link
-								key={action.to}
-								to={action.to}
-								className={cn(
-									buttonVariants({variant: action.variant}),
-									'group',
-								)}
+								key={link.to}
+								to={link.to}
+								prefetch="intent"
+								className={cn('text-sm md:!text-base whitespace-nowrap', {
+									'!text-foreground underline':
+										link.active?.(pathname) || pathname.includes(link.to),
+								})}
 							>
-								{action.icon ? (
-									<action.icon
-										className={cn('size-4', {
-											'fill-white transition-colors duration-150':
-												!action.variant ||
-												action.variant === 'primary' ||
-												action.variant === 'success' ||
-												action.variant === 'warning' ||
-												action.variant === 'destructive' ||
-												action.variant === 'secondary',
-											'fill-primary':
-												action.variant === 'outline' ||
-												action.variant === 'default',
-											'fill-secondary group-hover:fill-foreground':
-												action.variant === 'outline-muted',
-											'fill-foreground': action.variant === 'ghost',
-											'fill-secondary-700 group-hover:fill-primary':
-												action.variant === 'link',
-											'fill-destructive group-hover:fill-destructive/90':
-												action.variant === 'link-destructive',
-										})}
-									/>
-								) : null}
-								{action.label}
+								{link.label}
 							</Link>
 						))}
 					</div>
-					<div className="md:hidden">
-						<DropdownMenu>
-							<DropdownMenuTrigger id="header-dropdown-menu-trigger">
-								<MoreVerticalCircle01Icon />
-								<DropdownMenuContent>
-									{actions.map(action => (
-										<DropdownMenuItem key={action.to} asChild>
-											<Link to={action.to}>{action.label}</Link>
-										</DropdownMenuItem>
-									))}
-								</DropdownMenuContent>
-							</DropdownMenuTrigger>
-						</DropdownMenu>
-					</div>
-				</>
+				</ScrollArea>
 			) : null}
+			<div className="flex items-center gap-x-2">
+				{right ? (
+					<>
+						{right}
+						<Separator orientation="vertical" className="mr-2 h-4" />
+					</>
+				) : null}
+				{actions.length > 0 ? (
+					<DropdownMenu>
+						<DropdownMenuTrigger id="header-dropdown-menu-trigger">
+							<MoreVerticalCircle01Icon />
+							<DropdownMenuContent>
+								{actions.map(action => (
+									<DropdownMenuItem key={action.to} asChild>
+										<Link to={action.to}>{action.label}</Link>
+									</DropdownMenuItem>
+								))}
+							</DropdownMenuContent>
+						</DropdownMenuTrigger>
+					</DropdownMenu>
+				) : null}
+			</div>
 		</header>
 	)
 }
