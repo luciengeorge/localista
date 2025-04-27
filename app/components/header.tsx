@@ -23,6 +23,8 @@ import {
 import {Separator} from './ui/separator'
 import {SidebarTrigger} from './ui/sidebar'
 
+const BREADCRUMBS_ACTIVE = false
+
 const ActionsArraySchema = z.array(
 	z.object({
 		to: z.string(),
@@ -57,7 +59,7 @@ const ActionsSchema = z
 	.returns(ActionsArraySchema)
 	.or(ActionsArraySchema)
 
-const BreadcrumbSchema = z.object({
+const MatchesSchema = z.object({
 	handle: z.object({
 		breadcrumb: z
 			.function()
@@ -67,6 +69,12 @@ const BreadcrumbSchema = z.object({
 			.optional(),
 		to: z.string().optional(),
 		actions: ActionsSchema.optional().default([]),
+		menuLinks: z.array(
+			z.object({
+				label: z.string(),
+				to: z.string(),
+			}),
+		),
 	}),
 	data: z.record(z.string(), z.any()).optional().nullable(),
 })
@@ -76,76 +84,80 @@ export function Header() {
 	const {pathname} = useLocation()
 	const isMobile = useIsMobile()
 
-	let breadcrumbs = matches
+	const matchesData = matches
 		.map(match => {
-			const breadcrumbFunction = BreadcrumbSchema.safeParse(match)
-			const breadcrumb = breadcrumbFunction.success
-				? typeof breadcrumbFunction.data.handle.breadcrumb === 'function'
-					? breadcrumbFunction.data.handle.breadcrumb(
-							breadcrumbFunction.data.data,
-						)
-					: breadcrumbFunction.data.handle.breadcrumb
-				: null
-			const to = breadcrumbFunction.success
-				? (breadcrumbFunction.data.handle.to ?? match.pathname)
-				: match.pathname
-			return breadcrumb
-				? {
-						id: match.id,
-						to,
-						label: breadcrumb,
-					}
-				: null
+			const parsedMatch = MatchesSchema.safeParse(match)
+			const matchData = parsedMatch.success ? parsedMatch.data : null
+			if (matchData) {
+				return {
+					id: match.id,
+					current: match.pathname === pathname,
+					breadcrumb: matchData.handle.breadcrumb
+						? {
+								label: (typeof matchData.handle.breadcrumb === 'function'
+									? matchData.handle.breadcrumb(matchData.data)
+									: matchData.handle.breadcrumb) as string,
+								to: matchData.handle.to ?? match.pathname,
+							}
+						: undefined,
+					menuLinks: matchData.handle.menuLinks,
+					actions:
+						typeof matchData.handle.actions === 'function'
+							? matchData.handle.actions(matchData.data)
+							: matchData.handle.actions,
+				}
+			}
+			return null
 		})
-		.filter(Boolean) as {id: string; to: string; label: string}[]
-	const currentMatch = matches.find(match => match.pathname === pathname)
-	const parsedHandle = BreadcrumbSchema.safeParse(currentMatch)
-	const actions = parsedHandle.success
-		? typeof parsedHandle.data.handle.actions === 'function'
-			? parsedHandle.data.handle.actions(parsedHandle.data.data)
-			: parsedHandle.data.handle.actions
-		: []
-	if ((isMobile && breadcrumbs.length > 3) || breadcrumbs.length > 4) {
+		.filter(match => match !== null)
+
+	let breadcrumbs = matchesData
+		.filter(match => match.breadcrumb)
+		.map(match => ({id: match.id, ...match.breadcrumb!}))
+	if ((isMobile && breadcrumbs.length > 3) || breadcrumbs.length > 4)
 		breadcrumbs = [
 			breadcrumbs[0]!,
 			{
 				id: 'ellipsis',
-				to: breadcrumbs[breadcrumbs.length - 3]!.to,
 				label: '...',
+				to: breadcrumbs[breadcrumbs.length - 3]!.to,
 			},
-			breadcrumbs[breadcrumbs.length - 2]!,
-			breadcrumbs[breadcrumbs.length - 1]!,
+			...breadcrumbs.slice(-2),
 		]
-	}
+	const actions = matchesData.find(match => match.current)?.actions ?? []
 
 	return (
 		<header className="flex sticky top-0 bg-background h-16 shrink-0 items-center justify-between gap-2 border-b px-4 z-20">
 			<div className="flex items-center gap-2">
 				<SidebarTrigger id="sidebar-trigger" className="-ml-1" />
-				<Separator orientation="vertical" className="mr-2 h-4" />
-				<Breadcrumb>
-					<BreadcrumbList>
-						{breadcrumbs.map(({id, to, label}, index) => (
-							<Fragment key={id}>
-								{index > 0 ? <BreadcrumbSeparator /> : null}
-								<BreadcrumbItem>
-									{index === breadcrumbs.length - 1 ? (
-										<BreadcrumbPage
-											className="font-heading uppercase"
-											label={label}
-										/>
-									) : (
-										<BreadcrumbLink
-											className="font-heading uppercase"
-											to={to}
-											label={label}
-										/>
-									)}
-								</BreadcrumbItem>
-							</Fragment>
-						))}
-					</BreadcrumbList>
-				</Breadcrumb>
+				{BREADCRUMBS_ACTIVE ? (
+					<>
+						<Separator orientation="vertical" className="mr-2 h-4" />
+						<Breadcrumb>
+							<BreadcrumbList>
+								{breadcrumbs.map(({id, to, label}, index) => (
+									<Fragment key={id}>
+										{index > 0 ? <BreadcrumbSeparator /> : null}
+										<BreadcrumbItem>
+											{index === breadcrumbs.length - 1 ? (
+												<BreadcrumbPage
+													className="font-heading uppercase"
+													label={label}
+												/>
+											) : (
+												<BreadcrumbLink
+													className="font-heading uppercase"
+													to={to}
+													label={label}
+												/>
+											)}
+										</BreadcrumbItem>
+									</Fragment>
+								))}
+							</BreadcrumbList>
+						</Breadcrumb>
+					</>
+				) : null}
 			</div>
 			{actions.length > 0 ? (
 				<>
