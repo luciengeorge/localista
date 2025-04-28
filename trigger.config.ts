@@ -30,8 +30,6 @@ export default defineConfig({
 			'@maily-to/render',
 			'@react-email/render',
 			'@react-email/components',
-			'react-dom',
-			'react',
 		],
 	},
 })
