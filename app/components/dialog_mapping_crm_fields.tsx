@@ -218,7 +218,6 @@ export function DialogMappingCrmFields({
 		newItem: {value: string; label: string},
 		oldItem: {value: string; label: string} | null,
 	) => {
-		console.log('here')
 		if (fetcherFieldsMapped.data?.status === 'error') return
 		const newMap = [...map]
 		const mapItem = newMap[childIndex]
