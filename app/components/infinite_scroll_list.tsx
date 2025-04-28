@@ -56,10 +56,7 @@ export function InfiniteScrollList({
 	const loadingRef = useRef<boolean>(false)
 
 	const onSelect = (index: number) => {
-		if (
-			onValueChange &&
-			itemsBatch[index]
-		) {
+		if (onValueChange && itemsBatch[index]) {
 			onValueChange(
 				itemsBatch[index],
 				defaultItemSelectedIndex !== null

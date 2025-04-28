@@ -218,7 +218,7 @@ export function DialogMappingCrmFields({
 		newItem: {value: string; label: string},
 		oldItem: {value: string; label: string} | null,
 	) => {
-		console.log('here');
+		console.log('here')
 		if (fetcherFieldsMapped.data?.status === 'error') return
 		const newMap = [...map]
 		const mapItem = newMap[childIndex]
@@ -452,9 +452,7 @@ export function DialogMappingCrmFields({
 													value={item.toValue}
 												/>
 												<div className="space-y-2 flex basis-1/2 flex-col">
-													<Label>
-														Crm fields
-													</Label>
+													<Label>Crm fields</Label>
 													<div className="flex items-center w-full">
 														<div className="max-w-64 w-full">
 															<InfiniteScrollList
