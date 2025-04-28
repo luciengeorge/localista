@@ -792,7 +792,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 		bookedMeetingsCount,
 		tabs,
 		ownedEvent,
-		guestListFieldInfos,
+		guestListFieldInfos
 	} = loaderData
 
 	const {pathname} = useLocation()
@@ -878,6 +878,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 	).filter(
 		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
 	)
+	console.log(aboutTabAvailableFields)
 	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>({
 		key: 'guests-field-toggle',
 	})
@@ -1100,7 +1101,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 												Control which fields appear when viewing a guest
 											</p>
 											<DropdownMenuSeparator />
-											{aboutTabAvailableFields.map(field => (
+											{guestListFieldInfos.map(field => (
 												<DropdownMenuItem
 													asChild
 													key={`${field.name}-${field.custom ? 'custom' : 'base'}`}

@@ -89,10 +89,12 @@ export function CellHeaderSortable<TData>({
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button
-					variant="ghost"
-					className="-ml-3 h-8 data-[state=open]:bg-accent"
+					variant="link"
+					className="-ml-3 h-8 data-[state=open]:bg-accent w-full"
 				>
-					<span className="capitalize">{title}</span>
+					<div className={cn('max-w-[100px]', column.getSize() < 200 ? 'truncate overflow-hidden whitespace-nowrap': '')}>
+						<span className="capitalize">{title}</span>
+					</div>
 					{column.getIsSorted() === 'desc' ? (
 						<ArrowDown className="w-4 h-4 ml-2" />
 					) : column.getIsSorted() === 'asc' ? (
