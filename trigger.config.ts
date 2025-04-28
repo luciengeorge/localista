@@ -24,6 +24,14 @@ export default defineConfig({
 				directUrlEnvVarName: 'DATABASE_URL_UNPOOLED',
 			}),
 		],
-		external: ['@appsignal/nodejs', 'isomorphic-dompurify'],
+		external: [
+			'@appsignal/nodejs',
+			'isomorphic-dompurify',
+			'@maily-to/render',
+			'@react-email/render',
+			'@react-email/components',
+			'react-dom',
+			'react',
+		],
 	},
 })
