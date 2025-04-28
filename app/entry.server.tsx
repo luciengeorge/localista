@@ -71,7 +71,6 @@ export default async function handleRequest(
 	}
 	const nonce = crypto.randomBytes(16).toString('hex')
 	loadContext.cspNonce = nonce
-	console.log({loadContext})
 
 	return isbot(request.headers.get('user-agent') || '')
 		? handleBotRequest(

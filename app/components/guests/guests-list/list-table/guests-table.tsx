@@ -221,7 +221,7 @@ export function GuestsTable({
 				header: '',
 				enableSorting: false,
 				cell: ({row: {original}}) => (
-					<div className="flex items-center justify-center gap-3 bg-white">
+					<div className="flex items-center justify-center gap-3">
 						<Link
 							to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnabledAt! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 							prefetch="intent"

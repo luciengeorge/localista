@@ -1,4 +1,4 @@
-import {Link} from '~/components/ui/link'
+import {Link} from 'react-router'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {getContrastingColor} from '~/utils/misc/colors'
@@ -22,13 +22,20 @@ export default function EventPreviewActions({
 
 	return (
 		<div className="w-full grid grid-cols-1 md:grid-cols-2 gap-2">
-			<Link to={`/events/p/${event.id}`} prefetch="intent" variant="default">
+			<Link
+				to={`/events/p/${event.id}`}
+				className={cn(
+					buttonVariants({variant: 'default'}),
+					buttonEventConfigProps.className,
+				)}
+				prefetch="intent"
+			>
 				Preview event page
 			</Link>
 			<Link
 				to={`/events/${event.id}?share=true`}
 				className={cn(
-					buttonVariants(),
+					buttonVariants({variant: 'primary'}),
 					buttonEventConfigProps.className,
 					'flex-1',
 				)}
