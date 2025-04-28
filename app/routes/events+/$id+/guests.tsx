@@ -348,7 +348,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const crmView = getCrmViewCookieValue?.(request)
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 	const eventColumnOrder = await getGuestListColumnsOrder(eventId)
-	console.log(eventColumnOrder, guestListFieldInfos);
+
+	guestListFieldInfos.sort((a, b) => eventColumnOrder.guestListColumnsOrder.indexOf(a.name) - eventColumnOrder.guestListColumnsOrder.indexOf(b.name))
 
 	const tabs = ownedEvent
 		? [

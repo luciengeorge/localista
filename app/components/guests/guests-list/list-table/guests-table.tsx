@@ -17,6 +17,7 @@ import {
 	type ColumnDef,
 	type ColumnPinningState,
 	type RowSelectionState,
+	createCell,
 	getSortedRowModel,
 } from '@tanstack/react-table'
 import {useQueryState} from 'nuqs'
@@ -38,6 +39,18 @@ type ColumnDefType = Guest & {contact: Contact} & {
 	payments: Payment[]
 }
 
+function createCells(cellOps): ColumnDef<Guest & {contact: Contact}> {
+	return {
+		header: ({column}) => <CellHeaderSortable column={column} title={column.id.toUpperCase()} />,
+		enableResizing: true,
+		enableHiding: true,
+		enableSorting: true,
+		size: 150,
+		maxSize: 150,
+		...cellOps,
+	}
+}
+
 export function GuestsTable({
 	setSelectedGuestIds,
 }: {
@@ -50,7 +63,7 @@ export function GuestsTable({
 		left: [],
 		right: ['actions'],
 	})
-	//console.log(guestListFieldInfos)
+	console.log(guestListFieldInfos)
 
 	const [tab] = useQueryState('tab', { defaultValue: TabsSchema.Values.invited })
 	const [searchParams] = useSearchParams()
