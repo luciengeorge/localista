@@ -5,6 +5,7 @@ import {Link} from 'react-router'
 import {EventDetails} from '~/components/events/details/details.tsx'
 import EventLogoForm from '~/components/events/details/event-logo-form.tsx'
 import {eventLogoSizePx} from '~/components/events/logo.tsx'
+import {ShareEventBanner} from '~/components/events/share-event-banner.tsx'
 import ArticleContainer from '~/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -152,6 +153,7 @@ export async function loader({
 
 	return {
 		event,
+		client: event.client,
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
@@ -162,6 +164,7 @@ export async function loader({
 export default function LandingPage({loaderData}: Route.ComponentProps) {
 	const {
 		event,
+		client,
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
@@ -187,6 +190,7 @@ export default function LandingPage({loaderData}: Route.ComponentProps) {
 					Allow your guests to learn about your event
 				</h2>
 			</div>
+			<ShareEventBanner event={event} client={client} />
 			<div
 				className="relative w-full rounded-xl p-4 sm:p-10 border"
 				style={{

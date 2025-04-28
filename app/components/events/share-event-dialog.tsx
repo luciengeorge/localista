@@ -5,20 +5,20 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link, useLoaderData} from 'react-router'
 import {type loader as eventLoader} from '~/routes/events+/$id+/index'
 import {getEventPublicUrl} from '~/utils/events/events'
-import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
-import {SmsIcon} from './icons/sms_icon'
-import {WhatsappIcon} from './icons/whatsapp_icon'
-import {Button} from './ui/button'
-import {Input} from './ui/input'
+import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
+import {SmsIcon} from '../icons/sms_icon'
+import {WhatsappIcon} from '../icons/whatsapp_icon'
+import {Button} from '../ui/button'
+import {Input} from '../ui/input'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
 	ResponsiveDialogDescription,
 	ResponsiveDialogHeader,
 	ResponsiveDialogTitle,
-} from './ui/responsive-dialog'
-import {Separator} from './ui/separator'
-import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
+} from '../ui/responsive-dialog'
+import {Separator} from '../ui/separator'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 export function ShareEventDialog() {
 	const {event, client} = useLoaderData<typeof eventLoader>()

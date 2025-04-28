@@ -106,7 +106,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	return {event}
 }
 
-export default function EventRoute({loaderData}: Route.ComponentProps) {
+export default function EventRoute() {
 	return (
 		<div className="flex flex-col">
 			<Outlet />

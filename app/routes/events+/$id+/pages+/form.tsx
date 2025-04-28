@@ -5,6 +5,7 @@ import {useEffect, useRef, useState} from 'react'
 import {Link} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {ShareEventBanner} from '~/components/events/share-event-banner.tsx'
 import {Field} from '~/components/forms'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
@@ -57,6 +58,13 @@ export async function loader({
 			id: true,
 			title: true,
 			type: true,
+			description: true,
+			externalLandingPageUrl: true,
+			client: {
+				select: {
+					slug: true,
+				},
+			},
 			eventConfig: {
 				select: {
 					titleColor: true,
@@ -136,6 +144,7 @@ export async function loader({
 
 	return {
 		event,
+		client: event.client,
 		form: event.form,
 		customFields,
 		recommendedFonts,
@@ -143,8 +152,8 @@ export async function loader({
 }
 
 export default function RegistrationForm({loaderData}: Route.ComponentProps) {
+	const {event, client, form, customFields, recommendedFonts} = loaderData
 	const [currentStep, setCurrentStep] = useState(1)
-	const {event, form, customFields, recommendedFonts} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -179,6 +188,7 @@ export default function RegistrationForm({loaderData}: Route.ComponentProps) {
 					Allow your guests to RSVP to your event
 				</h2>
 			</div>
+			<ShareEventBanner event={event} client={client} />
 			<Tabs
 				value={`${currentStep}`}
 				onValueChange={step => setCurrentStep(Number(step))}

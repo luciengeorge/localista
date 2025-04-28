@@ -188,7 +188,7 @@ export function Header() {
 						<Separator orientation="vertical" className="mr-2 h-4" />
 					</>
 				) : null}
-				{left}
+				{!isMobile ? left : null}
 			</div>
 			{menuLinks.length > 0 ? (
 				<ScrollArea className="-mb-2 shrink" dir="ltr">
@@ -210,7 +210,7 @@ export function Header() {
 				</ScrollArea>
 			) : null}
 			<div className="flex items-center gap-x-2">
-				{right ? (
+				{!isMobile && right ? (
 					<>
 						{right}
 						<Separator orientation="vertical" className="mr-2 h-4" />
