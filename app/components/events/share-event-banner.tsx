@@ -16,9 +16,14 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 interface ShareEventBannerProps {
 	event: Pick<Event, 'id' | 'title' | 'description' | 'externalLandingPageUrl'>
 	client: Pick<Client, 'slug'>
+	className?: string
 }
 
-export function ShareEventBanner({event, client}: ShareEventBannerProps) {
+export function ShareEventBanner({
+	event,
+	client,
+	className,
+}: ShareEventBannerProps) {
 	const [copied, setCopied] = useState(false)
 
 	const inputRef = useRef<HTMLInputElement>(null)
@@ -48,7 +53,7 @@ export function ShareEventBanner({event, client}: ShareEventBannerProps) {
 	}, [copied])
 
 	return (
-		<Card>
+		<Card className={className}>
 			<CardContent
 				className="flex flex-col md:flex-row items-center gap-6"
 				noHeader
