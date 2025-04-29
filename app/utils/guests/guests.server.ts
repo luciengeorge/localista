@@ -382,7 +382,7 @@ export async function getGuestlistFieldInfos(eventId: string) {
 		name: f,
 		hidden: hiddenFieldNames.includes(f),
 		custom: true,
-		id: event.client.customFields[index].id,
+		id: event.client.customFields[index]?.id,
 	}))
 
 	return [...baseFields, ...customFields]

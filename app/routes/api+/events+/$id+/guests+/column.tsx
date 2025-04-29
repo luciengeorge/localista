@@ -1,6 +1,6 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {data, type ActionFunctionArgs} from 'react-router'
 import {z} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -37,7 +37,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			})
 		}
 
-		const valueAsArray = submission.value.value[0].split(',')
+		const valueAsArray = submission.value.value[0]?.split(',')
 
 		const newColumnsOrder = await prisma.event.update({
 			where: {

@@ -166,7 +166,7 @@ export function GuestsTable({
 			}),
 			createCell(
 				row =>
-					`${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`,
+					`${row.contact.firstName[0]?.toUpperCase()}${row.contact.lastName[0]?.toUpperCase()}`,
 				'avatar',
 				{
 					header: '',
