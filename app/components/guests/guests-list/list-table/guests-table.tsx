@@ -7,7 +7,7 @@ import {
 	PencilEdit02Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {type Guest, Prisma, ReviewStatus} from '@prisma/client'
+import {type Guest, type Prisma, ReviewStatus} from '@prisma/client'
 import {
 	Link,
 	useFetcher,
@@ -17,11 +17,11 @@ import {
 } from '@remix-run/react'
 import {
 	type ColumnDef,
-	ColumnOrderState,
+	type ColumnOrderState,
 	type ColumnPinningState,
 	type IdentifiedColumnDef,
 	type RowSelectionState,
-	VisibilityState,
+	type VisibilityState,
 	createColumnHelper,
 	getSortedRowModel,
 } from '@tanstack/react-table'
@@ -75,7 +75,7 @@ function findKeyValue(
 	excludeKeys: string[] = [],
 ): any | null {
 	for (const key in obj) {
-		if (obj.hasOwnProperty(key)) {
+		if (Object.prototype.hasOwnProperty.call(obj, key)) {
 			if (key === targetKey) {
 				return obj[key]
 			}
@@ -211,14 +211,17 @@ export function GuestsTable({
 
 						switch (field.name) {
 							case 'firstName':
-							case 'lastName':
+							case 'lastName': {
 								return findKeyValue(row, field.name, ['reviewedBy']) ?? null
-							case 'owner':
+							}
+							case 'owner': {
 								const owner = findKeyValue(row, field.name)
 								return `${owner.firstName} ${owner.lastName}`
-							case 'company':
+							}
+							case 'company': {
 								const company = findKeyValue(row, field.name)
 								return company ? company.name : null
+							}
 							default:
 								return findKeyValue(row, field.name) ?? null
 						}
@@ -314,6 +317,7 @@ export function GuestsTable({
 				},
 			}),
 		]
+		// eslint-disable-next-line
 	}, [open, guestListFieldInfos])
 
 	const getRowId = useCallback((row: unknown) => (row as Guest).id, [])
@@ -338,6 +342,7 @@ export function GuestsTable({
 			{value: columnOrder.filter(item => !shouldExclude.has(item))},
 			{method: 'POST', action: `/api/events/${id}/guests/column`},
 		)
+		// eslint-disable-next-line
 	}, [columnOrder])
 
 	return (
