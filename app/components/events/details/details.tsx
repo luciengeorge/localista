@@ -1,5 +1,4 @@
 import {
-	EventType,
 	type Address,
 	type Client,
 	type Event,
@@ -15,15 +14,12 @@ import {cn} from '~/utils/misc/misc'
 import {CalendarDropdown} from '../../calendar-dropdown'
 import EventLogo from '../logo'
 import AdminWidget from './admin-widget'
-import EventCancel from './cancel'
 import EventDescription from './description'
 import {EventAddress} from './event-address'
 import {EventCountdown} from './event-countdown'
 import EventImageComp from './image'
 import PostRegistrationDialog from './post-registration-dialog'
-import EventPreviewActions from './preview-actions'
 import RegisterRsvpLink from './register-rsvp-link'
-import EventStatusBadge from './status-badge'
 
 export type EventProps = Pick<
 	Event,
@@ -120,6 +116,7 @@ export function EventDetails({
 			<div
 				className={cn('w-full grid grid-cols-1 gap-8', {
 					'md:grid-cols-2': mode === 'public',
+					'lg:grid-cols-2': mode === 'preview',
 				})}
 			>
 				<div className="flex flex-col gap-6">
@@ -155,14 +152,7 @@ export function EventDetails({
 								</h2>
 							</div>
 							<div className="flex items-center gap-2 justify-end">
-								{mode === 'preview' ? (
-									<>
-										<EventStatusBadge event={event} />
-										{showCancel && !event.cancelledAt ? (
-											<EventCancel event={event} />
-										) : null}
-									</>
-								) : mode === 'public' && isEventAdmin ? (
+								{mode === 'public' && isEventAdmin ? (
 									<AdminWidget
 										event={event}
 										eventConfig={eventConfig}
@@ -209,21 +199,19 @@ export function EventDetails({
 								<span className="text-base">Hosted by</span>
 								<span className="text-2xl">{event.client.name}</span>
 							</h2>
-							{mode === 'preview' && event.type === EventType.OWNED ? (
-								<EventPreviewActions event={event} eventConfig={eventConfig} />
-							) : (
-								<RegisterRsvpLink
-									event={event}
-									eventConfig={eventConfig}
-									token={token}
-									registered={registered}
-								/>
-							)}
+							<RegisterRsvpLink
+								event={event}
+								eventConfig={eventConfig}
+								token={token}
+								registered={registered}
+								disabled={mode === 'preview'}
+							/>
 						</div>
 					</div>
 					<div
 						className={cn('flex flex-col gap-y-3', {
 							'md:hidden': mode === 'public',
+							'lg:hidden': mode === 'preview',
 						})}
 					>
 						<EventImageComp event={event} eventConfig={eventConfig} />
@@ -261,6 +249,7 @@ export function EventDetails({
 				<div
 					className={cn('hidden flex-col gap-y-3', {
 						'md:flex': mode === 'public',
+						'lg:flex': mode === 'preview',
 					})}
 				>
 					<EventImageComp

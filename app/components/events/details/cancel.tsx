@@ -2,27 +2,39 @@ import {Cancel01Icon} from '@hugeicons/react'
 import {useState} from 'react'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {Button} from '~/components/ui/button'
-import {type EventProps} from './details'
 
 interface EventCancelProps {
-	event: EventProps
+	open?: boolean
+	setOpen?: (open: boolean) => void
+	eventId: string
 }
 
-export default function EventCancel({event}: EventCancelProps) {
-	const [open, setOpen] = useState(false)
+export default function EventCancel({
+	eventId,
+	open: externalOpen,
+	setOpen: externalSetOpen,
+}: EventCancelProps) {
+	const [internalOpen, internalSetOpen] = useState(false)
+	const useExternalControl =
+		externalOpen !== undefined && externalSetOpen !== undefined
+	const open = useExternalControl ? externalOpen : internalOpen
+	const setOpen = useExternalControl ? externalSetOpen : internalSetOpen
+
 	return (
 		<>
-			<Button
-				type="button"
-				variant="ghost"
-				className="text-destructive hover:text-destructive group focus:outline-none text-xs shrink-0"
-				onClick={() => setOpen(true)}
-			>
-				<span className="sr-only">Cancel event</span>
-				<Cancel01Icon className="size-6" />
-			</Button>
+			{!useExternalControl ? (
+				<Button
+					type="button"
+					variant="ghost"
+					className="text-destructive hover:text-destructive group focus:outline-none text-xs shrink-0"
+					onClick={() => setOpen(true)}
+				>
+					<span className="sr-only">Cancel event</span>
+					<Cancel01Icon className="size-6" />
+				</Button>
+			) : null}
 			<ConfirmDeleteDialog
-				id={event.id}
+				id={eventId}
 				open={open}
 				setOpen={setOpen}
 				resource="event"
