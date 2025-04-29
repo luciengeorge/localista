@@ -102,8 +102,6 @@ export function EventDetails({
 
 	const hasCoords = event.address?.latitude && event.address?.longitude
 
-	console.log(event.address, eventConfig?.showLocation, googleMapsAPIKey)
-
 	mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${event.address!.latitude},${event.address!.longitude}` : ''}&zoom=${mapZoom}`
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
