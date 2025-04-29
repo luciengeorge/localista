@@ -9,7 +9,7 @@
     "console": "npx @prismatools/console@latest",
     "dev": "run-p dev:server dev:worker",
     "dev:ngrok": "ngrok http --region eu --domain=localista-will.ngrok.app 3000",
-    "dev:reset": "npm ci && prisma migrate dev && prisma generate --sql && rm -rf ./node_modules/.vite && npm run dev",
+    "dev:reset": "npm ci && prisma migrate dev && npm run typegen && rm -rf ./node_modules/.vite && npm run dev",
     "dev:server": "react-router dev",
     "dev:worker": "npx trigger.dev@latest dev",
     "emailengine": "emailengine --dbs.redis='redis://127.0.0.1:6379/0' --api.port=3001",
