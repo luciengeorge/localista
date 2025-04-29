@@ -878,7 +878,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 	).filter(
 		f => !['photoUrl', 'firstName', 'lastName', 'email'].includes(f.name),
 	)
-	console.log(aboutTabAvailableFields)
 	const fieldToggleFetcher = useAsyncFetcher<typeof columnsAction>({
 		key: 'guests-field-toggle',
 	})

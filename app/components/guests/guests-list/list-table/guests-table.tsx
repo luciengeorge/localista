@@ -7,17 +7,16 @@ import {
 	PencilEdit02Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {
-	type Contact,
-	type Guest,
-	type Payment,
-	ReviewStatus,
-} from '@prisma/client'
+import {type Guest, ReviewStatus, Prisma } from '@prisma/client'
+import {useFetcher, useParams } from '@remix-run/react'
+import {type action} from '~/routes/api+/events+/$id+/guests+/column'
 import {
 	type ColumnDef,
+	ColumnOrderState,
 	type ColumnPinningState,
-	IdentifiedColumnDef,
+	type IdentifiedColumnDef,
 	type RowSelectionState,
+	VisibilityState,
 	createColumnHelper,
 	getSortedRowModel,
 } from '@tanstack/react-table'
@@ -36,11 +35,12 @@ import {
 } from '~/routes/events+/$id+/guests'
 import { mergeSearchParams } from '~/utils/web-http/web'
 
+type Row = Guest & {contact: Prisma.ContactGetPayload<{include: { contactCustomFields: true}}>}
 
-function createCell(accessorKey, id?: string, ops?: IdentifiedColumnDef<Guest & { contact: Contact }>) {
-	const columnHelper = createColumnHelper<Guest & { contact: Contact }>()
+function createCell(accessorKey: keyof Row | ((row: Row) => string), id: string, ops?: IdentifiedColumnDef<Row>) {
+	const columnHelper = createColumnHelper<Row>()
 	return columnHelper.accessor(accessorKey, {
-		id: id || accessorKey,
+		id,
 		enableResizing: true,
 		enableHiding: true,
 		enableSorting: true,
@@ -48,7 +48,7 @@ function createCell(accessorKey, id?: string, ops?: IdentifiedColumnDef<Guest & 
 		minSize: 190,
 		sortingFn: 'textCaseSensitive',
 		header: ({ column }) => (
-			<CellHeaderSortable column={column} title={column.id} />
+			<CellHeaderSortable column={column} title={camelCaseToHumanReadable(column.id)} />
 		),
 		cell: ({ getValue }) => getValue() ?? '-',
 		...(ops && { ...ops })
@@ -59,7 +59,7 @@ function findKeyValue(
 	obj: { [key: string]: unknown },
 	targetKey: string,
 	excludeKeys: string[] = []
-): unknown | null {
+): any | null {
 	for (const key in obj) {
 		if (obj.hasOwnProperty(key)) {
 			if (key === targetKey) {
@@ -67,7 +67,7 @@ function findKeyValue(
 			}
 
 			if (typeof obj[key] === 'object' && obj[key] !== null && !excludeKeys.includes(key)) {
-				const result = findKeyValue(obj[key], targetKey, excludeKeys);
+				const result = findKeyValue(obj[key] as {[key: string]: unknown}, targetKey, excludeKeys);
 				if (result !== null) {
 					return result;
 				}
@@ -89,21 +89,25 @@ export function GuestsTable({
 }: {
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {event, guests, guestListFieldInfos, isPaidEvent} = useLoaderData<typeof guestsLoader>()
+	const {event, guests, guestListFieldInfos } = useLoaderData<typeof guestsLoader>()
+	const fetcherSetColumnOrderEvent = useFetcher<typeof action>()
+	const {id} = useParams()
+
 	const [open, setOpen] = useState<boolean>(false)
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+	const [columnOrder, setColumnOrder] = useState<ColumnOrderState>(['select', 'avatar', ...guestListFieldInfos.map(field => field.name), 'actions'])
 	const [columnPinning] = useState<ColumnPinningState>({
 		left: [],
 		right: ['actions'],
 	})
-	console.log(guestListFieldInfos)
 
 	const [tab] = useQueryState('tab', { defaultValue: TabsSchema.Values.invited })
 	const [searchParams] = useSearchParams()
 
-	const columns = useMemo<ColumnDef<Guest & { contact: Contact }>[]>(() => {
+	const columns = useMemo(() => {
 		return [
-			{
+			createColumnHelper<Row>().display({
 				id: 'select',
 				header: ({ table }) => (
 					<Checkbox
@@ -128,12 +132,9 @@ export function GuestsTable({
 				maxSize: 49,
 				meta: {
 					isDraggable: false,
-				},
-			},
-			{
-				id: 'avatar',
-				accessorFn: row =>
-					`${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`,
+				}
+			}),
+			createCell(row => `${row.contact.firstName[0].toUpperCase()}${row.contact.lastName[0].toUpperCase()}`, 'avatar', {
 				header: '',
 				cell: ({ getValue }) => (
 					<div className="flex justify-center">
@@ -147,19 +148,19 @@ export function GuestsTable({
 				size: 70,
 				meta: {
 					isDraggable: false,
-				},
-			},
+				}
+			}),
 			...guestListFieldInfos.map(field => {
 				const columnsToExclude = ['companyPosition', 'birthdate', 'photoUrl', 'instagramHandle', 'description', 'tags']
 				
 				if (columnsToExclude.includes(field.name)) return
 
-				const cellAccessor = row => {
+				const cellAccessor = (row: Row) => {
 					if (field.custom) {
-						const item = row.contact.contactCustomFields.find(item => item.customFieldId === field.id)
+						const item = row.contact.contactCustomFields.find(item => item.customFieldId === field.id);
 
 						if (item) {
-							return item.data.value
+							return (item.data as {value: unknown}).value
 						}
 					}
 
@@ -172,55 +173,53 @@ export function GuestsTable({
 							return `${owner.firstName} ${owner.lastName}`
 						case 'company':
 							const company = findKeyValue(row, field.name)
-							return company.name
+							return company ? company.name : null
 						default:
 							return findKeyValue(row, field.name) ?? null
 					}
 				};
 
-				return createCell(cellAccessor, camelCaseToHumanReadable(field.name));
+				return createCell(cellAccessor, field.name);
 			}).filter(item => item),
-			{
-				id: 'rsvp',
+			createCell('rsvp', 'rsvp', {
 				header: ({ column }) => {
-					return tab === TabsSchema.Values.rejected ? null : (
-						<CellHeaderSortable
-							column={column}
-							title={column.id.toUpperCase()}
-						/>
-					)
-				},
-				cell: ({ row, getValue }) => {
-					const rsvpMapping = {
-						PENDING: {
-							Icon: Clock01Icon,
-							badgeVariant: 'default',
+							return tab === TabsSchema.Values.rejected ? null : (
+								<CellHeaderSortable
+									column={column}
+									title={column.id.toUpperCase()}
+								/>
+							)
 						},
-						YES: {
-							Icon: CheckmarkCircle01Icon,
-							badgeVariant: 'success',
-						},
-						MAYBE: {
-							Icon: AlertCircleIcon,
-							badgeVariant: 'warning',
-						},
-						NO: {
-							Icon: CancelCircleIcon,
-							badgeVariant: 'destructive',
-						},
-					} as const
-					const { Icon, badgeVariant } = rsvpMapping[row.original.rsvp]
+						cell: ({ row, getValue }) => {
+							const rsvpMapping = {
+								PENDING: {
+									Icon: Clock01Icon,
+									badgeVariant: 'default',
+								},
+								YES: {
+									Icon: CheckmarkCircle01Icon,
+									badgeVariant: 'success',
+								},
+								MAYBE: {
+									Icon: AlertCircleIcon,
+									badgeVariant: 'warning',
+								},
+								NO: {
+									Icon: CancelCircleIcon,
+									badgeVariant: 'destructive',
+								},
+							} as const
+							const { Icon, badgeVariant } = rsvpMapping[row.original.rsvp]
 
-					return (
-						<Badge variant={badgeVariant} className="gap-2">
-							<Icon className="size-3" />
-							{getValue<string>()}
-						</Badge>
-					)
-				},
-				sortingFn: 'textCaseSensitive',
-			},
-			{
+							return (
+								<Badge variant={badgeVariant} className="gap-2">
+									<Icon className="size-3" />
+									{getValue<string>()}
+								</Badge>
+							)
+						}
+			}),
+			createColumnHelper<Row>().display({
 				id: 'actions',
 				header: '',
 				enableSorting: false,
@@ -266,8 +265,8 @@ export function GuestsTable({
 				size: 150,
 				meta: {
 					isDraggable: false,
-				},
-			}
+				}
+			})
 		]
 	}, [open, guestListFieldInfos])
 
@@ -278,16 +277,29 @@ export function GuestsTable({
 		// eslint-disable-next-line
 	}, [rowSelection])
 
+	useEffect(() => {
+		setColumnVisibility((state) => guestListFieldInfos.reduce((prev, next) => ({...prev, [next.name]: next.hidden ? false : true}), state))
+	}, [guestListFieldInfos])
+
+	useEffect(() => {
+		const shouldExclude = new Set(['select', 'avatar', 'actions'])
+		fetcherSetColumnOrderEvent.submit(
+			{value: columnOrder.filter(item => !shouldExclude.has(item))},
+			{method: 'POST', action: `/api/events/${id}/guests/column`}
+		)
+	}, [columnOrder])
+
 	return (
 		<DataTable
 			isFetching={!guests}
-			columns={columns}
+			columns={columns as ColumnDef<Row>[]}
 			data={guests}
 			columnResizeMode="onChange"
 			getSortedRowModel={getSortedRowModel()}
 			getRowId={getRowId}
-			state={{ columnPinning, rowSelection }}
+			state={{ columnPinning, rowSelection, columnVisibility, columnOrder}}
 			onRowSelectionChange={setRowSelection}
+			onColumnOrderChange={setColumnOrder}
 		/>
 	)
 }

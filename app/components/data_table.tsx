@@ -92,7 +92,7 @@ export function CellHeaderSortable<TData>({
 					variant="link"
 					className="-ml-3 h-8 data-[state=open]:bg-accent w-full"
 				>
-					<div className={cn('max-w-[100px]', column.getSize() < 200 ? 'truncate overflow-hidden whitespace-nowrap': '')}>
+					<div className={cn(column.getSize() < 200 ? 'truncate overflow-hidden whitespace-nowrap': '')}>
 						<span className="capitalize">{title}</span>
 					</div>
 					{column.getIsSorted() === 'desc' ? (
@@ -227,17 +227,36 @@ function LocalistaTable({
 	...rest
 }: DataTableProps) {
 	const [columnOrder, setColumnOrder] = useState<string[]>(() =>
-		rest.columns.map(c => c.id!),
+		rest.columns.map(c =>  c.id!),
 	)
+
+	const table = useReactTable({
+		getCoreRowModel: getCoreRowModel(),
+		...rest,
+		state: {
+			...rest.state,
+			columnOrder: rest.state?.columnOrder || columnOrder,
+		},
+		onColumnOrderChange: rest.onColumnOrderChange || setColumnOrder,
+	})
 
 	function handleDragEnd(event: DragEndEvent) {
 		const {active, over} = event
 		if (active && over && active.id !== over.id) {
-			setColumnOrder(columnOrder => {
-				const oldIndex = columnOrder.indexOf(active.id as string)
-				const newIndex = columnOrder.indexOf(over.id as string)
-				return arrayMove(columnOrder, oldIndex, newIndex)
-			})
+			const arrayOrder = rest.state?.columnOrder || columnOrder;
+			const oldIndex = arrayOrder.indexOf(active.id as string)
+			const newIndex = arrayOrder.indexOf(over.id as string)
+			const isColumnOveredNotDraggable = rest.columns.some(item => item.id === over.id && item.meta?.isDraggable === false)
+			if (isColumnOveredNotDraggable) return
+
+			const newOrder = arrayMove(arrayOrder, oldIndex, newIndex)
+
+			if (rest.state?.columnOrder) {
+				table.setColumnOrder(newOrder)
+				return;
+			}
+
+			setColumnOrder(newOrder)
 		}
 	}
 
@@ -246,16 +265,6 @@ function LocalistaTable({
 		useSensor(TouchSensor, {}),
 		useSensor(KeyboardSensor, {}),
 	)
-
-	const table = useReactTable({
-		getCoreRowModel: getCoreRowModel(),
-		...rest,
-		state: {
-			...rest.state,
-			columnOrder,
-		},
-		onColumnOrderChange: setColumnOrder,
-	})
 
 	const {rows} = table.getRowModel()
 	const parentRef = useRef<HTMLDivElement>(null)
@@ -379,8 +388,20 @@ function LocalistaTable({
 			onDragEnd={handleDragEnd}
 			sensors={sensors}
 		>
-			<div ref={parentRef} className="overflow-auto min-w-full h-full relative">
-				<div className="w-full relative">
+			<div
+				ref={parentRef}
+				className="overflow-auto min-w-full maw-w-full w-[100vh] h-full"
+				style={{position: 'relative'}}
+			>
+				<div
+					style={{
+						height: rest.manualPagination
+							? 'auto'
+							: `${virtualizer.getTotalSize()}px`,
+						width: '100%',
+						position: 'relative',
+					}}
+				>
 					<Table
 						style={{
 							...columnSizeVars,

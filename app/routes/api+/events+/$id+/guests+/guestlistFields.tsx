@@ -63,7 +63,6 @@ export async function action({request, params}: Route.ActionArgs) {
 			hiddenFields: updatedHiddenFields,
 		})
 	} catch (error) {
-		console.error(error)
 		if (error instanceof Response) throw error
 		setAppsignalError(error)
 		return await getData({

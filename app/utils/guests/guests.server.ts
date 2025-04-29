@@ -374,6 +374,7 @@ export async function getGuestlistFieldInfos(eventId: string) {
 		name: f,
 		hidden: hiddenFieldNames.includes(f),
 		custom: false,
+		id: undefined,
 	}))
 
 	const customFieldNames = (event.client.customFields ?? []).map(f => f.name)
