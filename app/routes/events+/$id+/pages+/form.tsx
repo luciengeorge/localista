@@ -1,17 +1,13 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {BrushIcon, EyeIcon, PlusSignCircleIcon} from '@hugeicons/react'
-import {EventType, ReviewStatus} from '@prisma/client'
-import {useQueryState} from 'nuqs'
+import {EventType} from '@prisma/client'
 import {useEffect, useRef, useState} from 'react'
 import {Link} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {EventDetails} from '~/components/events/details/details.tsx'
-import EventLogoForm from '~/components/events/details/event-logo-form.tsx'
-import {EventFloatingMenu} from '~/components/events/event-floating-menu.tsx'
-import {eventLogoSizePx} from '~/components/events/logo.tsx'
+import {RegistrationFormBuilder} from '~/components/events/registration-form-builder/index.tsx'
+import {ShareEventBanner} from '~/components/events/share-event-banner.tsx'
 import {Field} from '~/components/forms'
-import ArticleContainer from '~/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Dialog,
@@ -28,13 +24,12 @@ import {prisma} from '~/utils/data/db.server.ts'
 import {shiftHexColor} from '~/utils/misc/colors.ts'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
-import {type Route} from './+types/route'
-import {RegistrationFormBuilder} from './__registration_form_builder__+/index.tsx'
+import {Route} from './+types/form.ts'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
 export const handle = {
-	breadcrumb: 'Pages',
+	breadcrumb: 'Registration Form',
 	actions: (data: LoaderReturnType) => [
 		{
 			to: `/events/${data.event.id}/edit`,
@@ -44,7 +39,13 @@ export const handle = {
 	],
 }
 
-export async function loader({request, params}: Route.LoaderArgs) {
+export async function loader({
+	request,
+	params,
+}: {
+	request: Request
+	params: {id: string}
+}) {
 	const {
 		client: {id: clientId},
 	} = await requireUser(request)
@@ -56,66 +57,12 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		select: {
 			id: true,
 			title: true,
-			startDate: true,
-			capacity: true,
-			endDate: true,
-			timezone: true,
+			type: true,
 			description: true,
 			externalLandingPageUrl: true,
-			externalRsvpUrl: true,
-			draft: true,
-			cancelledAt: true,
-			waitlistEnabledAt: true,
-			type: true,
-			logo: {select: {id: true, variants: {select: {url: true}}}},
-			user: {
-				select: {
-					firstName: true,
-					lastName: true,
-				},
-			},
-			address: {
-				select: {
-					street: true,
-					street2: true,
-					city: true,
-					state: true,
-					postalCode: true,
-					country: true,
-					latitude: true,
-					longitude: true,
-				},
-			},
-			image: {
-				select: {
-					id: true,
-					variants: {
-						select: {
-							url: true,
-						},
-					},
-				},
-			},
 			client: {
 				select: {
-					id: true,
-					name: true,
 					slug: true,
-				},
-			},
-			_count: {
-				select: {
-					guests: {
-						where: {
-							OR: [
-								{
-									event: {waitlistEnabledAt: {not: null}},
-									reviewStatus: ReviewStatus.APPROVED,
-								},
-								{event: {waitlistEnabledAt: null}},
-							],
-						},
-					},
 				},
 			},
 			eventConfig: {
@@ -177,14 +124,11 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		},
 	})
 
-	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0]?.url
+	invariantResponse(event, 'Event not found', {status: 404})
 
 	const customFields = await prisma.customField.findMany({
 		where: {clientId},
 	})
-
-	invariantResponse(event, 'Event not found', {status: 404})
 
 	const recommendedFontNames = [
 		'Poppins',
@@ -198,29 +142,18 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		where: {family: {in: recommendedFontNames}},
 	})
 
-	const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
-
 	return {
 		event,
+		client: event.client,
 		form: event.form,
 		customFields,
 		recommendedFonts,
-		eventLogoAdded,
-		eventLogoUrl,
-		googleMapsAPIKey,
 	}
 }
 
-export default function ConfigBase({loaderData}: Route.ComponentProps) {
-	const {
-		event,
-		form,
-		customFields,
-		recommendedFonts,
-		eventLogoAdded,
-		eventLogoUrl,
-		googleMapsAPIKey,
-	} = loaderData
+export default function RegistrationForm({loaderData}: Route.ComponentProps) {
+	const {event, client, form, customFields, recommendedFonts} = loaderData
+	const [currentStep, setCurrentStep] = useState(1)
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
@@ -233,9 +166,6 @@ export default function ConfigBase({loaderData}: Route.ComponentProps) {
 	}, [previewEventConfig])
 
 	const [configFormOpen, setConfigFormOpen] = useState(false)
-
-	const [currentTab, setCurrentTab] = useQueryState('tab')
-
 	const [createFormOpen, setCreateFormOpen] = useState(false)
 	const createStepFetcher = useAsyncFetcher<typeof createStepAction>()
 	const createStepFormRef = useRef<HTMLFormElement | null>(null)
@@ -245,32 +175,39 @@ export default function ConfigBase({loaderData}: Route.ComponentProps) {
 			const data = await createStepFetcher.submit(createStepFormRef.current)
 			if (data?.status === 'success') {
 				setCreateFormOpen(false)
-				setCurrentTab(`step_${data.stepNumber}`)
+				setCurrentStep(data.stepNumber)
 			}
 		}
 	}
 
 	return (
-		<>
+		<div className="flex flex-col">
+			<div className="mb-2">
+				<h1 className="font-unbounded">Your Event Form</h1>
+				<h2 className="text-base font-heading uppercase">
+					Allow your guests to RSVP to your event
+				</h2>
+			</div>
+			<ShareEventBanner
+				title="Share this form"
+				event={event}
+				client={client}
+				className="mb-2"
+			/>
 			<Tabs
-				value={currentTab ?? 'main'}
-				onValueChange={newValue =>
-					setCurrentTab(newValue !== 'main' ? newValue : null)
-				}
+				value={`${currentStep}`}
+				onValueChange={step => setCurrentStep(Number(step))}
 			>
 				<div>
-					<h2 className="mb-0">Event Pages</h2>
 					<TabsList className="w-fit items-start">
-						<TabsTrigger value="main">Main Page</TabsTrigger>
 						{ownedEvent && form ? (
 							<>
 								{form.steps.map(step => (
 									<TabsTrigger
 										key={`step-${step.number}-trigger`}
-										value={`step_${step.number}`}
+										value={`${step.number}`}
 									>
-										Registration Form
-										{form.steps.length > 1 ? ` - ${step.number}` : ''}
+										Form Step - {step.number}
 									</TabsTrigger>
 								))}
 								<Dialog open={createFormOpen} onOpenChange={setCreateFormOpen}>
@@ -316,66 +253,7 @@ export default function ConfigBase({loaderData}: Route.ComponentProps) {
 						) : null}
 					</TabsList>
 				</div>
-				<TabsContent value="main" className="my-0!">
-					<div
-						className="relative w-full rounded-xl p-4 sm:p-10 border"
-						style={{
-							backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
-							borderColor: eventConfig?.bgColor
-								? shiftHexColor(eventConfig.bgColor, 50)
-								: '',
-						}}
-						suppressHydrationWarning
-					>
-						<EventLogoForm
-							eventId={event.id}
-							eventLogoAdded={eventLogoAdded}
-							eventLogoUrl={eventLogoUrl}
-							className="absolute !top-3 left-3"
-							size={eventLogoSizePx}
-						/>
-						<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<div className="relative group">
-										<div className="absolute transitiona-all duration-750 opacity-20 -inset-px bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] rounded-xl blur-md group-hover:opacity-100 group-hover:-inset-1 group-hover:duration-200 animate-tilt"></div>
-										<Button
-											type="button"
-											variant="default"
-											size="icon"
-											onClick={() => setConfigFormOpen(true)}
-											className="relative z-10"
-										>
-											<span className="sr-only">Customise pages theme</span>
-											<BrushIcon className="size-4" />
-										</Button>
-									</div>
-								</TooltipTrigger>
-								<TooltipContent>Customise pages theme</TooltipContent>
-							</Tooltip>
-							<Link
-								to={`/events/p/${event.id}`}
-								className={buttonVariants({variant: 'default'})}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<span className="max-sm:sr-only">Preview event page</span>
-								<EyeIcon className="size-4" />
-							</Link>
-						</div>
-						<ArticleContainer className="max-sm:pt-20">
-							<EventDetails
-								event={event}
-								eventConfig={eventConfig}
-								mode="preview"
-								eventLogoAdded={eventLogoAdded}
-								eventLogoUrl={eventLogoUrl}
-								googleMapsAPIKey={googleMapsAPIKey}
-							/>
-						</ArticleContainer>
-					</div>
-				</TabsContent>
-				{ownedEvent && form && currentTab?.split('_')[0] === 'step' ? (
+				<TabsContent value={`${currentStep}`} className="my-0!">
 					<div
 						className="relative w-full rounded-xl p-4 sm:p-10 border"
 						style={{
@@ -405,7 +283,7 @@ export default function ConfigBase({loaderData}: Route.ComponentProps) {
 								<TooltipContent>Customise pages theme</TooltipContent>
 							</Tooltip>
 							<Link
-								to={`/events/p/${event.id}/register?step=${currentTab?.split('_')[1] ?? '1'}`}
+								to={`/events/p/${event.id}/register`}
 								className={buttonVariants({variant: 'default'})}
 								target="_blank"
 								rel="noreferrer"
@@ -414,21 +292,18 @@ export default function ConfigBase({loaderData}: Route.ComponentProps) {
 								<EyeIcon className="size-4" />
 							</Link>
 						</div>
-						<RegistrationFormBuilder
-							form={form}
-							eventConfig={eventConfig}
-							customFields={customFields}
-						/>
+						{form ? (
+							<RegistrationFormBuilder
+								form={form}
+								formStepNumber={currentStep}
+								setFormStepNumber={setCurrentStep}
+								eventConfig={eventConfig}
+								customFields={customFields}
+							/>
+						) : null}
 					</div>
-				) : null}
+				</TabsContent>
 			</Tabs>
-
-			<EventFloatingMenu
-				eventId={event.id}
-				eventType={event.type}
-				guestCount={event._count.guests}
-				cancelled={!!event.cancelledAt}
-			/>
 
 			<EventConfigForm
 				event={event}
@@ -437,6 +312,6 @@ export default function ConfigBase({loaderData}: Route.ComponentProps) {
 				setOpen={setConfigFormOpen}
 				setPreviewEventConfig={setPreviewEventConfig}
 			/>
-		</>
+		</div>
 	)
 }

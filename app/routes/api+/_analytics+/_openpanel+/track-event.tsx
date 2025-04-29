@@ -14,18 +14,16 @@ const CORS_HEADERS = {
 	'Content-Type': 'application/json',
 }
 
-export async function loader() {
-	return new Response(JSON.stringify({status: 'success'}), {
-		status: 200,
-		headers: CORS_HEADERS,
-	})
+export async function loader({request}: Route.LoaderArgs) {
+	if (request.method === 'OPTIONS') {
+		return new Response(JSON.stringify({status: 'success'}), {
+			status: 204,
+			headers: CORS_HEADERS,
+		})
+	}
 }
 
 export async function action({request}: Route.ActionArgs) {
-	if (request.method === 'OPTIONS') {
-		return new Response(null, {status: 204, headers: CORS_HEADERS})
-	}
-
 	try {
 		const rawJson = await request.json()
 		const parsedJson = EventSchema.parse(rawJson)

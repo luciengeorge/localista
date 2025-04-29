@@ -25,7 +25,7 @@ import {FieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.
 import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
 import {getCustomFieldTypeDecoratorProps} from '~/utils/custom-field/custom_field'
 import {cn} from '~/utils/misc/misc'
-import {type loader} from '../route'
+import {type loader} from '../../../routes/events+/$id+/pages+/form'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<

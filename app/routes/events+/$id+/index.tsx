@@ -9,9 +9,8 @@ import {CalendarDropdown} from '~/components/calendar-dropdown'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {EventAddress} from '~/components/events/details/event-address'
 import {EventCountdown} from '~/components/events/details/event-countdown'
-import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {EventMenu} from '~/components/events/event-menu'
-import {ShareEventDialog} from '~/components/share_event_dialog'
+import {ShareEventDialog} from '~/components/events/share-event-dialog'
 import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
@@ -312,13 +311,6 @@ export default function EventPDP({loaderData}: Route.ComponentProps) {
 				<div className="lg:col-span-3">
 					<EventMenu />
 				</div>
-				<EventFloatingMenu
-					eventId={event.id}
-					eventType={event.type}
-					cancelled={!!event.cancelledAt}
-					guestCount={event._count.guests}
-					className="lg:hidden"
-				/>
 			</div>
 		</>
 	)

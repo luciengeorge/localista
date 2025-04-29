@@ -21,7 +21,6 @@ import {Link, Outlet, data, useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
-import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
 import {SearchForm} from '~/components/search_form'
 import {Button} from '~/components/ui/button'
@@ -706,12 +705,6 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 				fetcherKey={GUEST_ATTENDANCE_FETCHER_KEY}
 			/>
 			<Outlet />
-			<EventFloatingMenu
-				eventId={session.workshop.event.id}
-				eventType={session.workshop.event.type}
-				guestCount={session.workshop.event._count.guests}
-				cancelled={!!session.workshop.event.cancelledAt}
-			/>
 		</>
 	)
 }

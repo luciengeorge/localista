@@ -7,7 +7,6 @@ import {
 	PlusSignSquareIcon,
 } from '@hugeicons/react'
 import {Link, Outlet, useFetcher} from 'react-router'
-import {EventFloatingMenu} from '~/components/events/event-floating-menu'
 import {
 	Accordion,
 	AccordionContent,
@@ -350,12 +349,6 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 					</>
 				</div>
 			</div>
-			<EventFloatingMenu
-				eventId={event.id}
-				eventType={event.type}
-				guestCount={event._count.guests}
-				cancelled={!!event.cancelledAt}
-			/>
 			<Outlet />
 		</>
 	)

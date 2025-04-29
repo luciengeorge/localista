@@ -57,11 +57,13 @@ CardDescription.displayName = 'CardDescription'
 
 const CardContent = React.forwardRef<
 	HTMLDivElement,
-	React.HTMLAttributes<HTMLDivElement>
->(({className, ...props}, ref) => (
+	React.HTMLAttributes<HTMLDivElement> & {
+		noHeader?: boolean
+	}
+>(({className, noHeader, ...props}, ref) => (
 	<div
 		ref={ref}
-		className={cn('p-2 sm:p-3 md:p-4 lg:p-6 !pt-0', className)}
+		className={cn('p-2 sm:p-3 md:p-4 lg:p-6', {'!pt-0': !noHeader}, className)}
 		{...props}
 	/>
 ))

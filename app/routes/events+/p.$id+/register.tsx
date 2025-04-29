@@ -71,7 +71,7 @@ import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn, isObjectEmpty} from '~/utils/misc/misc'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
-import {RegistrationFormField} from '../$id+/pages+/__registration_form_builder__+/field'
+import {RegistrationFormField} from '../../../components/events/registration-form-builder/field'
 import {type Route} from './+types/register'
 
 export const links: Route.LinksFunction = () => {
