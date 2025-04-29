@@ -130,21 +130,6 @@ export const serialize = createSerializer({
 	showAllLeads: parseAsBoolean,
 })
 
-export const handle = {
-	breadcrumb: 'guests',
-	actions: (data: LoaderReturnType) => {
-		return data.event.type === EventType.OWNED
-			? [
-					{
-						method: 'GET',
-						to: `/events/${data.event.id}/communication`,
-						label: 'manage communication',
-					},
-				]
-			: []
-	},
-}
-
 export const links: Route.LinksFunction = () => {
 	return [
 		{

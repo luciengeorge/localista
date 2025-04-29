@@ -2,7 +2,7 @@ import {Badge} from '~/components/ui/badge'
 import {type EventProps} from './details'
 
 interface EventStatusBadgeProps {
-	event: EventProps
+	event: Pick<EventProps, 'draft' | 'cancelledAt'>
 }
 
 export default function EventStatusBadge({event}: EventStatusBadgeProps) {

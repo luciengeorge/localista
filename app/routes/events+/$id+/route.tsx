@@ -1,7 +1,9 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {LinkBackwardIcon} from '@hugeicons/react'
-import {EventType} from '@prisma/client'
+import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Outlet, redirect} from 'react-router'
+import EventCancel from '~/components/events/details/cancel'
+import EventStatusBadge from '~/components/events/details/status-badge'
 import {TruncatedText} from '~/components/truncated_text'
 import {Link} from '~/components/ui/link'
 import {action} from '~/routes/events+/$id+/index'
@@ -16,23 +18,18 @@ type LoaderReturnType = Exclude<Awaited<ReturnType<typeof loader>>, Response>
 
 export const handle = {
 	breadcrumb: ({event}: LoaderReturnType) => event.title,
-	actions: ({event}: LoaderReturnType) => {
-		const actions: {to: string; label: string; variant?: string}[] = [
-			{
-				to: `/events/${event.id}/edit`,
-				label: 'edit event',
-				variant: 'default',
-			},
-		]
-
-		if (event.type === EventType.OWNED)
-			actions.push({
-				to: `/events/${event.id}?share=true`,
-				label: 'share event',
-			})
-
-		return actions
-	},
+	actions: (data: LoaderReturnType) => [
+		{
+			to: `/events/${data.event.id}/edit`,
+			label: 'edit event',
+			variant: 'link',
+		},
+		{
+			to: `/events/${data.event.id}/pages/landing?confirmCancelOpen=true`,
+			label: 'cancel event',
+			variant: 'link-destructive',
+		},
+	],
 	menuLinks: ({event}: LoaderReturnType) => {
 		return [
 			{
@@ -71,12 +68,15 @@ export const handle = {
 	),
 	right: ({event}: LoaderReturnType) => (
 		<div className="flex flex-row items-center gap-x-2">
-			<h2 className="!my-0 text-xs md:text-sm whitespace-nowrap">
-				<TruncatedText maxLength={15} text={event.title} />
-			</h2>
-			<span className="text-xxs text-muted-foreground whitespace-nowrap uppercase mt-[2px]">
-				{getSemanticEventTypeName(event.type)} Event
-			</span>
+			<div className="flex flex-col">
+				<h2 className="!my-0 text-xs md:text-sm whitespace-nowrap">
+					<TruncatedText maxLength={15} text={event.title} />
+				</h2>
+				<span className="text-xxs text-muted-foreground whitespace-nowrap uppercase -mt-[4px]">
+					{getSemanticEventTypeName(event.type)} Event
+				</span>
+			</div>
+			<EventStatusBadge event={event} />
 		</div>
 	),
 }
@@ -99,6 +99,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			title: true,
 			type: true,
 			id: true,
+			draft: true,
+			cancelledAt: true,
 		},
 	})
 	invariantResponse(event, 'event not found', {status: 404})
@@ -106,9 +108,20 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	return {event}
 }
 
-export default function EventRoute() {
+export default function EventRoute({loaderData}: Route.ComponentProps) {
+	const {event} = loaderData
+	const [confirmCancelOpen, setConfirmCancelOpen] = useQueryState(
+		'confirmCancelOpen',
+		parseAsBoolean,
+	)
+
 	return (
 		<div className="flex flex-col">
+			<EventCancel
+				open={confirmCancelOpen ?? false}
+				setOpen={(open: boolean) => setConfirmCancelOpen(open ?? null)}
+				eventId={event.id}
+			/>
 			<Outlet />
 		</div>
 	)

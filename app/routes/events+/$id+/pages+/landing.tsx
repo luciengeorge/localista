@@ -16,19 +16,6 @@ import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
 import {Route} from './+types/landing.ts'
 
-type LoaderReturnType = Awaited<ReturnType<typeof loader>>
-
-export const handle = {
-	breadcrumb: 'Landing Page',
-	actions: (data: LoaderReturnType) => [
-		{
-			to: `/events/${data.event.id}/edit`,
-			label: 'edit event',
-			variant: 'default',
-		},
-	],
-}
-
 export async function loader({
 	request,
 	params,
@@ -242,7 +229,7 @@ export default function LandingPage({loaderData}: Route.ComponentProps) {
 						<EyeIcon className="size-4" />
 					</Link>
 				</div>
-				<ArticleContainer className="max-sm:pt-20">
+				<ArticleContainer className="max-sm:pt-20" size="lg">
 					<EventDetails
 						event={event}
 						eventConfig={eventConfig}

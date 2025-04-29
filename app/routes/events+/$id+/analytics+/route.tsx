@@ -11,10 +11,6 @@ import {prisma} from '~/utils/data/db.server'
 import {cn} from '~/utils/misc/misc'
 import type {Route} from './+types/route'
 
-export const handle = {
-	breadcrumb: 'Analytics',
-}
-
 export function meta({data, matches}: Route.MetaArgs) {
 	const parentMeta = matches
 		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))

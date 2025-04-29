@@ -12,6 +12,7 @@ interface RegisterRsvpLinkProps {
 	eventConfig?: PreviewEventConfig | null
 	token?: string | null
 	registered?: boolean
+	disabled?: boolean
 }
 
 export default function RegisterRsvpLink({
@@ -19,6 +20,7 @@ export default function RegisterRsvpLink({
 	eventConfig,
 	token,
 	registered,
+	disabled,
 }: RegisterRsvpLinkProps) {
 	const eventEnded = isAfter(new Date(), event.endDate)
 
@@ -34,6 +36,7 @@ export default function RegisterRsvpLink({
 					? ''
 					: `/events/p/${event.id}/register${token ? `?token=${token}` : ''}`
 			}
+			disabled={disabled}
 			prefetch="intent"
 			variant="default"
 			size="default"

@@ -15,18 +15,6 @@ import {prisma} from '~/utils/data/db.server'
 import {cn} from '~/utils/misc/misc'
 import {type Route} from './+types/route'
 
-type LoaderReturnType = Awaited<ReturnType<typeof loader>>
-
-export const handle = {
-	breadcrumb: 'communication',
-	actions: (data: LoaderReturnType) => [
-		{
-			label: 'Communication summary',
-			to: `/events/${data.event.id}/communication/summary`,
-		},
-	],
-}
-
 export const channels = [
 	{
 		handle: 'email',

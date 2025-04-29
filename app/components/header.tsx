@@ -1,7 +1,7 @@
 import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
 import type React from 'react'
 import {ReactNode} from 'react'
-import {Link, useLocation, useMatches} from 'react-router'
+import {useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -20,6 +20,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
+import {Link} from './ui/link'
 import {ScrollArea} from './ui/scroll-area'
 import {Separator} from './ui/separator'
 import {SidebarTrigger} from './ui/sidebar'
@@ -142,17 +143,20 @@ export function Header() {
 			},
 			...breadcrumbs.slice(-2),
 		]
-	const actions = matchesData.find(match => match.current)!.actions ?? []
+	const actionsMatches = matchesData
+		.filter(match => match.actions.length > 0)
+		.map(match => match.actions)
+	const actions = actionsMatches.at(-1) ?? []
+
 	const menuLinksMatches = matchesData
 		.filter(match => match.menuLinks.length > 0)
 		.map(match => match.menuLinks)
 	const menuLinks = menuLinksMatches.at(-1) ?? []
-	const leftMatches = matchesData.map(match => match.left).filter(Boolean)
 
+	const leftMatches = matchesData.map(match => match.left).filter(Boolean)
 	const left = leftMatches.at(-1) ?? null
 
 	const rightMatches = matchesData.map(match => match.right).filter(Boolean)
-
 	const right = rightMatches.at(-1) ?? null
 
 	return (
@@ -223,7 +227,14 @@ export function Header() {
 							<DropdownMenuContent>
 								{actions.map(action => (
 									<DropdownMenuItem key={action.to} asChild>
-										<Link to={action.to}>{action.label}</Link>
+										<Link
+											to={action.to}
+											variant={action.variant ?? 'unset'}
+											size="sm"
+											className="!block"
+										>
+											{action.label}
+										</Link>
 									</DropdownMenuItem>
 								))}
 							</DropdownMenuContent>

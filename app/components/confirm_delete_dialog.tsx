@@ -30,7 +30,7 @@ export function ConfirmDeleteDialog({
 }: {
 	id: string
 	open: boolean
-	setOpen: React.Dispatch<React.SetStateAction<boolean>>
+	setOpen: (open: boolean) => void
 	resource:
 		| 'contact'
 		| 'event'
