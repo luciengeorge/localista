@@ -1,10 +1,10 @@
-import {data, type ActionFunctionArgs} from '@remix-run/node'
-import {z} from 'zod'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {prisma} from '~/utils/data/db.server'
+import {data, type ActionFunctionArgs} from '@remix-run/node'
+import {z} from 'zod'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
+import {prisma} from '~/utils/data/db.server'
 import {getData} from '~/utils/web-http/response.server'
 
 const ColumnOrderSchema = z.object({
@@ -24,12 +24,11 @@ export async function action({request, params}: ActionFunctionArgs) {
 			where: {id: eventId, clientId},
 		})
 
-
 		invariantResponse(event, 'Event not found', {status: 404})
 
 		const formData = await request.formData()
 		const submission = parseWithZod(formData, {schema: ColumnOrderSchema})
-		
+
 		if (submission.status !== 'success') {
 			return getData({
 				status: 'error',
@@ -53,8 +52,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			},
 		})
 
-
-		return {status: 'success', value: newColumnsOrder} as const;
+		return {status: 'success', value: newColumnsOrder} as const
 	} catch (error: Error | Response | unknown) {
 		if (error instanceof Response) {
 			return data({status: 'error', message: error.statusText} as const, {

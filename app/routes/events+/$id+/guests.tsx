@@ -98,7 +98,11 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {getIsPaidEvent} from '~/utils/events/events.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {getGuestListColumnsOrder, getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
+import {
+	getGuestListColumnsOrder,
+	getGuestlistFieldInfos,
+	getGuests,
+} from '~/utils/guests/guests.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
@@ -349,7 +353,11 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 	const eventColumnOrder = await getGuestListColumnsOrder(eventId)
 
-	guestListFieldInfos.sort((a, b) => eventColumnOrder.guestListColumnsOrder.indexOf(a.name) - eventColumnOrder.guestListColumnsOrder.indexOf(b.name))
+	guestListFieldInfos.sort(
+		(a, b) =>
+			eventColumnOrder.guestListColumnsOrder.indexOf(a.name) -
+			eventColumnOrder.guestListColumnsOrder.indexOf(b.name),
+	)
 
 	const tabs = ownedEvent
 		? [
@@ -792,7 +800,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 		bookedMeetingsCount,
 		tabs,
 		ownedEvent,
-		guestListFieldInfos
+		guestListFieldInfos,
 	} = loaderData
 
 	const {pathname} = useLocation()

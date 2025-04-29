@@ -172,7 +172,7 @@ export async function getGuests({
 					crmProvider: true,
 					clientId: true,
 					...(showCustomFields && {contactCustomFields: true}),
-					contactCustomFields: true,           
+					contactCustomFields: true,
 					company: {
 						select: {
 							id: true,
