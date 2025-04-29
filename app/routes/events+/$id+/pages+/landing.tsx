@@ -190,7 +190,12 @@ export default function LandingPage({loaderData}: Route.ComponentProps) {
 					Allow your guests to learn about your event
 				</h2>
 			</div>
-			<ShareEventBanner event={event} client={client} className="mb-2" />
+			<ShareEventBanner
+				title="Share this event page"
+				event={event}
+				client={client}
+				className="mb-2"
+			/>
 			<div
 				className="relative w-full rounded-xl p-4 sm:p-10 border"
 				style={{

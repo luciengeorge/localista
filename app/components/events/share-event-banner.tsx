@@ -16,11 +16,13 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 interface ShareEventBannerProps {
 	event: Pick<Event, 'id' | 'title' | 'description' | 'externalLandingPageUrl'>
 	client: Pick<Client, 'slug'>
+	title?: string
 	className?: string
 }
 
 export function ShareEventBanner({
 	event,
+	title,
 	client,
 	className,
 }: ShareEventBannerProps) {
@@ -68,7 +70,9 @@ export function ShareEventBanner({
 							/>
 						</div>
 						<div>
-							<h2 className="text-lg font-semibold">Share this event</h2>
+							<h2 className="text-lg font-semibold">
+								{title ?? 'Share this event'}
+							</h2>
 							<p className="text-sm text-muted-foreground">
 								Anyone with this link can view your event
 							</p>

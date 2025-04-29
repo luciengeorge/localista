@@ -188,7 +188,12 @@ export default function RegistrationForm({loaderData}: Route.ComponentProps) {
 					Allow your guests to RSVP to your event
 				</h2>
 			</div>
-			<ShareEventBanner event={event} client={client} className="mb-2" />
+			<ShareEventBanner
+				title="Share this form"
+				event={event}
+				client={client}
+				className="mb-2"
+			/>
 			<Tabs
 				value={`${currentStep}`}
 				onValueChange={step => setCurrentStep(Number(step))}
