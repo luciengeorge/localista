@@ -7,8 +7,7 @@ import {
 	PencilEdit02Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {type Guest, ReviewStatus, Prisma } from '@prisma/client'
-import {type action} from '~/routes/api+/events+/$id+/guests+/column'
+import {type Guest, Prisma, ReviewStatus} from '@prisma/client'
 import {
 	Link,
 	useFetcher,
@@ -34,6 +33,7 @@ import {Avatar, AvatarFallback} from '~/components/ui/avatar'
 import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {Checkbox} from '~/components/ui/checkbox'
+import {type action} from '~/routes/api+/events+/$id+/guests+/column'
 import {
 	TabsSchema,
 	type loader as guestsLoader,
