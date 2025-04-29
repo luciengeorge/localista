@@ -15,6 +15,7 @@ import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import {type Route} from './+types/index'
 import EventConfigForm from './__event_config_form'
 
+const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
 interface RelativeFontSizeValue {
 	toTailwindCn: string
 	toPX: number
@@ -316,7 +317,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		isEventAdmin,
 		event,
 		locale,
-		googleMapsAPIKey: process.env.GOOGLE_MAPS_API_KEY,
+		googleMapsAPIKey,
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,

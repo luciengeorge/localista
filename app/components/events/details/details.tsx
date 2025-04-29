@@ -83,24 +83,22 @@ export function EventDetails({
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const endDate = toZonedTime(event.endDate, event.timezone)
 	const [token] = useQueryState('token')
-
 	let mapLink: string = ''
 	const mapZoom = 15
-	if (event.address && event.address.latitude && event.address.longitude) {
-		mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${event.address.latitude},${event.address.longitude}&zoom=${mapZoom}`
-	} else {
-		const addressParts = [
-			event.address?.street,
-			event.address?.city,
-			event.address?.state,
-			event.address?.postalCode,
-			event.address?.country,
-		]
-			.filter(Boolean)
-			.join(', ')
-		mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}&zoom=${mapZoom}`
-	}
 
+	const addressParts = [
+		event.address?.street,
+		event.address?.city,
+		event.address?.state,
+		event.address?.postalCode,
+		event.address?.country,
+	]
+		.filter(Boolean)
+		.join(', ')
+
+	const hasCoords = event.address?.latitude && event.address?.longitude
+
+	mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${event.address!.latitude},${event.address!.longitude}` : ''}&zoom=${mapZoom}`
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
 		eventConfig,
