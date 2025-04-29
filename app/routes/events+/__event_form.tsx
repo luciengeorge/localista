@@ -661,7 +661,60 @@ export function EventForm({
 	])
 
 	return (
-		<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
+		<Form
+			method="POST"
+			{...getFormProps(form)}
+			encType="multipart/form-data"
+			className="relative"
+		>
+			<div className="fixed bottom-3 right-3 shadow-sm z-20 flex flex-row-reverse justify-start items-center gap-2 p-2 bg-accent border rounded-md">
+				<Button
+					type="submit"
+					value="submit"
+					name="submit"
+					disabled={isPending}
+					variant={
+						Boolean(form.errors?.length) ||
+						Boolean(fields.title.errors?.length) ||
+						Boolean(fields.startDate.errors?.length) ||
+						Boolean(fields.endDate.errors?.length) ||
+						Boolean(fields.description.errors?.length) ||
+						Boolean(fields.image.errors?.length) ||
+						Boolean(fields.externalLandingPageUrl.errors?.length) ||
+						Boolean(address.street.errors?.length) ||
+						Boolean(address.street2.errors?.length) ||
+						Boolean(address.city.errors?.length) ||
+						Boolean(address.state.errors?.length) ||
+						Boolean(address.postalCode.errors?.length) ||
+						Boolean(address.country.errors?.length) ||
+						Boolean(fields.capacity.errors?.length)
+							? 'destructive'
+							: 'primary'
+					}
+				>
+					<span>Save</span>
+					<Spinner active={isLoading} />
+				</Button>
+				<Button
+					variant="default"
+					type="submit"
+					value="draft"
+					name="submit"
+					disabled={isPending}
+				>
+					<span>Save as draft</span>
+					<Spinner active={isLoading} />
+				</Button>
+				<Link
+					to={referrerRoute}
+					className={cn(
+						buttonVariants({variant: 'link'}),
+						'gap-1 pr-0 text-gray-500 hover:text-gray-700',
+					)}
+				>
+					Cancel <Cancel01Icon className="size-4" />
+				</Link>
+			</div>
 			<div>
 				<button type="submit" className="sr-only" value="submit" name="submit">
 					submit
@@ -1242,55 +1295,6 @@ export function EventForm({
 						/>
 					</div>
 				</div>
-			</div>
-
-			<div className="flex flex-row-reverse justify-start items-center gap-3">
-				<Button
-					type="submit"
-					value="submit"
-					name="submit"
-					disabled={isPending}
-					variant={
-						Boolean(form.errors?.length) ||
-						Boolean(fields.title.errors?.length) ||
-						Boolean(fields.startDate.errors?.length) ||
-						Boolean(fields.endDate.errors?.length) ||
-						Boolean(fields.description.errors?.length) ||
-						Boolean(fields.image.errors?.length) ||
-						Boolean(fields.externalLandingPageUrl.errors?.length) ||
-						Boolean(address.street.errors?.length) ||
-						Boolean(address.street2.errors?.length) ||
-						Boolean(address.city.errors?.length) ||
-						Boolean(address.state.errors?.length) ||
-						Boolean(address.postalCode.errors?.length) ||
-						Boolean(address.country.errors?.length) ||
-						Boolean(fields.capacity.errors?.length)
-							? 'destructive'
-							: 'primary'
-					}
-				>
-					<span>Save</span>
-					<Spinner active={isLoading} />
-				</Button>
-				<Button
-					variant="default"
-					type="submit"
-					value="draft"
-					name="submit"
-					disabled={isPending}
-				>
-					<span>Save as draft</span>
-					<Spinner active={isLoading} />
-				</Button>
-				<Link
-					to={referrerRoute}
-					className={cn(
-						buttonVariants({variant: 'link'}),
-						'gap-1 pr-0 text-gray-500 hover:text-gray-700',
-					)}
-				>
-					Cancel <Cancel01Icon className="size-4" />
-				</Link>
 			</div>
 		</Form>
 	)
