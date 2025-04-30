@@ -8,7 +8,6 @@ import {type OnboardingFormSchema} from '~/utils/auth/auth-schemas'
 import {Logo} from './icons/logo'
 import {OnboardingStep1} from './onboarding_step_1'
 import {OnboardingStep2} from './onboarding_step_2'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {CarouselContent, useCarousel} from './ui/carousel'
 
@@ -92,9 +91,9 @@ export function OnboardingCarouselContent({
 							? 'destructive'
 							: 'primary'
 					}
+					loading={isLoading}
 				>
 					{submitStep ? 'Register now' : 'Next'}
-					<Spinner active={isLoading} />
 				</Button>
 			</div>
 		</>

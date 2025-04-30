@@ -1,13 +1,14 @@
 import {Channel, CustomFieldDataType, type Prisma} from '@prisma/client'
 import diff from 'arr-diff'
-import clsx, {type ClassValue} from 'clsx'
-// import {type FieldType} from 'jsforce'
 import * as chrono from 'chrono-node'
+import clsx, {type ClassValue} from 'clsx'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {twMerge} from 'tailwind-merge'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 import {captureError} from '../analytics/appsignal.client'
 
+export const LOCALISTA = 'localista'
+export const HEALTHCHECK_PATH = '/api/healthcheck'
 export const QR_CODE_URL =
 	'https://res.cloudinary.com/dkslekzyh/image/upload/v1736874152/Screenshot_2025-01-14_at_5.01.38_pm_dgealw.png'
 
@@ -22,13 +23,6 @@ export async function delayPromise<T>(
 	await new Promise(resolve => setTimeout(resolve, ms))
 	return await promise
 }
-
-export const currencies = Intl.supportedValuesOf('currency').map(currency => ({
-	id: currency,
-	name: currency,
-	value: currency,
-}))
-
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs))
 }

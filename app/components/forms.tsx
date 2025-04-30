@@ -1,13 +1,5 @@
 import {useInputControl} from '@conform-to/react'
 import {
-	Combobox,
-	ComboboxButton,
-	ComboboxInput,
-	ComboboxOption,
-	ComboboxOptions,
-	type ComboboxProps,
-} from '@headlessui/react'
-import {
 	Calendar02Icon,
 	Cancel01Icon,
 	Tick02Icon,
@@ -15,11 +7,14 @@ import {
 } from '@hugeicons/react'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
+import {LoaderCircle} from 'lucide-react'
 import React, {
 	forwardRef,
+	useCallback,
 	useEffect,
 	useId,
 	useMemo,
+	useRef,
 	useState,
 	type ComponentProps,
 } from 'react'
@@ -28,15 +23,22 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {booleanToString} from '~/utils/forms/forms.ts'
 import {cn} from '~/utils/misc/misc.ts'
-import {Checkbox, type CheckboxProps} from './checkbox.tsx'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
-import {Spinner} from './spinner.tsx'
 import {TimePicker} from './timepicker.tsx'
-import {TipTapEditor} from './tiptap_editor.tsx'
+import {TipTapEditor} from './tiptap-editor.tsx'
 import {Badge} from './ui/badge.tsx'
 import {Button} from './ui/button.tsx'
 import {Calendar, dateFormat, type CalendarProps} from './ui/calendar.tsx'
-import {Input} from './ui/input.tsx'
+import {Checkbox, type CheckboxProps} from './ui/checkbox.tsx'
+import {
+	Command,
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandList,
+} from './ui/command.tsx'
+import {Input, INPUT_CLASSNAMES} from './ui/input.tsx'
 import {Label} from './ui/label.tsx'
 import {Popover, PopoverContent, PopoverTrigger} from './ui/popover.tsx'
 import {Separator} from './ui/separator.tsx'
@@ -199,7 +201,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 						/>
 						{loading ? (
 							<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
-								<Spinner className="size-4 text-primary" active />
+								<LoaderCircle className="size-4 text-primary animate-spin" />
 							</div>
 						) : suffix ? (
 							<div className="flex items-center pr-3 ml-2 z-10">
@@ -275,7 +277,7 @@ export const TextAreaField = React.forwardRef<
 					/>
 					{loading ? (
 						<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
-							<Spinner className="size-4 text-primary" active />
+							<LoaderCircle className="size-4 text-primary animate-spin" />
 						</div>
 					) : null}
 				</div>
@@ -438,22 +440,20 @@ export function ComboboxField({
 	errors?: ListOfErrors
 	records: Array<ComboboxRecord>
 	errorsClassNameWrapper?: string
-	comboBoxProps: ComboboxProps<ComboboxRecord, boolean>
+	comboBoxProps?: {
+		onChange?: (value: ComboboxRecord | null) => void
+	}
 }) {
 	const fallbackId = useId()
+	const container = useRef<HTMLDivElement>(null)
 	const id = inputProps.id ?? fallbackId
 	const required = inputProps.required
 	const errorId = errors?.length ? `${id}-error` : undefined
-	const [selected, setSelected] = useState<Array<ComboboxRecord>>([])
-	const {onChange, ...comboProps} = comboBoxProps
-	const [query, setQuery] = useState('')
-	const fitleredRecords = useMemo(() => {
-		return query === ''
-			? records
-			: records.filter(record => {
-					return record.name.toLowerCase().includes(query.toLowerCase())
-				})
-	}, [query, records])
+	const [open, setOpen] = useState(false)
+	const onChange = comboBoxProps?.onChange
+	const [selectedValue, setSelectedValue] = useState<string | undefined>(
+		inputProps.value?.toString() || inputProps.defaultValue?.toString(),
+	)
 
 	const {
 		className: inputClassName,
@@ -461,140 +461,117 @@ export function ComboboxField({
 		onChange: inputOnChange,
 		...props
 	} = inputProps
-	const propsDefaultValue = props.defaultValue
-	const defaultValue: ComboboxRecord[] | undefined = React.useMemo(() => {
-		if (
-			typeof propsDefaultValue === 'string' ||
-			typeof propsDefaultValue === 'number'
-		) {
-			const filteredRecords = records.filter(
-				record => record.value === String(propsDefaultValue),
-			)
-			return filteredRecords.length > 0 ? filteredRecords : undefined
-		} else if (Array.isArray(propsDefaultValue)) {
-			const filteredRecords = records.filter(record =>
-				propsDefaultValue.includes(record.value),
-			)
-			return filteredRecords.length > 0 ? filteredRecords : undefined
-		}
-		return undefined
-	}, [propsDefaultValue, records])
+
+	const selectedRecord = useMemo(() => {
+		return records.find(record => record.value === selectedValue)
+	}, [records, selectedValue])
 
 	useEffect(() => {
-		const defaultSelected = records.find(
-			record =>
-				record.value === inputProps.defaultValue ||
-				record.value === inputProps.value,
-		)
-		setSelected((defaultSelected ? [defaultSelected] : []).filter(Boolean))
-	}, [inputProps.defaultValue, inputProps.value, records])
+		if (inputProps.value) {
+			setSelectedValue(inputProps.value.toString())
+		} else if (inputProps.defaultValue) {
+			setSelectedValue(inputProps.defaultValue.toString())
+		}
+	}, [inputProps.value, inputProps.defaultValue])
+
+	const handleSelect = useCallback(
+		(value: string) => {
+			setSelectedValue(value)
+			setOpen(false)
+
+			const selected = records.find(record => record.value === value)
+
+			if (selected && onChange) {
+				onChange(selected)
+			}
+
+			if (inputOnChange && selected) {
+				const event = {
+					target: {
+						name: inputProps.name,
+						value: selected.value,
+					},
+				} as React.ChangeEvent<HTMLInputElement>
+				inputOnChange(event)
+			}
+		},
+		[records, onChange, inputOnChange, inputProps.name],
+	)
 
 	return (
-		<div className={className}>
-			<Combobox
-				as="div"
-				className="relative"
-				value={selected}
-				virtual={{options: fitleredRecords}}
-				onChange={records => {
-					onChange && onChange(records)
-					return records
-						? setSelected(Array.isArray(records) ? records : [records])
-						: setSelected([])
-				}}
-				{...comboProps}
-			>
-				{({activeOption}) => (
-					<>
-						<div className={cn(labelProps.children ? null : 'sr-only')}>
-							<Label htmlFor={id} {...labelProps} />
-							{required && labelProps.children ? (
-								<abbr
-									title="required"
-									className="no-underline ml-1 text-primary text-lg"
-								>
-									*
-								</abbr>
-							) : null}
-						</div>
-						<div
-							className={cn('relative', labelProps.children ? 'mt-2' : null)}
-						>
-							<ComboboxInput<ComboboxRecord[]>
-								id={id}
-								className={cn(
-									'flex min-h-9 w-full rounded-md border border-border bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
-									inputClassName,
-								)}
-								aria-invalid={errorId ? true : undefined}
-								aria-describedby={errorId}
-								onChange={event => {
-									setQuery(event.target.value)
-									inputOnChange?.(event)
-								}}
-								onFocus={event => event.target.select()}
-								onBlur={() => setQuery('')}
-								// @ts-expect-error defaultValue is not typed
-								defaultValue={defaultValue}
-								displayValue={records => records.map(r => r?.name).join(', ')}
-								{...props}
-								key={props.key}
-							/>
+		<div className={className} ref={container}>
+			<div className={cn(labelProps.children ? 'mb-2' : 'sr-only')}>
+				<Label htmlFor={id} {...labelProps} />
+				{required && labelProps.children ? (
+					<abbr
+						title="required"
+						className="no-underline ml-1 text-primary text-lg"
+					>
+						*
+					</abbr>
+				) : null}
+			</div>
 
-							<ComboboxButton className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
-								<UnfoldMoreIcon
-									className="size-4 text-gray-400"
-									aria-hidden="true"
-								/>
-							</ComboboxButton>
-						</div>
-						<div className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md shadow-lg">
-							<ComboboxOptions className="w-full rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm empty:invisible">
-								{({option}: {option: ComboboxRecord}) => (
-									<ComboboxOption
-										key={option.id}
-										value={option}
-										className={cn(
-											'relative cursor-pointer select-none py-2 px-3 pr-9 w-full',
-											selected.includes(option)
-												? '!bg-primary !text-white'
-												: 'text-secondary-950',
-											activeOption === option && 'bg-background',
-										)}
+			<input
+				{...props}
+				key={props.key}
+				type="hidden"
+				id={id}
+				value={selectedValue}
+			/>
+
+			<Popover open={open} onOpenChange={setOpen}>
+				<PopoverTrigger
+					asChild
+					className="[aria-invalid]:!border-destructive-600 focus:[aria-invalid]:!ring-destructive-600 focus:[aria-invalid]:!border-destructive-600"
+				>
+					<Button
+						variant="outline"
+						role="combobox"
+						aria-expanded={open}
+						className={cn(
+							INPUT_CLASSNAMES,
+							'[&>span]:justify-between [&>span]:w-full',
+							!selectedRecord && 'text-muted-foreground',
+							inputClassName,
+						)}
+						aria-invalid={errorId ? true : undefined}
+						aria-describedby={errorId}
+					>
+						{selectedRecord
+							? selectedRecord.name
+							: props.placeholder || 'Select...'}
+						<UnfoldMoreIcon className="size-4 text-muted-foreground ml-2 shrink-0 opacity-50" />
+					</Button>
+				</PopoverTrigger>
+				<PopoverContent
+					className="w-[var(--radix-popover-trigger-width)] min-w-48 p-0"
+					container={container.current}
+				>
+					<Command>
+						<CommandInput placeholder="Search..." />
+						<CommandList>
+							<CommandEmpty>No results found.</CommandEmpty>
+							<CommandGroup>
+								{records.map(record => (
+									<CommandItem
+										key={record.id}
+										value={record.value}
+										onSelect={handleSelect}
+										className="flex justify-between"
 									>
-										{prop => (
-											<>
-												<span
-													className={cn(
-														'block truncate',
-														prop.selected && 'font-semibold',
-													)}
-												>
-													{option.name}
-												</span>
-
-												{selected.includes(option) && (
-													<span
-														className={cn(
-															'absolute inset-y-0 right-0 flex items-center pr-4',
-
-															selected.includes(option)
-																? 'text-white'
-																: 'text-primary',
-														)}
-													>
-														<Tick02Icon className="size-5" aria-hidden="true" />
-													</span>
-												)}
-											</>
+										{record.name}
+										{selectedValue === record.value && (
+											<Tick02Icon className="size-4 text-primary shrink-0" />
 										)}
-									</ComboboxOption>
-								)}
-							</ComboboxOptions>
-						</div>
-					</>
-				)}
-			</Combobox>
+									</CommandItem>
+								))}
+							</CommandGroup>
+						</CommandList>
+					</Command>
+				</PopoverContent>
+			</Popover>
+
 			<InputErrorWrapper className={errorsClassNameWrapper}>
 				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</InputErrorWrapper>
@@ -735,7 +712,7 @@ export function CalendarField({
 						</button>
 					) : null}
 				</div>
-				<PopoverContent>
+				<PopoverContent className="max-h-none">
 					<Calendar
 						{...otherCalendarProps}
 						mode="single"

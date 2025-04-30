@@ -12,6 +12,7 @@ import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {CAMPAIGN_TEMPLATES} from '../communication/emails/schemas'
 import {ContactSchema} from '../contacts/schemas'
 import {prisma} from '../data/db.server'
+import {StripePaymentIntentStatusSchema} from '../stripe/schemas'
 
 export async function getGuests({
 	eventId,
@@ -143,6 +144,16 @@ export async function getGuests({
 				select: {
 					checkedInAt: true,
 					checkedOutAt: true,
+				},
+			},
+			payments: {
+				where: {
+					status: StripePaymentIntentStatusSchema.Values.succeeded,
+					eventId,
+				},
+				select: {
+					id: true,
+					status: true,
 				},
 			},
 			contact: {

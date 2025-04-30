@@ -1,9 +1,9 @@
 import {SquareLock02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {CheckIcon, ChevronDownIcon, ChevronUpIcon} from '@radix-ui/react-icons'
 import * as SelectPrimitive from '@radix-ui/react-select'
+import {LoaderCircle} from 'lucide-react'
 import * as React from 'react'
 import {cn} from '~/utils/misc/misc'
-import {Spinner} from '../spinner'
 
 const Select = SelectPrimitive.Root
 
@@ -30,7 +30,7 @@ const SelectTrigger = React.forwardRef<
 		{children}
 		<SelectPrimitive.Icon className="ml-2" asChild>
 			{loading ? (
-				<Spinner active={true} className="size-4 text-primary" />
+				<LoaderCircle className="size-4 text-primary animate-spin" />
 			) : (
 				icon || (
 					<UnfoldMoreIcon className={cn('size-4 opacity-50', iconClassName)} />

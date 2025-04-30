@@ -48,7 +48,7 @@ import {PlusIcon} from '~/components/icons/plus_icon'
 import {ScanIcon} from '~/components/icons/scan_icon'
 import {Meeting} from '~/components/meeting'
 import {CreateEnrichedGuestScanner} from '~/components/ocr/create-enriched-guest-scanner'
-import {SearchForm} from '~/components/search_form'
+import {SearchForm} from '~/components/search-form'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Card,
@@ -96,6 +96,7 @@ import {
 	redirectWithToast,
 } from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
+import {getIsPaidEvent} from '~/utils/events/events.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
 import {chunk} from '~/utils/misc/array'
@@ -172,6 +173,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
+
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
 
@@ -187,6 +189,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			campaignSentAt: true,
 			cancelledAt: true,
 			waitlistEnabledAt: true,
+			ticketCurrency: true,
+			ticketPriceCents: true,
 			type: true,
 			_count: {
 				select: {
@@ -197,6 +201,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 	const ownedEvent = event.type === EventType.OWNED
+	const isPaidEvent = getIsPaidEvent(event, client)
 	const searchQuery = searchParams.get('q')
 	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	const tab =
@@ -207,7 +212,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		!currentTab.success ||
 		(currentTab.data === TabsSchema.Values.waitlist && !event.waitlistEnabledAt)
 	) {
-		throw redirect(`/events/${eventId}/guests?tab=invited`)
+		throw redirect(`/events/${eventId}/guests?tab=${TabsSchema.Values.invited}`)
 	}
 	if (
 		ownedEvent &&
@@ -412,6 +417,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		ownedEvent,
 		meetings,
 		enrichments,
+		isPaidEvent,
 	}
 }
 
@@ -599,7 +605,7 @@ function GuestsInner({
 	}[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, event, user, meetings, enrichments} = loaderData
+	const {guests, event, user, meetings, enrichments, isPaidEvent} = loaderData
 	const isMobile = useIsMobile()
 	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	function toggleShowAllLeads() {
@@ -673,6 +679,7 @@ function GuestsInner({
 									guest={guest}
 									waitlistEnabled={!!event.waitlistEnabledAt}
 									eventType={event.type}
+									isPaidEvent={isPaidEvent}
 								/>
 							))}
 						</div>
@@ -751,7 +758,7 @@ function GuestsInner({
 							</CardContent>
 							<CardFooter>
 								<Link
-									to={['./new', searchParams.toString()].join('?')}
+									to={`./new${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
 									className={cn(buttonVariants(), 'w-full')}
 								>
 									Add a guest
@@ -981,7 +988,9 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 									type="button"
 									variant="ghost"
 									onClick={() => setQrScannerOpen(true)}
-									className={cn('px-0', {hidden: !ownedEvent || isMobile})}
+									className={cn('p-0 h-auto', {
+										hidden: !ownedEvent || isMobile,
+									})}
 								>
 									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
 								</Button>
@@ -1083,7 +1092,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 											<DropdownMenuLabel>
 												Toggle field visibility
 											</DropdownMenuLabel>
-											<p className="text-xs px-2">
+											<p className="text-xs text-muted-foreground px-2">
 												Control which fields appear when viewing a guest
 											</p>
 											<DropdownMenuSeparator />

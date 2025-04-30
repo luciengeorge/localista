@@ -60,6 +60,12 @@ export const schema = z.object({
 	OPENPANEL_ADMIN_CLIENT_ID: z.string(),
 	OPENPANEL_ADMIN_SECRET: z.string(),
 	OPENPANEL_PROJECT_ID: z.string(),
+	STRIPE_PUBLISHABLE_KEY: z.string(),
+	STRIPE_SECRET_KEY: z.string(),
+	STRIPE_WEBHOOK_SIGNING_SECRET: z.string(),
+	STRIPE_CONNECT_WEBHOOK_SIGNING_SECRET: z.string(),
+	EMAIL_ENGINE_DOMAIN: z.string(),
+	BLOG_DOMAIN: z.string(),
 })
 
 declare global {

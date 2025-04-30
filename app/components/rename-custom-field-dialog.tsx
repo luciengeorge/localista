@@ -11,7 +11,6 @@ import {useSpinDelay} from 'spin-delay'
 import {type action as customFieldEditAction} from '~/routes/api+/customFields+/$id'
 import {CustomFieldEditSchema} from '~/utils/custom-field/schema'
 import {Field} from './forms'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {DialogHeader, DialogTitle} from './ui/dialog'
 import {ResponsiveDialog, ResponsiveDialogContent} from './ui/responsive-dialog'
@@ -82,8 +81,8 @@ export function RenameCustomFieldDialog({
 						>
 							Cancel
 						</Button>
-						<Button type="submit" disabled={isPending}>
-							Save <Spinner active={isLoading} className="size-4" />
+						<Button disabled={isPending} loading={isLoading}>
+							Save
 						</Button>
 					</div>
 				</fetcher.Form>

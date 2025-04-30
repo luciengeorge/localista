@@ -8,6 +8,7 @@ import {
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ColumnInsertIcon, PlusSignCircleIcon} from '@hugeicons/react'
 import {CustomFieldDataType} from '@prisma/client'
+import {currencies} from 'currencies.json'
 import IntlTelInput from 'intl-tel-input/react'
 import {useCallback, useEffect} from 'react'
 import {useFetcher} from 'react-router'
@@ -18,7 +19,7 @@ import {match} from 'ts-pattern'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {type action as customFieldAction} from '~/routes/customFields+/index'
 import {NewCustomFieldSchema} from '~/utils/custom-field/schema'
-import {cn, currencies, getParsedPhoneNumber} from '~/utils/misc/misc'
+import {cn, getParsedPhoneNumber} from '~/utils/misc/misc'
 import {
 	getCustomFieldInputType,
 	getCustomFieldTypeDecoratorProps,
@@ -26,9 +27,8 @@ import {
 import {ComboboxField, ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {PossibleValuesFieldset} from './possible_values_fieldset'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
-import ComboBoxInput, {type ComboBoxOption} from './ui/combobox_input'
+import ComboBoxInput, {type ComboBoxOption} from './ui/combobox-input'
 import {INPUT_CLASSNAMES} from './ui/input'
 import {Label} from './ui/label'
 import {
@@ -53,7 +53,8 @@ export function CustomFieldFormDialog({
 	const [form, fields] = useForm({
 		id: 'custom-field-form',
 		constraint: getZodConstraint(NewCustomFieldSchema),
-		lastResult: fetcher?.data?.result,
+		lastResult:
+			fetcher?.data?.status === 'error' ? fetcher.data.result : undefined,
 		onValidate({formData}) {
 			return parseWithZod(formData, {
 				schema: NewCustomFieldSchema,
@@ -278,11 +279,16 @@ export function CustomFieldFormDialog({
 											errorWrapperClassName="!min-h-0 !p-0"
 										/>
 										<ComboboxField
-											records={currencies}
+											records={currencies.map(currency => ({
+												id: currency.code,
+												value: currency.code,
+												name: currency.name,
+											}))}
 											inputProps={{
 												...getInputProps(customFieldFieldset.currency, {
 													type: 'text',
 												}),
+												placeholder: 'Select a currency',
 											}}
 											labelProps={{
 												htmlFor: customFieldFieldset.currency.id,
@@ -291,7 +297,6 @@ export function CustomFieldFormDialog({
 											}}
 											errors={customFieldFieldset.currency.errors}
 											errorsClassNameWrapper="!min-h-0 !p-0"
-											comboBoxProps={{immediate: true}}
 										/>
 									</div>
 								</>
@@ -330,8 +335,8 @@ export function CustomFieldFormDialog({
 						>
 							Cancel
 						</Button>
-						<Button disabled={isPending}>
-							<span>Add </span> <Spinner active={isLoading} />
+						<Button disabled={isPending} loading={isLoading}>
+							Add
 						</Button>
 					</div>
 				</fetcher.Form>

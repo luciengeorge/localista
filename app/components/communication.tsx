@@ -205,7 +205,7 @@ export function Communication({
 					</div>
 					{fetcher.data?.email?.sentAt ? (
 						<CheckmarkBadge01Icon
-							className="size-6 text-emerald-600"
+							className="size-6 text-success"
 							variant="solid"
 						/>
 					) : communication.template.type &&

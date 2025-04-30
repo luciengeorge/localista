@@ -1,6 +1,6 @@
 import {OAuth2Strategy} from 'remix-auth-oauth2'
 import {z} from 'zod'
-import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {
 	type InstagramExtraParams,
 	type InstagramProfile,

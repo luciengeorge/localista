@@ -1,5 +1,8 @@
 import {EventType, type Address} from '@prisma/client'
 
+export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
+export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
+
 export function formatAddress(
 	address: Pick<
 		Address,
@@ -52,11 +55,15 @@ export function getEventPublicUrl({
 	clientSlug,
 	externalUrl,
 	token,
+	includeSessionId = false,
+	searchParams = new URLSearchParams(),
 }: {
 	eventId: string
 	clientSlug: string
 	externalUrl: string | null
 	token?: string
+	includeSessionId?: boolean
+	searchParams?: URLSearchParams
 }) {
 	if (externalUrl) {
 		return externalUrl
@@ -67,6 +74,14 @@ export function getEventPublicUrl({
 			? `https://${clientSlug}.localista.ai/events/p/${eventId}`
 			: `http://localhost:3000/events/p/${eventId}`
 
-	const tokenParams = token ? new URLSearchParams({token}) : null
-	return [domain, tokenParams?.toString()].filter(Boolean).join('?')
+	if (token) {
+		searchParams.set('token', token)
+	}
+
+	return [
+		includeSessionId ? `${domain}?session_id={CHECKOUT_SESSION_ID}` : domain,
+		searchParams?.toString(),
+	]
+		.filter(Boolean)
+		.join(includeSessionId ? '&' : '?')
 }

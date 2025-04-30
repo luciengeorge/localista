@@ -2,7 +2,7 @@ import {redirect} from 'react-router'
 import {
 	EMAIL_PROVIDER_NAME,
 	ProviderNameSchema,
-} from '~/components/provider_connection_form.tsx'
+} from '~/components/provider-connection-form'
 import {authenticator, requireUser} from '~/utils/auth/auth.server'
 import {generateAuthenticationLink} from '~/utils/communication/email-engine/helpers.server'
 import {getRedirectCookieHeader} from '~/utils/cookies/redirect-cookie.server.ts'

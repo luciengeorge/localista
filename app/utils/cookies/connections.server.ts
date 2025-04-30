@@ -1,6 +1,5 @@
 import {createCookieSessionStorage} from 'react-router'
-import {type ProviderName} from '../../components/provider_connection_form.tsx'
-import {InstagramProvider} from '../providers/instagram.server.ts'
+import {type ProviderName} from '../../components/provider-connection-form.tsx'
 import {type AuthProvider} from '../providers/provider.ts'
 
 export const connectionSessionStorage = createCookieSessionStorage({
@@ -16,8 +15,9 @@ export const connectionSessionStorage = createCookieSessionStorage({
 })
 
 export const providers: Record<
-	Exclude<ProviderName, 'email' | 'customerio' | 'salesforce' | 'hubspot'>,
+	Exclude<
+		ProviderName,
+		'email' | 'customerio' | 'salesforce' | 'hubspot' | 'stripe'
+	>,
 	AuthProvider
-> = {
-	instagram: new InstagramProvider(),
-}
+> = {}

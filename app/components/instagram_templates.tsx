@@ -14,13 +14,12 @@ import {
 	type LoaderReturnType,
 	type action as templatesAction,
 } from '~/routes/events+/$id+/communication+/$slug'
-import {DATE_FORMAT} from '~/routes/events+/__event_form'
 import {
 	type SlugSchema,
 	TemplateFormSchema,
 } from '~/utils/events/campaigns/templates/schemas'
+import {DATE_FORMAT} from '~/utils/events/events'
 import {InstagramTemplateFieldset} from './instagram_template_fieldset'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
 export function InstagramTemplates({
@@ -72,8 +71,9 @@ export function InstagramTemplates({
 					type="submit"
 					disabled={isPending}
 					className="flex items-center justify-center gap-3 mt-4"
+					loading={isLoading}
 				>
-					Save <Spinner active={isLoading} />
+					Save
 				</Button>
 			</div>
 		</fetcher.Form>

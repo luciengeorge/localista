@@ -13,11 +13,11 @@ import {
 	type GuestIdsSchema,
 	type TemplateFormSchema,
 } from '~/utils/events/campaigns/templates/schemas'
-import {Checkbox} from '../checkbox'
 import {DataTable} from '../data_table'
 import {AnimatedTooltip} from '../ui/animated-tooltip'
 import {Badge} from '../ui/badge'
 import {Button} from '../ui/button'
+import {Checkbox} from '../ui/checkbox'
 import {
 	Dialog,
 	DialogClose,
@@ -76,7 +76,14 @@ export function SelectGuestsDialog({
 			firstName: guest.contact.firstName,
 			lastName: guest.contact.lastName,
 		}))
-	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+	const [rowSelection, setRowSelection] = useState<RowSelectionState>(
+		selectedGuestIds.reduce((acc, value) => {
+			if (value) {
+				acc[value] = true
+			}
+			return acc
+		}, {} as RowSelectionState),
+	)
 	const [searchQuery, setSearchQuery] = useState('')
 	const deferredSearch = useDebouncedCallback(value => {
 		guestsFetcher.load(`/api/events/${eventId}/guests?search=${value}`)

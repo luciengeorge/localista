@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {data} from 'react-router'
-import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'

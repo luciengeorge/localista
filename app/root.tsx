@@ -19,6 +19,7 @@ import {getUser} from '~/utils/auth/auth.server'
 import {csrf} from '~/utils/cookies/csrf.server.ts'
 import {getToast} from '~/utils/cookies/toast.server.ts'
 import {getEnv} from '~/utils/env.server.ts'
+import {HEALTHCHECK_PATH} from '~/utils/misc/misc'
 import {honeypot} from '~/utils/web-http/honeypot.server'
 import {type Route} from './+types/root'
 import {BreakpointDebugger} from './components/breakpoint_debugger'
@@ -38,10 +39,6 @@ import {prisma} from './utils/data/db.server'
 import {getFontStyleTagContents} from './utils/misc/fonts'
 import {getLocaleFromRequest} from './utils/web-http/request.server'
 import {combineHeaders} from './utils/web-http/web'
-
-export const PROD_DOMAIN = 'https://app.localista.ai'
-// const BLOG_DOMAIN = 'https://localista.ai/blog'
-// const HEALTHCHECK_PATH = '/api/healthcheck'
 
 export const links: Route.LinksFunction = () => {
 	return [
@@ -122,7 +119,7 @@ export const meta: Route.MetaFunction = ({data}) => {
 		{
 			name: 'og:url',
 			property: 'og:url',
-			content: PROD_DOMAIN,
+			content: data?.domain,
 		},
 		{
 			name: 'twitter:card',
@@ -203,28 +200,28 @@ export async function loader({request}: Route.LoaderArgs) {
 	try {
 		const url = new URL(request.url)
 		const path = url.pathname
-		// const subdomain = url.hostname.split('.')[0]
-		// const searchParams = url.searchParams
+		const subdomain = url.hostname.split('.')[0]
+		const searchParams = url.searchParams
 		const eventPathMatch = path.match(EVENT_PATH_REGEX)
 		const eventPublicMatch = path.match(EVENT_PUBLIC_PATH_REGEX)
 		const eventsIndexMatch = path.match(EVENTS_INDEX_PATH_REGEX)
 		const isPublicEventPage = Boolean(eventPublicMatch)
 		const isEventsIndexPage = Boolean(eventsIndexMatch)
 		const navbarCollapsed = getNavbarCookieValue(request)
-		// const pathWithSearchParams = [path, searchParams.toString()]
-		// .filter(Boolean)
-		// .join('?')
-		// if (
-		// 	!isPublicEventPage &&
-		// 	subdomain !== 'app' &&
-		// 	path !== HEALTHCHECK_PATH &&
-		// 	process.env.NODE_ENV === 'production'
-		// ) {
-		// 	if (subdomain === 'blog') {
-		// 		return redirect(`${BLOG_DOMAIN}${pathWithSearchParams}`)
-		// 	}
-		// 	return redirect(`${PROD_DOMAIN}${pathWithSearchParams}`)
-		// }
+		const pathWithSearchParams = [path, searchParams.toString()]
+			.filter(Boolean)
+			.join('?')
+		if (
+			!isPublicEventPage &&
+			subdomain !== 'app' &&
+			path !== HEALTHCHECK_PATH &&
+			process.env.NODE_ENV === 'production'
+		) {
+			if (subdomain === 'blog') {
+				return redirect(`${process.env.BLOG_DOMAIN}${pathWithSearchParams}`)
+			}
+			return redirect(`${process.env.DOMAIN}${pathWithSearchParams}`)
+		}
 
 		const eventId =
 			eventPathMatch?.groups!['eventId'] ??
@@ -275,6 +272,7 @@ export async function loader({request}: Route.LoaderArgs) {
 				requestInfo: {
 					hints: getHints(request),
 				},
+				domain: process.env.DOMAIN,
 			},
 			{
 				headers: combineHeaders(
@@ -286,7 +284,7 @@ export async function loader({request}: Route.LoaderArgs) {
 	} catch (error) {
 		if (error instanceof TypeError) {
 			if (process.env.NODE_ENV === 'production') {
-				throw redirect(PROD_DOMAIN)
+				throw redirect(process.env.DOMAIN)
 			}
 			console.error('Invalid URL encountered:', request.url, error)
 			throw new Response(`Invalid URL format: ${error.message}`, {status: 400})

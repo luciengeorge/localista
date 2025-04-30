@@ -3,7 +3,6 @@ import {ScanLineIcon} from 'lucide-react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import Webcam from 'react-webcam'
-import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 import {
 	Drawer,
@@ -186,15 +185,9 @@ export function DocumentScanner({
 									variant="primary"
 									onClick={submitImage}
 									disabled={scanning}
+									loading={scanning}
 								>
-									{scanning ? (
-										<>
-											<span className="sr-only">Scanning</span>
-											<Spinner active className="[&>path]:fill-white size-6" />
-										</>
-									) : (
-										'Scan'
-									)}
+									Scan
 								</Button>
 							</>
 						) : (

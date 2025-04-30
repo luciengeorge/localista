@@ -4,6 +4,7 @@ import {AnimatePresence, motion, useAnimation} from 'motion/react'
 import {useId, useRef, useState} from 'react'
 import {Form} from '~/components/forms'
 import {useIsPending} from '~/hooks/use-is-pending'
+import {cn} from '~/utils/misc/misc'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
@@ -134,7 +135,9 @@ export function ConfirmDeleteDialog({
 							onClick={() => {
 								if (longPress) return
 							}}
-							className="relative gap-0 w-full"
+							className={cn('relative flex items-center w-full', {
+								'[&>span]:!gap-0': longPress,
+							})}
 							{...(longPress
 								? {
 										onPointerDown: handlePressStart,

@@ -33,7 +33,6 @@ import {kebabCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
 import {Logo} from '~/components/icons/logo.tsx'
 import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
-import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
@@ -46,6 +45,9 @@ export const NOT_ALLOWED_COMPANY_NAMES = [
 	/.*app.*/,
 	/.*email.*/,
 	/.*blog.*/,
+	/.*api.*/,
+	/.*webhook.*/,
+	/.*billing.*/,
 ]
 
 export const meta: Route.MetaFunction = ({matches}) => {
@@ -127,12 +129,8 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 })
 
 export async function loader({request}: Route.LoaderArgs) {
-	console.log('onboarding loader')
 	const {email, clientId, verificationId} =
 		await requireOnboardingInfo!(request)
-	console.log('email', email)
-	console.log('clientId', clientId)
-	console.log('verificationId', verificationId)
 	const client = clientId
 		? await prisma.client.findUnique({
 				where: {id: clientId},
@@ -151,7 +149,6 @@ export async function loader({request}: Route.LoaderArgs) {
 		where: {id: verificationId},
 		select: {id: true},
 	})
-	console.log('verification', verification)
 	if (!verification) {
 		throw await redirectWithToast('/signup', {
 			description: 'Please signup to continue',
@@ -465,9 +462,9 @@ export default function Onboarding({
 											: 'primary'
 									}
 									disabled={isPending}
+									loading={isLoading}
 								>
 									Register now
-									<Spinner active={isLoading} />
 								</Button>
 							</div>
 						</>

@@ -7,7 +7,12 @@ import {
 	PencilEdit02Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {type Contact, type Guest, ReviewStatus} from '@prisma/client'
+import {
+	type Contact,
+	type Guest,
+	type Payment,
+	ReviewStatus,
+} from '@prisma/client'
 import {
 	type ColumnDef,
 	type ColumnPinningState,
@@ -17,24 +22,28 @@ import {
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {Link, useLoaderData, useSearchParams} from 'react-router'
-import {Checkbox} from '~/components/checkbox'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {CellHeaderSortable, DataTable} from '~/components/data_table'
 import {Avatar, AvatarFallback} from '~/components/ui/avatar'
 import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
+import {Checkbox} from '~/components/ui/checkbox'
 import {
 	TabsSchema,
 	type loader as guestsLoader,
 } from '~/routes/events+/$id+/guests'
 import {mergeSearchParams} from '~/utils/web-http/web'
 
+type ColumnDefType = Guest & {contact: Contact} & {
+	payments: Payment[]
+}
+
 export function GuestsTable({
 	setSelectedGuestIds,
 }: {
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {event, guests} = useLoaderData<typeof guestsLoader>()
+	const {event, guests, isPaidEvent} = useLoaderData<typeof guestsLoader>()
 	const [open, setOpen] = useState<boolean>(false)
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 	const [columnPinning] = useState<ColumnPinningState>({
@@ -45,7 +54,7 @@ export function GuestsTable({
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [searchParams] = useSearchParams()
 
-	const columns = useMemo<ColumnDef<Guest & {contact: Contact}>[]>(
+	const columns = useMemo<ColumnDef<ColumnDefType>[]>(
 		() => [
 			{
 				id: 'select',
@@ -132,6 +141,29 @@ export function GuestsTable({
 							<Icon className="size-3" />
 							{getValue<string>()}
 						</Badge>
+					)
+				},
+				enableResizing: true,
+				minSize: 150,
+				size: 150,
+			},
+			{
+				id: 'payment',
+				accessorKey: 'payment',
+				enableSorting: true,
+				sortingFn: 'textCaseSensitive',
+				header: ({column}) => (
+					<CellHeaderSortable column={column} title={column.id} />
+				),
+				cell: ({row}) => {
+					if (!isPaidEvent) {
+						return <Badge variant="default">free</Badge>
+					}
+					const isPaid = row.original.payments.length > 0
+					return isPaid ? (
+						<Badge variant="success">paid</Badge>
+					) : (
+						<Badge variant="warning">unpaid</Badge>
 					)
 				},
 				enableResizing: true,

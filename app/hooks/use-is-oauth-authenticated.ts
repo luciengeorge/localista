@@ -3,7 +3,7 @@ import {useFetcher} from 'react-router'
 import type {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
+} from '~/components/provider-connection-form'
 import {type loader} from '~/routes/api+/oauth+/$provider'
 
 export function useIsOauthAuthenticated(

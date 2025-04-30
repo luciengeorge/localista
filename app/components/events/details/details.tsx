@@ -18,7 +18,7 @@ import EventDescription from './description'
 import {EventAddress} from './event-address'
 import {EventCountdown} from './event-countdown'
 import EventImageComp from './image'
-import PostRegistrationDialog from './post-registration-dialog'
+import {PostRegistrationDialog} from './post-registration-dialog'
 import RegisterRsvpLink from './register-rsvp-link'
 
 export type EventProps = Pick<
@@ -62,7 +62,6 @@ export interface EventDetailsProps {
 	setConfigFormOpen?: (open: boolean) => void
 	mode?: 'public' | 'preview'
 	isEventAdmin?: boolean
-	showCancel?: boolean
 	eventLogoUrl?: string
 	eventLogoAdded: boolean
 	googleMapsAPIKey?: string
@@ -74,7 +73,6 @@ export function EventDetails({
 	registered,
 	setConfigFormOpen,
 	mode = 'public',
-	showCancel,
 	isEventAdmin,
 	eventLogoUrl,
 	eventLogoAdded,
@@ -202,7 +200,6 @@ export function EventDetails({
 								eventConfig={eventConfig}
 								token={token}
 								registered={registered}
-								disabled={mode === 'preview'}
 							/>
 						</div>
 					</div>

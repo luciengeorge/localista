@@ -1,6 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type ContactCoreField, ViewFieldType} from '@prisma/client'
+import {LoaderCircle} from 'lucide-react'
 import {motion} from 'motion/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
@@ -8,6 +9,11 @@ import {useParams} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
+import {ErrorList, Field, SwitchField} from '~/components/forms'
+import {InputErrorWrapper} from '~/components/input_error_wrapper'
+import {Button} from '~/components/ui/button'
+import {ScrollArea} from '~/components/ui/scroll-area'
+import {SheetFooter} from '~/components/ui/sheet'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {
 	MiniGuestFormSchema,
@@ -15,12 +21,6 @@ import {
 	type loader as miniGuestFormLoader,
 } from '~/routes/api+/mini_guest_forms+/route'
 import {cn} from '~/utils/misc/misc'
-import {ErrorList, Field, SwitchField} from '../../../forms'
-import {InputErrorWrapper} from '../../../input_error_wrapper'
-import {Spinner} from '../../../spinner'
-import {Button} from '../../../ui/button'
-import {ScrollArea} from '../../../ui/scroll-area'
-import {SheetFooter} from '../../../ui/sheet'
 import {MiniguestFormFieldFieldset} from './mini-guest-form-field-fieldset'
 
 type CoreField = {
@@ -204,10 +204,7 @@ export function MiniGuestFormForm({
 						onClick={submit}
 					>
 						{existingForm ? 'Update' : 'Add'}
-						<Spinner
-							className="size-4 absolute inset-y-0 h-full right-3"
-							active={isLoading}
-						/>
+						<LoaderCircle className="size-5 absolute inset-y-0 h-full right-3 animate-spin" />
 					</Button>
 				</SheetFooter>
 			) : null}

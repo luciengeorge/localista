@@ -3,7 +3,7 @@ import {z} from 'zod'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
+} from '~/components/provider-connection-form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'

@@ -44,6 +44,11 @@ export const sendEmailTask = task({
 						rsvp: true,
 						token: true,
 						reviewStatus: true,
+						payments: {
+							select: {
+								status: true,
+							},
+						},
 						event: {
 							select: {
 								id: true,
@@ -56,6 +61,7 @@ export const sendEmailTask = task({
 								draft: true,
 								timezone: true,
 								waitlistEnabledAt: true,
+								ticketPriceCents: true,
 								image: {
 									select: {
 										variants: {
@@ -73,6 +79,13 @@ export const sendEmailTask = task({
 												accountId: true,
 												email: true,
 												user: {select: {firstName: true, lastName: true}},
+											},
+										},
+										stripeAccount: {
+											select: {
+												stripeId: true,
+												chargesEnabled: true,
+												detailsSubmitted: true,
 											},
 										},
 									},
@@ -164,6 +177,7 @@ export const sendEmailTask = task({
 			const emailAccountName = `${emailAccount.user.firstName} ${emailAccount.user.lastName}`
 			const skipEmail = await shouldSkipEmail({
 				guest,
+				client: event.client,
 				event,
 				communication,
 				accountId: emailAccount.accountId,

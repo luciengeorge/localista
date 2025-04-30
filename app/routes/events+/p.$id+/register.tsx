@@ -9,7 +9,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	Channel,
 	CustomFieldDataType,
-	CustomerIoRegion,
 	ReviewStatus,
 	Rsvp,
 	TemplateType,
@@ -17,7 +16,6 @@ import {
 	type EventConfig,
 } from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -31,18 +29,20 @@ import {useDebouncedCallback} from 'use-debounce'
 import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
-import {Checkbox} from '~/components/checkbox'
 import EventLogo from '~/components/events/logo'
 import {ErrorList, Form} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
+import {Checkbox} from '~/components/ui/checkbox'
 import {Label} from '~/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {
+	sendAppsignalError,
+	setAppsignalError,
+} from '~/utils/analytics/appsignal.server'
 import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
 import {trackOpEvent} from '~/utils/analytics/openpanel/openpanel.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
@@ -67,9 +67,16 @@ import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
 import {prisma} from '~/utils/data/db.server'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
 import {getEventPublicUrl} from '~/utils/events/events'
+import {getIsPaidEvent} from '~/utils/events/events.server'
+import {
+	generateToastDescription,
+	redirectToCheckoutSession,
+	trackRegistrationWithCustomerIo,
+} from '~/utils/events/registrations/helpers.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn, isObjectEmpty} from '~/utils/misc/misc'
+import {StripePaymentIntentStatusSchema} from '~/utils/stripe/schemas'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import {RegistrationFormField} from '../../../components/events/registration-form-builder/field'
 import {type Route} from './+types/register'
@@ -286,6 +293,296 @@ function generateDynamicSchema(
 	})
 }
 
+export async function loader({request, params}: Route.LoaderArgs) {
+	const id = params.id
+	const user = await getUser(request)
+	const locale = getLocaleFromRequest(request)
+	const url = new URL(request.url)
+	const token = url.searchParams.get('token')
+	const subdomain = url.hostname.split('.')[0]
+	invariantResponse(id, 'Event ID required', {status: 400})
+
+	const event = await prisma.event.findUnique({
+		where: {id, ...(user ? {} : {draft: false})},
+		select: {
+			id: true,
+			title: true,
+			startDate: true,
+			capacity: true,
+			endDate: true,
+			timezone: true,
+			description: true,
+			externalLandingPageUrl: true,
+			externalRsvpUrl: true,
+			ticketPriceCents: true,
+			ticketCurrency: true,
+			draft: true,
+			cancelledAt: true,
+			clientId: true,
+			logo: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
+				},
+			},
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+					latitude: true,
+					longitude: true,
+				},
+			},
+			guests: {
+				select: {
+					id: true,
+					rsvp: true,
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+							company: {
+								select: {
+									id: true,
+									name: true,
+								},
+							},
+							image: {
+								select: {
+									id: true,
+									variants: {
+										select: {
+											url: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				where: {
+					rsvp: Rsvp.YES,
+				},
+			},
+			image: {
+				select: {
+					id: true,
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
+			client: {
+				select: {
+					id: true,
+					name: true,
+					slug: true,
+					stripeAccount: {
+						select: {
+							id: true,
+							stripeId: true,
+							chargesEnabled: true,
+							detailsSubmitted: true,
+						},
+					},
+				},
+			},
+			eventConfig: {
+				select: {
+					titleColor: true,
+					titleFont: true,
+					titleFontSize: true,
+					accentColor: true,
+					accentFont: true,
+					accentFontSize: true,
+					textColor: true,
+					textFont: true,
+					textFontSize: true,
+					btnColor: true,
+					bgColor: true,
+					showAttendance: true,
+					showLocation: true,
+				},
+			},
+			form: {
+				select: {
+					id: true,
+					submitButtonText: true,
+					redirectTo: true,
+					termsConsentUrl: true,
+					termsConsentText: true,
+					termsConsentRequired: true,
+					marketingConsentUrl: true,
+					marketingConsentText: true,
+					marketingConsentRequired: true,
+					steps: {
+						select: {
+							id: true,
+							number: true,
+							title: true,
+							subTitle: true,
+							fields: {
+								select: {
+									id: true,
+									order: true,
+									type: true,
+									name: true,
+									placeholder: true,
+									label: true,
+									base: true,
+									labelHidden: true,
+									required: true,
+									customFieldId: true,
+									customFieldType: true,
+								},
+							},
+						},
+						orderBy: {
+							number: 'asc',
+						},
+					},
+				},
+			},
+		},
+	})
+	invariantResponse(event, 'Event not found', {status: 404})
+	const isEventAdmin = event.clientId === user?.client.id
+	const isPaidEvent = getIsPaidEvent(event, event.client)
+
+	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0]?.url
+
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
+	}
+
+	if (!event.form || isAfter(new Date(), event.endDate)) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			}),
+		)
+	}
+
+	const customFieldIds =
+		event.form?.steps
+			.flatMap(step => step.fields)
+			.map(field => field.customFieldId)
+			.filter((id): id is string => id !== null) ?? []
+	const customFields = await prisma.customField.findMany({
+		where: {
+			id: {
+				in: customFieldIds,
+			},
+		},
+	})
+
+	const registrationSession = await registrationStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const guestId = registrationSession.get(event.id) as string | null
+
+	const guest =
+		guestId || token
+			? await prisma.guest.findUnique({
+					where: {
+						...(token ? {token} : {id: guestId!}),
+					},
+					select: {
+						contact: {
+							omit: {createdAt: true, updatedAt: true, clientId: true},
+							include: {
+								company: {
+									select: {
+										id: true,
+										name: true,
+									},
+								},
+								contactCustomFields: {
+									select: {
+										id: true,
+										data: true,
+										customFieldId: true,
+										customField: {
+											select: {
+												id: true,
+												label: true,
+												name: true,
+												datatype: true,
+												defaultData: true,
+											},
+										},
+									},
+								},
+							},
+						},
+						id: true,
+						rsvp: true,
+						rsvpedAt: true,
+						consentedToMarketingAt: true,
+						consentedToTermsAt: true,
+					},
+				})
+			: null
+
+	const registered = Boolean(
+		guest?.id && guest.rsvp !== Rsvp.PENDING && guest.rsvpedAt,
+	)
+
+	if ((guestId || token) && !guest) {
+		registrationSession.unset(event.id)
+	}
+
+	return data(
+		{
+			id,
+			user,
+			registered,
+			event,
+			locale,
+			customFields,
+			guest,
+			eventLogoAdded,
+			eventLogoUrl,
+			eventConfig: event.eventConfig,
+			isEventAdmin,
+			isPaidEvent,
+		},
+		{
+			headers: {
+				'Set-cookie':
+					await registrationStorage.commitSession(registrationSession),
+			},
+		},
+	)
+}
+
 export async function action({request, params}: Route.ActionArgs) {
 	const {id} = params
 	invariantResponse(id, 'Event ID missing', {status: 400})
@@ -302,6 +599,8 @@ export async function action({request, params}: Route.ActionArgs) {
 			capacity: true,
 			externalLandingPageUrl: true,
 			waitlistEnabledAt: true,
+			ticketPriceCents: true,
+			ticketCurrency: true,
 			user: {
 				select: {
 					firstName: true,
@@ -367,6 +666,14 @@ export async function action({request, params}: Route.ActionArgs) {
 					customerIoSiteId: true,
 					customerIoRegion: true,
 					customerIoEnabled: true,
+					stripeAccount: {
+						select: {
+							id: true,
+							stripeId: true,
+							chargesEnabled: true,
+							detailsSubmitted: true,
+						},
+					},
 				},
 			},
 			image: {
@@ -551,6 +858,9 @@ export async function action({request, params}: Route.ActionArgs) {
 		const guestId = registrationSession.get(id) as string | null
 		const token = submissionData.token
 		const email = submissionData.email?.trim()?.toLowerCase()
+		const {client, ticketPriceCents, ticketCurrency} = event
+		const {stripeAccount} = client
+		const isPaidEvent = getIsPaidEvent(event, client)
 		const existingGuest =
 			token || guestId || email
 				? await prisma.guest.findFirst({
@@ -627,20 +937,6 @@ export async function action({request, params}: Route.ActionArgs) {
 				},
 			)
 		}
-
-		const {client} = event
-		const cio =
-			client.customerIoApiKey &&
-			client.customerIoSiteId &&
-			client.customerIoRegion &&
-			client.customerIoEnabled
-				? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
-						region:
-							client.customerIoRegion === CustomerIoRegion.EU
-								? RegionEU
-								: RegionUS,
-					})
-				: null
 
 		const template = await prisma.template.findFirst({
 			where: {
@@ -751,6 +1047,13 @@ export async function action({request, params}: Route.ActionArgs) {
 						reviewStatus: true,
 						token: true,
 						rsvp: true,
+						payments: {
+							where: {
+								status: StripePaymentIntentStatusSchema.Values.succeeded,
+								eventId: event.id,
+							},
+							select: {id: true},
+						},
 						contact: {
 							select: {
 								id: true,
@@ -806,8 +1109,16 @@ export async function action({request, params}: Route.ActionArgs) {
 					token: true,
 					reviewStatus: true,
 					rsvp: true,
+					payments: {
+						where: {
+							status: StripePaymentIntentStatusSchema.Values.succeeded,
+							eventId: event.id,
+						},
+						select: {id: true},
+					},
 					contact: {
 						select: {
+							id: true,
 							firstName: true,
 							lastName: true,
 							email: true,
@@ -830,35 +1141,18 @@ export async function action({request, params}: Route.ActionArgs) {
 			})
 		})
 
-		if (template && !existingGuest?.id) {
-			const {
-				response,
-				rawBody,
-				renderedHtml,
-				subject,
-				previewText,
-				communicationId,
-			} = await sendWaitlistAutomatedEmail({
-				template,
-				event,
-				guest,
-			})
-
-			if (response && 'error' in response) {
-				console.error('Error sending email', response.error)
-			} else if (response && 'messageId' in response) {
-				await prisma.communication.update({
-					where: {id: communicationId},
-					data: {
-						messageId: response.messageId,
-						body: renderedHtml,
-						rawBody,
-						subject,
-						previewText,
-					},
-				})
-			}
-		}
+		registrationSession.set(event.id, guest.id)
+		trackRegistrationWithCustomerIo({
+			email: submissionData.email,
+			firstName: submissionData.firstName,
+			lastName: submissionData.lastName,
+			guestId: guest.id,
+			eventId: event.id,
+			eventName: event.title,
+			rsvp: submissionData.rsvp,
+			client: event.client,
+		})
+		trackOpEvent(`${event.id}_register_submit_success`, {request})
 
 		if (
 			event.templates.length > 0 &&
@@ -875,25 +1169,57 @@ export async function action({request, params}: Route.ActionArgs) {
 				})),
 			)
 		}
-		registrationSession.set(event.id, guest.id)
-		cio
-			?.identify(guest.id, {
-				email: submissionData.email,
-				first_name: submissionData.firstName,
-				last_name: submissionData.lastName,
+
+		if (isPaidEvent && guest.payments.length === 0) {
+			return redirectToCheckoutSession({
+				ticketCurrency: ticketCurrency!,
+				ticketPriceCents: ticketPriceCents!,
+				eventId: event.id,
+				clientId: client.id,
+				eventTitle: event.title,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+				guestId: guest.id,
+				contactId: guest.contact.id,
+				guestEmail: guest.contact.email ?? undefined,
+				stripeAccountId: stripeAccount!.stripeId,
+				submission,
+				registrationSession,
 			})
-			.then(() => {
-				cio?.track(guest.id, {
-					name: 'rsvp',
-					data: {
-						event_id: event.id,
-						event_name: event.title,
-						rsvp: submissionData.rsvp,
-					},
-				})
+		}
+
+		if (template && !existingGuest?.id) {
+			const {
+				response,
+				rawBody,
+				renderedHtml,
+				subject,
+				previewText,
+				communicationId,
+			} = await sendWaitlistAutomatedEmail({
+				template,
+				event,
+				guest,
 			})
 
-		trackOpEvent(`${event.id}_register_submit_success`, {request})
+			if (response && 'error' in response) {
+				sendAppsignalError(response.error, {
+					message: 'Error sending email',
+					category: 'email',
+				})
+			} else if (response && 'messageId' in response) {
+				await prisma.communication.update({
+					where: {id: communicationId},
+					data: {
+						messageId: response.messageId,
+						body: renderedHtml,
+						rawBody,
+						subject,
+						previewText,
+					},
+				})
+			}
+		}
 
 		const showPostRegistrationModal =
 			!past && !soldOut && !event.waitlistEnabledAt && guest.rsvp !== Rsvp.NO
@@ -906,18 +1232,11 @@ export async function action({request, params}: Route.ActionArgs) {
 				status:
 					guest.reviewStatus === ReviewStatus.REJECTED ? 'warning' : 'success',
 				title: 'Thank you for registering',
-				description:
-					submissionData.rsvp === Rsvp.NO
-						? "We're you can't make it"
-						: event.waitlistEnabledAt &&
-							  guest.reviewStatus === ReviewStatus.PENDING
-							? 'You are on the waitlist for this event'
-							: event.waitlistEnabledAt &&
-								  guest.reviewStatus === ReviewStatus.REJECTED
-								? "We're sorry, but you were not approved for this event"
-								: submissionData.rsvp === Rsvp.YES
-									? "We can't wait to see you at the event!"
-									: 'We hope to see you at the event',
+				description: generateToastDescription({
+					rsvp: submissionData.rsvp,
+					waitlistEnabled: !!event.waitlistEnabledAt,
+					reviewStatus: guest.reviewStatus,
+				}),
 			},
 			{
 				headers: {
@@ -975,284 +1294,6 @@ export async function action({request, params}: Route.ActionArgs) {
 	}
 }
 
-export async function loader({request, params}: Route.LoaderArgs) {
-	const id = params.id
-	const user = await getUser(request)
-	const locale = getLocaleFromRequest(request)
-	const url = new URL(request.url)
-	const token = url.searchParams.get('token')
-	const subdomain = url.hostname.split('.')[0]
-	invariantResponse(id, 'Event ID required', {status: 400})
-
-	const event = await prisma.event.findUnique({
-		where: {id, ...(user ? {} : {draft: false})},
-		select: {
-			id: true,
-			title: true,
-			startDate: true,
-			capacity: true,
-			endDate: true,
-			timezone: true,
-			description: true,
-			externalLandingPageUrl: true,
-			externalRsvpUrl: true,
-			draft: true,
-			cancelledAt: true,
-			clientId: true,
-			logo: {
-				select: {
-					variants: {
-						select: {
-							url: true,
-						},
-					},
-				},
-			},
-			user: {
-				select: {
-					firstName: true,
-					lastName: true,
-				},
-			},
-			address: {
-				select: {
-					street: true,
-					street2: true,
-					city: true,
-					state: true,
-					postalCode: true,
-					country: true,
-					latitude: true,
-					longitude: true,
-				},
-			},
-			guests: {
-				select: {
-					id: true,
-					rsvp: true,
-					contact: {
-						select: {
-							firstName: true,
-							lastName: true,
-							company: {
-								select: {
-									id: true,
-									name: true,
-								},
-							},
-							image: {
-								select: {
-									id: true,
-									variants: {
-										select: {
-											url: true,
-										},
-									},
-								},
-							},
-						},
-					},
-				},
-				where: {
-					rsvp: Rsvp.YES,
-				},
-			},
-			image: {
-				select: {
-					id: true,
-					variants: {
-						select: {
-							url: true,
-						},
-					},
-				},
-			},
-			client: {
-				select: {
-					id: true,
-					name: true,
-					slug: true,
-				},
-			},
-			eventConfig: {
-				select: {
-					titleColor: true,
-					titleFont: true,
-					titleFontSize: true,
-					accentColor: true,
-					accentFont: true,
-					accentFontSize: true,
-					textColor: true,
-					textFont: true,
-					textFontSize: true,
-					btnColor: true,
-					bgColor: true,
-					showAttendance: true,
-					showLocation: true,
-				},
-			},
-			form: {
-				select: {
-					id: true,
-					submitButtonText: true,
-					redirectTo: true,
-					termsConsentUrl: true,
-					termsConsentText: true,
-					termsConsentRequired: true,
-					marketingConsentUrl: true,
-					marketingConsentText: true,
-					marketingConsentRequired: true,
-					steps: {
-						select: {
-							id: true,
-							number: true,
-							title: true,
-							subTitle: true,
-							fields: {
-								select: {
-									id: true,
-									order: true,
-									type: true,
-									name: true,
-									placeholder: true,
-									label: true,
-									base: true,
-									labelHidden: true,
-									required: true,
-									customFieldId: true,
-									customFieldType: true,
-								},
-							},
-						},
-						orderBy: {
-							number: 'asc',
-						},
-					},
-				},
-			},
-		},
-	})
-	invariantResponse(event, 'Event not found', {status: 404})
-	const isEventAdmin = event.clientId === user?.client.id
-
-	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0]?.url
-
-	if (
-		process.env.NODE_ENV === 'production' &&
-		subdomain !== event.client.slug
-	) {
-		throw redirect(
-			getEventPublicUrl({
-				eventId: event.id,
-				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			}),
-		)
-	}
-
-	if (!event.form || isAfter(new Date(), event.endDate)) {
-		throw redirect(
-			getEventPublicUrl({
-				eventId: event.id,
-				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			}),
-		)
-	}
-
-	const customFieldIds =
-		event.form?.steps
-			.flatMap(step => step.fields)
-			.map(field => field.customFieldId)
-			.filter((id): id is string => id !== null) ?? []
-	const customFields = await prisma.customField.findMany({
-		where: {
-			id: {
-				in: customFieldIds,
-			},
-		},
-	})
-
-	const registrationSession = await registrationStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const guestId = registrationSession.get(event.id) as string | null
-
-	const guest =
-		guestId || token
-			? await prisma.guest.findUnique({
-					where: {
-						...(token ? {token} : {id: guestId!}),
-					},
-					select: {
-						contact: {
-							omit: {createdAt: true, updatedAt: true, clientId: true},
-							include: {
-								company: {
-									select: {
-										id: true,
-										name: true,
-									},
-								},
-								contactCustomFields: {
-									select: {
-										id: true,
-										data: true,
-										customFieldId: true,
-										customField: {
-											select: {
-												id: true,
-												label: true,
-												name: true,
-												datatype: true,
-												defaultData: true,
-											},
-										},
-									},
-								},
-							},
-						},
-						id: true,
-						rsvp: true,
-						rsvpedAt: true,
-						consentedToMarketingAt: true,
-						consentedToTermsAt: true,
-					},
-				})
-			: null
-
-	const registered = Boolean(
-		guest?.id && guest.rsvp !== Rsvp.PENDING && guest.rsvpedAt,
-	)
-
-	if ((guestId || token) && !guest) {
-		registrationSession.unset(event.id)
-	}
-
-	return data(
-		{
-			id,
-			user,
-			registered,
-			event,
-			locale,
-			customFields,
-			guest,
-			eventLogoAdded,
-			eventLogoUrl,
-			eventConfig: event.eventConfig,
-			isEventAdmin,
-		},
-		{
-			headers: {
-				'Set-cookie':
-					await registrationStorage.commitSession(registrationSession),
-			},
-		},
-	)
-}
-
 export default function Register({
 	loaderData,
 	actionData,
@@ -1265,6 +1306,7 @@ export default function Register({
 		eventLogoAdded,
 		eventLogoUrl,
 		isEventAdmin,
+		isPaidEvent,
 	} = loaderData
 	useLogPathView()
 	const startedFillingRef = useRef(false)
@@ -1699,11 +1741,12 @@ export default function Register({
 													)
 													isSubmittingRef.current = true
 												}}
+												loading={isLoading}
 											>
 												{registered
 													? 'Update my RSVP'
-													: (form.submitButtonText ?? 'RSVP')}
-												<Spinner active={isLoading} />
+													: (form.submitButtonText ??
+														(isPaidEvent ? 'Buy ticket' : 'RSVP'))}
 											</Button>
 											{form.steps.length > 1 ? (
 												<Button

@@ -3,6 +3,7 @@ import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {requireUser} from '~/utils/auth/auth.server.ts'
+import {saveStripeAccount} from '~/utils/stripe/helpers.server.ts'
 import {getClientTimezone} from '~/utils/web-http/request.server.ts'
 import {getReferrerRoute} from '~/utils/web-http/web.ts'
 import {type Route} from './+types/new'
@@ -47,7 +48,22 @@ export const meta: Route.MetaFunction = ({matches}) => {
 }
 
 export async function loader({request}: Route.LoaderArgs) {
-	await requireUser(request)
+	const {client} = await requireUser(request)
+	// TODO: Uncomment this when we have a way to check if the client has a Stripe account
+	// const allowedToCreateEvent = await canCreateEvent(client)
+	// if (!allowedToCreateEvent) {
+	// 	throw await redirectWithToast('/events', {
+	// 		title: 'You have no event credits',
+	// 		description: 'You need to purchase event credits to create events',
+	// 		status: 'error',
+	// 	})
+	// }
+
+	const searchParams = new URL(request.url).searchParams
+	const stripeAccountId = searchParams.get('stripe_account')
+	if (stripeAccountId) {
+		throw await saveStripeAccount(stripeAccountId, client.id)
+	}
 
 	const response = await getClientTimezone(request)
 	const localTimezone = response?.time_zone.id || getLocalTimeZone()
@@ -73,11 +89,22 @@ export async function loader({request}: Route.LoaderArgs) {
 		countries,
 		timezones,
 		referrerRoute,
+		clientHasStripeAccount:
+			!!client.stripeAccount?.stripeId &&
+			client.stripeAccount?.detailsSubmitted &&
+			client.stripeAccount?.chargesEnabled,
 	}
 }
 
 export default function NewEvent({loaderData}: Route.ComponentProps) {
-	const {localTimezone, timezones, countries, referrerRoute} = loaderData
+	const {
+		localTimezone,
+		timezones,
+		countries,
+		referrerRoute,
+		clientHasStripeAccount,
+	} = loaderData
+
 	return (
 		<div className="max-w-screen-2xl mx-auto">
 			<h1>Enter your event details</h1>
@@ -86,6 +113,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 				timezones={timezones}
 				countries={countries}
 				referrerRoute={referrerRoute}
+				clientHasStripeAccount={clientHasStripeAccount}
 			/>
 		</div>
 	)

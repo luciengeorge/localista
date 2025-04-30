@@ -20,6 +20,7 @@ export default function NewValueForm({
 	const [newValue, setNewValue] = useState('')
 	const newValueInputRef = useRef<HTMLInputElement | null>(null)
 	const createPossibleValueFetcher = useFetcher<typeof addPossibleValueAction>()
+	const isPending = createPossibleValueFetcher.state !== 'idle'
 
 	async function createPossibleValue() {
 		if (createPossibleValueFetcher.state === 'idle' && newValue) {
@@ -73,7 +74,7 @@ export default function NewValueForm({
 						variant="ghost"
 						size="icon"
 						className="text-muted hover:text-foreground"
-						disabled={createPossibleValueFetcher.state === 'loading'}
+						disabled={isPending}
 						onClick={() => {
 							setOpen(false)
 							setNewValue('')

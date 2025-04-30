@@ -6,7 +6,7 @@ import {
 	type OAuth2StrategyVerifyParams,
 } from 'remix-auth-oauth2'
 import {type z} from 'zod'
-import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {
 	INSTAGRAM_AUTHORIZATION_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,

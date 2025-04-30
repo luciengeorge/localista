@@ -3,7 +3,6 @@ import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary'
 import {Form} from './forms'
-import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,
@@ -60,13 +59,11 @@ export function LaunchCampaignForm({
 						<Button
 							variant="primary"
 							disabled={!emailAccount?.email || isPending}
+							loading={isLoading}
 						>
 							Launch Campaign
 							{emailAccount?.email ? (
-								<>
-									<SentIcon className="size-4" />
-									<Spinner active={isLoading} />
-								</>
+								<SentIcon className="size-4" variant="solid" />
 							) : (
 								<UnavailableIcon className="size-4" />
 							)}

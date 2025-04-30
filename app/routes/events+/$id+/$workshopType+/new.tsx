@@ -9,7 +9,6 @@ import {data, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Field, Form, TextAreaField} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {
@@ -199,9 +198,8 @@ export default function WorkshopForm({loaderData}: Route.ComponentProps) {
 						<Link to=".." className={buttonVariants({variant: 'default'})}>
 							Cancel
 						</Link>
-						<Button type="submit" disabled={isPending}>
-							Add {pluralize.singular(type)}{' '}
-							<Spinner active={isLoading} className="size-4" />
+						<Button type="submit" disabled={isPending} loading={isLoading}>
+							Add {pluralize.singular(type)}
 						</Button>
 					</div>
 				</Form>

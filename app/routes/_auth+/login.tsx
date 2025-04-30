@@ -9,7 +9,6 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
 import {Logo} from '~/components/icons/logo'
-import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {LoginSchema} from '~/utils/auth/auth-schemas'
@@ -232,8 +231,9 @@ export default function Login({actionData}: Route.ComponentProps) {
 					<ErrorList errors={form.errors} />
 					<Button
 						type="submit"
-						className="w-full relative mb-1"
+						className="w-full relative"
 						disabled={isPending}
+						loading={isLoading}
 						variant={
 							Boolean(form.errors?.length) ||
 							Boolean(fields.email.errors?.length) ||
@@ -243,10 +243,6 @@ export default function Login({actionData}: Route.ComponentProps) {
 						}
 					>
 						Login
-						<Spinner
-							active={isLoading}
-							className="absolute right-3 inset-y-0 h-full"
-						/>
 					</Button>
 					<p>
 						Don't have an account?{' '}

@@ -1,4 +1,4 @@
-import {APOLLO_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {APOLLO_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {sendAppsignalError} from '../analytics/appsignal.server'
 import {ApolloResponseSchema} from './schemas'
 

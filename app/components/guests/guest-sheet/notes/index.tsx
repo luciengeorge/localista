@@ -1,8 +1,8 @@
 import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
+import {LoaderCircle} from 'lucide-react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
 import {Form} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {ScrollArea} from '~/components/ui/scroll-area'
 import {TextArea} from '~/components/ui/textarea'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
@@ -89,10 +89,7 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 
 					<div className="absolute top-0 right-0 p-1 flex items-center gap-2">
 						{editSubmitQueued || editFetcher.state === 'submitting' ? (
-							<Spinner
-								className="size-6 bg-primary border border-secondary-200 rounded-full p-1 text-white"
-								active={true}
-							/>
+							<LoaderCircle className="size-5 bg-primary border border-secondary-200 rounded-full p-1 text-white animate-spin" />
 						) : lastSubmissionStatus === 'success' ? (
 							<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 						) : lastSubmissionStatus === 'error' ? (

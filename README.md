@@ -38,11 +38,8 @@ Download Email Engine by following this
 [link](https://emailengine.app/#downloads) Once installed, you can run the
 following command to start the Email Engine server:
 
-> [!WARNING]
-> Make sure to launch the Email Engine server before running the Localista server.
-
 ```bash
-npm run emailengine # or emailengine --dbs.redis="redis://127.0.0.1:6379/0"
+npm run emailengine # or emailengine --dbs.redis="redis://127.0.0.1:6379/0" --api.port=3001
 ```
 
 If you are prompted to enter a username and a password, you should be able to
@@ -84,14 +81,14 @@ if (payload.event === 'messageNew' && payload.account === 'testaccount' && isInb
 */
 
 const isInbox =
-	payload.path === 'INBOX' || payload.data?.labels?.includes('\\Inbox')
+  payload.path === 'INBOX' || payload.data?.labels?.includes('\\Inbox')
 if (
-	(payload.event === 'messageNew' && isInbox) ||
-	payload.event === 'messageUpdated' ||
-	payload.event === 'trackOpen' ||
-	payload.event === 'trackClick'
+  (payload.event === 'messageNew' && isInbox) ||
+  payload.event === 'messageUpdated' ||
+  payload.event === 'trackOpen' ||
+  payload.event === 'trackClick'
 ) {
-	return true
+  return true
 }
 ```
 
@@ -127,7 +124,7 @@ npx prisma studio
 
 Or you can run this command in the terminal
 
-```
+```bash
 npm run c
 ```
 

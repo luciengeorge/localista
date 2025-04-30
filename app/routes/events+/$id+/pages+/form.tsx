@@ -24,7 +24,7 @@ import {prisma} from '~/utils/data/db.server.ts'
 import {shiftHexColor} from '~/utils/misc/colors.ts'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
-import {Route} from './+types/form.ts'
+import {type Route} from './+types/form.ts'
 
 export async function loader({
 	request,

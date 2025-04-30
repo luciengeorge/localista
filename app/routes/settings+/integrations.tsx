@@ -8,16 +8,18 @@ import {HubspotIcon} from '~/components/icons/hubspot_icon'
 import {InstagramIcon} from '~/components/icons/instagram_icon'
 import {LinkedinIcon} from '~/components/icons/linkedin_icon'
 import {SalesforceIcon} from '~/components/icons/salesforce_icon'
+import {StripeIcon} from '~/components/icons/stripe-icon'
 import {TelegramIcon} from '~/components/icons/telegram_icon'
 import {WhatsappIcon} from '~/components/icons/whatsapp_icon'
-import {MissingProvider} from '~/components/missing_provider'
+import {MissingProvider} from '~/components/missing-provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
+	STRIPE_PROVIDER_NAME,
 	providerNames,
-} from '~/components/provider_connection_form.tsx'
+} from '~/components/provider-connection-form'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import type {fetchCrmUserId} from '~/tasks/fetch_crm_user_id'
 import {requireUser} from '~/utils/auth/auth.server.ts'
@@ -36,6 +38,7 @@ export const icons = {
 	customerio: CustomerIoIcon,
 	salesforce: SalesforceIcon,
 	hubspot: HubspotIcon,
+	stripe: StripeIcon,
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -160,14 +163,14 @@ export async function loader({request}: Route.LoaderArgs) {
 		.flat()
 		.filter(item => item)
 
-	const connectionsFiltered = connections.filter(
+	const crmConnections = connections.filter(
 		connection =>
 			connection.providerName === SALESFORCE_PROVIDER_NAME ||
 			connection.providerName === HUBSPOT_PROVIDER_NAME,
 	)
 
 	let missingProviders = providerNames.filter(providerName => {
-		return !connectionsFiltered.some(c => {
+		return !crmConnections.some(c => {
 			if (
 				c.providerName === SALESFORCE_PROVIDER_NAME ||
 				c.providerName === HUBSPOT_PROVIDER_NAME
@@ -213,28 +216,11 @@ export async function loader({request}: Route.LoaderArgs) {
 		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
 	}
 
-	if (connections.length) {
-		missingProviders = connectionsFiltered
-			.filter(
-				connection =>
-					connection.providerName === SALESFORCE_PROVIDER_NAME ||
-					connection.providerName === HUBSPOT_PROVIDER_NAME,
-			)
-			.reduce((prev, next) => {
-				prev.splice(
-					prev.findIndex(item =>
-						next.providerName === SALESFORCE_PROVIDER_NAME
-							? item === HUBSPOT_PROVIDER_NAME
-							: item === SALESFORCE_PROVIDER_NAME,
-					),
-					1,
-				)
-
-				return prev
-			}, missingProviders)
+	if (client.stripeAccount?.stripeId) {
+		missingProviders = missingProviders.filter(p => p !== STRIPE_PROVIDER_NAME)
 	}
 
-	const hubspotConnection = connectionsFiltered.find(
+	const hubspotConnection = crmConnections.find(
 		connection => connection.providerName === HUBSPOT_PROVIDER_NAME,
 	)
 
@@ -270,7 +256,7 @@ export async function loader({request}: Route.LoaderArgs) {
 		customFields,
 		mappedCrmFields,
 		connections: [
-			...connectionsFiltered,
+			...crmConnections,
 			...(emailAccount?.id
 				? [
 						{
@@ -285,6 +271,14 @@ export async function loader({request}: Route.LoaderArgs) {
 						{
 							id: clientWithCustomerIo.id,
 							providerName: CUSTOMER_IO_PROVIDER_NAME,
+						},
+					]
+				: []),
+			...(client.stripeAccount?.stripeId
+				? [
+						{
+							id: client.stripeAccount.stripeId,
+							providerName: STRIPE_PROVIDER_NAME,
 						},
 					]
 				: []),
