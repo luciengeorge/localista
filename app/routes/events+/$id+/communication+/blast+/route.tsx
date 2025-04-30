@@ -349,9 +349,9 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 
 	return (
 		<div>
-			<h2>Blast emails</h2>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
+					<h3>Blast emails</h3>
 					<Link
 						to={`/events/${event.id}/communication/blast/new`}
 						className={cn(buttonVariants({variant: 'default'}))}

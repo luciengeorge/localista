@@ -1,7 +1,7 @@
-import {SentIcon, UnavailableIcon} from '@hugeicons/react'
+import {Alert01Icon, SentIcon, UnavailableIcon} from '@hugeicons/react'
+import {EmailAccount, Event} from '@prisma/client'
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary'
 import {Form} from './forms'
 import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
@@ -16,13 +16,15 @@ import {
 } from './ui/dialog'
 
 interface LaunchCampaignFormProps {
-	event: LoaderReturnType['event']
-	emailAccount: LoaderReturnType['emailAccount']
+	event: Pick<Event, 'id' | 'title' | 'campaignSentAt'>
+	emailAccount: Pick<EmailAccount, 'email'> | null
+	isEmailAccountValid: boolean
 }
 
 export function LaunchCampaignForm({
 	event,
 	emailAccount,
+	isEmailAccountValid,
 }: LaunchCampaignFormProps) {
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -33,25 +35,46 @@ export function LaunchCampaignForm({
 		</Button>
 	) : (
 		<Dialog>
-			<DialogTrigger className={buttonVariants()}>
-				Launch Campaign
+			<DialogTrigger asChild>
+				<Button
+					disabled={!emailAccount?.email || !isEmailAccountValid}
+					variant="primary"
+				>
+					Launch Campaign
+				</Button>
 			</DialogTrigger>
 			<DialogContent>
-				<div className="sm:flex sm:items-start">
+				<DialogHeader className="flex flex-row items-center gap-x-4">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<SentIcon className="size-6 text-primary" aria-hidden="true" />
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
-						<DialogHeader>
-							<DialogTitle>Launch Campaign</DialogTitle>
-						</DialogHeader>
-						<DialogDescription>
-							Are you sure you want to launch the campaign? Launching the
-							campaign will send the emails to your guests. This action cannot
-							be undone.
-						</DialogDescription>
-					</div>
+					<DialogTitle>Launch Campaign</DialogTitle>
+				</DialogHeader>
+				<DialogDescription>
+					Are you sure you want to launch the campaign?
+				</DialogDescription>
+				<div className="flex flex-col p-2 bg-primary/10 text-primary rounded-lg">
+					<p className="font-medium mb-2 flex items-center gap-x-2">
+						<Alert01Icon className="size-4" />
+						Please ensure that you:
+					</p>
+					<ol className="text-sm text-muted-foreground flex flex-col gap-2 list-decimal list-inside">
+						<li>
+							Have included all necessary blocks (invitation, follow-up,
+							reminder, and/or additional follow-ups). While you can edit
+							templates later, new blocks cannot be added after launch.
+						</li>
+						<li>
+							Understand that guests added after the campaign launch will only
+							receive communications scheduled from that point forward.
+						</li>
+						<li>
+							Understand that launching the campaign will send the emails to
+							your guests. This action cannot be undone.
+						</li>
+					</ol>
 				</div>
+
 				<DialogFooter>
 					<DialogTrigger className={buttonVariants({variant: 'default'})}>
 						Cancel

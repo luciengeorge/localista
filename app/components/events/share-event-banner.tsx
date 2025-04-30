@@ -4,6 +4,7 @@ import {convert} from 'html-to-text'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link} from 'react-router'
 import {getEventPublicUrl} from '~/utils/events/events'
+import {cn} from '~/utils/misc/misc'
 import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
 import {SmsIcon} from '../icons/sms_icon'
 import {WhatsappIcon} from '../icons/whatsapp_icon'
@@ -55,7 +56,7 @@ export function ShareEventBanner({
 	}, [copied])
 
 	return (
-		<Card className={className}>
+		<Card className={cn('w-fit', className)}>
 			<CardContent
 				className="flex flex-col md:flex-row items-center gap-6"
 				noHeader

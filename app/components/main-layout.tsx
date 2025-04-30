@@ -1,6 +1,6 @@
 import {useLoaderData} from 'react-router'
 import {type loader as rootLoader} from '~/root'
-import {Header} from './header'
+import {Header, HeaderProvider} from './header'
 import {Navbar} from './navbar'
 import {SidebarInset, SidebarProvider} from './ui/sidebar'
 
@@ -9,17 +9,19 @@ export function MainLayout({children}: {children: React.ReactNode}) {
 		useLoaderData<typeof rootLoader>()
 
 	return (
-		<SidebarProvider defaultOpen={navbarCollapsed}>
-			{!isPublicEventPage ? (
-				<>
-					<Navbar />
-				</>
-			) : null}
+		<HeaderProvider>
+			<SidebarProvider defaultOpen={navbarCollapsed}>
+				{!isPublicEventPage ? (
+					<>
+						<Navbar />
+					</>
+				) : null}
 
-			<SidebarInset className="w-full">
-				{user && !isPublicEventPage ? <Header /> : null}
-				<div className="flex flex-1 flex-col gap-4 p-6 pt-10">{children}</div>
-			</SidebarInset>
-		</SidebarProvider>
+				<SidebarInset className="w-full">
+					{user && !isPublicEventPage ? <Header /> : null}
+					<div className="flex flex-1 flex-col gap-4 p-6 pt-10">{children}</div>
+				</SidebarInset>
+			</SidebarProvider>
+		</HeaderProvider>
 	)
 }

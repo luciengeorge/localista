@@ -1,5 +1,4 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {AlertCircleIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {capitalCase} from 'change-case'
@@ -11,7 +10,6 @@ import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?u
 import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
-import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -42,12 +40,6 @@ export const CommTypeSchema = z.enum(['automated', 'campaign'])
 
 export const handle = {
 	breadcrumb: (data: LoaderReturnType) => data.slug,
-	actions: (data: LoaderReturnType) => [
-		{
-			label: 'Communication summary',
-			to: `/events/${data.event.id}/communication/summary`,
-		},
-	],
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -458,16 +450,6 @@ export default function Template({loaderData}: Route.ComponentProps) {
 
 	return (
 		<div className="grow">
-			<Alert variant="warning" className="mb-4">
-				<AlertCircleIcon className="w-4 h-auto aspect-square" />
-				<AlertTitle>Warning</AlertTitle>
-				<AlertDescription>
-					Before launching your campaign, ensure all necessary blocks
-					(invitation, follow-up, reminder, and/or additional follow-ups) are
-					included. While you can edit templates later, new blocks cannot be
-					added after launch.
-				</AlertDescription>
-			</Alert>
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<TemplateNav
 					waitlistEnabled={!!event.waitlistEnabledAt}

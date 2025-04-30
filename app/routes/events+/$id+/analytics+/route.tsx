@@ -109,7 +109,7 @@ export default function EventAnalyticsRoute({
 							prefetch="intent"
 							to={route.to}
 							variant="default"
-							className={cn({
+							className={cn('!rounded-xl', {
 								'!bg-accent text-accent-foreground !border-foreground':
 									pathname === route.to,
 							})}
