@@ -24,6 +24,7 @@ export default {
 					invalid: 'hsl(var(--destructive-500))',
 				},
 				background: 'hsl(var(--background))',
+				'background-secondary': 'hsl(var(--background-secondary))',
 				foreground: {
 					DEFAULT: 'hsl(var(--foreground))',
 					destructive: 'hsl(var(--destructive-500))',
