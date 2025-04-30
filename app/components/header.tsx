@@ -160,7 +160,7 @@ export function Header() {
 	const right = rightMatches.at(-1) ?? null
 
 	return (
-		<header className="flex sticky top-0 bg-background h-16 shrink-0 items-center justify-between gap-2 border-b px-4 z-20">
+		<header className="flex sticky top-0 h-[5rem] shrink-0 items-center justify-between gap-2 border-b px-4 z-20">
 			<div className="flex items-center gap-2">
 				<SidebarTrigger id="sidebar-trigger" className="-ml-1" />
 				<Separator orientation="vertical" className="mr-2 h-4" />
