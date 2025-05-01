@@ -37,7 +37,7 @@ import {
 	useState,
 	type ReactElement,
 } from 'react'
-import {useFetcher} from 'react-router'
+import {Link, useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
@@ -67,7 +67,6 @@ import {
 	type InputControlFieldProps,
 } from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Spinner} from './spinner'
 import {TemplateVariables} from './template_variables'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 import {Button, buttonVariants} from './ui/button'
@@ -82,7 +81,6 @@ import {
 } from './ui/dialog'
 import HintTooltip from './ui/hint-tooltip'
 import {Label} from './ui/label'
-import {Link} from './ui/link'
 import {
 	Select,
 	SelectContent,
@@ -641,9 +639,9 @@ export function EmailTemplateFieldset({
 									name="intent"
 									value="save"
 									variant="ghost"
+									loading={isFormLoading}
 								>
 									save for later
-									<Spinner active={isFormLoading} className="text-primary" />
 								</Button>
 							) : null}
 							{emailAccounts.length === 0 ? (
@@ -652,7 +650,7 @@ export function EmailTemplateFieldset({
 										to={integrationsPath}
 										className={cn(
 											buttonVariants({variant: 'default'}),
-											'flex gap-3',
+											'flex gap-2',
 										)}
 									>
 										Connect an email account
@@ -667,12 +665,9 @@ export function EmailTemplateFieldset({
 											variant="default"
 											onClick={sendTestEmail}
 											disabled={isPending || !emailAccountId.value}
+											loading={isLoading}
 										>
 											Send test email
-											<Spinner
-												active={isLoading}
-												className="text-secondary size-4"
-											/>
 										</Button>
 									</TooltipTrigger>
 									<TooltipContent hidden={!!emailAccountId.value}>
@@ -717,11 +712,11 @@ export function EmailTemplateFieldset({
 												value={
 													templateType === TemplateType.BLAST ? 'send' : 'save'
 												}
+												loading={isFormPending}
 											>
 												{relativeness.value === Relativeness.NOW
 													? 'Send'
 													: 'Schedule'}{' '}
-												<Spinner active={isFormLoading} />
 											</Button>
 										</DialogFooter>
 									</DialogContent>
@@ -732,9 +727,9 @@ export function EmailTemplateFieldset({
 									disabled={isFormPending}
 									name="intent"
 									value="save"
+									loading={isFormPending}
 								>
 									Save
-									<Spinner active={isFormLoading} />
 								</Button>
 							)}
 						</>

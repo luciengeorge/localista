@@ -16,14 +16,13 @@ import {
 } from '@prisma/client'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import IntlTelInput from 'intl-tel-input/react'
-import {AnimatePresence, motion} from 'motion/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useCallback, useEffect, useState} from 'react'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import {
-	Link,
 	data,
+	Link,
 	useFetcher,
 	useLocation,
 	useParams,
@@ -42,8 +41,7 @@ import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-f
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {ContactAutofillScanner} from '~/components/ocr/contact_autofill_scanner'
 import RatingInput from '~/components/rating_input'
-import {Spinner} from '~/components/spinner'
-import {Button} from '~/components/ui/button'
+import {Button, buttonVariants} from '~/components/ui/button'
 import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
 import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
@@ -51,7 +49,6 @@ import {ScrollArea} from '~/components/ui/scroll-area'
 import {Separator} from '~/components/ui/separator'
 import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
-import {PROD_DOMAIN} from '~/root'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type enrichTask} from '~/tasks/enrich-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -424,12 +421,7 @@ export const action = serverOnly$(async function ({
 
 		const referrerRoute = getReferrerRoute(request)
 		const referrerUrl = referrerRoute
-			? new URL(
-					referrerRoute,
-					process.env.NODE_ENV === 'production'
-						? PROD_DOMAIN
-						: 'http://localhost:3000',
-				)
+			? new URL(referrerRoute, process.env.DOMAIN)
 			: null
 		const pathname =
 			referrerUrl?.pathname?.includes('/edit') &&
@@ -1058,7 +1050,7 @@ export function ContactForm({
 					<div className="flex justify-end gap-3">
 						{minimal ? null : (
 							<Link
-								className="inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold !text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:col-start-1 sm:mt-0"
+								className={buttonVariants({variant: 'default'})}
 								to={
 									guestId
 										? workshopId && sessionId
@@ -1098,19 +1090,9 @@ export function ContactForm({
 									? 'destructive'
 									: 'primary'
 							}
+							loading={isLoading}
 						>
 							{contact ? 'Save' : 'Add'} {isGuest ? 'guest' : 'contact'}
-							<AnimatePresence>
-								{isLoading ? (
-									<motion.div
-										initial={{scale: 0}}
-										animate={{scale: 1}}
-										exit={{scale: 0}}
-									>
-										<Spinner active={isLoading} />
-									</motion.div>
-								) : null}
-							</AnimatePresence>
 						</Button>
 					</div>
 				</ResponsiveSheetFooter>

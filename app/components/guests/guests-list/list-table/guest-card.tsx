@@ -16,7 +16,6 @@ import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {ContactAvatar} from '~/components/contacts/contact-avatar'
 import {CloudIcon} from '~/components/icons/cloud-icon'
 import {FlameIcon} from '~/components/icons/flame-icon'
-import {Spinner} from '~/components/spinner'
 import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {Card} from '~/components/ui/card'
@@ -43,10 +42,12 @@ export function GuestCard({
 	guest,
 	waitlistEnabled,
 	eventType,
+	isPaidEvent,
 }: {
 	guest: Awaited<LoaderReturnType['guests']>[number]
 	waitlistEnabled: boolean
 	eventType: EventType
+	isPaidEvent: boolean
 }) {
 	const isMobile = useIsMobile()
 	const [searchParams] = useSearchParams()
@@ -197,6 +198,13 @@ export function GuestCard({
 									: `Scanned ${pluralize('time', guest.scans.length, true)}`}
 							</Badge>
 						) : null}
+						{isPaidEvent ? (
+							<Badge
+								variant={guest.payments.length > 0 ? 'success' : 'warning'}
+							>
+								{guest.payments.length === 0 ? 'Unpaid' : 'Paid'}
+							</Badge>
+						) : null}
 					</div>
 
 					<p className="text-muted-foreground text-xs font-heading uppercase">
@@ -224,8 +232,9 @@ export function GuestCard({
 						name={fields.reviewStatus.name}
 						value="rejected"
 						disabled={isPending}
+						loading={isLoading}
 					>
-						Reject <Spinner className="size-4" active={isLoading} />
+						Reject
 					</Button>
 					<Button
 						type="submit"
@@ -234,8 +243,9 @@ export function GuestCard({
 						name={fields.reviewStatus.name}
 						value="approved"
 						disabled={isPending}
+						loading={isLoading}
 					>
-						Approve <Spinner className="size-4" active={isLoading} />
+						Approve
 					</Button>
 				</fetcher.Form>
 			) : null}

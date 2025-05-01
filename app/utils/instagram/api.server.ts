@@ -3,7 +3,7 @@ import {add} from 'date-fns'
 import ky, {type KyInstance} from 'ky'
 import {type Session} from 'react-router'
 import {z} from 'zod'
-import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {authenticator} from '../auth/auth.server'
 import {type InstagramFields} from '../auth/strategies/instagram.server'
 import {prisma} from '../data/db.server'
@@ -16,7 +16,7 @@ import {type Api} from '../providers/provider'
 
 export const INSTAGRAM_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'
-		? `https://app.localista.ai/auth/instagram/callback`
+		? `${process.env.DOMAIN}/auth/instagram/callback`
 		: 'https://localista.ngrok.app/auth/instagram/callback'
 export const INSTAGRAM_AUTHORIZATION_ENDPOINT =
 	'https://www.instagram.com/oauth/authorize'

@@ -349,7 +349,7 @@ export function GuestSheetAbout({
 											variant="primary"
 											disabled={checkInFetcher.state !== 'idle'}
 											onClick={checkInSubmit}
-											className="flex items-center gap-x-2 w-full"
+											className="flex items-center justify-center gap-x-2 w-full"
 										>
 											<span>
 												Check In

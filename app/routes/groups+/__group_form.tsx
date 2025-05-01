@@ -13,7 +13,6 @@ import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {Field} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {requireUser} from '~/utils/auth/auth.server'
@@ -147,8 +146,13 @@ export function GroupForm({
 				</div>
 			</div>
 			<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
-				<Button type="submit" form={form.id} disabled={isPending}>
-					Save <Spinner active={isLoading} />
+				<Button
+					type="submit"
+					form={form.id}
+					disabled={isPending}
+					loading={isLoading}
+				>
+					Save
 				</Button>
 			</div>
 		</div>

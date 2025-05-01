@@ -3,7 +3,7 @@ import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
+} from '~/components/provider-connection-form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {unified} from '~/utils/providers/unified.server'

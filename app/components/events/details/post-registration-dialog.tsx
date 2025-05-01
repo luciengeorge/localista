@@ -5,13 +5,14 @@ import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useEffect} from 'react'
+import {Link} from 'react-router'
 import {Calendar} from '~/components/calendar'
 import {AppleIcon} from '~/components/icons/apple_icon'
 import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
 import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
 import {OutlookIcon} from '~/components/icons/outlook_icon'
 import {YahooIcon} from '~/components/icons/yahoo_icon'
-import {Link} from '~/components/ui/link'
+import {buttonVariants} from '~/components/ui/button'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
@@ -21,6 +22,7 @@ import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {getAbbreviation} from '~/utils/date-time/date-time'
 import {formatAddress} from '~/utils/events/events'
 import {lightenHexColor} from '~/utils/misc/colors'
+import {cn} from '~/utils/misc/misc'
 import {type EventProps} from './details'
 
 interface PostRegistrationDialogProps {
@@ -29,7 +31,7 @@ interface PostRegistrationDialogProps {
 	showLocation?: boolean
 }
 
-export default function PostRegistrationDialog({
+export function PostRegistrationDialog({
 	event,
 	eventConfig,
 	showLocation = false,
@@ -181,9 +183,10 @@ export default function PostRegistrationDialog({
 							to={to}
 							target="_blank"
 							rel="noreferrer"
-							size="default"
-							variant="default"
-							className="flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-secondary-100 transition-all"
+							className={cn(
+								buttonVariants({variant: 'default'}),
+								'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-secondary-100 transition-all',
+							)}
 							download={name === 'Apple'}
 						>
 							<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />

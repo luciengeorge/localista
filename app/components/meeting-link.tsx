@@ -4,7 +4,6 @@ import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type LoaderReturnType} from '~/routes/settings+/integrations'
 import {Form} from './forms'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 
@@ -43,9 +42,9 @@ export function MeetingLink({
 						variant="link-destructive"
 						size="sm"
 						disabled={isLoading}
+						loading={isLoading}
 					>
 						Remove link
-						<Spinner active={isLoading} className="text-destructive" />
 					</Button>
 				</Form>
 			</CardContent>

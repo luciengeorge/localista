@@ -1,5 +1,5 @@
 import {redirect} from 'react-router'
-import {ProviderNameSchema} from '~/components/provider_connection_form.tsx'
+import {ProviderNameSchema} from '~/components/provider-connection-form'
 import {requireUser} from '~/utils/auth/auth.server'
 import {deleteAccount} from '~/utils/communication/email-engine/helpers.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'

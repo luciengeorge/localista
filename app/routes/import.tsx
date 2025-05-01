@@ -17,9 +17,10 @@ import {
 	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
+import {LoaderCircle} from 'lucide-react'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
-import {Link, data, useFetcher} from 'react-router'
+import {data, Link, useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -31,7 +32,6 @@ import {
 	ImportContactSchema,
 } from '~/components/contacts/contact_import_form'
 import {ErrorList} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	UPLOAD_FILE_INTENT,
@@ -679,10 +679,9 @@ export default function ContactImport() {
 				</fetcher.Form>
 			</div>
 
-			{isNotEmpty(files) &&
-			(fetcher.state === 'loading' || fetcher.state === 'submitting') ? (
+			{isNotEmpty(files) && fetcher.state !== 'idle' ? (
 				<div className="flex items-center justify-center w-full mt-8">
-					<Spinner active className="!size-16 !text-primary" />
+					<LoaderCircle className="!size-16 !text-primary animate-spin" />
 				</div>
 			) : showRows ? (
 				<>

@@ -15,7 +15,6 @@ import {type loader as templateLoader} from '~/routes/events+/$id+/communication
 import {cn} from '~/utils/misc/misc'
 import {ErrorList, Form} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
 import {Card, CardFooter, CardHeader, CardTitle} from './ui/card'
 import {Label} from './ui/label'
@@ -123,16 +122,18 @@ export function TemplateSelectionForm({
 					name="intent"
 					value="skip"
 					disabled={isPending}
+					loading={isLoading}
 				>
-					Skip <Spinner active={isLoading} className="text-foreground" />
+					Skip
 				</Button>
 				<Button
 					variant="primary"
 					name="intent"
 					value="save"
 					disabled={isPending}
+					loading={isLoading}
 				>
-					Use template <Spinner active={isLoading} />
+					Use template
 				</Button>
 			</div>
 		</Form>

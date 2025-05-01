@@ -12,7 +12,6 @@ import {data, useLocation, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, Form} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {Label} from '~/components/ui/label'
 import {
@@ -310,8 +309,8 @@ export default function SessionEdit({loaderData}: Route.ComponentProps) {
 					) : null}
 
 					<div className="flex flex-row-reverse justify-start gap-4">
-						<Button type="submit" disabled={isPending}>
-							Save <Spinner active={isLoading} className="size-4" />
+						<Button type="submit" disabled={isPending} loading={isLoading}>
+							Save
 						</Button>
 						<Button
 							type="button"

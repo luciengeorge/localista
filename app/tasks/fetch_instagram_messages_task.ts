@@ -5,7 +5,7 @@ import {
 	InstagramApi,
 	type InstagramMessagesSchema,
 } from '~/utils/instagram/api.server'
-import {getMessage} from '~/utils/instagram/webhook.server'
+import {getMessage} from '~/utils/instagram/webhooks.server'
 
 export const fetchInstagramMessagesTask = task({
 	id: 'fetch-instagram-messages',

@@ -1,8 +1,8 @@
+import {LoaderCircle} from 'lucide-react'
 import {useEffect, useRef, useState} from 'react'
 import {useNavigation} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {cn} from '~/utils/misc/misc'
-import {Spinner} from './spinner'
 
 export function GlobalLoading() {
 	const transition = useNavigation()
@@ -51,7 +51,7 @@ export function GlobalLoading() {
 			</div>
 			{delayedPending ? (
 				<div className="absolute top-3 right-3 flex items-center justify-center p-2 bg-accent rounded-md">
-					<Spinner active className="[&>path]:fill-primary size-6" />
+					<LoaderCircle className="text-primary size-6 animate-spin" />
 				</div>
 			) : null}
 		</>

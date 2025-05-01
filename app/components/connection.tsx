@@ -12,7 +12,7 @@ import {
 } from '~/routes/settings+/integrations'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ConnectHubspotMeetingForm} from './connect-hubspot-meeting-form'
-import {DialogMappingCrmFields} from './dialog_mapping_crm_fields'
+import {DialogMappingCrmFields} from './dialog-mapping-crm-fields'
 import {MeetingLink} from './meeting-link'
 import {
 	EMAIL_PROVIDER_NAME,
@@ -20,8 +20,8 @@ import {
 	ProviderConnectionForm,
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
-} from './provider_connection_form'
-import {Spinner} from './spinner'
+	STRIPE_PROVIDER_NAME,
+} from './provider-connection-form'
 import {Button} from './ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from './ui/card'
 import {
@@ -50,7 +50,6 @@ export function Connection({
 	const [openDialogCrmMapping, setOpenDialogCrmMapping] =
 		useState<boolean>(false)
 	const Icon = icons[providerName]
-
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const isProviderOauth = useMemo(
@@ -72,7 +71,7 @@ export function Connection({
 			<div className="flex items-center justify-between">
 				<CardHeader>
 					<div className="flex items-center gap-3">
-						<Icon className="size-12" />
+						<Icon className="size-12 rounded-md" />
 						<div>
 							<h3 className="text-lg font-semibold">
 								{connection.providerName}
@@ -114,28 +113,33 @@ export function Connection({
 							</Button>
 						</>
 					) : null}
-					<ConfirmDeleteDialog
-						id={connection.providerName}
-						open={open}
-						setOpen={setOpen}
-						resource="connection"
-						path={
-							isProviderOauth
-								? `/api/oauth/${connection.providerName}?id=${connection.id}`
-								: `/auth/${connection.providerName}/delete`
-						}
-						action="disconnect"
-						title={`Are you sure you want to disconnect your ${connection.providerName} account?`}
-						description="This action is permanent and cannot be undone. you will lose all data associated with this account."
-					/>
-					<Button
-						type="button"
-						variant="link-destructive"
-						disabled={isPending}
-						onClick={() => setOpen(true)}
-					>
-						Disconnect <Spinner active={isLoading} />
-					</Button>
+					{connection.providerName === STRIPE_PROVIDER_NAME ? null : (
+						<>
+							<ConfirmDeleteDialog
+								id={connection.providerName}
+								open={open}
+								setOpen={setOpen}
+								resource="connection"
+								path={
+									isProviderOauth
+										? `/api/oauth/${connection.providerName}?id=${connection.id}`
+										: `/auth/${connection.providerName}/delete`
+								}
+								action="disconnect"
+								title={`Are you sure you want to disconnect your ${connection.providerName} account?`}
+								description="This action is permanent and cannot be undone. you will lose all data associated with this account."
+							/>
+							<Button
+								type="button"
+								variant="link-destructive"
+								disabled={isPending}
+								onClick={() => setOpen(true)}
+								loading={isLoading}
+							>
+								Disconnect
+							</Button>
+						</>
+					)}
 
 					{!isEmailAccountValid && providerName === EMAIL_PROVIDER_NAME ? (
 						<ProviderConnectionForm

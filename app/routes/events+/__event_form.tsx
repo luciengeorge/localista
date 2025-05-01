@@ -13,35 +13,30 @@ import {
 	Globe02Icon,
 	InformationCircleIcon,
 	PencilEdit01Icon,
-	Tick02Icon,
-	UnfoldMoreIcon,
 	Upload04Icon,
 } from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
-	ContactCoreField,
 	EventType,
-	FieldType,
-	ViewFieldType,
+	Prisma,
 	type Address,
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-	type Prisma,
-	type PrismaClient,
 } from '@prisma/client'
-import {type DefaultArgs} from '@prisma/client/runtime/library'
+import {currencies} from 'currencies.json'
+import currency from 'currency.js'
 import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
-import {useCallback, useEffect, useState} from 'react'
-import {Link, data, useActionData, useFetcher} from 'react-router'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useCallback, useState} from 'react'
+import {Link, data, useActionData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
-import {useDebouncedCallback} from 'use-debounce'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
+import {ConnectStripeAccountForm} from '~/components/billing/connect-stripe-account-form'
+import {AddressFieldset} from '~/components/events/form/address-fieldset'
 import {
 	CalendarField,
 	ComboboxField,
@@ -54,34 +49,32 @@ import {
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista-envelope'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Spinner} from '~/components/spinner.tsx'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
-import {
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-} from '~/components/ui/command'
-import {INPUT_CLASSNAMES} from '~/components/ui/input'
 import {Label} from '~/components/ui/label'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
+import {useSidebar} from '~/components/ui/sidebar'
 import {Switch} from '~/components/ui/switch'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {type action as placeDetailsAction} from '~/routes/api+/address+/place'
-import {type action as addressAction} from '~/routes/api+/address+/search'
+import {useIsMobile} from '~/hooks/use-mobile'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
 import {initializeDate, preserveTime} from '~/utils/date-time/timepicker'
+import {
+	createMiniGuestForm,
+	createRegistrationForm,
+} from '~/utils/events/events.server'
+import {EventFormSchema, SubmitSchema} from '~/utils/events/schemas'
 import {MAX_FILE_SIZE, sanitizeFilename} from '~/utils/media/media'
 import {createMemoryUploadHandler} from '~/utils/media/upload.server'
+import {getSymbolNative} from '~/utils/misc/currencies'
 import {cn} from '~/utils/misc/misc'
 import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
 import {checkHoneypot} from '~/utils/web-http/honeypot.server'
@@ -98,61 +91,6 @@ export const ImageFieldsetSchema = z.object({
 			return !file || file.size <= MAX_FILE_SIZE
 		}, 'File size must be less than 5MB'),
 })
-
-const AddressSchema = z.object({
-	placeId: z.string(),
-	street: z.string({message: 'Please enter a street address'}),
-	street2: z.string().optional(),
-	city: z.string({message: 'Please enter a city'}),
-	state: z.string({message: 'Please enter a state'}),
-	postalCode: z.string({message: 'Please enter a postal code'}),
-	country: z.string({message: 'Please select a country'}),
-	latitude: z.number().optional(),
-	longitude: z.number().optional(),
-})
-
-export const SubmitSchema = z.enum(['submit', 'draft'])
-
-export const EventFormSchema = z
-	.object({
-		title: z.string({message: 'Please enter a title'}),
-		type: z.union([
-			z.literal(EventType.OWNED),
-			z.literal(EventType.THIRD_PARTY),
-		]),
-		description: z.string().optional(),
-		startDate: z
-			.string({message: 'Start date must be a valid date'})
-			.datetime({offset: true}),
-		endDate: z
-			.string({message: 'End date must be a valid date'})
-			.datetime({offset: true}),
-		timezone: z.string({message: 'Please select a timezone'}),
-		address: AddressSchema,
-		capacity: z
-			.number()
-			.gt(0, {message: 'Capacity must be greater than 0'})
-			.int({message: 'Capacity must be a whole number'})
-			.optional(),
-		image: ImageFieldsetSchema,
-		externalLandingPageUrl: z.string().url().optional(),
-		waitlistEnabled: z
-			.string()
-			.pipe(z.enum(['true', 'false']))
-			.default('false')
-			.transform(value => value === 'true'),
-		submit: SubmitSchema,
-	})
-	.superRefine((data, ctx) => {
-		if (isAfter(data.startDate, data.endDate)) {
-			ctx.addIssue({
-				path: ['endDate'],
-				code: z.ZodIssueCode.custom,
-				message: 'End date must be after start date',
-			})
-			return z.NEVER
-		}
-	})
 
 export const action = serverOnly$(async function ({
 	request,
@@ -173,6 +111,23 @@ export const action = serverOnly$(async function ({
 
 	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(async (data, ctx) => {
+			// TODO: Uncomment this when we have a way to check if the client has a Stripe account
+			// const allowedToCreateEvent = await canCreateEvent(client)
+			// if (!allowedToCreateEvent) {
+			// 	ctx.addIssue({
+			// 		path: ['title'],
+			// 		code: z.ZodIssueCode.custom,
+			// 		message:
+			// 			'You exceeded your usage limit for creating events. Please upgrade your plan',
+			// 	})
+			// 	return z.NEVER
+			// }
+			const ticketPrice =
+				data.ticketCurrency && data.ticketPrice
+					? currency(data.ticketPrice, {
+							symbol: data.ticketCurrency,
+						})
+					: null
 			const timezones = moment.tz.names()
 			const capacity = data.capacity || null
 			if (!timezones.includes(data.timezone)) {
@@ -249,7 +204,12 @@ export const action = serverOnly$(async function ({
 				}
 			}
 
-			const {waitlistEnabled, ...rest} = data
+			const {
+				waitlistEnabled,
+				ticketPrice: _ticketPrice,
+				ticketCurrency,
+				...rest
+			} = data
 
 			return {
 				...rest,
@@ -261,6 +221,8 @@ export const action = serverOnly$(async function ({
 				draft: data.submit === SubmitSchema.Values.draft,
 				waitlistEnabledAt: waitlistEnabled ? new Date() : null,
 				capacity,
+				ticketPriceCents: ticketPrice?.intValue,
+				ticketCurrency: ticketPrice?.intValue ? ticketCurrency : null,
 				description: data.description
 					? DomPurify.sanitize(data.description, {
 							ADD_ATTR: ['target'],
@@ -325,81 +287,7 @@ export const action = serverOnly$(async function ({
 			}
 		: undefined
 
-	async function createRegistrationForm(
-		tx: Omit<
-			PrismaClient<Prisma.PrismaClientOptions, never, DefaultArgs>,
-			'$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
-		>,
-		eventId: string,
-	) {
-		const form = await tx.registrationForm.create({
-			data: {
-				eventId: eventId,
-				isInitial: true,
-			},
-		})
-
-		const step = await tx.formStep.create({
-			data: {
-				formId: form.id,
-				title: 'Are you going?',
-				number: 1,
-			},
-		})
-
-		const formFields: {
-			stepId: string
-			order: number
-			type: FieldType
-			name: string
-			label: string
-			required?: boolean
-			labelHidden?: boolean
-			data?: string
-			placeholder?: string
-			base?: boolean
-		}[] = [
-			{
-				stepId: step.id,
-				order: 1,
-				type: FieldType.CONTACT,
-				name: 'email',
-				label: 'Email',
-				base: true,
-			},
-			{
-				stepId: step.id,
-				order: 2,
-				type: FieldType.CONTACT,
-				name: 'firstName',
-				label: 'First Name',
-				base: true,
-			},
-			{
-				stepId: step.id,
-				order: 3,
-				type: FieldType.CONTACT,
-				name: 'lastName',
-				label: 'Last Name',
-				base: true,
-			},
-			{
-				stepId: step.id,
-				order: 4,
-				type: FieldType.RSVP,
-				name: 'rsvp',
-				label: 'RSVP',
-				base: true,
-			},
-		]
-
-		for (const field of formFields) {
-			await tx.formField.create({data: field})
-		}
-	}
-
-	type EventData = typeof eventData
-	const upsertEventWithForm = async (eventData: EventData) => {
+	try {
 		const event = await prisma.$transaction(async tx => {
 			const latestEvent = await tx.event.upsert({
 				where: {id, clientId: client.id},
@@ -430,53 +318,69 @@ export const action = serverOnly$(async function ({
 					startDate: true,
 					timezone: true,
 					draft: true,
-					form: true,
+					form: {select: {id: true}},
 				},
 			})
 
 			if (latestEvent && !latestEvent.form) {
 				await createRegistrationForm(tx, latestEvent.id)
+				if (createMode) {
+					await createMiniGuestForm(tx, latestEvent.id)
+				}
 			}
 
 			return latestEvent
 		})
 
-		return event
-	}
+		const startDate = format(
+			toZonedTime(event.startDate, event.timezone),
+			"EEEE, MMMM do, yyyy 'at' h:mm a",
+		)
 
-	async function createDefaultMiniGuestForm(eventId: string) {
-		const form = await prisma.miniGuestForm.create({
-			data: {
-				eventId,
-				title: 'Event Form',
-			},
+		return await redirectWithToast(`/events/${event.id}`, {
+			title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
+			description: `${event.title} will happen on ${startDate}`,
 		})
-
-		for (const coreType of [ContactCoreField.EMAIL, ContactCoreField.PHONE]) {
-			await prisma.miniGuestFormField.create({
-				data: {
-					formId: form.id,
-					fieldType: ViewFieldType.CORE,
-					coreField: coreType,
+	} catch (error) {
+		if (
+			error instanceof Error ||
+			error instanceof Prisma.PrismaClientKnownRequestError
+		) {
+			return data(
+				{
+					status: 'error',
+					result: submission.reply({
+						formErrors: [error.message],
+					}),
+				} as const,
+				{
+					status: 400,
+					headers: await createToastHeaders({
+						title: 'Error',
+						description: error.message,
+						status: 'error',
+					}),
 				},
-			})
+			)
+		} else {
+			return data(
+				{
+					status: 'error',
+					result: submission.reply({
+						formErrors: ['An unknown error occurred'],
+					}),
+				} as const,
+				{
+					status: 400,
+					headers: await createToastHeaders({
+						title: 'Error',
+						description: 'An unknown error occurred',
+						status: 'error',
+					}),
+				},
+			)
 		}
 	}
-
-	const event = await upsertEventWithForm(eventData)
-	if (createMode) {
-		await createDefaultMiniGuestForm(event.id)
-	}
-
-	const startDate = format(
-		toZonedTime(event.startDate, event.timezone),
-		"EEEE, MMMM do, yyyy 'at' h:mm a",
-	)
-
-	return await redirectWithToast(`/events/${event.id}`, {
-		title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
-		description: `${event.title} will happen on ${startDate}`,
-	})
 })
 
 export function EventForm({
@@ -485,6 +389,7 @@ export function EventForm({
 	timezones,
 	countries,
 	referrerRoute,
+	clientHasStripeAccount,
 }: {
 	event?: Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
 		address: Pick<
@@ -498,6 +403,7 @@ export function EventForm({
 			| 'country'
 			| 'latitude'
 			| 'longitude'
+			| 'placeId'
 		> | null
 		image:
 			| (Pick<EventImage, 'id'> & {
@@ -509,21 +415,25 @@ export function EventForm({
 	timezones: Array<ComboboxRecord>
 	countries: Array<ComboboxRecord>
 	referrerRoute: string
+	clientHasStripeAccount: boolean
 }) {
-	const [open, setOpen] = useState(false)
+	const [paidTicketsEnabled, setPaidTicketsEnabled] = useState(
+		Boolean(event?.ticketPriceCents),
+	)
+	const {state} = useSidebar()
+	const isMobile = useIsMobile()
 	const actionData = useActionData<typeof action>()
-	const csrfToken = useAuthenticityToken()
+
 	const initialTimezone = event?.timezone || localTimezone
 	const defaultStartDate = initializeDate(
 		event?.startDate,
 		initialTimezone,
 		true,
 	)
-
 	const defaultEndDate = initializeDate(event?.endDate, initialTimezone, false)
-	const addressFetcher = useFetcher<typeof addressAction>()
-	const placeDetailsFetcher = useFetcher<typeof placeDetailsAction>()
+
 	const [form, fields] = useForm({
+		id: event?.id ? `edit-event-${event.id}` : 'new-event',
 		constraint: getZodConstraint(EventFormSchema),
 		lastResult: actionData?.result,
 		defaultValue: {
@@ -536,10 +446,18 @@ export function EventForm({
 				? fromZonedTime(defaultEndDate, initialTimezone).toISOString()
 				: null,
 			timezone: initialTimezone,
-			description: event?.description,
+			description: event?.description ?? '',
 			image: event?.image,
 			address: event?.address,
 			waitlistEnabled: (!!event?.waitlistEnabledAt).toString(),
+			ticketPrice:
+				event?.ticketPriceCents && event?.ticketCurrency
+					? currency(event.ticketPriceCents, {
+							fromCents: true,
+							symbol: event.ticketCurrency,
+						}).value
+					: undefined,
+			ticketCurrency: event?.ticketCurrency ?? 'EUR',
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventFormSchema})
@@ -551,21 +469,11 @@ export function EventForm({
 	const startDate = useInputControl(fields.startDate)
 	const endDate = useInputControl(fields.endDate)
 	const description = useInputControl(fields.description)
-	const address = fields.address.getFieldset()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const street = useInputControl(address.street)
-	const street2 = useInputControl(address.street2)
-	const city = useInputControl(address.city)
-	const state = useInputControl(address.state)
-	const postalCode = useInputControl(address.postalCode)
-	const latitude = useInputControl(address.latitude)
-	const longitude = useInputControl(address.longitude)
-	const placeId = useInputControl(address.placeId)
 	const timezoneField = useInputControl(fields.timezone)
-	const [country, setCountry] = useState(address.country.value)
+	const currencyValue = useInputControl(fields.ticketCurrency)
 	const [timezone, setTimezone] = useState(initialTimezone)
-
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
 	const [previewImage, setPreviewImage] = useState<string | null>(
@@ -575,39 +483,6 @@ export function EventForm({
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
 	)
-
-	const [addressQuery, setAddressQuery] = useState('')
-	const onAddressChange = useCallback(
-		(query: string) => {
-			if (query === event?.address?.street) return
-			addressFetcher.submit(
-				{query, csrf: csrfToken},
-				{
-					method: 'POST',
-					action: '/api/address/search',
-					encType: 'multipart/form-data',
-				},
-			)
-		},
-		[addressFetcher, csrfToken, event?.address?.street],
-	)
-	const debouncedOnAddressChange = useDebouncedCallback(onAddressChange, 500)
-
-	const onSelectValue = useCallback(
-		(value: string) => {
-			const formData = new FormData()
-			formData.append('csrf', csrfToken)
-			formData.append('placeId', value)
-			placeDetailsFetcher.submit(formData, {
-				method: 'POST',
-				action: '/api/address/place',
-				encType: 'multipart/form-data',
-			})
-			setOpen(false)
-		},
-		[csrfToken, placeDetailsFetcher],
-	)
-
 	const onSelectedDate = useCallback(
 		(
 			selectedDate: Date | undefined,
@@ -631,671 +506,544 @@ export function EventForm({
 		[timezone],
 	)
 
-	useEffect(() => {
-		if (
-			placeDetailsFetcher.data?.status === 'success' &&
-			placeDetailsFetcher.data?.address
-		) {
-			street.change(placeDetailsFetcher.data.address.street || addressQuery)
-			street2.change(placeDetailsFetcher.data.address.street2)
-			city.change(placeDetailsFetcher.data.address.city)
-			state.change(placeDetailsFetcher.data.address.state)
-			postalCode.change(placeDetailsFetcher.data.address.postalCode)
-			latitude.change(placeDetailsFetcher.data.address.latitude.toString())
-			longitude.change(placeDetailsFetcher.data.address.longitude.toString())
-			placeId.change(placeDetailsFetcher.data.address.placeId)
-			setCountry(placeDetailsFetcher.data.address.country)
-		}
-	}, [
-		addressQuery,
-		city,
-		country,
-		latitude,
-		longitude,
-		placeDetailsFetcher.data,
-		placeId,
-		postalCode,
-		state,
-		street,
-		street2,
-	])
-
 	return (
-		<Form
-			method="POST"
-			{...getFormProps(form)}
-			encType="multipart/form-data"
-			className="relative"
-		>
-			<div className="fixed bottom-3 right-3 shadow-sm z-20 flex flex-row-reverse justify-start items-center gap-2 p-2 bg-accent border rounded-md">
-				<Button
-					type="submit"
-					value="submit"
-					name="submit"
-					disabled={isPending}
-					variant={
-						Boolean(form.errors?.length) ||
-						Boolean(fields.title.errors?.length) ||
-						Boolean(fields.startDate.errors?.length) ||
-						Boolean(fields.endDate.errors?.length) ||
-						Boolean(fields.description.errors?.length) ||
-						Boolean(fields.image.errors?.length) ||
-						Boolean(fields.externalLandingPageUrl.errors?.length) ||
-						Boolean(address.street.errors?.length) ||
-						Boolean(address.street2.errors?.length) ||
-						Boolean(address.city.errors?.length) ||
-						Boolean(address.state.errors?.length) ||
-						Boolean(address.postalCode.errors?.length) ||
-						Boolean(address.country.errors?.length) ||
-						Boolean(fields.capacity.errors?.length)
-							? 'destructive'
-							: 'primary'
-					}
-				>
-					<span>Save</span>
-					<Spinner active={isLoading} />
-				</Button>
-				<Button
-					variant="default"
-					type="submit"
-					value="draft"
-					name="submit"
-					disabled={isPending}
-				>
-					<span>Save as draft</span>
-					<Spinner active={isLoading} />
-				</Button>
-				<Link
-					to={referrerRoute}
-					className={cn(
-						buttonVariants({variant: 'link'}),
-						'gap-1 pr-0 text-gray-500 hover:text-gray-700',
-					)}
-				>
-					Cancel <Cancel01Icon className="size-4" />
-				</Link>
-			</div>
-			<div>
-				<button type="submit" className="sr-only" value="submit" name="submit">
-					submit
-				</button>
-				<input
-					{...getInputProps(fields.description, {type: 'hidden'})}
-					defaultValue={description.value}
-				/>
-				<input
-					{...getInputProps(fields.type, {type: 'hidden'})}
-					defaultValue={type.value}
-				/>
-				<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
-					<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
-						<Label>Is this an owned or third party event?</Label>
-						<RadioGroup
-							defaultValue={EventType.OWNED}
-							onValueChange={type.change}
-							className="flex mt-2"
-						>
-							<div className="flex items-center space-x-2 group">
-								<RadioGroupItem value={EventType.OWNED} id={EventType.OWNED} />
-								<Label htmlFor={EventType.OWNED}>Owned</Label>
-							</div>
-							<div className="flex items-center space-x-2 group">
-								<RadioGroupItem
-									value={EventType.THIRD_PARTY}
-									id={EventType.THIRD_PARTY}
-								/>
-								<Label htmlFor={EventType.THIRD_PARTY}>Third Party</Label>
-							</div>
-						</RadioGroup>
-						<Field
-							inputProps={{
-								...getInputProps(fields.title, {type: 'text'}),
-								placeholder: 'Event name',
-								autoFocus: true,
-							}}
-							labelProps={{
-								htmlFor: fields.title.id,
-								children: 'Name',
-								className: 'text-secondary-700',
-							}}
-							errors={fields.title.errors}
-						/>
-						<div className="bg-accent border p-3 rounded-md">
-							<div className="flex w-full">
-								<div className="relative flex flex-col items-center justify-around py-3">
-									<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
-										<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
-									</div>
-									<div className="grow flex w-6 justify-center">
-										<div className="w-px bg-secondary-200" />
-									</div>
-
-									<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
-										<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
-									</div>
-								</div>
-								<div className="grow grid grid-cols-[auto_1fr]">
-									<CalendarField
-										inputProps={{
-											...getInputProps(fields.startDate, {type: 'hidden'}),
-											defaultValue: startDate.value,
-										}}
-										calendarProps={{
-											mode: 'single',
-											selected: startDate.value
-												? toZonedTime(new Date(startDate.value), timezone)
-												: toZonedTime(new Date(), timezone),
-											onSelect: selectedDate => {
-												onSelectedDate(selectedDate, startDate)
-											},
-											dateField: startDate,
-											timezone: timezoneField.value,
-										}}
-										labelProps={{
-											htmlFor: fields.startDate.id,
-											children: 'Starts at',
-											className: '!shrink-0 flex items-center',
-										}}
-										wrapperProps={{
-											className:
-												'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
-										}}
-									/>
-
-									<CalendarField
-										inputProps={{
-											...getInputProps(fields.endDate, {type: 'hidden'}),
-											defaultValue: endDate.value,
-										}}
-										calendarProps={{
-											mode: 'single',
-											selected: endDate.value
-												? new TZDate(endDate.value, timezone || 'UTC')
-												: undefined,
-											onSelect: selectedDate => {
-												onSelectedDate(selectedDate, endDate)
-											},
-											dateField: endDate,
-											timezone: timezoneField.value,
-										}}
-										labelProps={{
-											htmlFor: fields.endDate.id,
-											children: 'Ends at',
-											className: '!shrink-0 flex items-center',
-										}}
-										wrapperProps={{
-											className:
-												'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
-										}}
-									/>
-								</div>
-							</div>
-							<div className="items-start justify-end grow flex">
-								<div className="flex items-center justify-end gap-2">
-									<Globe02Icon className="size-4 shrink-0" />
-									<ComboboxField
-										inputProps={{
-											...getInputProps(fields.timezone, {type: 'text'}),
-											placeholder: 'Select a timezone',
-											className: 'bg-accent border-0 shadow-none shrink',
-											onChange: event => {
-												setTimezone(event.target.value)
-											},
-											value: timezone,
-										}}
-										labelProps={{
-											htmlFor: fields.timezone.id,
-										}}
-										records={timezones}
-										comboBoxProps={{
-											immediate: true,
-											onChange: selectedValue => {
-												if (Array.isArray(selectedValue)) {
-													timezoneField.change(
-														selectedValue[0]?.value ?? localTimezone,
-													)
-													setTimezone(selectedValue[0]?.value ?? localTimezone)
-												} else {
-													timezoneField.change(
-														selectedValue?.value ?? localTimezone,
-													)
-													setTimezone(selectedValue?.value ?? localTimezone)
-												}
-											},
-										}}
-										errorsClassNameWrapper="min-h-0 p-0"
-										className="flex items-center"
-									/>
-								</div>
-							</div>
-						</div>
-						<InputErrorWrapper>
-							{fields.startDate.errors ? (
-								<ErrorList
-									id={fields.startDate.id}
-									errors={fields.startDate.errors}
-								/>
-							) : null}
-							{fields.endDate.errors ? (
-								<ErrorList
-									id={fields.endDate.id}
-									errors={fields.endDate.errors}
-								/>
-							) : null}
-						</InputErrorWrapper>
-
-						<fieldset {...getFieldsetProps(fields.address)}>
-							<Popover open={open} onOpenChange={setOpen}>
-								<div>
-									<Label>Address</Label>
-									<abbr
-										title="required"
-										className="no-underline text-lg text-primary ml-1"
-									>
-										*
-									</abbr>
-								</div>
-								<PopoverTrigger
-									className={cn(
-										INPUT_CLASSNAMES,
-										'items-center w-full justify-between mt-2',
-										{'!text-muted-foreground': !placeId.value && !street.value},
-									)}
-								>
-									{placeId.value && street.value
-										? `${street.value}`
-										: '123 Main st, New York, NY'}
-									<UnfoldMoreIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-								</PopoverTrigger>
-								<InputErrorWrapper>
-									<ErrorList
-										id={address.street.id}
-										errors={address.street.errors}
-									/>
-								</InputErrorWrapper>
-								<PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-full">
-									<Command shouldFilter={false}>
-										<CommandInput
-											placeholder="Search for an address"
-											value={addressQuery}
-											onValueChange={newQuery => {
-												setAddressQuery(newQuery)
-												debouncedOnAddressChange(newQuery)
-											}}
-										/>
-										<CommandList className="w-full">
-											<CommandEmpty>
-												{addressQuery
-													? 'No results found.'
-													: 'Search for an address.'}
-											</CommandEmpty>
-											{addressFetcher.state !== 'idle' ? (
-												<CommandGroup>
-													<CommandItem
-														value="searching"
-														onSelect={() => {}}
-														disabled
-														className="bg-transparent"
-													>
-														<Spinner
-															active
-															className="mx-auto text-primary size-10"
-														/>
-													</CommandItem>
-												</CommandGroup>
-											) : (
-												<CommandGroup>
-													{addressFetcher.data?.predictions?.map(prediction => (
-														<CommandItem
-															key={prediction.value}
-															value={prediction.value}
-															onSelect={onSelectValue}
-														>
-															<Tick02Icon
-																className={cn(
-																	'mr-2 h-4 w-4',
-																	placeId.value === prediction.value
-																		? 'opacity-100'
-																		: 'opacity-0',
-																)}
-															/>
-															{prediction.name}
-														</CommandItem>
-													))}
-												</CommandGroup>
-											)}
-										</CommandList>
-									</Command>
-								</PopoverContent>
-							</Popover>
-
-							<div
-								className={cn({
-									hidden:
-										!placeId.value &&
-										!city.value &&
-										!state.value &&
-										!postalCode.value &&
-										!country &&
-										!address.street.errors?.length &&
-										!address.street2.errors?.length &&
-										!address.city.errors?.length &&
-										!address.state.errors?.length &&
-										!address.postalCode.errors?.length &&
-										!address.country.errors?.length,
-								})}
+		<>
+			<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
+				<div>
+					<button
+						type="submit"
+						className="sr-only"
+						value="submit"
+						name="submit"
+					>
+						submit
+					</button>
+					<input
+						{...getInputProps(fields.description, {
+							type: 'hidden',
+							defaultValue: description.value,
+						})}
+					/>
+					<input
+						{...getInputProps(fields.type, {
+							type: 'hidden',
+							defaultValue: type.value,
+						})}
+					/>
+					<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
+						<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
+							<Label>Is this an owned or third party event?</Label>
+							<RadioGroup
+								defaultValue={EventType.OWNED}
+								onValueChange={type.change}
+								className="flex mt-2"
 							>
-								<Field
-									inputProps={{
-										...getInputProps(address.street2, {type: 'text'}),
-										placeholder: 'Apt 123',
-										defaultValue: street2.value,
-									}}
-									labelProps={{
-										htmlFor: address.street2.id,
-										children: 'Address 2',
-										className: 'text-secondary-700',
-									}}
-									errors={address.street2.errors}
-								/>
-
-								<div className="grid grid-cols-2 gap-x-3">
-									<Field
-										inputProps={{
-											...getInputProps(address.city, {type: 'text'}),
-											placeholder: 'City',
-											defaultValue: city.value,
-										}}
-										labelProps={{
-											htmlFor: address.city.id,
-											children: 'City',
-											className: 'text-secondary-700',
-										}}
-										errors={address.city.errors}
+								<div className="flex items-center space-x-2 group">
+									<RadioGroupItem
+										value={EventType.OWNED}
+										id={EventType.OWNED}
 									/>
-
-									<Field
-										inputProps={{
-											...getInputProps(address.state, {type: 'text'}),
-											placeholder: 'State',
-											defaultValue: state.value,
-										}}
-										labelProps={{
-											htmlFor: address.state.id,
-											children: 'State',
-											className: 'text-secondary-700',
-										}}
-										errors={address.state.errors}
-									/>
+									<Label htmlFor={EventType.OWNED}>Owned</Label>
 								</div>
-
-								<div className="grid grid-cols-2 gap-x-3">
-									<Field
-										inputProps={{
-											...getInputProps(address.postalCode, {type: 'text'}),
-											placeholder: 'Postal Code',
-											defaultValue: postalCode.value,
-										}}
-										labelProps={{
-											htmlFor: address.postalCode.id,
-											children: 'Postal Code',
-											className: 'text-secondary-700',
-										}}
-										errors={address.postalCode.errors}
+								<div className="flex items-center space-x-2 group">
+									<RadioGroupItem
+										value={EventType.THIRD_PARTY}
+										id={EventType.THIRD_PARTY}
 									/>
-
-									<ComboboxField
-										inputProps={{
-											...getInputProps(address.country, {type: 'text'}),
-											placeholder: 'Country',
-											defaultValue: country,
-										}}
-										labelProps={{
-											htmlFor: address.country.id,
-											children: 'Country',
-										}}
-										errors={address.country.errors}
-										records={countries}
-										comboBoxProps={{immediate: true}}
-									/>
+									<Label htmlFor={EventType.THIRD_PARTY}>Third Party</Label>
 								</div>
-								<input
-									{...getInputProps(address.latitude, {
-										type: 'hidden',
-									})}
-									defaultValue={latitude.value}
-								/>
-								<input
-									{...getInputProps(address.longitude, {
-										type: 'hidden',
-									})}
-									defaultValue={longitude.value}
-								/>
-								<input
-									{...getInputProps(address.placeId, {
-										type: 'hidden',
-									})}
-									defaultValue={placeId.value}
-								/>
-								<input
-									{...getInputProps(address.street, {
-										type: 'hidden',
-									})}
-									defaultValue={street.value}
-								/>
-							</div>
-						</fieldset>
+							</RadioGroup>
+							<Field
+								inputProps={{
+									...getInputProps(fields.title, {type: 'text'}),
+									placeholder: 'Event name',
+									autoFocus: true,
+								}}
+								labelProps={{
+									htmlFor: fields.title.id,
+									children: 'Name',
+								}}
+								errors={fields.title.errors}
+							/>
+							<div className="bg-accent border p-3 rounded-md">
+								<div className="flex w-full">
+									<div className="relative flex flex-col items-center justify-around py-3">
+										<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
+											<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
+										</div>
+										<div className="grow flex w-6 justify-center">
+											<div className="w-px bg-secondary-200" />
+										</div>
 
-						<TipTapEditorField
-							textareaProps={{
-								...getTextareaProps(fields.description),
-								defaultValue: description.value,
-							}}
-							labelProps={{
-								htmlFor: fields.description.id,
-								children: (
-									<div className="flex items-center justify-between">
-										Description
-										<Switch
-											checked={showDescription}
-											onCheckedChange={setShowDescription}
-										/>
+										<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
+											<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
+										</div>
 									</div>
-								),
-								className: 'text-secondary-700',
-							}}
-							errors={fields.description.errors}
-							wrapperClassName={cn('wrapper', {
-								'opacity-0': !showDescription,
-							})}
-							field={description}
-						/>
-					</div>
-					<div className="order-1 lg:order-2 lg:col-span-2 xl:col-span-1">
-						<fieldset {...getFieldsetProps(fields.image)}>
-							<div className="flex flex-col h-full">
-								<div className="w-full h-full">
-									<div className="relative w-full h-full sm:mx-auto">
-										<label
-											htmlFor={fields.image.id}
-											className={cn(
-												'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
-												{
-													'bg-secondary-100 hover:bg-secondary-200 opacity-80 focus-within:opacity-100 hover:opacity-100':
-														!previewImage,
-													'cursor-pointer focus-within:ring-4': !existingImage,
-												},
-											)}
-										>
-											<span className="sr-only">Image</span>
-										</label>
-										{previewImage ? (
-											<div className="relative w-full h-full focus:ring-primary">
-												<img
-													src={previewImage}
-													alt={event?.title ?? 'Event Image'}
-													loading="lazy"
-													className="w-full h-auto aspect-square md:mx-auto rounded-lg object-contain object-center border"
-												/>
-
-												{existingImage ? (
-													<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
-														<PencilEdit01Icon />
-													</div>
-												) : (
-													<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
-														new
-													</div>
-												)}
-											</div>
-										) : (
-											<div className="w-full h-full focus:ring-primary">
-												<AspectRatio ratio={16 / 9} className="w-full h-full">
-													<div
-														className={cn(
-															'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
-															fields.image.errors?.length
-																? 'border-destructive-600'
-																: 'border-foreground-muted',
-														)}
-													>
-														<LocalistaEnvelope className="size-1/4" />
-														<span className="font-heading uppercase text-xl">
-															<Upload04Icon className="size-8 inline-block" />{' '}
-															Upload your image
-														</span>
-													</div>
-												</AspectRatio>
-											</div>
-										)}
-										{existingImage ? (
-											<input
-												{...getInputProps(imageField.id, {type: 'hidden'})}
-											/>
-										) : null}
-										<input
-											aria-label="Image"
-											className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
-											onChange={event => {
-												const file = event.target.files?.[0]
-
-												if (file) {
-													const sanitizedFilename = sanitizeFilename(file.name)
-													const sanitizedFile = new File(
-														[file],
-														sanitizedFilename,
-														{
-															type: file.type,
-															lastModified: file.lastModified,
-														},
-													)
-
-													const dataTransfer = new DataTransfer()
-													dataTransfer.items.add(sanitizedFile)
-													event.target.files = dataTransfer.files
-
-													const reader = new FileReader()
-													reader.onloadend = () => {
-														setPreviewImage(reader.result as string)
-													}
-													reader.readAsDataURL(sanitizedFile)
-												} else {
-													setPreviewImage(null)
-												}
+									<div className="grow grid grid-cols-[auto_1fr]">
+										<CalendarField
+											inputProps={{
+												...getInputProps(fields.startDate, {type: 'hidden'}),
+												defaultValue: startDate.value,
 											}}
-											accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
-											{...getInputProps(imageField.file, {type: 'file'})}
+											calendarProps={{
+												mode: 'single',
+												selected: startDate.value
+													? toZonedTime(new Date(startDate.value), timezone)
+													: toZonedTime(new Date(), timezone),
+												onSelect: selectedDate => {
+													onSelectedDate(selectedDate, startDate)
+												},
+												dateField: startDate,
+												timezone: timezoneField.value,
+											}}
+											labelProps={{
+												htmlFor: fields.startDate.id,
+												children: 'Starts at',
+												className: '!shrink-0 flex items-center',
+											}}
+											wrapperProps={{
+												className:
+													'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
+											}}
+										/>
+
+										<CalendarField
+											inputProps={{
+												...getInputProps(fields.endDate, {type: 'hidden'}),
+												defaultValue: endDate.value,
+											}}
+											calendarProps={{
+												mode: 'single',
+												selected: endDate.value
+													? new TZDate(endDate.value, timezone || 'UTC')
+													: undefined,
+												onSelect: selectedDate => {
+													onSelectedDate(selectedDate, endDate)
+												},
+												dateField: endDate,
+												timezone: timezoneField.value,
+											}}
+											labelProps={{
+												htmlFor: fields.endDate.id,
+												children: 'Ends at',
+												className: '!shrink-0 flex items-center',
+											}}
+											wrapperProps={{
+												className:
+													'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
+											}}
 										/>
 									</div>
-									<InputErrorWrapper>
-										<ErrorList
-											id={imageField.file.errorId}
-											errors={imageField.file.errors}
+								</div>
+								<div className="items-start justify-end grow flex">
+									<div className="flex items-center justify-end gap-2">
+										<Globe02Icon className="size-4 shrink-0" />
+										<ComboboxField
+											inputProps={{
+												...getInputProps(fields.timezone, {type: 'text'}),
+												placeholder: 'Select a timezone',
+												className: 'bg-accent border-0 shadow-none shrink',
+												onChange: event => {
+													setTimezone(event.target.value)
+												},
+												value: timezone,
+											}}
+											labelProps={{
+												htmlFor: fields.timezone.id,
+											}}
+											records={timezones}
+											comboBoxProps={{
+												onChange: selectedValue => {
+													if (Array.isArray(selectedValue)) {
+														timezoneField.change(selectedValue[0].value)
+														setTimezone(selectedValue[0].value)
+													} else {
+														timezoneField.change(
+															selectedValue?.value ?? localTimezone,
+														)
+														setTimezone(selectedValue?.value ?? localTimezone)
+													}
+												},
+											}}
+											errorsClassNameWrapper="min-h-0 p-0"
+											className="flex items-center"
 										/>
-									</InputErrorWrapper>
+									</div>
 								</div>
 							</div>
-						</fieldset>
-						<Field
-							inputProps={{
-								...getInputProps(fields.externalLandingPageUrl, {type: 'url'}),
-								placeholder: 'https://landing.com',
-							}}
-							inputWrapperClassName={cn({
-								hidden: !showExternalLandingPageUrl,
-							})}
-							labelProps={{
-								htmlFor: fields.externalLandingPageUrl.id,
-								children: (
-									<div className="flex flex-col">
+							<InputErrorWrapper>
+								{fields.startDate.errors ? (
+									<ErrorList
+										id={fields.startDate.id}
+										errors={fields.startDate.errors}
+									/>
+								) : null}
+								{fields.endDate.errors ? (
+									<ErrorList
+										id={fields.endDate.id}
+										errors={fields.endDate.errors}
+									/>
+								) : null}
+							</InputErrorWrapper>
+
+							<AddressFieldset
+								event={event}
+								config={fields.address}
+								countries={countries}
+							/>
+
+							<TipTapEditorField
+								textareaProps={{
+									...getTextareaProps(fields.description),
+									defaultValue: description.value,
+								}}
+								labelProps={{
+									htmlFor: fields.description.id,
+									children: (
 										<div className="flex items-center justify-between">
-											Already got an RSVP page?
+											Description
 											<Switch
-												checked={showExternalLandingPageUrl}
-												onCheckedChange={setShowExternalLandingPageUrl}
+												checked={showDescription}
+												onCheckedChange={setShowDescription}
 											/>
 										</div>
-										<span className="text-xs text-muted-foreground font-body !normal-case">
-											We'll whip up a snazzy, custom-branded landing page for
-											your RSVPs. Got one already? Slide it in here!
-										</span>
-									</div>
-								),
-							}}
-							errors={fields.externalLandingPageUrl.errors}
-						/>
-						<div
-							className={cn('flex flex-col', {
-								'opacity-50': type.value === EventType.THIRD_PARTY,
-							})}
-						>
-							<div className="flex items-center justify-between">
-								<Label className="flex items-center gap-1">
-									Want to add a waitlist?{' '}
-									<Tooltip>
-										<TooltipTrigger>
-											<InformationCircleIcon className="size-4" />
-										</TooltipTrigger>
-										<TooltipContent type="warning">
-											Third party events do not support waitlists
-										</TooltipContent>
-									</Tooltip>
-								</Label>
-								<Switch
-									checked={waitlistEnabled.value === 'true'}
-									onCheckedChange={value =>
-										waitlistEnabled.change(value.toString())
-									}
-									className="!opacity-100"
-									disabled={type.value === EventType.THIRD_PARTY}
-								/>
-							</div>
-							<span className="text-xs text-muted-foreground font-body !normal-case">
-								Add a waitlist to your event.
-							</span>
-						</div>
-
-						<input
-							{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}
-							defaultValue={waitlistEnabled.value}
-						/>
-						<InputErrorWrapper>
-							<ErrorList
-								id={fields.waitlistEnabled.errorId}
-								errors={fields.waitlistEnabled.errors}
+									),
+									className: 'text-secondary-700',
+								}}
+								errors={fields.description.errors}
+								wrapperClassName={cn('wrapper', {
+									'opacity-0': !showDescription,
+								})}
+								field={description}
 							/>
-						</InputErrorWrapper>
-						<Field
-							inputProps={{
-								...getInputProps(fields.capacity, {type: 'number'}),
-								placeholder: 'Is there a limit to the number of guests?',
-							}}
-							labelProps={{htmlFor: fields.capacity.id, children: 'Capacity'}}
-							errors={fields.capacity.errors}
-						/>
+							{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
+						</div>
+						<div className="order-1 lg:order-2 lg:col-span-2 xl:col-span-1">
+							<fieldset {...getFieldsetProps(fields.image)}>
+								<div className="flex flex-col h-full">
+									<div className="w-full h-full">
+										<div className="relative w-full h-full sm:mx-auto">
+											<label
+												htmlFor={fields.image.id}
+												className={cn(
+													'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
+													{
+														'bg-secondary-100 hover:bg-secondary-200 opacity-80 focus-within:opacity-100 hover:opacity-100':
+															!previewImage,
+														'cursor-pointer focus-within:ring-4':
+															!existingImage,
+													},
+												)}
+											>
+												<span className="sr-only">Image</span>
+											</label>
+											{previewImage ? (
+												<div className="relative w-full h-full focus:ring-primary">
+													<img
+														src={previewImage}
+														alt={event?.title ?? 'Event Image'}
+														loading="lazy"
+														className="w-full h-auto aspect-square md:mx-auto rounded-lg object-contain object-center border"
+													/>
+
+													{existingImage ? (
+														<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
+															<PencilEdit01Icon />
+														</div>
+													) : (
+														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
+															new
+														</div>
+													)}
+												</div>
+											) : (
+												<div className="w-full h-full focus:ring-primary">
+													<AspectRatio ratio={16 / 9} className="w-full h-full">
+														<div
+															className={cn(
+																'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																fields.image.errors?.length
+																	? 'border-destructive-600'
+																	: 'border-foreground-muted',
+															)}
+														>
+															<LocalistaEnvelope className="size-1/4" />
+															<span className="font-heading uppercase text-xl">
+																<Upload04Icon className="size-8 inline-block" />{' '}
+																Upload your image
+															</span>
+														</div>
+													</AspectRatio>
+												</div>
+											)}
+											{existingImage ? (
+												<input
+													{...getInputProps(imageField.id, {type: 'hidden'})}
+												/>
+											) : null}
+											<input
+												aria-label="Image"
+												className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
+												onChange={event => {
+													const file = event.target.files?.[0]
+
+													if (file) {
+														const sanitizedFilename = sanitizeFilename(
+															file.name,
+														)
+														const sanitizedFile = new File(
+															[file],
+															sanitizedFilename,
+															{
+																type: file.type,
+																lastModified: file.lastModified,
+															},
+														)
+
+														const dataTransfer = new DataTransfer()
+														dataTransfer.items.add(sanitizedFile)
+														event.target.files = dataTransfer.files
+
+														const reader = new FileReader()
+														reader.onloadend = () => {
+															setPreviewImage(reader.result as string)
+														}
+														reader.readAsDataURL(sanitizedFile)
+													} else {
+														setPreviewImage(null)
+													}
+												}}
+												accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
+												{...getInputProps(imageField.file, {type: 'file'})}
+											/>
+										</div>
+										<InputErrorWrapper>
+											<ErrorList
+												id={imageField.file.errorId}
+												errors={imageField.file.errors}
+											/>
+										</InputErrorWrapper>
+									</div>
+								</div>
+							</fieldset>
+							<Field
+								inputProps={{
+									...getInputProps(fields.externalLandingPageUrl, {
+										type: 'url',
+									}),
+									placeholder: 'https://landing.com',
+								}}
+								inputWrapperClassName={cn({
+									hidden: !showExternalLandingPageUrl,
+								})}
+								labelProps={{
+									htmlFor: fields.externalLandingPageUrl.id,
+									children: (
+										<div className="flex flex-col">
+											<div className="flex items-center justify-between">
+												Already got an RSVP page?
+												<Switch
+													checked={showExternalLandingPageUrl}
+													onCheckedChange={setShowExternalLandingPageUrl}
+												/>
+											</div>
+											<span className="text-xs text-muted-foreground font-body !normal-case">
+												We'll whip up a snazzy, custom-branded landing page for
+												your RSVPs. Got one already? Slide it in here!
+											</span>
+										</div>
+									),
+								}}
+								errors={fields.externalLandingPageUrl.errors}
+							/>
+							<div
+								className={cn('flex flex-col', {
+									'opacity-50': type.value === EventType.THIRD_PARTY,
+								})}
+							>
+								<div className="flex items-center justify-between">
+									<Label className="flex items-center gap-1">
+										Want to add a waitlist?{' '}
+										<Tooltip>
+											<TooltipTrigger>
+												<InformationCircleIcon className="size-4" />
+											</TooltipTrigger>
+											<TooltipContent type="warning">
+												Third party events do not support waitlists
+											</TooltipContent>
+										</Tooltip>
+									</Label>
+									<Switch
+										checked={waitlistEnabled.value === 'true'}
+										onCheckedChange={value =>
+											waitlistEnabled.change(value.toString())
+										}
+										className="!opacity-100"
+										disabled={type.value === EventType.THIRD_PARTY}
+									/>
+								</div>
+								<span className="text-xs text-muted-foreground font-body !normal-case">
+									Add a waitlist to your event.
+								</span>
+							</div>
+
+							<input
+								{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}
+								defaultValue={waitlistEnabled.value}
+							/>
+							<InputErrorWrapper>
+								<ErrorList
+									id={fields.waitlistEnabled.errorId}
+									errors={fields.waitlistEnabled.errors}
+								/>
+							</InputErrorWrapper>
+
+							<div className="flex flex-col">
+								<div className="flex items-center justify-between">
+									<Label className="flex items-center gap-1">
+										Tickets
+										<Tooltip>
+											<TooltipTrigger>
+												<InformationCircleIcon className="size-4" />
+											</TooltipTrigger>
+											<TooltipContent type="warning">
+												Is this a free or paid event?
+											</TooltipContent>
+										</Tooltip>
+									</Label>
+									<Switch
+										checked={paidTicketsEnabled}
+										onCheckedChange={setPaidTicketsEnabled}
+										className="!opacity-100"
+									/>
+								</div>
+								<span className="text-xs text-muted-foreground font-body !normal-case">
+									Add tickets to your event.
+								</span>
+							</div>
+
+							{paidTicketsEnabled ? (
+								<>
+									<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10 mb-3">
+										<Field
+											inputProps={{
+												...getInputProps(fields.ticketPrice, {
+													type: 'number',
+													placeholder: 'Ticket price',
+												}),
+											}}
+											labelProps={{
+												htmlFor: fields.ticketPrice.id,
+												children: 'Ticket price',
+											}}
+											prefix={
+												<span className="text-muted-foreground">
+													{getSymbolNative(currencyValue.value ?? 'EUR')}
+												</span>
+											}
+											errorWrapperClassName="!min-h-0 !p-0"
+										/>
+										<div className="flex items-center gap-x-1 mt-2 md:mt-0">
+											<ComboboxField
+												records={currencies.map(curr => ({
+													id: curr.code,
+													name: `${curr.name} - ${curr.code}`,
+													value: curr.code,
+												}))}
+												inputProps={{
+													...getInputProps(fields.ticketCurrency, {
+														type: 'text',
+													}),
+												}}
+												labelProps={{
+													htmlFor: fields.ticketCurrency.id,
+													children: 'Currency',
+												}}
+												errors={fields.ticketCurrency.errors}
+												errorsClassNameWrapper="!min-h-0 !p-0"
+												comboBoxProps={{
+													onChange(value) {
+														currencyValue.change(value?.value)
+													},
+												}}
+												className="!mb-0 w-full"
+											/>
+											<InputErrorWrapper>
+												<ErrorList errors={fields.ticketPrice.errors} />
+											</InputErrorWrapper>
+										</div>
+									</div>
+								</>
+							) : (
+								<>
+									<input
+										{...getInputProps(fields.ticketPrice, {type: 'hidden'})}
+									/>
+									<input
+										{...getInputProps(fields.ticketCurrency, {type: 'hidden'})}
+									/>
+								</>
+							)}
+
+							<Field
+								inputProps={{
+									...getInputProps(fields.capacity, {type: 'number'}),
+									placeholder: 'Is there a limit to the number of guests?',
+								}}
+								labelProps={{htmlFor: fields.capacity.id, children: 'Capacity'}}
+								errors={fields.capacity.errors}
+							/>
+						</div>
 					</div>
 				</div>
-			</div>
-		</Form>
+
+				<div className="h-[60px] w-full" />
+				<div
+					className={cn(
+						'fixed bottom-0 right-0 bg-background px-4 py-3 transition-all',
+						state === 'collapsed'
+							? 'left-[var(--sidebar-width-icon)]'
+							: 'left-[var(--sidebar-width)]',
+						{'left-0': isMobile},
+					)}
+				>
+					<div className="max-w-screen-2xl mx-auto flex flex-row-reverse justify-start items-center gap-3 ">
+						<Button
+							type="submit"
+							value="submit"
+							name="submit"
+							disabled={isPending}
+							loading={isLoading}
+						>
+							Save
+						</Button>
+						<Button
+							variant="default"
+							type="submit"
+							value="draft"
+							name="submit"
+							disabled={isPending}
+							loading={isLoading}
+						>
+							Save as draft
+						</Button>
+						<Link
+							to={referrerRoute}
+							className={cn(
+								buttonVariants({variant: 'link'}),
+								'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
+							)}
+						>
+							Cancel <Cancel01Icon className="size-4" />
+						</Link>
+					</div>
+				</div>
+			</Form>
+			<ConnectStripeAccountForm
+				paidTicketsEnabled={paidTicketsEnabled}
+				setPaidTicketsEnabled={setPaidTicketsEnabled}
+				clientHasStripeAccount={clientHasStripeAccount}
+			/>
+		</>
 	)
 }

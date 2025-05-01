@@ -73,12 +73,6 @@ export function Navbar() {
 			Icon: UserMultipleIcon,
 			type: 'link' as const,
 		},
-		// {
-		// 	text: 'Groups',
-		// 	to: '/groups',
-		// 	Icon: UserGroupIcon,
-		// 	type: 'link' as const,
-		// },
 	]
 
 	if (user?.admin) {
@@ -264,10 +258,15 @@ export function Navbar() {
 								<SidebarMenuItem>
 									<SidebarMenuButton
 										tooltip="Stop impersonating"
-										className={cn(buttonVariants({variant: 'destructive'}), {
-											'gap-0': state === 'collapsed',
-										})}
+										className={cn(
+											buttonVariants({variant: 'destructive'}),
+											'flex items-center justify-center gap-3',
+											{
+												'gap-0': state === 'collapsed',
+											},
+										)}
 										form={formId}
+										type="submit"
 									>
 										<StopIcon variant="solid" />
 										<span className="font-heading uppercase">
@@ -312,6 +311,14 @@ export function Navbar() {
 											</Link>
 										</SidebarMenuButton>
 									</DropdownMenuItem>
+									{/* <DropdownMenuItem className="p-0">
+										<SidebarMenuButton asChild id="settings">
+											<Link to="/billing">
+												<Invoice01Icon className="size-4" />
+												<span className="font-heading uppercase">Billing</span>
+											</Link>
+										</SidebarMenuButton>
+									</DropdownMenuItem> */}
 									<DropdownMenuItem asChild>
 										<Form
 											method="POST"

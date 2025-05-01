@@ -7,7 +7,6 @@ import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {Logo} from '~/components/icons/logo'
-import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {EmailSchema} from '~/utils/auth/auth-schemas'
@@ -159,7 +158,7 @@ export default function Signup({actionData}: Route.ComponentProps) {
 					<ErrorList errors={form.errors} />
 					<Button
 						type="submit"
-						className="w-full relative mb-1"
+						className="w-full relative"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||
@@ -167,14 +166,9 @@ export default function Signup({actionData}: Route.ComponentProps) {
 								? 'destructive'
 								: 'primary'
 						}
+						loading={isLoading}
 					>
-						<span className="flex gap-2 items-center justify-center">
-							Sign up
-						</span>
-						<Spinner
-							active={isLoading}
-							className="absolute right-3 inset-y-0 h-full"
-						/>
+						Sign up
 					</Button>
 					<p>
 						Already have an account?{' '}

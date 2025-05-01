@@ -1,6 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
 import {Search01Icon} from '@hugeicons/react'
+import {LoaderCircle} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {Form, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
@@ -8,7 +9,6 @@ import {z} from 'zod'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {cn} from '~/utils/misc/misc'
 import {Field} from './forms'
-import {Spinner} from './spinner'
 
 const SearchFormSchema = z.object({
 	q: z.string().optional(),
@@ -74,10 +74,9 @@ export function SearchForm({
 					inputWrapperClassName="!mt-0"
 					prefix={<Search01Icon className="size-4 shrink-0" />}
 					suffix={
-						<Spinner
-							active={isLoading}
-							className="text-primary [&>path]:fill-primary"
-						/>
+						isLoading ? (
+							<LoaderCircle className="size-5 text-primary animate-spin" />
+						) : null
 					}
 					showClearButton={showClearButton}
 					onClear={() => setQ(null)}

@@ -38,7 +38,7 @@ import {Label} from './ui/label'
 import {Skeleton} from './ui/skeleton'
 import {ToggleGroup, ToggleGroupItem} from './ui/toggle-group'
 
-export interface EditorProps extends React.ComponentProps<'button'> {
+export interface EditorProps extends React.ComponentProps<'div'> {
 	textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement>
 	field: {
 		value: string | undefined
@@ -444,14 +444,22 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 
 		return (
 			<>
-				<button
-					type="button"
+				<div
+					role="button"
+					tabIndex={0}
+					aria-label="Focus editor"
 					className={cn(
 						'flex flex-col gap-4 min-h-[240px] rounded-md border border-border bg-accent text-sm shadow-sm placeholder:text-muted-foreground has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
 						className,
 					)}
-					{...props}
 					onClick={() => editor?.chain().focus()}
+					onKeyDown={e => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault()
+							editor?.chain().focus()
+						}
+					}}
+					{...props}
 				>
 					<TipTapMenuBar editor={editor} />
 					<EditorContent
@@ -466,7 +474,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 						ref={ref}
 						className={cn('w-full')}
 					/>
-				</button>
+				</div>
 				<Button
 					type="button"
 					variant="link"

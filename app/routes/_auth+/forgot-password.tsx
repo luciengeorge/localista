@@ -6,7 +6,6 @@ import {z} from 'zod'
 import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email.tsx'
 import {ErrorList, Field, Form} from '~/components/forms.tsx'
 import {Logo} from '~/components/icons/logo.tsx'
-import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {ForgotPasswordSchema} from '~/utils/auth/auth-schemas.ts'
@@ -159,7 +158,7 @@ export default function ForgotPassword({actionData}: Route.ComponentProps) {
 					/>
 					<ErrorList errors={form.errors} id={form.errorId} />
 					<Button
-						className="w-full mb-1 relative"
+						className="w-full relative"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||
@@ -167,14 +166,9 @@ export default function ForgotPassword({actionData}: Route.ComponentProps) {
 								? 'destructive'
 								: 'primary'
 						}
+						loading={isLoading}
 					>
-						<span className="flex gap-2 items-center justify-center">
-							Get reset link
-						</span>
-						<Spinner
-							active={isLoading}
-							className="absolute right-3 inset-y-0 h-full"
-						/>
+						Get reset link
 					</Button>
 					<p>
 						Have an account?{' '}

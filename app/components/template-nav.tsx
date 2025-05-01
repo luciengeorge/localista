@@ -153,7 +153,7 @@ export function TemplateNav({
 												>
 													{templateTypes.includes(template.name) ? (
 														<CheckmarkBadge01Icon
-															className="size-6 text-emerald-600 absolute top-3 right-3"
+															className="size-6 text-success absolute top-3 right-3"
 															variant="solid"
 														/>
 													) : null}
@@ -199,7 +199,7 @@ export function TemplateNav({
 									>
 										{templateTypes.includes(template.name) ? (
 											<CheckmarkBadge01Icon
-												className="size-6 text-emerald-600 absolute top-3 right-3"
+												className="size-6 text-success absolute top-3 right-3"
 												variant="solid"
 											/>
 										) : null}

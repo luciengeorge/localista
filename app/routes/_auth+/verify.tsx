@@ -7,7 +7,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {generateTOTP, verifyTOTP} from '@epic-web/totp'
-import {add, isAfter} from 'date-fns'
+import {add} from 'date-fns'
 import {REGEXP_ONLY_DIGITS} from 'input-otp'
 import {useRef} from 'react'
 import {data, useFetcher, useSearchParams} from 'react-router'
@@ -19,7 +19,6 @@ import {z} from 'zod'
 import {ErrorList, Form} from '~/components/forms.tsx'
 import {MailIcon} from '~/components/icons/mail-icon.tsx'
 import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
-import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {
 	InputOTP,
@@ -182,19 +181,6 @@ export const isCodeValid = serverOnly$(
 				expiresAt: true,
 			},
 		})
-		const now = new Date()
-		console.log('Verification attempt:', {
-			timestamp: now.toISOString(),
-			code,
-			type,
-			target,
-			verification: verification
-				? {
-						...verification,
-						secret: '[REDACTED]',
-					}
-				: null,
-		})
 		if (!verification) return false
 
 		const result = verifyTOTP({
@@ -203,15 +189,6 @@ export const isCodeValid = serverOnly$(
 			algorithm: verification.algorithm,
 			period: verification.period,
 			charSet: verification.charSet,
-		})
-		console.log('TOTP verification result:', {
-			timestamp: now.toISOString(),
-			result,
-			period: verification.period,
-			expiresAt: verification.expiresAt,
-			isTimestampExpired: verification.expiresAt
-				? isAfter(now, verification.expiresAt)
-				: false,
 		})
 		if (!result) return false
 
@@ -228,8 +205,6 @@ const validateRequest = serverOnly$(
 					type: data[TYPE_QUERY_PARAM],
 					target: data[TARGET_QUERY_PARAM],
 				})
-				console.log('data', data)
-				console.log('codeIsValid', codeIsValid)
 				if (!codeIsValid) {
 					ctx.addIssue({
 						path: ['code'],
@@ -242,10 +217,8 @@ const validateRequest = serverOnly$(
 			async: true,
 		})
 
-		console.log('submission', JSON.stringify(submission, null, 2))
 		if (submission.status !== 'success') {
 			const result = submission.reply()
-			console.log('submission not successful')
 			return data(
 				{
 					status: 'error',
@@ -288,7 +261,6 @@ const validateRequest = serverOnly$(
 
 		switch (submissionValue[TYPE_QUERY_PARAM]) {
 			case 'onboarding': {
-				console.log('handleOnboardingVerification')
 				return handleOnboardingVerification!({
 					request,
 					body,
@@ -311,9 +283,6 @@ const validateRequest = serverOnly$(
 
 export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
-	console.log('entering verify loader')
-	console.log('request method', request.method)
-	console.log('request url', request.url)
 	if (!request.method.match(/^GET$/i)) {
 		return data({status: 'idle', result: {}} as const)
 	}
@@ -321,8 +290,6 @@ export async function loader({request}: Route.LoaderArgs) {
 	const params = new URL(request.url).searchParams
 	const type = params.get('type')
 	const target = params.get('target')
-	console.log('type', type)
-	console.log('target', target)
 
 	if (
 		typeof type !== 'string' ||
@@ -336,7 +303,6 @@ export async function loader({request}: Route.LoaderArgs) {
 		})
 	}
 
-	console.log('CODE_QUERY_PARAM', params.get(CODE_QUERY_PARAM))
 	if (!params.has(CODE_QUERY_PARAM)) {
 		return {
 			status: 'idle',
@@ -346,7 +312,6 @@ export async function loader({request}: Route.LoaderArgs) {
 			},
 		}
 	}
-	console.log('validating request')
 	return validateRequest!(request, params)
 }
 
@@ -461,11 +426,9 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 									? 'destructive'
 									: 'primary'
 							}
+							loading={isLoading}
 						>
-							<span className="flex gap-2 items-center justify-center">
-								Verify
-							</span>{' '}
-							<Spinner active={isLoading} />
+							Verify
 						</Button>
 					</div>
 				</Form>
@@ -480,7 +443,12 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 						<HoneypotInputs />
 						<input {...getInputProps(newCodeFields.target, {type: 'hidden'})} />
 						<input {...getInputProps(newCodeFields.type, {type: 'hidden'})} />
-						<Button type="submit" variant="link" className="p-0">
+						<Button
+							type="submit"
+							variant="link"
+							className="p-0"
+							loading={fetcher.state === 'submitting'}
+						>
 							receive a new code
 						</Button>
 					</fetcher.Form>

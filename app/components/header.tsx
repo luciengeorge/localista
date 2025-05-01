@@ -1,7 +1,7 @@
 import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
 import type React from 'react'
-import {ReactNode} from 'react'
-import {useLocation, useMatches} from 'react-router'
+import {type ReactNode} from 'react'
+import {Link, useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -14,13 +14,13 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from './ui/breadcrumb'
+import {buttonVariants} from './ui/button'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from './ui/dropdown-menu'
-import {Link} from './ui/link'
 import {ScrollArea} from './ui/scroll-area'
 import {Separator} from './ui/separator'
 import {SidebarTrigger} from './ui/sidebar'
@@ -229,9 +229,13 @@ export function Header() {
 									<DropdownMenuItem key={action.to} asChild>
 										<Link
 											to={action.to}
-											variant={action.variant ?? 'unset'}
-											size="sm"
-											className="!block"
+											className={cn(
+												buttonVariants({
+													variant: action.variant ?? 'link',
+													size: 'sm',
+												}),
+												'inline-block',
+											)}
 										>
 											{action.label}
 										</Link>

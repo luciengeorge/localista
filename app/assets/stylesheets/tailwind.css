@@ -57,7 +57,18 @@
 		--accent: 0 0% 98.4%;
 		--accent-foreground: 13 81.1% 14.5%;
 
-		--success: 142 70.6% 45.3%;
+		--success: 160deg 84.1% 39.4%;
+		--success-50: 152deg 81% 95.9%;
+		--success-100: 149deg 80.4% 90%;
+		--success-200: 152deg 76% 80.4%;
+		--success-300: 156deg 71.6% 66.9%;
+		--success-400: 158deg 64.4% 51.6%;
+		--success-500: 160deg 84.1% 39.4%;
+		--success-600: 161deg 93.5% 30.4%;
+		--success-700: 163deg 93.5% 24.3%;
+		--success-800: 163deg 88.1% 19.8%;
+		--success-900: 164deg 85.7% 16.5%;
+		--success-950: 166deg 91.3% 9.02%;
 
 		--destructive: 0 70% 50%;
 		--destructive-50: 0 100% 97%;
@@ -197,6 +208,7 @@
 
 	input[type='number'] {
 		-moz-appearance: textfield;
+		appearance: textfield;
 	}
 }
 

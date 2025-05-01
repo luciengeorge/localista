@@ -15,7 +15,6 @@ import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {CalendarField, ErrorList, Form, WarningList} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {Label} from '~/components/ui/label'
 import {
@@ -356,8 +355,8 @@ export default function NewSessionRoute({loaderData}: Route.ComponentProps) {
 						>
 							Cancel
 						</Button>
-						<Button type="submit" disabled={isPending}>
-							Add Session <Spinner active={isLoading} className="size-4" />
+						<Button type="submit" disabled={isPending} loading={isLoading}>
+							Add Session
 						</Button>
 					</div>
 				</Form>

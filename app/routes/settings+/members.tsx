@@ -8,7 +8,6 @@ import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email.tsx'
 import {ErrorList, Field, Form} from '~/components/forms.tsx'
 import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
-import {Spinner} from '~/components/spinner.tsx'
 import {TeamMember} from '~/components/team_member.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {
@@ -130,8 +129,6 @@ export async function action({request}: Route.ActionArgs) {
 		redirectTo: postVerificationRedirectTo,
 		clientId: client.id,
 	})
-	console.log('verifyUrl', verifyUrl)
-	console.log('otp', otp)
 
 	const response = await sendEmail({
 		to: email,
@@ -144,7 +141,6 @@ export async function action({request}: Route.ActionArgs) {
 			/>
 		),
 	})
-	console.log('sendEmailResponse', JSON.stringify(response, null, 2))
 	if (response.status === 'success') {
 		return data(
 			{
@@ -230,10 +226,9 @@ export default function MembersSettings({
 								? 'destructive'
 								: 'primary'
 						}
+						loading={isLoading}
 					>
-						Onboard
-						{isLoading ? null : <SentIcon className="size-4" />}
-						<Spinner active={isLoading} />
+						Onboard <SentIcon className="size-4" variant="solid" />
 					</Button>
 				</div>
 				<InputErrorWrapper>

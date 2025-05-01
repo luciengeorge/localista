@@ -1,4 +1,4 @@
-import {Check, ChevronsUpDown} from 'lucide-react'
+import {Check, ChevronsUpDown, LoaderCircle} from 'lucide-react'
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {Button} from '~/components/ui/button'
 import {
@@ -11,7 +11,6 @@ import {
 } from '~/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
 import {cn} from '~/utils/misc/misc'
-import {Spinner} from './spinner'
 
 export function InfiniteScrollList({
 	list,
@@ -205,7 +204,7 @@ export function InfiniteScrollList({
 					</div>
 					{isLoading ? (
 						<div className="absolute bottom-0 left-0 right-0 top-[3rem] flex inset-0 justify-center items-center bg-background/80 p-2">
-							<Spinner className="h-6 w-6 text-foreground" active={true} />
+							<LoaderCircle className="size-5 text-foreground animate-spin" />
 						</div>
 					) : null}
 					{!hasMoreItems && list.length > 0 && search.length === 0 && (

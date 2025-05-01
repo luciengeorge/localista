@@ -8,7 +8,6 @@ import {cn} from '~/utils/misc/misc'
 import NewValueForm from './contacts/contact_custom_field_new_value'
 import {ErrorList} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {
 	Command,
@@ -107,13 +106,10 @@ export default function ComboboxSelect({
 						role="combobox"
 						className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
 						onClick={() => setOpen(!open)}
+						loading={loading}
 					>
 						{value ?? `Select the ${label}`}
-						{loading ? (
-							<Spinner active={true} className="size-4 text-primary" />
-						) : (
-							<UnfoldMoreIcon className="size-4 opacity-50" />
-						)}
+						<UnfoldMoreIcon className="size-4 opacity-50" />
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent

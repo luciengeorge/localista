@@ -1,5 +1,6 @@
 import {type FieldMetadata, getTextareaProps} from '@conform-to/react'
 import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
+import {LoaderCircle} from 'lucide-react'
 import {useCallback, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {useDebouncedCallback} from 'use-debounce'
@@ -8,7 +9,6 @@ import {type action as enrichmentAction} from '~/routes/events+/$id+/guests+/enr
 import {type EnrichmentFormSchema} from '~/utils/enrichment/schemas'
 import {cn} from '~/utils/misc/misc'
 import NoteTranscriber from '../guests/guest-sheet/notes/transcriber'
-import {Spinner} from '../spinner'
 import {TextArea} from '../ui/textarea'
 
 export function EnrichmentNotes({
@@ -80,10 +80,7 @@ export function EnrichmentNotes({
 
 			<div className="absolute top-0 right-0 p-1 flex items-center gap-2">
 				{editSubmitQueued || isPending ? (
-					<Spinner
-						className="size-6 bg-primary border border-secondary-200 rounded-full p-1 text-white"
-						active={true}
-					/>
+					<LoaderCircle className="size-5 bg-primary border border-secondary-200 rounded-full p-1 text-white animate-spin" />
 				) : fetcher.data?.status === 'success' ? (
 					<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 				) : fetcher.data?.status === 'error' ? (

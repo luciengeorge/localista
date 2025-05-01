@@ -5,7 +5,7 @@ import {Toaster} from 'sonner'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {useNonce} from '~/providers/nonce_provider'
 import {ClientHintCheck} from '~/utils/client/client-hints'
-import {GlobalLoading} from './global_loading'
+import {GlobalLoading} from './global-loading'
 
 interface DocumentProps {
 	children: React.ReactNode

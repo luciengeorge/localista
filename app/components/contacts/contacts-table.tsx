@@ -9,8 +9,8 @@ import {cn, computeNewIds, isEmpty} from '~/utils/misc/misc'
 import {Pagination, type PaginationProps} from '../pagination'
 import {Button} from '../ui/button'
 import {Table, TableBody, TableHead, TableHeader, TableRow} from '../ui/table'
+import {ContactHeader} from './contact-header'
 import {ContactRow} from './contact-row'
-import {ContactHeader} from './contact_header'
 
 export const CONTACT_IDS_KEY = 'ids[]'
 

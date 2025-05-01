@@ -8,7 +8,6 @@ import {
 import {capitalCase} from 'change-case'
 import pluralize from 'pluralize'
 import {useRef, useState} from 'react'
-import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {
 	Command,
@@ -25,7 +24,7 @@ import {cn} from '~/utils/misc/misc'
 import {ErrorList} from '../forms'
 import {InputErrorWrapper} from '../input_error_wrapper'
 import {Badge} from './badge'
-import {Input} from './input'
+import {Input, INPUT_CLASSNAMES} from './input'
 
 export type ComboBoxOption = {
 	value: string
@@ -246,14 +245,18 @@ export default function ComboBoxInput({
 						variant="default"
 						role="combobox"
 						className={cn(
-							'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
-							{'!text-muted-foreground': !value},
+							INPUT_CLASSNAMES,
+							'[&>span]:w-full [&>span]:justify-between',
+							{
+								'!text-muted-foreground': !value,
+							},
 						)}
 						onClick={() => setOpen(!open)}
 						style={style}
+						loading={loading}
 					>
 						{value ? (
-							<div className="flex items-center gap-x-2">
+							<>
 								<span
 									className={
 										allOptions.find(opt => opt.value === value)?.labelClassName
@@ -273,16 +276,12 @@ export default function ComboBoxInput({
 										{allOptions.find(opt => opt.value === value)!.badge!.label}
 									</Badge>
 								) : null}
-							</div>
+							</>
 						) : (
 							placeholder ||
 							`Select ${optionNoun ? (['a', 'e', 'i', 'o', 'u'].includes(optionNoun[0]?.toLowerCase() ?? '') ? 'an' : 'a') : 'an'} ${optionNoun ? optionNoun.toLowerCase() : 'option'}`
 						)}
-						{loading ? (
-							<Spinner active={true} className="size-4 text-primary" />
-						) : (
-							<UnfoldMoreIcon className="size-4 opacity-50" />
-						)}
+						<UnfoldMoreIcon className="size-4 opacity-50" />
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent

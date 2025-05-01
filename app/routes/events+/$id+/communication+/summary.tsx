@@ -16,8 +16,7 @@ import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
 import {EmptyState} from '~/components/empty-state'
 import {Form} from '~/components/forms'
 import {LaunchCampaignForm} from '~/components/launch_campaign_form'
-import {SearchForm} from '~/components/search_form'
-import {Spinner} from '~/components/spinner'
+import {SearchForm} from '~/components/search-form'
 import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {Button} from '~/components/ui/button'
 import {ScrollArea} from '~/components/ui/scroll-area'
@@ -352,12 +351,16 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 										name="redirectTo"
 										value={`/events/${event.id}/communication/summary`}
 									/>
-									<Button type="submit" className="w-full" disabled={isPending}>
+									<Button
+										type="submit"
+										className="w-full"
+										disabled={isPending}
+										loading={isLoading}
+									>
 										<span className="inline-flex items-center gap-1.5">
 											{emailAccount ? 'Reconnect' : 'Connect'} account{' '}
 											<Link01Icon className="size-4" />
 										</span>
-										<Spinner active={isLoading} />
 									</Button>
 								</Form>
 							</TooltipTrigger>

@@ -1,6 +1,8 @@
 import {Channel, ReactionType, type Connection, type User} from '@prisma/client'
+import {createHmac, timingSafeEqual} from 'crypto'
+import {data} from 'react-router'
 import {z} from 'zod'
-import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {prisma} from '~/utils/data/db.server'
 import {type InstagramApi} from './api.server'
 
@@ -71,6 +73,38 @@ export const InstagramWebhookSchema = z.object({
 	entry: z.array(EntrySchema),
 	object: z.literal(INSTAGRAM_PROVIDER_NAME),
 })
+
+export async function verifyInstagramSignature(request: Request) {
+	const headers = request.headers
+	const signatureHeader = headers.get('X-Hub-Signature-256')
+	if (!signatureHeader || !signatureHeader.startsWith('sha256=')) {
+		throw data({status: 'error', error: 'Invalid request.'} as const, {
+			status: 400,
+		})
+	} else {
+		const signature = signatureHeader.split('=')[1]
+		const payload = await request.text()
+		const hmac = createHmac('sha256', process.env.INSTAGRAM_APP_SECRET)
+		hmac.update(payload, 'utf-8')
+		const digest = hmac.digest('hex')
+		if (
+			!signature ||
+			(signature &&
+				!timingSafeEqual(Buffer.from(signature), Buffer.from(digest)))
+		) {
+			throw data({status: 'error', error: 'Invalid request.'} as const, {
+				status: 400,
+			})
+		}
+		try {
+			return {payload: JSON.parse(payload), headers}
+		} catch {
+			throw data({status: 'error', error: 'Invalid request.'} as const, {
+				status: 400,
+			})
+		}
+	}
+}
 
 // export async function captureContact({
 // 	instagramApi,

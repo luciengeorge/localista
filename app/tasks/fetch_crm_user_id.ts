@@ -1,7 +1,7 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {AbortTaskRunError, schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'

@@ -22,7 +22,6 @@ import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	Dialog,
@@ -248,8 +247,8 @@ export function TemplateForm({
 							/>
 						</DialogContent>
 					</Dialog>
-					<Button disabled={isPending}>
-						Save <Spinner active={isLoading} />
+					<Button disabled={isPending} loading={isLoading}>
+						Save
 					</Button>
 				</div>
 			</Form>

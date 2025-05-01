@@ -5,9 +5,9 @@ import {useState} from 'react'
 import {type LoaderReturnType} from '~/routes/contacts'
 import {type ContactSchema} from '~/utils/contacts/schemas'
 import {cn} from '~/utils/misc/misc'
-import {CustomFieldFormDialog} from '../custom_field_form_dialog'
+import {CustomFieldFormDialog} from '../custom-field-form-dialog'
 import {type PaginationProps} from '../pagination'
-import {SearchForm} from '../search_form'
+import {SearchForm} from '../search-form'
 import {buttonVariants} from '../ui/button'
 import {
 	DropdownMenu,
@@ -19,8 +19,8 @@ import {
 } from '../ui/dropdown-menu'
 import {ScrollArea} from '../ui/scroll-area'
 import {VisibilityForm} from '../visibility-form'
+import {ContactsTable} from './contacts-table'
 import {ContactsBulkActions} from './contacts_bulk_actions'
-import {ContactsTable} from './contacts_table'
 
 export const CONTACT_IDS_KEY = 'ids[]'
 

@@ -8,7 +8,6 @@ import {data, useLocation, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Field, Form, TextAreaField} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {
 	ResponsiveDialog,
@@ -186,8 +185,8 @@ export default function WorkshopForm({loaderData}: Route.ComponentProps) {
 						errors={fields.description.errors}
 					/>
 					<div className="flex justify-end">
-						<Button type="submit" disabled={isPending}>
-							Save <Spinner active={isLoading} className="size-4" />
+						<Button type="submit" disabled={isPending} loading={isLoading}>
+							Save
 						</Button>
 					</div>
 				</Form>

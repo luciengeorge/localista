@@ -41,7 +41,7 @@ export default function RsvpField({
 				) : null}
 			</div>
 			<input {...inputProps} type="hidden" defaultValue={value ?? localValue} />
-			<div className="flex items-center gap-x-4 w-full">
+			<div className="flex flex-wrap items-center gap-x-3 w-full">
 				<Button
 					type="button"
 					onClick={() => setValue(Rsvp.YES)}
