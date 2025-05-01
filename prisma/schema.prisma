@@ -1133,6 +1133,8 @@ enum Segmentation {
   CHECKED_IN
   NO_SHOW
   WAITLIST
+  RSVPED
+  NO_RSVP
   GOING
   NOT_GOING
   MAYBE
