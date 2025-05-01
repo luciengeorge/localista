@@ -7,14 +7,14 @@ import {
 	PencilEdit02Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {type Guest, type Prisma, ReviewStatus} from '@prisma/client'
+import {type Guest, type Prisma, type Payment, ReviewStatus} from '@prisma/client'
 import {
 	Link,
 	useFetcher,
 	useLoaderData,
 	useParams,
 	useSearchParams,
-} from '@remix-run/react'
+} from 'react-router'
 import {
 	type ColumnDef,
 	type ColumnOrderState,
@@ -42,6 +42,7 @@ import {mergeSearchParams} from '~/utils/web-http/web'
 
 type Row = Guest & {
 	contact: Prisma.ContactGetPayload<{include: {contactCustomFields: true}}>
+	payments: Payment[]
 }
 
 function createCell(
@@ -113,7 +114,7 @@ export function GuestsTable({
 }: {
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {event, guests, guestListFieldInfos} =
+	const {event, guests, guestListFieldInfos, isPaidEvent} =
 		useLoaderData<typeof guestsLoader>()
 	const fetcherSetColumnOrderEvent = useFetcher<typeof action>()
 	const {id} = useParams()
@@ -185,6 +186,19 @@ export function GuestsTable({
 					},
 				},
 			),
+			createCell('payment', 'payment', {
+				cell: ({row}) => {
+					if (!isPaidEvent) {
+						return <Badge variant="default">free</Badge>
+					}
+					const isPaid = row.original.payments.length > 0
+					return isPaid ? (
+						<Badge variant="success">paid</Badge>
+					) : (
+						<Badge variant="warning">unpaid</Badge>
+					)
+				},
+			}),
 			...guestListFieldInfos
 				.map(field => {
 					const columnsToExclude = [
