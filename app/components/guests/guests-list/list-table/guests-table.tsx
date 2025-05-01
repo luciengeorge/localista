@@ -186,7 +186,7 @@ export function GuestsTable({
 					},
 				},
 			),
-			createCell('payment', 'payment', {
+			createCell('payments', 'payment', {
 				cell: ({row}) => {
 					if (!isPaidEvent) {
 						return <Badge variant="default">free</Badge>
