@@ -1,5 +1,3 @@
-const environment = process.env.NODE_ENV ?? 'development'
-
 export async function trackOpClientEvent(
 	eventName: string,
 	properties: Record<string, any> = {},
