@@ -22,6 +22,7 @@ import {type action as createStepAction} from '~/routes/api+/registration_forms+
 import {requireUser} from '~/utils/auth/auth.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
 import {shiftHexColor} from '~/utils/misc/colors.ts'
+import {cn} from '~/utils/misc/misc.ts'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
 import {type Route} from './+types/form.ts'
@@ -271,7 +272,10 @@ export default function RegistrationForm({loaderData}: Route.ComponentProps) {
 							</Tooltip>
 							<Link
 								to={`/events/p/${event.id}/register`}
-								className={buttonVariants({variant: 'default'})}
+								className={cn(
+									buttonVariants({variant: 'default'}),
+									'flex items-center gap-2',
+								)}
 								target="_blank"
 								rel="noreferrer"
 							>
