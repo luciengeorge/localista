@@ -4,7 +4,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {UserEdit01Icon} from '@hugeicons/react'
 import {EnrichmentStatus} from '@prisma/client'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
-import {AnimatePresence, motion} from 'motion/react'
 import {useRef, useState} from 'react'
 import {data, Link, redirect, useFetcher, useNavigation} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -14,7 +13,6 @@ import {z} from 'zod'
 import {EnrichmentProgress} from '~/components/enrichment-progress'
 import {EnrichmentForm} from '~/components/enrichments/form'
 import {EnrichmentNotes} from '~/components/enrichments/notes'
-import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {
 	ResponsiveSheetFooter,
@@ -351,19 +349,9 @@ export default function EnrichmentsEnrichmentId({
 									? 'destructive'
 									: 'primary'
 							}
+							loading={isLoading}
 						>
 							Save
-							<AnimatePresence>
-								{isLoading ? (
-									<motion.div
-										initial={{scale: 0}}
-										animate={{scale: 1}}
-										exit={{scale: 0}}
-									>
-										<Spinner active={isLoading} />
-									</motion.div>
-								) : null}
-							</AnimatePresence>
 						</Button>
 					</div>
 				</ResponsiveSheetFooter>

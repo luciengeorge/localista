@@ -1,5 +1,5 @@
 import {task} from '@trigger.dev/sdk/v3'
-import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {connectionSessionStorage} from '~/utils/cookies/connections.server'
 import {prisma} from '~/utils/data/db.server'
 import {InstagramApi} from '~/utils/instagram/api.server'
@@ -8,7 +8,7 @@ import {
 	InstagramWebhookSchema,
 	manageReaction,
 	WebhookTypes,
-} from '~/utils/instagram/webhook.server'
+} from '~/utils/instagram/webhooks.server'
 
 export const handleInstagramWebhookTask = task({
 	id: 'handle-instagram-webhook',

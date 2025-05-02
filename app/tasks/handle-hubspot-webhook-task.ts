@@ -1,7 +1,7 @@
 import {type Prisma} from '@prisma/client'
 import {logger, schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {prisma} from '~/utils/data/db.server'
 import {HubspotClient} from '~/utils/hubspot/api-client.server'
 import {isPropertyChangeEvent} from '~/utils/hubspot/helpers.server'

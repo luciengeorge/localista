@@ -15,7 +15,6 @@ import {
 } from '~/utils/guests/guests'
 import {ReviewGuestSchema} from '~/utils/guests/schemas'
 import {cn, isObjectEmpty} from '~/utils/misc/misc'
-import {Spinner} from './spinner'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'
 import {Input} from './ui/input'
@@ -171,9 +170,10 @@ export function ReviewRegistrationForm({
 							name={fields.reviewStatus.name}
 							value="rejected"
 							disabled={isPending}
+							loading={isLoading}
 							className="flex-1"
 						>
-							Reject <Spinner className="size-4" active={isLoading} />
+							Reject
 						</Button>
 						<Button
 							type="submit"
@@ -181,9 +181,10 @@ export function ReviewRegistrationForm({
 							name={fields.reviewStatus.name}
 							value="approved"
 							disabled={isPending}
+							loading={isLoading}
 							className="flex-1"
 						>
-							Approve <Spinner className="size-4" active={isLoading} />
+							Approve
 						</Button>
 					</fetcher.Form>
 				</ResponsiveSheetFooter>

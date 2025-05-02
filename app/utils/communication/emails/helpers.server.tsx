@@ -14,6 +14,8 @@ import {
 	type Event,
 	type EventCheckIn,
 	type Guest,
+	type Payment,
+	type StripeAccount,
 	type Template,
 	type User,
 } from '@prisma/client'
@@ -28,20 +30,31 @@ import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
 import {parseCustomFieldData} from '../../custom-field/custom_field'
 import {prisma} from '../../data/db.server'
-import {createCalendarEvent} from '../../events/events.server'
+import {createCalendarEvent, getIsPaidEvent} from '../../events/events.server'
 import {searchMessages, sendEmail} from '../email-engine/helpers.server'
 import {CAMPAIGN_TEMPLATES} from './schemas'
 
 export async function shouldSkipEmail({
 	event,
+	client,
 	communication,
 	guest,
 	accountId,
 }: {
-	event: Pick<Event, 'id' | 'cancelledAt' | 'draft' | 'waitlistEnabledAt'>
+	event: Pick<
+		Event,
+		'id' | 'cancelledAt' | 'draft' | 'waitlistEnabledAt' | 'ticketPriceCents'
+	>
+	client: {
+		stripeAccount: Pick<
+			StripeAccount,
+			'stripeId' | 'chargesEnabled' | 'detailsSubmitted'
+		> | null
+	}
 	guest: Pick<Guest, 'id' | 'rsvp' | 'reviewStatus'> & {
 		eventCheckIns: Pick<EventCheckIn, 'id'>[]
 		contact: Pick<Contact, 'email'>
+		payments: Pick<Payment, 'status'>[]
 	}
 	communication: Pick<Communication, 'messageId'> & {
 		template: Pick<Template, 'type'>
@@ -120,6 +133,12 @@ export async function shouldSkipEmail({
 		})
 		return true
 	}
+	const isPaidEvent = getIsPaidEvent(event, client)
+	if (isPaidEvent && guest.payments.length === 0) {
+		console.log('Guest has no successful payments, skipping email')
+		return true
+	}
+
 	return false
 }
 

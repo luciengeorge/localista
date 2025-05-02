@@ -1,7 +1,7 @@
 import {CorporateIcon} from '@hugeicons/react'
 import {EnrichmentStatus, type Enrichment} from '@prisma/client'
+import {LoaderCircle} from 'lucide-react'
 import {Link} from 'react-router'
-import {Spinner} from '~/components/spinner'
 import {Badge} from '~/components/ui/badge'
 import {Card} from '~/components/ui/card'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -32,7 +32,8 @@ export function EnrichmentCard({
 		>
 			{enrichment.status === EnrichmentStatus.PENDING ? (
 				<div className="absolute top-3 right-3 text-muted-foreground text-xs italic flex items-center gap-x-2">
-					enriching... <Spinner active className="size-4 text-primary" />
+					enriching...{' '}
+					<LoaderCircle className="size-5 text-primary animate-spin" />
 				</div>
 			) : (
 				<div className="absolute top-3 right-3 text-muted-foreground flex items-center gap-x-2">

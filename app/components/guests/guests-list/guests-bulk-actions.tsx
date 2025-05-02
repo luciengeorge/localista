@@ -7,6 +7,7 @@ import {
 } from '@hugeicons/react'
 import {EventType, type Connection, type Event, type User} from '@prisma/client'
 import {capitalCase} from 'change-case'
+import {LoaderCircle} from 'lucide-react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useMemo, useState} from 'react'
 import {Link, useFetcher} from 'react-router'
@@ -17,8 +18,7 @@ import {
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {ImportContactFromCrm} from '~/components/guests/guests-list/add-from-crm-submenu'
-import {HUBSPOT_PROVIDER_NAME} from '~/components/provider_connection_form'
-import {Spinner} from '~/components/spinner'
+import {HUBSPOT_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {useIsMobile} from '~/hooks/use-mobile'
@@ -282,10 +282,9 @@ export function GuestsBulkActions({
 											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
 										>
 											<DatabaseSync01Icon className="size-4 mr-2" /> Push to CRM
-											<Spinner
-												className="text-primary ml-2"
-												active={pushToCrmFetcher.state !== 'idle'}
-											/>
+											{pushToCrmFetcher.state !== 'idle' ? (
+												<LoaderCircle className="text-primary ml-2" />
+											) : null}
 										</MenubarTrigger>
 									</TooltipTrigger>
 									<TooltipContent hidden={!btnPushCrmContent}>

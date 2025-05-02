@@ -32,7 +32,6 @@ import {SAMPLE_DATA} from '~/utils/events/campaigns/templates/schemas'
 import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
 import {uploadImage} from '~/utils/media/media.client'
 import {Field} from './forms'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import HintTooltip from './ui/hint-tooltip'
 import {Input} from './ui/input'
@@ -204,8 +203,8 @@ export function EditGuestCommunicationForm({
 			/>
 			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
 			<div className="flex items-center justify-end gap-2 my-4">
-				<Button type="submit" disabled={isSubmitting}>
-					Save <Spinner className="size-4" active={isLoading} />
+				<Button type="submit" disabled={isSubmitting} loading={isLoading}>
+					Save
 				</Button>
 			</div>
 		</fetcher.Form>

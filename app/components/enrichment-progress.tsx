@@ -1,8 +1,8 @@
 import {Cancel01Icon, CheckmarkBadge01Icon} from '@hugeicons/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
+import {LoaderCircle} from 'lucide-react'
 import {useEffect, useState} from 'react'
 import {type enrichTask} from '~/tasks/enrich-task'
-import {Spinner} from './spinner'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 
 interface Service {
@@ -170,10 +170,9 @@ export function EnrichmentProgress({
 										<span className="text-gray-400 text-xs">Waiting</span>
 									)}
 
-									<Spinner
-										active={service.status === 'processing'}
-										className="size-4 text-primary"
-									/>
+									{service.status === 'processing' ? (
+										<LoaderCircle className="size-5 text-primary animate-spin" />
+									) : null}
 
 									{service.status === 'completed' && (
 										<CheckmarkBadge01Icon className="size-4 text-success" />

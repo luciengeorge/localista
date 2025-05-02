@@ -12,7 +12,7 @@ import {useState} from 'react'
 import {Link, useSearchParams} from 'react-router'
 import {createPageLink} from '~/utils/web-http/web'
 import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
-import {RenameCustomFieldDialog} from '../rename_custom_field_dialog'
+import {RenameCustomFieldDialog} from '../rename-custom-field-dialog'
 import {Button} from '../ui/button'
 import {
 	DropdownMenu,

@@ -2,11 +2,13 @@ import {ReviewStatus} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
+import {getIsPaidEvent} from '~/utils/events/events.server'
 import {chunk} from '~/utils/misc/array'
 import {
 	EMAILS_QUEUE,
 	TRIGGER_BATCH_SIZE_LIMIT,
 } from '~/utils/providers/trigger.server'
+import {StripePaymentIntentStatusSchema} from '~/utils/stripe/schemas'
 import {scheduleEmailTask} from './schedule-email-task'
 
 export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'
@@ -22,19 +24,18 @@ export const launchCampaignTask = task({
 			select: {
 				id: true,
 				cancelledAt: true,
-				guests: {
-					select: {id: true},
-					where: {
-						contact: {
-							email: {not: null},
-						},
-						OR: [
-							{
-								event: {waitlistEnabledAt: {not: null}},
-								reviewStatus: ReviewStatus.APPROVED,
+				waitlistEnabledAt: true,
+				ticketPriceCents: true,
+				client: {
+					select: {
+						stripeAccount: {
+							select: {
+								id: true,
+								stripeId: true,
+								chargesEnabled: true,
+								detailsSubmitted: true,
 							},
-							{event: {waitlistEnabledAt: null}},
-						],
+						},
 					},
 				},
 			},
@@ -50,16 +51,39 @@ export const launchCampaignTask = task({
 			return
 		}
 
-		if (event.guests.length === 0) {
+		const isPaidEvent = getIsPaidEvent(event, event.client)
+
+		const guests = await prisma.guest.findMany({
+			where: {
+				eventId: event.id,
+				...(event.waitlistEnabledAt
+					? {
+							reviewStatus: ReviewStatus.APPROVED,
+						}
+					: {}),
+				...(isPaidEvent
+					? {
+							payments: {
+								some: {
+									status: StripePaymentIntentStatusSchema.Values.succeeded,
+								},
+							},
+						}
+					: {}),
+			},
+			select: {id: true},
+		})
+
+		if (guests.length === 0) {
 			logger.warn('No guests found', {eventId})
 			return
 		}
-		const guests = chunk<(typeof event.guests)[number]>(
-			event.guests,
+		const guestChunks = chunk<(typeof guests)[number]>(
+			guests,
 			TRIGGER_BATCH_SIZE_LIMIT,
 		)
 		try {
-			for (const guestChunk of guests) {
+			for (const guestChunk of guestChunks) {
 				await scheduleEmailTask.batchTrigger(
 					await Promise.all(
 						guestChunk.map(async guest => {

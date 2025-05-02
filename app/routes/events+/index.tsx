@@ -102,22 +102,34 @@ export async function loader({request}: Route.LoaderArgs) {
 	})
 	const cancelledEventCount = prisma.event
 		.count({
-			where: {clientId: client.id, cancelledAt: {not: null}},
+			where: {
+				clientId: client.id,
+				cancelledAt: {not: null},
+			},
 		})
 		.then(res => res)
 	const currentEventCount = prisma.event
 		.count({
-			where: {clientId: client.id, endDate: {gt: new Date()}},
+			where: {
+				clientId: client.id,
+				endDate: {gt: new Date()},
+			},
 		})
 		.then(res => res)
 	const pastEventCount = prisma.event
 		.count({
-			where: {clientId: client.id, endDate: {lte: new Date()}},
+			where: {
+				clientId: client.id,
+				endDate: {lte: new Date()},
+			},
 		})
 		.then(res => res)
 	const draftEventCount = prisma.event
 		.count({
-			where: {clientId: client.id, draft: true},
+			where: {
+				clientId: client.id,
+				draft: true,
+			},
 		})
 		.then(res => res)
 

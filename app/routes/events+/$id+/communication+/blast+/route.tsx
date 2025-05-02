@@ -230,7 +230,15 @@ export async function action({request, params}: Route.ActionArgs) {
 														in: templateData.guestIds,
 													},
 												}
-											: {}),
+											: templateData.segmentation === Segmentation.NO_RSVP
+												? {
+														rsvp: Rsvp.PENDING,
+													}
+												: templateData.segmentation === Segmentation.RSVPED
+													? {
+															rsvp: {not: Rsvp.PENDING},
+														}
+													: {}),
 		},
 		select: {
 			id: true,
@@ -244,6 +252,25 @@ export async function action({request, params}: Route.ActionArgs) {
 			reviewStatus: true,
 		},
 	})
+
+	if (guests.length === 0) {
+		return data(
+			{
+				status: 'error',
+				result: submission.reply({
+					formErrors: ['No guests match the selected audience'],
+				}),
+			} as const,
+			{
+				status: 400,
+				headers: await createToastHeaders({
+					status: 'error',
+					title: 'Error',
+					description: 'No guests match the selected audience',
+				}),
+			},
+		)
+	}
 
 	try {
 		const template = await prisma.template.upsert({
@@ -373,6 +400,7 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 											to={`/events/${event.id}/communication/blast/${template.id}`}
 											className="text-inherit"
 											prefetch="intent"
+											reloadDocument
 										>
 											<span className="absolute inset-0" />
 											{template.subject}

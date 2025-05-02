@@ -12,7 +12,6 @@ import currency from 'currency.js'
 import {differenceInSeconds, format} from 'date-fns'
 import pluralize from 'pluralize'
 import {parsePhoneNumber} from 'react-phone-number-input'
-import {PROD_DOMAIN} from '~/root'
 import {TabsSchema} from '~/routes/events+/$id+/guests'
 import {requireUser} from '~/utils/auth/auth.server'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
@@ -292,7 +291,7 @@ export async function loader({request, params}: Route.ActionArgs) {
 			)[0]
 		const firstCheckin = guest.eventCheckIns[0]
 		const values = [
-			`${process.env.NODE_ENV === 'production' ? PROD_DOMAIN : 'http://localhost:3000'}/events/${eventId}/guests/${guest.id}`,
+			`${process.env.DOMAIN}/events/${eventId}/guests/${guest.id}`,
 			guest.contact.owner
 				? `${guest.contact.owner.firstName || ''} ${guest.contact.owner.lastName || ''}`.trim()
 				: '',

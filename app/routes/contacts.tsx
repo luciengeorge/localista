@@ -26,9 +26,8 @@ import {
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {Contacts as ContactsComponent} from '~/components/contacts/contacts'
-import {EmptyState, type Action} from '~/components/contacts/contacts_table'
+import {EmptyState, type Action} from '~/components/contacts/contacts-table'
 import {Form} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
 import {
@@ -343,12 +342,9 @@ export default function Contacts({loaderData}: Route.ComponentProps) {
 												<Button
 													className="w-full relative"
 													disabled={isPending}
+													loading={isLoading}
 												>
 													{flow.cta}
-													<Spinner
-														active={isLoading}
-														className="absolute right-3"
-													/>
 												</Button>
 											</Form>
 										) : (

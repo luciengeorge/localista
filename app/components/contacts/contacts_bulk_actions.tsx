@@ -33,7 +33,7 @@ import {
 	MenubarSeparator,
 	MenubarTrigger,
 } from '../ui/menubar'
-import {type Action} from './contacts_table'
+import {type Action} from './contacts-table'
 
 interface ContactsBulkActionsProps {
 	selectedContactIds: string[]

@@ -22,7 +22,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
 import {ConfirmDialog} from '~/components/confirm_dialog'
 import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
-import {SearchForm} from '~/components/search_form'
+import {SearchForm} from '~/components/search-form'
 import {Button} from '~/components/ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
 import {

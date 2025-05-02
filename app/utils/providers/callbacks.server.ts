@@ -3,7 +3,7 @@ import {type z} from 'zod'
 import {
 	INSTAGRAM_PROVIDER_NAME,
 	type ProviderNameSchema,
-} from '~/components/provider_connection_form'
+} from '~/components/provider-connection-form'
 import {authenticator, type CurrentUser} from '../auth/auth.server'
 import {
 	connectionSessionStorage,
@@ -28,7 +28,7 @@ export async function handleConnectionsCallback({
 	request: Request
 	providerName: Exclude<
 		z.infer<typeof ProviderNameSchema>,
-		'email' | 'customerio' | 'salesforce' | 'hubspot'
+		'email' | 'customerio' | 'salesforce' | 'hubspot' | 'stripe'
 	>
 	label: string
 	user: CurrentUser

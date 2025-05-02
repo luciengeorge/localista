@@ -1,5 +1,5 @@
 import {Link01Icon, SentIcon} from '@hugeicons/react'
-import {Client, Event} from '@prisma/client'
+import {type Client, type Event} from '@prisma/client'
 import {convert} from 'html-to-text'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link} from 'react-router'
@@ -95,8 +95,8 @@ export function ShareEventBanner({
 						<Tooltip open={copied}>
 							<TooltipTrigger asChild>
 								<Button type="button" onClick={copyToClipboard}>
-									<Link01Icon />
-									{copied ? 'Copied' : 'Copy Link'}
+									<Link01Icon className="size-4" />
+									copy link
 								</Button>
 							</TooltipTrigger>
 							<TooltipContent>Copied</TooltipContent>

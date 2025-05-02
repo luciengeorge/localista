@@ -7,9 +7,11 @@ import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {EventForm, action} from '~/routes/events+/__event_form'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
+import {saveStripeAccount} from '~/utils/stripe/helpers.server'
 import {getClientTimezone} from '~/utils/web-http/request.server'
 import {getReferrerRoute} from '~/utils/web-http/web'
 import {type Route} from './+types/edit'
+
 export {action}
 
 export const links: Route.LinksFunction = () => {
@@ -69,7 +71,12 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.id
 	invariantResponse(id, 'Event ID is required', {status: 400})
 
-	await requireUser(request)
+	const {client} = await requireUser(request)
+	const searchParams = new URL(request.url).searchParams
+	const stripeAccountId = searchParams.get('stripe_account')
+	if (stripeAccountId) {
+		throw await saveStripeAccount(stripeAccountId, client.id, id)
+	}
 	const event = await prisma.event.findUnique({
 		where: {id: id},
 		omit: {
@@ -129,11 +136,22 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		timezones,
 		countries,
 		referrerRoute,
+		clientHasStripeAccount:
+			!!client.stripeAccount?.stripeId &&
+			client.stripeAccount?.detailsSubmitted &&
+			client.stripeAccount?.chargesEnabled,
 	}
 }
 
 export default function EditEvent({loaderData}: Route.ComponentProps) {
-	const {localTimezone, timezones, event, countries, referrerRoute} = loaderData
+	const {
+		localTimezone,
+		timezones,
+		event,
+		countries,
+		referrerRoute,
+		clientHasStripeAccount,
+	} = loaderData
 
 	return (
 		<div className="max-w-screen-2xl mx-auto">
@@ -144,6 +162,7 @@ export default function EditEvent({loaderData}: Route.ComponentProps) {
 				timezones={timezones}
 				countries={countries}
 				referrerRoute={referrerRoute}
+				clientHasStripeAccount={clientHasStripeAccount}
 			/>
 		</div>
 	)

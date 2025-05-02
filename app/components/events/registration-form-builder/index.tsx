@@ -33,7 +33,7 @@ import {
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {ConfirmDialog} from '~/components/confirm_dialog'
-import {CustomFieldFormDialog} from '~/components/custom_field_form_dialog'
+import {CustomFieldFormDialog} from '~/components/custom-field-form-dialog'
 import {EmptyState} from '~/components/empty-state'
 import {Field, SwitchField} from '~/components/forms'
 import ArticleContainer from '~/components/ui/article-container'
@@ -978,7 +978,12 @@ export function RegistrationFormBuilder({
 										defaultValue: form.submitButtonText ?? '',
 									}}
 								/>
-								<Button type="button" disabled={isPending} onClick={updateForm}>
+								<Button
+									type="button"
+									disabled={isPending}
+									onClick={updateForm}
+									loading={isLoading}
+								>
 									Save
 								</Button>
 							</updateFormFetcher.Form>
@@ -1022,6 +1027,7 @@ export function RegistrationFormBuilder({
 									type="button"
 									disabled={isPending}
 									onClick={updateConsent}
+									loading={isLoading}
 								>
 									{form.termsConsentUrl ? 'Save' : 'Add'}
 								</Button>
@@ -1069,6 +1075,7 @@ export function RegistrationFormBuilder({
 									type="button"
 									disabled={isPending}
 									onClick={updateMarketingConsent}
+									loading={isLoading}
 								>
 									{form.marketingConsentUrl ? 'Save' : 'Add'}
 								</Button>

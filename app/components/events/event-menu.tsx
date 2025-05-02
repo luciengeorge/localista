@@ -185,7 +185,7 @@ export function EventMenu() {
 															prefetch="intent"
 															className={cn(
 																buttonVariants({variant: 'ghost'}),
-																'w-full justify-start hover:bg-white h-auto py-4',
+																'w-full flex items-center gap-3 justify-start hover:bg-white h-auto py-4',
 															)}
 														>
 															<RocketIcon className="size-6" /> Manage automated
@@ -197,7 +197,7 @@ export function EventMenu() {
 															prefetch="intent"
 															className={cn(
 																buttonVariants({variant: 'ghost'}),
-																'w-full justify-start hover:bg-white h-auto py-4',
+																'w-full flex items-center gap-3 justify-start hover:bg-white h-auto py-4',
 															)}
 														>
 															<TemplateIcon className="size-6" /> Manage
@@ -209,7 +209,7 @@ export function EventMenu() {
 															prefetch="intent"
 															className={cn(
 																buttonVariants({variant: 'ghost'}),
-																'w-full justify-start hover:bg-white h-auto py-4',
+																'w-full flex items-center gap-3 justify-start hover:bg-white h-auto py-4',
 															)}
 														>
 															<BroadcastIcon className="size-6" /> Manage
@@ -221,7 +221,7 @@ export function EventMenu() {
 															prefetch="intent"
 															className={cn(
 																buttonVariants({variant: 'ghost'}),
-																'w-full justify-start hover:bg-white h-auto py-4',
+																'w-full flex items-center gap-3 justify-start hover:bg-white h-auto py-4',
 															)}
 														>
 															<ZapIcon className="size-6" /> Blast your guests

@@ -14,28 +14,28 @@ import {ArrowLeft, ArrowRight, Loader2} from 'lucide-react'
 import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react'
 import {Link, useFetcher, useLoaderData, useParams} from 'react-router'
 import {toast} from 'sonner'
-import type {loader as guestList} from '~/routes/api+/events+/$id+/guests+/list'
-import type {action} from '~/routes/api+/oauth+/contact'
-import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
-import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc/misc'
-import {Checkbox} from '../../checkbox'
 import {
 	CellHeaderSortable,
 	CellRowWithTooltip,
 	DataTable,
-} from '../../data_table'
-import {Badge} from '../../ui/badge'
-import {Button, buttonVariants} from '../../ui/button'
+} from '~/components/data_table'
+import {Badge} from '~/components/ui/badge'
+import {Button, buttonVariants} from '~/components/ui/button'
+import {Checkbox} from '~/components/ui/checkbox'
 import {
 	Dialog,
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-} from '../../ui/dialog'
-import {Input} from '../../ui/input'
-import {MenubarItem} from '../../ui/menubar'
+} from '~/components/ui/dialog'
+import {Input} from '~/components/ui/input'
+import {MenubarItem} from '~/components/ui/menubar'
+import type {loader as guestList} from '~/routes/api+/events+/$id+/guests+/list'
+import type {action} from '~/routes/api+/oauth+/contact'
+import type {loader as listUnifiedModules} from '~/routes/api+/oauth+/list.($module)'
+import type {loader as loaderGuestRoute} from '~/routes/events+/$id+/guests'
+import {cn} from '~/utils/misc/misc'
 
 function encodeQueryParams(queryParams?: Record<string, string>) {
 	return queryParams ? new URLSearchParams(queryParams).toString() : ''

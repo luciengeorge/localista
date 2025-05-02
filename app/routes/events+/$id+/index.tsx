@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {Cancel01Icon, EyeIcon} from '@hugeicons/react'
+import {Cancel01Icon, EyeIcon, Share08Icon} from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -11,7 +11,6 @@ import {EventAddress} from '~/components/events/details/event-address'
 import {EventCountdown} from '~/components/events/details/event-countdown'
 import {EventMenu} from '~/components/events/event-menu'
 import {ShareEventDialog} from '~/components/events/share-event-dialog'
-import {Badge} from '~/components/ui/badge'
 import {Button, buttonVariants} from '~/components/ui/button'
 import {Link} from '~/components/ui/link'
 import {Separator} from '~/components/ui/separator'
@@ -25,8 +24,21 @@ import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import {type Route} from './+types/index'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
-
 export const EVENT_PATH_REGEX = /\/events\/(?!p\/)(?<eventId>\w+)\/?.*/
+export const handle = {
+	actions: (data: LoaderReturnType) => [
+		{
+			to: `/events/${data.event.id}/edit`,
+			label: 'edit event',
+			variant: 'default',
+		},
+		{
+			to: `/events/${data.event.id}?share=true`,
+			icon: Share08Icon,
+			label: 'share event',
+		},
+	],
+}
 
 export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
@@ -91,6 +103,14 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			updatedAt: true,
 		},
 		include: {
+			user: {
+				select: {
+					id: true,
+					firstName: true,
+					lastName: true,
+					role: true,
+				},
+			},
 			address: {
 				select: {
 					street: true,
@@ -130,7 +150,12 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
 
-	return {event, locale, client, apiKey: process.env.GOOGLE_MAPS_API_KEY}
+	return {
+		event,
+		locale,
+		client,
+		apiKey: process.env.GOOGLE_MAPS_API_KEY,
+	}
 }
 
 export async function action({request, params}: Route.ActionArgs) {
@@ -224,22 +249,13 @@ export default function EventPDP({loaderData}: Route.ComponentProps) {
 									)}
 								</div>
 							</div>
-							<Badge
-								className="w-fit"
-								variant={
-									event.cancelledAt
-										? 'destructive'
-										: event.draft
-											? 'secondary'
-											: 'success'
-								}
-							>
-								{event.cancelledAt
-									? 'cancelled'
-									: event.draft
-										? 'draft'
-										: 'live'}
-							</Badge>
+							<div className="flex items-center gap-3">
+								<div>
+									<span>
+										By {event.user.firstName} {event.user.lastName}
+									</span>
+								</div>
+							</div>
 
 							<div className="grid grid-cols-8 gap-3 h-min">
 								<div

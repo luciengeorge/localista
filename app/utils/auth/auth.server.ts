@@ -84,9 +84,21 @@ export async function logout(
 	if (sessionId) {
 		void prisma.session.deleteMany({where: {id: sessionId}}).catch(() => {})
 	}
+	const requestUrl = new URL(request.url)
+	const currentPath = requestUrl.pathname.includes('logout')
+		? undefined
+		: [requestUrl.pathname, requestUrl.search].filter(Boolean).join('?')
+	const redirect = [
+		redirectTo,
+		currentPath
+			? new URLSearchParams({redirectTo: currentPath}).toString()
+			: undefined,
+	]
+		.filter(Boolean)
+		.join('?')
 
 	throw await redirectWithToast(
-		safeRedirect(redirectTo),
+		safeRedirect(redirect),
 		toast,
 		combineResponseInits(responseInit, {
 			headers: combineHeaders(
@@ -277,6 +289,15 @@ export async function requireUser(request: Request) {
 				name: true,
 				domains: {select: {domain: true}},
 				preferences: true,
+				stripeCustomerId: true,
+				stripeAccount: {
+					select: {
+						id: true,
+						stripeId: true,
+						chargesEnabled: true,
+						detailsSubmitted: true,
+					},
+				},
 			},
 		})
 		if (!client) {
@@ -293,6 +314,15 @@ export async function requireUser(request: Request) {
 			name: true,
 			domains: {select: {domain: true}},
 			preferences: true,
+			stripeCustomerId: true,
+			stripeAccount: {
+				select: {
+					id: true,
+					stripeId: true,
+					chargesEnabled: true,
+					detailsSubmitted: true,
+				},
+			},
 		},
 	})
 	if (!client) {

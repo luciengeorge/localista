@@ -9,7 +9,7 @@ import {
 	HUBSPOT_PROVIDER_NAME,
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
+} from '~/components/provider-connection-form'
 import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {connectionSessionStorage} from '~/utils/cookies/connections.server'

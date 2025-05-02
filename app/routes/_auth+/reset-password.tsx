@@ -8,7 +8,6 @@ import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {ErrorList, Field} from '~/components/forms.tsx'
 import {Logo} from '~/components/icons/logo.tsx'
-import {Spinner} from '~/components/spinner.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {ResetPasswordSchema} from '~/utils/auth/auth-schemas.ts'
@@ -211,11 +210,9 @@ export default function ResetPassword({actionData}: Route.ComponentProps) {
 								? 'destructive'
 								: 'primary'
 						}
+						loading={isLoading}
 					>
-						<span className="flex gap-2 items-center justify-center">
-							Reset password
-						</span>
-						<Spinner active={isLoading} />
+						Reset password
 					</Button>
 				</Form>
 			</div>

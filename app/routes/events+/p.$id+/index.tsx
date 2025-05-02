@@ -1,16 +1,26 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {Rsvp, type EventConfig} from '@prisma/client'
+import {Channel, Rsvp, TemplateType, type EventConfig} from '@prisma/client'
+import confetti from 'canvas-confetti'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
-import {redirect} from 'react-router'
+import {redirect, useSearchParams} from 'react-router'
+import type Stripe from 'stripe'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import {EventDetails} from '~/components/events/details/details'
+import {PaymentDialog} from '~/components/events/payment-dialog'
 import ArticleContainer from '~/components/ui/article-container'
 import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
+import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {getUser} from '~/utils/auth/auth.server'
+import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
 import {registrationStorage} from '~/utils/cookies/registration.server'
 import {prisma} from '~/utils/data/db.server'
 import {getEventPublicUrl} from '~/utils/events/events'
+import {
+	StripePaymentIntentMetadataSchema,
+	StripePaymentIntentStatusSchema,
+} from '~/utils/stripe/schemas'
+import {stripeWithAccount} from '~/utils/stripe/stripe.server'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import {type Route} from './+types/index'
 import EventConfigForm from './__event_config_form'
@@ -146,6 +156,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const user = await getUser(request)
 	const locale = getLocaleFromRequest(request)
 	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const sessionId = searchParams.get('session_id')
 	const subdomain = url.hostname.split('.')[0]
 	const token = url.searchParams.get('token')
 	invariantResponse(id, 'Invalid event ID', {status: 400})
@@ -186,6 +198,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			draft: true,
 			type: true,
 			cancelledAt: true,
+			waitlistEnabledAt: true,
 			logo: {
 				select: {
 					variants: {
@@ -197,6 +210,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			},
 			user: {
 				select: {
+					email: true,
 					firstName: true,
 					lastName: true,
 				},
@@ -253,6 +267,24 @@ export async function loader({request, params}: Route.LoaderArgs) {
 					id: true,
 					name: true,
 					slug: true,
+					defaultEmailAccount: {
+						select: {
+							id: true,
+							email: true,
+							accountId: true,
+							user: {
+								select: {
+									firstName: true,
+									lastName: true,
+								},
+							},
+						},
+					},
+					stripeAccount: {
+						select: {
+							stripeId: true,
+						},
+					},
 				},
 			},
 			eventConfig: {
@@ -285,6 +317,132 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const eventLogoUrl = event?.logo?.variants[0]?.url
 	if (event.draft && !isEventAdmin) throw new Response(null, {status: 404})
 
+	const stripeAccountId = event.client.stripeAccount?.stripeId
+	const session =
+		sessionId && stripeAccountId
+			? await stripeWithAccount(stripeAccountId).checkout.sessions.retrieve(
+					sessionId,
+					{expand: ['payment_intent']},
+				)
+			: null
+	const paymentIntent = session?.payment_intent as
+		| Stripe.PaymentIntent
+		| null
+		| undefined
+	const paymentSuccessful =
+		paymentIntent?.status === StripePaymentIntentStatusSchema.Values.succeeded
+	if (session && paymentSuccessful) {
+		const paymentMetadata = StripePaymentIntentMetadataSchema.safeParse(
+			paymentIntent.metadata,
+		)
+		if (paymentMetadata.success) {
+			const {paymentId} = paymentMetadata.data
+			const payment = await prisma.payment.findUnique({
+				where: {id: paymentId},
+				select: {
+					guest: {
+						select: {
+							id: true,
+							token: true,
+							contact: {
+								select: {
+									email: true,
+									firstName: true,
+									lastName: true,
+									contactCustomFields: {
+										select: {
+											data: true,
+											customField: {
+												select: {
+													id: true,
+													name: true,
+													datatype: true,
+													defaultData: true,
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			})
+			const template = await prisma.template.findFirst({
+				where: {
+					eventId: event.id,
+					type: event.waitlistEnabledAt
+						? TemplateType.WAITLIST
+						: TemplateType.CONFIRMATION,
+					channel: Channel.EMAIL,
+				},
+				select: {
+					id: true,
+					body: true,
+					rawBody: true,
+					subject: true,
+					previewText: true,
+					type: true,
+					emailAccount: {
+						select: {
+							id: true,
+							email: true,
+							accountId: true,
+							user: {
+								select: {
+									firstName: true,
+									lastName: true,
+								},
+							},
+						},
+					},
+				},
+			})
+			if (template && payment && guest?.id) {
+				const {
+					response,
+					rawBody,
+					renderedHtml,
+					subject,
+					previewText,
+					communicationId,
+				} = await sendWaitlistAutomatedEmail({
+					template,
+					event,
+					guest: payment.guest,
+				})
+
+				if (response && 'error' in response) {
+					sendAppsignalError(response.error, {
+						message: 'Error sending email',
+						category: 'email',
+					})
+				} else if (response && 'messageId' in response) {
+					await prisma.communication.update({
+						where: {id: communicationId},
+						data: {
+							messageId: response.messageId,
+							body: renderedHtml,
+							rawBody,
+							subject,
+							previewText,
+						},
+					})
+				}
+			}
+		}
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+				externalUrl: event.externalLandingPageUrl,
+				token: token ?? undefined,
+				searchParams: new URLSearchParams({
+					success: paymentSuccessful.toString(),
+				}),
+			}),
+		)
+	}
 	const recommendedFontNames = [
 		'Poppins',
 		'DM Sans',
@@ -321,6 +479,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
+		paymentSuccessful: searchParams.get('success') === 'true',
 	}
 }
 
@@ -349,12 +508,15 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 		eventLogoAdded,
 		eventLogoUrl,
 		googleMapsAPIKey,
+		paymentSuccessful,
 	} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
 	const bgColor = eventConfig?.bgColor
 	const [configFormOpen, setConfigFormOpen] = useState(false)
+	const [searchParams] = useSearchParams()
+	const paymentDone = searchParams.get('success')
 	useLogPathView()
 
 	useEffect(() => {
@@ -367,8 +529,24 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 		if (bgColor) document.body.style.backgroundColor = bgColor
 	}, [bgColor])
 
+	useEffect(() => {
+		if (paymentSuccessful) {
+			confetti({
+				particleCount: 200,
+				origin: {
+					x: 0.5,
+					y: 0.5,
+				},
+				spread: 90,
+			})
+		}
+	}, [paymentSuccessful])
+
 	return (
 		<>
+			{paymentDone !== null ? (
+				<PaymentDialog isPaymentSuccessful={paymentSuccessful} />
+			) : null}
 			<EventConfigForm
 				event={event}
 				recommendedFonts={recommendedFonts}

@@ -14,7 +14,7 @@ import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
-import {InfiniteScrollList} from '~/components/infinite_scroll_list.tsx'
+import {InfiniteScrollList} from '~/components/infinite-scroll-list.tsx'
 import {Button} from '~/components/ui/button'
 import {
 	Dialog,
@@ -36,8 +36,7 @@ import {EmptyState} from './empty-state.tsx'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
-} from './provider_connection_form'
-import {Spinner} from './spinner.tsx'
+} from './provider-connection-form.tsx'
 import {Input} from './ui/input.tsx'
 
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>
@@ -542,9 +541,9 @@ export function DialogMappingCrmFields({
 										type="submit"
 										name="intent"
 										value="post"
+										loading={fetcherCreateMapping.state !== 'idle'}
 									>
 										Save changes
-										<Spinner active={fetcherCreateMapping.state !== 'idle'} />
 									</Button>
 								</div>
 							</div>

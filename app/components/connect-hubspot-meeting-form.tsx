@@ -19,7 +19,6 @@ import {HubspotCreateMeetingLinkSchema} from '~/utils/hubspot/schemas'
 import {cn} from '~/utils/misc/misc'
 import {ErrorList} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Spinner} from './spinner'
 import {Button, buttonVariants} from './ui/button'
 import {
 	Command,
@@ -241,9 +240,13 @@ export function ConnectHubspotMeetingForm({
 				>
 					Cancel
 				</ResponsiveSheetClose>
-				<Button type="submit" className="flex-1" disabled={isPending}>
+				<Button
+					type="submit"
+					className="flex-1"
+					disabled={isPending}
+					loading={isLoading}
+				>
 					Add meeting calendar
-					<Spinner active={isLoading} />
 				</Button>
 			</div>
 		</submitFetcher.Form>

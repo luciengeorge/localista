@@ -1,5 +1,6 @@
 import {isAfter} from 'date-fns'
-import {Link} from '~/components/ui/link'
+import {Link} from 'react-router'
+import {buttonVariants} from '~/components/ui/button'
 import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
 import {getEventConfigComponentProps} from '~/utils/events/event-config'
@@ -12,7 +13,6 @@ interface RegisterRsvpLinkProps {
 	eventConfig?: PreviewEventConfig | null
 	token?: string | null
 	registered?: boolean
-	disabled?: boolean
 }
 
 export default function RegisterRsvpLink({
@@ -20,7 +20,6 @@ export default function RegisterRsvpLink({
 	eventConfig,
 	token,
 	registered,
-	disabled,
 }: RegisterRsvpLinkProps) {
 	const eventEnded = isAfter(new Date(), event.endDate)
 
@@ -36,11 +35,15 @@ export default function RegisterRsvpLink({
 					? ''
 					: `/events/p/${event.id}/register${token ? `?token=${token}` : ''}`
 			}
-			disabled={disabled}
 			prefetch="intent"
-			variant="default"
-			size="default"
-			className={cn(buttonEventConfigProps.className, 'flex-1')}
+			className={cn(
+				buttonVariants({
+					variant: 'default',
+					size: 'default',
+				}),
+				buttonEventConfigProps.className,
+				'flex-1',
+			)}
 			{...buttonEventConfigProps.props}
 			suppressHydrationWarning
 			onClick={() =>

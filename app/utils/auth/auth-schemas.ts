@@ -25,11 +25,11 @@ export const UserSchema = z.object({
 
 const PasswordSchema = z
 	.string({required_error: 'Please enter a password'})
-	.min(6, {message: 'Password is too short'})
+	.min(12, {message: 'Password is too short'})
 	.max(100, {message: 'Password is too long'})
-	.regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/, {
+	.regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{12,}$/, {
 		message:
-			'Password must contain at least one uppercase letter, one lowercase letter, and one number',
+			'Password should be at least 12 characters and must contain at least one uppercase letter, one lowercase letter, and one number',
 	})
 
 export const TeamSizeSchema = z.enum(['1-3', '4-10', 'More than 10'])

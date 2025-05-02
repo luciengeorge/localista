@@ -38,7 +38,9 @@ async function getPlaceDetails(placeId: string) {
 			.get(`https://places.googleapis.com/v1/places/${placeId}`, {
 				searchParams: {
 					key: process.env.GOOGLE_MAPS_API_KEY,
-					fields: 'address_components,location,id,plusCode',
+					fields: ['address_components', 'location', 'id', 'plusCode'].join(
+						',',
+					),
 				},
 			})
 			.json<z.infer<typeof ResponseSchema>>()

@@ -18,7 +18,6 @@ import {type CsvParserResult} from '~/utils/csv/schemas'
 import {CheckboxField, ErrorList, Field} from '../forms'
 import {ImportContactTable} from '../import_contact_table'
 import {InputErrorWrapper} from '../input_error_wrapper'
-import {Spinner} from '../spinner'
 import {Button} from '../ui/button'
 
 export const ImportContactSchema = z.object({
@@ -147,8 +146,8 @@ export function ContactImportForm({
 					<ErrorList errors={form.errors} />
 				</InputErrorWrapper>
 				<div className="flex justify-end w-full">
-					<Button type="submit" disabled={isPending}>
-						Import <Spinner active={isLoading} />
+					<Button type="submit" disabled={isPending} loading={isLoading}>
+						Import
 					</Button>
 				</div>
 			</Form>

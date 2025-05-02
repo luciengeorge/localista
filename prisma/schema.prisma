@@ -15,12 +15,15 @@ model Client {
 
   name                  String
   slug                  String   @unique
+  usage                 Usage
   teamSize              String
   numberOfEvents        String
   customerIoSiteId      String?
   customerIoApiKey      String?
   customerIoEnabled     Boolean? @default(false)
   defaultEmailAccountId String?  @unique
+  preferences           Json?    @default("{ \"syncCrm\": false }")
+  stripeCustomerId      String?  @unique
 
   urls                Url[]
   users               User[]
@@ -33,10 +36,23 @@ model Client {
   verifications       Verification[]
   connections         Connection[]
   mappedCrmFields     MappedCrmField[]
-  usage               Usage
+  subscriptions       Subscription[]
   customerIoRegion    CustomerIoRegion?
   defaultEmailAccount EmailAccount?     @relation(fields: [defaultEmailAccountId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  preferences         Json?             @default("{ \"syncCrm\": false }")
+  stripeAccount       StripeAccount?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StripeAccount {
+  id String @id @default(cuid())
+
+  clientId         String  @unique
+  client           Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  stripeId         String  @unique
+  chargesEnabled   Boolean @default(false)
+  detailsSubmitted Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -81,8 +97,8 @@ model User {
   client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   email         String  @unique
-  firstName     String
-  lastName      String
+  firstName     String  @db.Citext
+  lastName      String  @db.Citext
   role          String
   admin         Boolean @default(false)
   hubspotUserId String? @unique
@@ -105,6 +121,28 @@ model User {
   updatedAt DateTime @updatedAt
 
   @@unique([clientId, email])
+}
+
+model Subscription {
+  id                String    @id @default(cuid())
+  startDate         DateTime  @default(now())
+  endDate           DateTime
+  cancelAtPeriodEnd Boolean   @default(false)
+  status            String
+  stripeId          String    @unique
+  priceId           String
+  interval          String?
+  trialStart        DateTime?
+  trialEnd          DateTime?
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, stripeId])
+  @@index([clientId])
 }
 
 model Session {
@@ -354,6 +392,7 @@ model Contact {
   companyName        String?
   companyPosition    String?
   crmModule          String?
+  stripeCustomerId   String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -568,6 +607,8 @@ model Event {
   cancelledAt            DateTime?
   waitlistEnabledAt      DateTime?
   type                   EventType @default(OWNED)
+  ticketPriceCents       Int?
+  ticketCurrency         String?
 
   address               Address?
   form                  RegistrationForm?
@@ -582,6 +623,7 @@ model Event {
   miniGuestForms        MiniGuestForm[]
   meetingLinks          MeetingLink[]
   enrichments           Enrichment[]
+  payments              Payment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -614,14 +656,12 @@ model RegistrationForm {
 model FormStep {
   id String @id @default(cuid())
 
-  formId String
-  form   RegistrationForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
+  form     RegistrationForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  formId   String
   number   Int
+  fields   FormField[]
   title    String?
   subTitle String?
-
-  fields FormField[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -630,8 +670,8 @@ model FormStep {
 model FormField {
   id String @id @default(cuid())
 
-  stepId String
   step   FormStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  stepId String
 
   customFieldId String?
   customField   CustomField? @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -719,6 +759,25 @@ model GuestConversation {
   @@unique([guestId, number])
 }
 
+model Payment {
+  id                     String  @id @default(cuid())
+  stripeId               String? @unique
+  status                 String
+  guestId                String
+  guest                  Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  expectedAmountCents    Int
+  expectedAmountCurrency String
+  amountCents            Int?
+  amountCurrency         String?
+  eventId                String
+  event                  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guestId, stripeId])
+}
+
 model Guest {
   id String @id @default(cuid())
 
@@ -741,6 +800,7 @@ model Guest {
   reviewStatus           ReviewStatus @default(PENDING)
   consentedToTermsAt     DateTime?
   consentedToMarketingAt DateTime?
+  payments               Payment[]
 
   communications      Communication[]
   conversations       GuestConversation[]
@@ -1040,6 +1100,12 @@ enum CrmProvider {
   HUBSPOT
 }
 
+enum FieldType {
+  CONTACT
+  CONTACTCUSTOM
+  RSVP
+}
+
 enum Channel {
   EMAIL
   INSTAGRAM
@@ -1067,6 +1133,8 @@ enum Segmentation {
   CHECKED_IN
   NO_SHOW
   WAITLIST
+  RSVPED
+  NO_RSVP
   GOING
   NOT_GOING
   MAYBE
@@ -1197,12 +1265,6 @@ enum EmailStatus {
   DELIVERY_ERROR
 }
 
-enum FieldType {
-  CONTACT
-  CONTACTCUSTOM
-  RSVP
-}
-
 enum ReviewStatus {
   PENDING
   APPROVED
@@ -1213,4 +1275,10 @@ enum EnrichmentStatus {
   PENDING
   COMPLETED
   FAILED
+}
+
+enum EventManagerRole {
+  OWNER
+  EDITOR
+  VIEWER
 }

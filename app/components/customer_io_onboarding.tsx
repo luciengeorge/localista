@@ -11,6 +11,7 @@ import {Link, useFetcher, useLoaderData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
+import {Label} from '~/components/ui/label'
 import {
 	type action as customerIoAction,
 	CustomerIoFormSchema,
@@ -19,7 +20,6 @@ import {type loader as settingsLoader} from '~/routes/settings+/integrations'
 import {ErrorList, Field} from './forms'
 import {CustomerIoIcon} from './icons/customer_io_icon'
 import {InputErrorWrapper} from './input_error_wrapper'
-import {Spinner} from './spinner'
 import {
 	Accordion,
 	AccordionContent,
@@ -34,7 +34,6 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from './ui/dialog'
-import {Label} from './ui/label'
 import {ScrollArea} from './ui/scroll-area'
 import {
 	Select,
@@ -220,8 +219,12 @@ export function CustomerIoOnboarding() {
 							<ErrorList errors={fields.region.errors} />
 						</InputErrorWrapper>
 						<ErrorList errors={form.errors} />
-						<Button disabled={isPending} className="gap-3 items-center">
-							Save <Spinner active={isLoading} />
+						<Button
+							disabled={isPending}
+							className="gap-3 items-center"
+							loading={isLoading}
+						>
+							Save
 						</Button>
 					</fetcher.Form>
 				</ScrollArea>

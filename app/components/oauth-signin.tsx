@@ -3,9 +3,8 @@ import {useNavigation} from 'react-router'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider_connection_form'
+} from '~/components/provider-connection-form'
 import {Form} from './forms'
-import {Spinner} from './spinner'
 import {Button} from './ui/button'
 
 export const OauthSignin = ({
@@ -31,9 +30,9 @@ export const OauthSignin = ({
 				value="post"
 				disabled={isLoading}
 				type="submit"
+				loading={isLoading}
 			>
 				Connect Your account
-				<Spinner active={isLoading} className="text-foreground" />
 			</Button>
 		</Form>
 	)

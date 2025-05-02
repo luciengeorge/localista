@@ -18,7 +18,7 @@ import {
 	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
-import ComboBoxInput from '~/components/ui/combobox_input'
+import ComboBoxInput from '~/components/ui/combobox-input'
 import HintTooltip from '~/components/ui/hint-tooltip'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
 import {FieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'

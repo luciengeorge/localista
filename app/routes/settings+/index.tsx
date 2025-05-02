@@ -11,7 +11,6 @@ import {useSpinDelay} from 'spin-delay'
 import {ClientFieldset} from '~/components/client_fieldset'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {Field, Form} from '~/components/forms'
-import {Spinner} from '~/components/spinner'
 import {Button} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
 import {useIsPending} from '~/hooks/use-is-pending'
@@ -272,8 +271,8 @@ export default function AccountSettings({
 				</h3>
 				<ClientFieldset config={fields.client} />
 				<div className="flex items-center justify-end">
-					<Button disabled={isPending}>
-						Update settings <Spinner active={isLoading} />
+					<Button disabled={isPending} loading={isLoading}>
+						Update settings
 					</Button>
 				</div>
 			</Form>
