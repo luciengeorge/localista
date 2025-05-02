@@ -465,8 +465,8 @@ export default function Template({loaderData}: Route.ComponentProps) {
 							skippedTemplateSelection,
 					})}
 				>
-					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
-						<div className="flex flex-col items-center w-full">
+					<div className="col-span-1 lg:col-span-5 lg:col-start-2 h-full">
+						<div className="flex flex-col items-center w-full h-full">
 							{match(slug)
 								.with(SlugSchema.Enum.email, () => (
 									<EmailTemplate type={result} />

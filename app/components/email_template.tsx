@@ -45,7 +45,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 	})
 
 	return (
-		<div className="w-full">
+		<div className="w-full h-full flex flex-col">
 			{template?.id || templates.length === 0 || skippedTemplateSelection ? (
 				<Form {...getFormProps(form)} method="POST">
 					<div className="flex flex-col gap-6">
