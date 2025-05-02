@@ -52,7 +52,7 @@ export function EmailPreviewDialog({
 				<Button
 					type="button"
 					variant="ghost"
-					className="absolute top-1 right-1 z-20"
+					className="absolute top-0 right-0 z-20"
 				>
 					<span>Preview</span>
 					<ViewIcon />

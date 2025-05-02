@@ -31,7 +31,6 @@ export async function action({request}: Route.ActionArgs) {
 		const previewHtml = await maily.render()
 		return data({status: 'success', previewHtml} as const)
 	} catch (err) {
-		console.error('Error rendering email preview:', err)
 		return data(
 			{status: 'error', error: 'Render failed', detail: String(err)} as const,
 			{status: 500},
