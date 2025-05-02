@@ -246,7 +246,11 @@ export function GuestsTable({
 						}
 					}
 
-					return createCell(cellAccessor, field.name)
+					return createCell(cellAccessor, field.name, {
+						...(field.name === 'preferredCommunicationChannel'
+							? {size: 350, minSize: 350}
+							: {}),
+					})
 				})
 				.filter(item => item),
 			createCell('rsvp', 'rsvp', {

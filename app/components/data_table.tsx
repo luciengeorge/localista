@@ -396,20 +396,8 @@ function LocalistaTable({
 			onDragEnd={handleDragEnd}
 			sensors={sensors}
 		>
-			<div
-				ref={parentRef}
-				className="overflow-auto min-w-full maw-w-full w-[100vh] h-full"
-				style={{position: 'relative'}}
-			>
-				<div
-					style={{
-						height: rest.manualPagination
-							? 'auto'
-							: `${virtualizer.getTotalSize()}px`,
-						width: '100%',
-						position: 'relative',
-					}}
-				>
+			<div ref={parentRef} className="overflow-auto min-w-full h-full relative">
+				<div className="w-full relative">
 					<Table
 						style={{
 							...columnSizeVars,
