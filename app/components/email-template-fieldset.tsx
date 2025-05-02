@@ -16,7 +16,6 @@ import {
 	ImageUploadExtension,
 	VariableExtension,
 } from '@maily-to/core/extensions'
-import {Maily} from '@maily-to/render'
 import {
 	Reference,
 	Relativeness,
@@ -29,14 +28,7 @@ import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type ReactElement,
-} from 'react'
+import {useCallback, useMemo, useRef, useState, type ReactElement} from 'react'
 import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
@@ -248,16 +240,16 @@ export function EmailTemplateFieldset({
 		[event.timezone],
 	)
 
-	useEffect(() => {
-		const maily = new Maily(JSON.parse(rawBody.value ?? '{}'))
-		// @ts-expect-error variables are either string or ReactElement
-		maily.setVariableValues(variables)
-		maily.render().then(setPreviewHtml)
-	}, [variables, rawBody.value])
-
 	return (
 		<>
-			<EmailPreviewDialog previewHtml={previewHtml} />
+			<EmailPreviewDialog
+				rawBody={rawBody.value}
+				variables={
+					Object.fromEntries(
+						Object.entries(variables).filter(([k, v]) => typeof v === 'string'),
+					) as Record<string, string>
+				}
+			/>
 			<div className="flex flex-col h-full">
 				<ScrollArea className="bg-accent border rounded-lg p-4 h-px flex-grow">
 					<div className="w-full h-px flex-grow relative z-10">

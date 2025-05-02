@@ -226,16 +226,19 @@ export function Header() {
 			</div>
 			{menuLinks.length > 0 ? (
 				<ScrollArea className="-mb-2 shrink" dir="ltr">
-					<div className="flex items-center gap-x-2 md:gap-x-3">
+					<div className="flex items-center gap-x-1 md:gap-x-2 lg:gap-x-3">
 						{menuLinks.map(link => (
 							<Link
 								key={link.to}
 								to={link.to}
 								prefetch="intent"
-								className={cn('text-sm md:!text-base whitespace-nowrap', {
-									'!text-foreground underline':
-										link.active?.(pathname) || pathname.includes(link.to),
-								})}
+								className={cn(
+									'text-sm md:!text-base whitespace-nowrap !px-2 lg:!px-4',
+									{
+										'!text-foreground underline':
+											link.active?.(pathname) || pathname.includes(link.to),
+									},
+								)}
 							>
 								{link.label}
 							</Link>
