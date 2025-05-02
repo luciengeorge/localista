@@ -54,7 +54,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		: 'Email'
 
 	return (
-		<div className="w-full h-full flex flex-col">
+		<div className="relative w-full h-full flex flex-col">
 			<span className="text-xl font-semibold mb-4">
 				{!template ? 'Use ' : ''}
 				{label}
