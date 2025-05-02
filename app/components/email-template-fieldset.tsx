@@ -570,6 +570,7 @@ export function EmailTemplateFieldset({
 							/>
 						</div>
 						<Editor
+							key={body.value}
 							contentJson={JSON.parse(
 								rawBody.value ??
 									JSON.stringify({

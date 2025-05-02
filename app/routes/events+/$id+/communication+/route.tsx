@@ -189,7 +189,7 @@ export default function EventCommunicationRoute({
 
 	return (
 		<div className="flex flex-col">
-			<div className="flex items-start justify-between mb-2">
+			<div className="flex flex-col sm:flex-row items-start sm:justify-between mb-2">
 				<div>
 					<h1 className="font-unbounded">Communications</h1>
 					<h2 className="text-base font-heading uppercase">

@@ -27,7 +27,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 
 	const actionData = useActionData<typeof templatesAction>()
 	const [form, fields] = useForm({
-		id: 'templates',
+		id: `template-form-${template?.id ?? type}`,
 		constraint: getZodConstraint(TemplateFormSchema),
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		defaultValue: {
@@ -38,6 +38,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			eventId: template?.eventId ?? event.id,
 			relativeness: template?.relativeness ?? Relativeness.NOW,
 			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
+			body: template?.body || '',
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 			guestIds: (template?.guestIds ?? []).map(id => ({id})),
 		},

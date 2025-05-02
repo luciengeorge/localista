@@ -60,6 +60,7 @@ export function TemplateSelectionForm({
 				<div className="flex flex-col h-[0] min-h-full bg-accent border rounded-lg ">
 					<ScrollArea className="h-full border-b">
 						<Editor
+							key={type}
 							contentHtml={prefillTemplate.body}
 							editable={false}
 							config={{
