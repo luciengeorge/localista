@@ -71,8 +71,8 @@ const ScrollArea = React.forwardRef<
 		React.useEffect(() => {
 			checkForOverflow()
 
-			document.addEventListener('resize', checkForOverflow)
-			return () => document.removeEventListener('resize', checkForOverflow)
+			window.addEventListener('resize', checkForOverflow)
+			return () => window.removeEventListener('resize', checkForOverflow)
 		}, [])
 
 		return (
