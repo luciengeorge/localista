@@ -44,6 +44,8 @@ export const handle = {
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 
+export type TemplateContext = 'campaign' | 'automated'
+
 export function getCommunicationChannel(
 	slug: z.infer<typeof SlugSchema>,
 ): Channel {
@@ -284,9 +286,21 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		defaultEmailAccount?.accountId,
 	)
 
+	const context: TemplateContext = (
+		[
+			TemplateType.APPROVED,
+			TemplateType.REJECTED,
+			TemplateType.CONFIRMATION,
+			TemplateType.WAITLIST,
+		] as (TemplateType | undefined | null)[]
+	).includes(template?.type)
+		? 'automated'
+		: 'campaign'
+
 	return {
 		slug: result.data,
 		template,
+		context,
 		event,
 		user,
 		tab: tabResult.data,
@@ -428,7 +442,7 @@ export async function action({request, params}: Route.ActionArgs) {
 }
 
 export default function Template({loaderData}: Route.ComponentProps) {
-	const {slug, event, templates, template, skippedTemplateSelection} =
+	const {slug, event, templates, template, context, skippedTemplateSelection} =
 		loaderData
 	const isMobile = useIsMobile()
 	const [commType] = useQueryState('commType', {
@@ -452,6 +466,7 @@ export default function Template({loaderData}: Route.ComponentProps) {
 		<div className="grow">
 			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
 				<TemplateNav
+					context={context}
 					waitlistEnabled={!!event.waitlistEnabledAt}
 					templateTypes={
 						event.templates.map(t => t.type).filter(Boolean) as TemplateType[]

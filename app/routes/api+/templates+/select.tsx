@@ -25,10 +25,6 @@ export const TemplateSelectionFormSchema = z.object({
 	intent: z.enum(['skip', 'use']),
 })
 
-export async function loader() {
-	return redirect('/')
-}
-
 export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
 	const formData = await validatePostRequest(request)

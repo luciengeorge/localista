@@ -1,4 +1,4 @@
-import {CheckmarkBadge01Icon, Menu01Icon} from '@hugeicons/react'
+import {Add01Icon, CheckmarkBadge01Icon, Menu01Icon} from '@hugeicons/react'
 import {TemplateType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
@@ -6,7 +6,10 @@ import {Fragment, useMemo} from 'react'
 import {Link} from 'react-router'
 import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {useIsMobile} from '~/hooks/use-mobile'
-import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
+import {
+	CommTypeSchema,
+	TemplateContext,
+} from '~/routes/events+/$id+/communication+/$slug'
 import {TemplateTypeSchema} from '~/utils/events/campaigns/templates/schemas'
 import {cn} from '~/utils/misc/misc'
 import {FollowUpIcon} from './icons/follow-up-icon'
@@ -20,13 +23,16 @@ import {buttonVariants} from './ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card'
 import {Sheet, SheetContent, SheetTrigger} from './ui/sheet'
 import {useSidebar} from './ui/sidebar'
+import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
 
 export function TemplateNav({
 	waitlistEnabled,
 	templateTypes,
+	context,
 }: {
 	waitlistEnabled: boolean
 	templateTypes: TemplateType[]
+	context: TemplateContext
 }) {
 	const isMobile = useIsMobile()
 	const {open} = useSidebar()
@@ -136,35 +142,53 @@ export function TemplateNav({
 								category.templates.length > 0 ? (
 									<>
 										<h3>{category.category}</h3>
-										{category.templates.map(template => (
-											<Link
-												key={template.name}
-												to={`?commType=${commType}&tab=${template.name}`}
-												reloadDocument
-												className="group"
-											>
+										{category.templates.map(template => {
+											const templateInUse = templateTypes.includes(
+												template.name,
+											)
+											return (
 												<Card
 													className={cn(
-														'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all relative',
+														'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
 														template.name === result
 															? 'ring-1 !border-primary ring-primary/20'
 															: 'ring-transparent',
 													)}
 												>
-													{templateTypes.includes(template.name) ? (
-														<CheckmarkBadge01Icon
-															className="size-6 text-emerald-600 absolute top-3 right-3"
+													<Link
+														key={template.name}
+														to={`?commType=${commType}&tab=${template.name}`}
+														reloadDocument
+														className="group absolute inset-0 size-full z-10"
+													></Link>
+													{templateInUse ? (
+														<Tooltip>
+															<TooltipTrigger asChild>
+																<CheckmarkBadge01Icon
+																	className="size-6 text-emerald-600 absolute top-3 right-3 z-20"
+																	variant="solid"
+																/>
+															</TooltipTrigger>
+															<TooltipContent>
+																{context === 'automated'
+																	? 'Automated email in use'
+																	: 'Campaign email in use'}
+															</TooltipContent>
+														</Tooltip>
+													) : (
+														<Add01Icon
+															className="size-6 text-muted-foreground absolute top-3 right-3 z-20"
 															variant="solid"
 														/>
-													) : null}
+													)}
 													<CardHeader className="flex-row items-center gap-1 !pb-0">
 														<template.icon className="size-8 shrink-0" />
 														<CardTitle>{capitalCase(template.name)}</CardTitle>
 													</CardHeader>
 													<CardContent>{template.description}</CardContent>
 												</Card>
-											</Link>
-										))}
+											)
+										})}
 									</>
 								) : null,
 							)}
@@ -182,35 +206,55 @@ export function TemplateNav({
 					category.templates.length > 0 ? (
 						<Fragment key={category.category}>
 							<h3>{category.category}</h3>
-							{category.templates.map(template => (
-								<Link
-									key={template.name}
-									to={`?commType=${commType}&tab=${template.name}`}
-									reloadDocument
-									className="group"
-								>
+							{category.templates.map(template => {
+								const templateInUse = templateTypes.includes(template.name)
+								return (
 									<Card
 										className={cn(
-											'group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all relative',
+											'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
 											template.name === result
 												? 'ring-1 !border-primary ring-primary/20'
 												: 'ring-transparent',
+											template.name === result || templateInUse
+												? 'opacity-100'
+												: 'opacity-75',
 										)}
 									>
-										{templateTypes.includes(template.name) ? (
-											<CheckmarkBadge01Icon
-												className="size-6 text-emerald-600 absolute top-3 right-3"
+										<Link
+											key={template.name}
+											to={`?commType=${commType}&tab=${template.name}`}
+											reloadDocument
+											className="group absolute inset-0 size-full z-10"
+										></Link>
+										{templateInUse ? (
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<CheckmarkBadge01Icon
+														className="size-6 text-emerald-600 absolute top-3 right-3 z-20"
+														variant="solid"
+													/>
+												</TooltipTrigger>
+												<TooltipContent>
+													{context === 'automated'
+														? 'Automated email in use'
+														: 'Campaign email in use'}
+												</TooltipContent>
+											</Tooltip>
+										) : (
+											<Add01Icon
+												className="size-6 text-muted-foreground absolute top-3 right-3"
 												variant="solid"
 											/>
-										) : null}
+										)}
+
 										<CardHeader className="lg:flex-row items-center lg:gap-3 !pb-0">
 											<template.icon className="size-8 shrink-0" />
 											<CardTitle>{capitalCase(template.name)}</CardTitle>
 										</CardHeader>
 										<CardContent>{template.description}</CardContent>
 									</Card>
-								</Link>
-							))}
+								)
+							})}
 						</Fragment>
 					) : null,
 				)}

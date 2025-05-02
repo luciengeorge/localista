@@ -83,7 +83,7 @@ export function TemplateSelectionForm({
 						) : (
 							<div className="flex flex-col items-center">
 								<EnvelopePlusIcon className="size-12 fill-muted-foreground" />
-								<p>Write my email from scratch</p>
+								<p>Start from scratch</p>
 							</div>
 						)}
 					</Card>

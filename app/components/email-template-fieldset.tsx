@@ -45,7 +45,10 @@ import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
-import {type LoaderReturnType as TemplateLoaderReturnType} from '~/routes/events+/$id+/communication+/$slug'
+import {
+	TemplateContext,
+	type LoaderReturnType as TemplateLoaderReturnType,
+} from '~/routes/events+/$id+/communication+/$slug'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {preserveTime} from '~/utils/date-time/timepicker'
@@ -102,6 +105,7 @@ export function EmailTemplateFieldset({
 	event,
 	emailAccounts,
 	locked,
+	context,
 }: {
 	fields: ReturnType<
 		FieldMetadata<z.infer<typeof TemplateFormSchema>>['getFieldset']
@@ -113,6 +117,7 @@ export function EmailTemplateFieldset({
 	event: TemplateLoaderReturnType['event']
 	emailAccounts: TemplateLoaderReturnType['emailAccounts']
 	locked?: boolean
+	context: TemplateContext
 }) {
 	const csrfToken = useAuthenticityToken()
 	const fetcher = useFetcher<typeof testEmailAction>()
@@ -146,8 +151,8 @@ export function EmailTemplateFieldset({
 		(fields.type.initialValue
 			? fields.type.initialValue === TemplateType.BLAST
 				? 'Blast your guests'
-				: capitalCase(`${fields.type.initialValue} template`)
-			: capitalCase('template'))
+				: capitalCase(`${fields.type.initialValue} email`)
+			: capitalCase('email'))
 
 	const redirectTo = new URLSearchParams({
 		redirectTo: `/events/${event.id}/communication/email?tab=${templateType}`,
@@ -621,7 +626,8 @@ export function EmailTemplateFieldset({
 										variant="link-destructive"
 										onClick={() => setOpen(true)}
 									>
-										<Cancel01Icon className="size-4" /> clear template
+										<Cancel01Icon className="size-4" /> Remove{' '}
+										{context === 'automated' ? 'automated' : 'campaign'} email
 									</Button>
 									<ConfirmDeleteDialog
 										id={templateId}

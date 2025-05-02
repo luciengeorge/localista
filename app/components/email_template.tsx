@@ -1,6 +1,6 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Relativeness, type TemplateType} from '@prisma/client'
+import {Relativeness, TemplateType} from '@prisma/client'
 import {useActionData, useLoaderData} from 'react-router'
 import {
 	getCommunicationChannel,
@@ -21,6 +21,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		templates,
 		skippedTemplateSelection,
 		defaultEmailAccountId,
+		context,
 	} = useLoaderData<typeof templateLoader>()
 
 	const actionData = useActionData<typeof templatesAction>()
@@ -53,6 +54,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 							fields={fields}
 							form={form}
 							type={type}
+							context={context}
 							templateId={template?.id}
 							event={event}
 							emailAccounts={emailAccounts}
