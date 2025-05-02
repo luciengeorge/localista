@@ -61,8 +61,7 @@ function createCell(
 		enableResizing: true,
 		enableHiding: true,
 		enableSorting: true,
-		size: 190,
-		minSize: 190,
+		minSize: 250,
 		sortingFn: 'textCaseSensitive',
 		header: ({column}) => (
 			<CellHeaderSortable
@@ -250,9 +249,8 @@ export function GuestsTable({
 					}
 
 					return createCell(cellAccessor, field.name, {
-						...(field.name === 'preferredCommunicationChannel'
-							? {size: 350, minSize: 350}
-							: {}),
+						...(field.name === 'preferredCommunicationChannel' && {minSize: 350}),
+						...(field.name === 'établissementEtDépartement' && {minSize: 350})
 					})
 				})
 				.filter(item => item),

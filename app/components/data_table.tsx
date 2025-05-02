@@ -68,6 +68,8 @@ declare module '@tanstack/table-core' {
 		align?: 'left' | 'center' | 'right' | 'justify' | 'start' | 'end'
 		isDraggable?: boolean
 		lastChild?: boolean
+		class?: string
+		truncateHeader?: number
 	}
 	// eslint-disable-next-line
 	interface TableMeta<TData extends RowData> {
@@ -93,15 +95,7 @@ export function CellHeaderSortable<TData>({
 					variant="link"
 					className="-ml-3 h-8 data-[state=open]:bg-accent w-full"
 				>
-					<div
-						className={cn(
-							column.getSize() < 200
-								? 'truncate overflow-hidden whitespace-nowrap'
-								: '',
-						)}
-					>
-						<span className="capitalize">{title}</span>
-					</div>
+					<span className="capitalize">{title}</span>
 					{column.getIsSorted() === 'desc' ? (
 						<ArrowDown className="w-4 h-4 ml-2" />
 					) : column.getIsSorted() === 'asc' ? (
@@ -172,7 +166,6 @@ function HeaderCell({
 		transform: CSS.Translate.toString(transform),
 		transition: 'width transform 0.2s ease-in-out',
 		whiteSpace: 'nowrap',
-		width: header.column.getSize(),
 		zIndex: isDragging ? 1 : 0,
 		...(customStyle && {...customStyle}),
 	}
@@ -315,7 +308,7 @@ function LocalistaTable({
 					isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
 				position: isPinned ? 'sticky' : 'relative',
 				width: column.getSize(),
-				zIndex: isPinned ? 10 : 0,
+				zIndex: isPinned ? 1 : 0,
 			}
 		},
 		[],
@@ -372,6 +365,7 @@ function LocalistaTable({
 									? `text-${cell.column.columnDef.meta?.align}`
 									: 'text-center',
 								{'pr-0': cell.column.columnDef.meta?.lastChild},
+								cell.column.columnDef.meta?.class
 							)}
 							style={{...getCommonPinningStyles(cell.column)}}
 						>
@@ -400,8 +394,7 @@ function LocalistaTable({
 		>
 			<div
 				ref={parentRef}
-				className="overflow-auto min-w-full maw-w-full w-[100vh] h-full"
-				style={{position: 'relative'}}
+				className="overflow-auto min-w-full maw-w-full w-[100vh] h-[70vh]"
 			>
 				<div
 					style={{
@@ -409,8 +402,8 @@ function LocalistaTable({
 							? 'auto'
 							: `${virtualizer.getTotalSize()}px`,
 						width: '100%',
-						position: 'relative',
 					}}
+					className='relative'
 				>
 					<Table
 						style={{
@@ -438,13 +431,7 @@ function LocalistaTable({
 								</TableRow>
 							))}
 						</TableHeader>
-						<TableBody
-							className="relative w-full"
-							style={{
-								height:
-									rows.length > 0 ? `${virtualizer.getTotalSize()}px` : 'auto',
-							}}
-						>
+						<TableBody className="relative w-full">
 							{componentTableBody}
 						</TableBody>
 					</Table>
