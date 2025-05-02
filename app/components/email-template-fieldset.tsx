@@ -28,7 +28,14 @@ import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
-import {useCallback, useMemo, useRef, useState, type ReactElement} from 'react'
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type ReactElement,
+} from 'react'
 import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
@@ -121,8 +128,15 @@ export function EmailTemplateFieldset({
 	const [previewText, setPreviewText] = useState(
 		fields.previewText.initialValue,
 	)
-	const [previewHtml, setPreviewHtml] = useState<string>()
+	const [editorKey, setEditorKey] = useState(0)
+	function forceEditorRemount() {
+		setEditorKey(prev => prev + 1)
+	}
 	const editorRef = useRef<TiptapEditor>()
+
+	useEffect(() => {
+		forceEditorRemount()
+	}, [templateId])
 
 	const body = useInputControl(fields.body)
 	const rawBody = useInputControl(fields.rawBody)
@@ -562,7 +576,7 @@ export function EmailTemplateFieldset({
 							/>
 						</div>
 						<Editor
-							key={body.value}
+							key={`editor-${editorKey}`}
 							contentJson={JSON.parse(
 								rawBody.value ??
 									JSON.stringify({
