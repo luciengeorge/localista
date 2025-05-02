@@ -365,7 +365,7 @@ function LocalistaTable({
 									? `text-${cell.column.columnDef.meta?.align}`
 									: 'text-center',
 								{'pr-0': cell.column.columnDef.meta?.lastChild},
-								cell.column.columnDef.meta?.class
+								cell.column.columnDef.meta?.class,
 							)}
 							style={{...getCommonPinningStyles(cell.column)}}
 						>
@@ -403,7 +403,7 @@ function LocalistaTable({
 							: `${virtualizer.getTotalSize()}px`,
 						width: '100%',
 					}}
-					className='relative'
+					className="relative"
 				>
 					<Table
 						style={{

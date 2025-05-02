@@ -249,8 +249,10 @@ export function GuestsTable({
 					}
 
 					return createCell(cellAccessor, field.name, {
-						...(field.name === 'preferredCommunicationChannel' && {minSize: 350}),
-						...(field.name === 'établissementEtDépartement' && {minSize: 350})
+						...(field.name === 'preferredCommunicationChannel' && {
+							minSize: 350,
+						}),
+						...(field.name === 'établissementEtDépartement' && {minSize: 350}),
 					})
 				})
 				.filter(item => item),
