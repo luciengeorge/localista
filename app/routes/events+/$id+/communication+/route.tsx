@@ -268,6 +268,7 @@ export default function EventCommunicationRoute({
 							prefetch="intent"
 							to={route.to}
 							variant="default"
+							reloadDocument
 							className={cn('!rounded-xl', {
 								'!bg-accent text-accent-foreground !border-foreground':
 									pathname === route.to.split('?')[0] &&

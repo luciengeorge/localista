@@ -442,8 +442,7 @@ export async function action({request, params}: Route.ActionArgs) {
 }
 
 export default function Template({loaderData}: Route.ComponentProps) {
-	const {slug, event, templates, template, context, skippedTemplateSelection} =
-		loaderData
+	const {slug, event, context} = loaderData
 	const isMobile = useIsMobile()
 	const [commType] = useQueryState('commType', {
 		defaultValue: event.waitlistEnabledAt
@@ -463,37 +462,26 @@ export default function Template({loaderData}: Route.ComponentProps) {
 	const result = currentTabEnum.success ? currentTabEnum.data : defaultTemplate
 
 	return (
-		<div className="grow">
-			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
-				<TemplateNav
-					context={context}
-					waitlistEnabled={!!event.waitlistEnabledAt}
-					templateTypes={
-						event.templates.map(t => t.type).filter(Boolean) as TemplateType[]
-					}
-				/>
-				<div
-					className={cn('col-span-6 p-6', {
-						'grid grid-cols-1 lg:grid-cols-7':
-							template?.id ||
-							templates.length === 0 ||
-							skippedTemplateSelection,
-					})}
-				>
-					<div className="col-span-1 lg:col-span-5 lg:col-start-2 h-full">
-						<div className="flex flex-col items-center w-full h-full">
-							{match(slug)
-								.with(SlugSchema.Enum.email, () => (
-									<EmailTemplate type={result} />
-								))
-								.otherwise(slug => (
-									<div className="flex justify-center items-center grow">
-										<h1>{slug} templates are not supported yet 🚧</h1>
-									</div>
-								))}
+		<div
+			className={cn('h-[80vh] border rounded-xl', {
+				'grid grid-cols-8': !isMobile,
+			})}
+		>
+			<TemplateNav
+				context={context}
+				waitlistEnabled={!!event.waitlistEnabledAt}
+				templateTypes={
+					event.templates.map(t => t.type).filter(Boolean) as TemplateType[]
+				}
+			/>
+			<div className="flex flex-col col-span-6 p-4 h-full">
+				{match(slug)
+					.with(SlugSchema.Enum.email, () => <EmailTemplate type={result} />)
+					.otherwise(slug => (
+						<div className="flex justify-center items-center h-full">
+							<h1>{slug} templates are not supported yet 🚧</h1>
 						</div>
-					</div>
-				</div>
+					))}
 			</div>
 		</div>
 	)

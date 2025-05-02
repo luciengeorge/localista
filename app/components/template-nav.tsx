@@ -21,6 +21,7 @@ import {PostEventIcon} from './icons/post-event-icon'
 import {ReminderIcon} from './icons/reminder-icon'
 import {buttonVariants} from './ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card'
+import {ScrollArea} from './ui/scroll-area'
 import {Sheet, SheetContent, SheetTrigger} from './ui/sheet'
 import {useSidebar} from './ui/sidebar'
 import {Tooltip, TooltipContent, TooltipTrigger} from './ui/tooltip'
@@ -137,62 +138,66 @@ export function TemplateNav({
 						<Menu01Icon className="size-6" />
 					</SheetTrigger>
 					<SheetContent side="left">
-						<div className="flex flex-col gap-2">
-							{categories.map(category =>
-								category.templates.length > 0 ? (
-									<>
-										<h3>{category.category}</h3>
-										{category.templates.map(template => {
-											const templateInUse = templateTypes.includes(
-												template.name,
-											)
-											return (
-												<Card
-													className={cn(
-														'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
-														template.name === result
-															? 'ring-1 !border-primary ring-primary/20'
-															: 'ring-transparent',
-													)}
-												>
-													<Link
-														key={template.name}
-														to={`?commType=${commType}&tab=${template.name}`}
-														reloadDocument
-														className="group absolute inset-0 size-full z-10"
-													></Link>
-													{templateInUse ? (
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<CheckmarkBadge01Icon
-																	className="size-6 text-emerald-600 absolute top-3 right-3 z-20"
-																	variant="solid"
-																/>
-															</TooltipTrigger>
-															<TooltipContent>
-																{context === 'automated'
-																	? 'Automated email in use'
-																	: 'Campaign email in use'}
-															</TooltipContent>
-														</Tooltip>
-													) : (
-														<Add01Icon
-															className="size-6 text-muted-foreground absolute top-3 right-3 z-20"
-															variant="solid"
+						<ScrollArea className="h-full">
+							<div className="flex flex-col gap-2">
+								{categories.map(category =>
+									category.templates.length > 0 ? (
+										<>
+											<h3>{category.category}</h3>
+											{category.templates.map(template => {
+												const templateInUse = templateTypes.includes(
+													template.name,
+												)
+												return (
+													<Card
+														className={cn(
+															'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
+															template.name === result
+																? 'ring-1 !border-primary ring-primary/20'
+																: 'ring-transparent',
+														)}
+													>
+														<Link
+															key={template.name}
+															to={`?commType=${commType}&tab=${template.name}`}
+															preventScrollReset
+															className="group absolute inset-0 size-full z-10"
 														/>
-													)}
-													<CardHeader className="flex-row items-center gap-1 !pb-0">
-														<template.icon className="size-8 shrink-0" />
-														<CardTitle>{capitalCase(template.name)}</CardTitle>
-													</CardHeader>
-													<CardContent>{template.description}</CardContent>
-												</Card>
-											)
-										})}
-									</>
-								) : null,
-							)}
-						</div>
+														{templateInUse ? (
+															<Tooltip>
+																<TooltipTrigger asChild>
+																	<CheckmarkBadge01Icon
+																		className="size-6 text-emerald-600 absolute top-3 right-3 z-20"
+																		variant="solid"
+																	/>
+																</TooltipTrigger>
+																<TooltipContent>
+																	{context === 'automated'
+																		? 'Automated email in use'
+																		: 'Campaign email in use'}
+																</TooltipContent>
+															</Tooltip>
+														) : (
+															<Add01Icon
+																className="size-6 text-muted-foreground absolute top-3 right-3 z-20"
+																variant="solid"
+															/>
+														)}
+														<CardHeader className="flex-row items-center gap-1 !pb-0">
+															<template.icon className="size-8 shrink-0" />
+															<CardTitle>
+																{capitalCase(template.name)}
+															</CardTitle>
+														</CardHeader>
+														<CardContent>{template.description}</CardContent>
+													</Card>
+												)
+											})}
+										</>
+									) : null,
+								)}
+							</div>
+						</ScrollArea>
 					</SheetContent>
 				</Sheet>
 			</div>
@@ -200,7 +205,7 @@ export function TemplateNav({
 	}
 
 	return (
-		<div className="col-span-2 border-r p-6">
+		<ScrollArea className="col-span-2 border-r p-6 h-full">
 			<div className="flex flex-col gap-2">
 				{categories.map(category =>
 					category.templates.length > 0 ? (
@@ -223,9 +228,9 @@ export function TemplateNav({
 										<Link
 											key={template.name}
 											to={`?commType=${commType}&tab=${template.name}`}
-											reloadDocument
+											preventScrollReset
 											className="group absolute inset-0 size-full z-10"
-										></Link>
+										/>
 										{templateInUse ? (
 											<Tooltip>
 												<TooltipTrigger asChild>
@@ -259,6 +264,6 @@ export function TemplateNav({
 					) : null,
 				)}
 			</div>
-		</div>
+		</ScrollArea>
 	)
 }

@@ -422,10 +422,8 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 						)
 					})}
 				</div>
-				<div className={cn('col-span-6 p-6')}>
-					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
-						<Outlet />
-					</div>
+				<div className="flex flex-col col-span-6 p-4 h-full">
+					<Outlet />
 				</div>
 			</div>
 		</div>

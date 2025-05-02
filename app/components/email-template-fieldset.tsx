@@ -86,6 +86,7 @@ import {
 import HintTooltip from './ui/hint-tooltip'
 import {Label} from './ui/label'
 import {Link} from './ui/link'
+import {ScrollArea} from './ui/scroll-area'
 import {
 	Select,
 	SelectContent,
@@ -101,7 +102,7 @@ export function EmailTemplateFieldset({
 	form,
 	type: templateType,
 	templateId,
-	label: customLabel,
+	label,
 	event,
 	emailAccounts,
 	locked,
@@ -145,14 +146,6 @@ export function EmailTemplateFieldset({
 	const isFormLoading = useSpinDelay(isFormPending)
 	const isLoading = useSpinDelay(isPending)
 	const eventId = event.id
-
-	const label =
-		customLabel ||
-		(fields.type.initialValue
-			? fields.type.initialValue === TemplateType.BLAST
-				? 'Blast your guests'
-				: capitalCase(`${fields.type.initialValue} email`)
-			: capitalCase('email'))
 
 	const redirectTo = new URLSearchParams({
 		redirectTo: `/events/${event.id}/communication/email?tab=${templateType}`,
@@ -263,357 +256,371 @@ export function EmailTemplateFieldset({
 	}, [variables, rawBody.value])
 
 	return (
-		<div className="grow relative">
+		<>
 			<EmailPreviewDialog previewHtml={previewHtml} />
-
-			<div className="w-full relative z-10">
-				{templateType === TemplateType.BLAST && fields.id.initialValue ? (
-					<input {...getInputProps(fields.id, {type: 'hidden'})} />
-				) : null}
-				<input {...getInputProps(fields.type, {type: 'hidden'})} />
-				<input {...getInputProps(fields.channel, {type: 'hidden'})} />
-				<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
-				<input
-					{...getInputProps(fields.emailAccountId, {type: 'hidden'})}
-					defaultValue={emailAccountId.value}
-				/>
-				<input
-					{...getInputProps(fields.segmentation, {type: 'hidden'})}
-					defaultValue={segmentation.value}
-				/>
-				<input
-					{...getInputProps(fields.body, {type: 'hidden'})}
-					defaultValue={body.value}
-				/>
-				<input
-					{...getInputProps(fields.rawBody, {type: 'hidden'})}
-					defaultValue={rawBody.value}
-				/>
-				<input
-					{...getInputProps(fields.timeRelation, {type: 'hidden'})}
-					defaultValue={timeRelation.value}
-				/>
-				<input
-					{...getInputProps(fields.relativeness, {type: 'hidden'})}
-					defaultValue={relativeness.value}
-				/>
-				<input
-					{...getInputProps(fields.reference, {type: 'hidden'})}
-					defaultValue={reference.value}
-				/>
-
-				<div className="flex flex-col">
-					<div className="flex items-center justify-between">
-						<span className="text-xl font-semibold">{label}</span>
-					</div>
-					<TemplateVariables variables={variables} />
-				</div>
-
-				{CAMPAIGN_TEMPLATES.includes(templateType) ||
-				templateType === TemplateType.BLAST ? (
-					<div className="mt-3 border-b">
-						{templateType === TemplateType.BLAST ? (
-							<>
-								<Label>Target Audience</Label>
-								<Select
-									value={segmentation.value ?? Segmentation.ALL}
-									onValueChange={segmentation.change}
-									disabled={locked}
-								>
-									<SelectTrigger className="w-max min-w-[180px] mt-2">
-										<SelectValue placeholder="Select audience" />
-									</SelectTrigger>
-									<SelectContent>
-										{Object.values(Segmentation).map(rel => (
-											<SelectItem key={rel} value={rel}>
-												{capitalCase(rel)}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-								<InputErrorWrapper>
-									<ErrorList errors={fields.segmentation.errors} />
-								</InputErrorWrapper>
-								{segmentation.value === Segmentation.CUSTOM ? (
-									<SelectGuestsDialog
-										guestIdsField={fields.guestIds}
-										eventId={eventId}
-										form={form}
-										fields={fields}
-										locked={locked}
-									/>
-								) : null}
-							</>
+			<div className="flex flex-col h-full">
+				<ScrollArea className="bg-accent border rounded-lg p-4 h-px flex-grow">
+					<div className="w-full h-px flex-grow relative z-10">
+						{templateType === TemplateType.BLAST && fields.id.initialValue ? (
+							<input {...getInputProps(fields.id, {type: 'hidden'})} />
 						) : null}
-						<Label>Schedule email</Label>
-						<div className="flex items-start flex-wrap gap-3">
-							<div className="w-min">
-								<Select
-									value={relativeness.value}
-									onValueChange={relativeness.change}
-									disabled={locked}
-								>
-									<SelectTrigger className="w-max min-w-[180px] mt-2">
-										<SelectValue placeholder="Select a time frame" />
-									</SelectTrigger>
-									<SelectContent>
-										{Object.values(Relativeness).map(rel => (
-											<SelectItem key={rel} value={rel}>
-												{capitalCase(rel)}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
+						<input {...getInputProps(fields.type, {type: 'hidden'})} />
+						<input {...getInputProps(fields.channel, {type: 'hidden'})} />
+						<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
+						<input
+							{...getInputProps(fields.emailAccountId, {type: 'hidden'})}
+							defaultValue={emailAccountId.value}
+						/>
+						<input
+							{...getInputProps(fields.segmentation, {type: 'hidden'})}
+							defaultValue={segmentation.value}
+						/>
+						<input
+							{...getInputProps(fields.body, {type: 'hidden'})}
+							defaultValue={body.value}
+						/>
+						<input
+							{...getInputProps(fields.rawBody, {type: 'hidden'})}
+							defaultValue={rawBody.value}
+						/>
+						<input
+							{...getInputProps(fields.timeRelation, {type: 'hidden'})}
+							defaultValue={timeRelation.value}
+						/>
+						<input
+							{...getInputProps(fields.relativeness, {type: 'hidden'})}
+							defaultValue={relativeness.value}
+						/>
+						<input
+							{...getInputProps(fields.reference, {type: 'hidden'})}
+							defaultValue={reference.value}
+						/>
+
+						<div className="flex flex-col">
+							{label ? (
+								<div className="flex items-center justify-between">
+									<span className="text-xl font-semibold">{label}</span>
+								</div>
+							) : null}
+							<TemplateVariables variables={variables} />
+						</div>
+
+						{CAMPAIGN_TEMPLATES.includes(templateType) ||
+						templateType === TemplateType.BLAST ? (
+							<div className="mt-3 border-b">
+								{templateType === TemplateType.BLAST ? (
+									<>
+										<Label>Target Audience</Label>
+										<Select
+											value={segmentation.value ?? Segmentation.ALL}
+											onValueChange={segmentation.change}
+											disabled={locked}
+										>
+											<SelectTrigger className="w-max min-w-[180px] mt-2">
+												<SelectValue placeholder="Select audience" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(Segmentation).map(rel => (
+													<SelectItem key={rel} value={rel}>
+														{capitalCase(rel)}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<InputErrorWrapper>
+											<ErrorList errors={fields.segmentation.errors} />
+										</InputErrorWrapper>
+										{segmentation.value === Segmentation.CUSTOM ? (
+											<SelectGuestsDialog
+												guestIdsField={fields.guestIds}
+												eventId={eventId}
+												form={form}
+												fields={fields}
+												locked={locked}
+											/>
+										) : null}
+									</>
+								) : null}
+								<Label>Schedule email</Label>
+								<div className="flex items-start flex-wrap gap-3">
+									<div className="w-min">
+										<Select
+											value={relativeness.value}
+											onValueChange={relativeness.change}
+											disabled={locked}
+										>
+											<SelectTrigger className="w-max min-w-[180px] mt-2">
+												<SelectValue placeholder="Select a time frame" />
+											</SelectTrigger>
+											<SelectContent>
+												{Object.values(Relativeness).map(rel => (
+													<SelectItem key={rel} value={rel}>
+														{capitalCase(rel)}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+										<InputErrorWrapper>
+											<ErrorList errors={fields.relativeness.errors} />
+										</InputErrorWrapper>
+									</div>
+									{match(relativeness.value)
+										.with(Relativeness.NOW, () => null)
+										.with(Relativeness.IN, () => (
+											<>
+												<Field
+													inputProps={{
+														...getInputProps(fields.days, {
+															type: 'number',
+														}),
+														placeholder: 'Days',
+														disabled: locked,
+													}}
+													labelProps={{
+														htmlFor: fields.days.id,
+													}}
+													inputWrapperClassName="px-1 mt-2 flex"
+													suffix="days"
+													errors={fields.days.errors}
+													errorWrapperClassName="p-0 min-h-0"
+												/>
+												<div className="mt-2">
+													<Select
+														value={timeRelation.value}
+														onValueChange={timeRelation.change}
+														disabled={locked}
+													>
+														<SelectTrigger className="w-max min-w-[180px]">
+															<SelectValue placeholder="Select time relation" />
+														</SelectTrigger>
+														<SelectContent>
+															{Object.values(TimeRelation).map(timeRelation => (
+																<SelectItem
+																	key={timeRelation}
+																	value={timeRelation}
+																>
+																	{capitalCase(timeRelation)}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+
+													<ErrorList errors={fields.timeRelation.errors} />
+												</div>
+												<div className="mt-2">
+													<Select
+														value={reference.value}
+														onValueChange={reference.change}
+														disabled={locked}
+													>
+														<SelectTrigger className="w-max min-w-[180px]">
+															<SelectValue placeholder="Select reference" />
+														</SelectTrigger>
+														<SelectContent>
+															{Object.values(Reference).map(reference => (
+																<SelectItem key={reference} value={reference}>
+																	{capitalCase(reference)}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+
+													<ErrorList errors={fields.reference.errors} />
+												</div>
+											</>
+										))
+										.with(Relativeness.ON, () =>
+											isHydrated ? (
+												<>
+													<CalendarField
+														inputProps={{
+															...getInputProps(fields.sendAt, {type: 'hidden'}),
+															defaultValue: sendAt.value,
+															disabled: locked,
+														}}
+														calendarProps={{
+															mode: 'single',
+															selected: sendAt.value
+																? toZonedTime(
+																		new Date(sendAt.value),
+																		event.timezone,
+																	)
+																: undefined,
+															onSelect: date => {
+																onSelectedDate(date, sendAt)
+															},
+															dateField: sendAt,
+															timezone: event.timezone,
+														}}
+														labelProps={{
+															htmlFor: fields.sendAt.id,
+														}}
+													/>
+													<span className="h-9 flex items-center mt-2 text-muted-foreground">
+														{event.timezone}
+													</span>
+												</>
+											) : (
+												<>
+													<input
+														{...getInputProps(fields.sendAt, {type: 'hidden'})}
+														disabled
+													/>
+													<Skeleton className="w-40 h-9 mt-2" />
+												</>
+											),
+										)
+										.otherwise(() => null)}
+								</div>
+								{relativeness.value === Relativeness.ON &&
+								fields.sendAt.errors ? (
+									<ErrorList errors={fields.sendAt.errors} />
+								) : null}
+							</div>
+						) : null}
+						<div
+							className={cn('grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 my-3')}
+						>
+							<div className="grid grid-cols-subgrid col-span-full justify-start align-baseline">
+								<Label>
+									From <abbr className="text-lg text-primary">*</abbr>
+								</Label>
+								{emailAccounts.length > 0 ? (
+									<Select
+										value={
+											emailAccountId.value || fields.emailAccountId.initialValue
+										}
+										onValueChange={emailAccountId.change}
+										disabled={locked}
+									>
+										<SelectTrigger className="w-full bg-accent/25 backdrop-blur-sm">
+											<SelectValue placeholder="Select an email account" />
+										</SelectTrigger>
+										<SelectContent>
+											{emailAccounts.map(account => (
+												<SelectItem key={account.id} value={account.id}>
+													{`${capitalCase(account.user.firstName)} ${capitalCase(account.user.lastName)} <${account.email}>`}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								) : (
+									<Alert variant="warning">
+										<Alert01Icon />
+										<AlertTitle>No valid email accounts connected</AlertTitle>
+										<AlertDescription>
+											Please connect an email account to send emails
+										</AlertDescription>
+									</Alert>
+								)}
 								<InputErrorWrapper>
-									<ErrorList errors={fields.relativeness.errors} />
+									<ErrorList errors={fields.emailAccountId.errors} />
 								</InputErrorWrapper>
 							</div>
-							{match(relativeness.value)
-								.with(Relativeness.NOW, () => null)
-								.with(Relativeness.IN, () => (
-									<>
-										<Field
-											inputProps={{
-												...getInputProps(fields.days, {
-													type: 'number',
-												}),
-												placeholder: 'Days',
-												disabled: locked,
-											}}
-											labelProps={{
-												htmlFor: fields.days.id,
-											}}
-											inputWrapperClassName="px-1 mt-2 flex"
-											suffix="days"
-											errors={fields.days.errors}
-											errorWrapperClassName="p-0 min-h-0"
-										/>
-										<div className="mt-2">
-											<Select
-												value={timeRelation.value}
-												onValueChange={timeRelation.change}
-												disabled={locked}
-											>
-												<SelectTrigger className="w-max min-w-[180px]">
-													<SelectValue placeholder="Select time relation" />
-												</SelectTrigger>
-												<SelectContent>
-													{Object.values(TimeRelation).map(timeRelation => (
-														<SelectItem key={timeRelation} value={timeRelation}>
-															{capitalCase(timeRelation)}
-														</SelectItem>
-													))}
-												</SelectContent>
-											</Select>
-
-											<ErrorList errors={fields.timeRelation.errors} />
-										</div>
-										<div className="mt-2">
-											<Select
-												value={reference.value}
-												onValueChange={reference.change}
-												disabled={locked}
-											>
-												<SelectTrigger className="w-max min-w-[180px]">
-													<SelectValue placeholder="Select reference" />
-												</SelectTrigger>
-												<SelectContent>
-													{Object.values(Reference).map(reference => (
-														<SelectItem key={reference} value={reference}>
-															{capitalCase(reference)}
-														</SelectItem>
-													))}
-												</SelectContent>
-											</Select>
-
-											<ErrorList errors={fields.reference.errors} />
-										</div>
-									</>
-								))
-								.with(Relativeness.ON, () =>
-									isHydrated ? (
-										<>
-											<CalendarField
-												inputProps={{
-													...getInputProps(fields.sendAt, {type: 'hidden'}),
-													defaultValue: sendAt.value,
-													disabled: locked,
-												}}
-												calendarProps={{
-													mode: 'single',
-													selected: sendAt.value
-														? toZonedTime(
-																new Date(sendAt.value),
-																event.timezone,
-															)
-														: undefined,
-													onSelect: date => {
-														onSelectedDate(date, sendAt)
-													},
-													dateField: sendAt,
-													timezone: event.timezone,
-												}}
-												labelProps={{
-													htmlFor: fields.sendAt.id,
-												}}
-											/>
-											<span className="h-9 flex items-center mt-2 text-muted-foreground">
-												{event.timezone}
-											</span>
-										</>
-									) : (
-										<>
-											<input
-												{...getInputProps(fields.sendAt, {type: 'hidden'})}
-												disabled
-											/>
-											<Skeleton className="w-40 h-9 mt-2" />
-										</>
-									),
-								)
-								.otherwise(() => null)}
-						</div>
-						{relativeness.value === Relativeness.ON && fields.sendAt.errors ? (
-							<ErrorList errors={fields.sendAt.errors} />
-						) : null}
-					</div>
-				) : null}
-				<div className={cn('grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 my-3')}>
-					<div className="grid grid-cols-subgrid col-span-full justify-start align-baseline">
-						<Label>
-							From <abbr className="text-lg text-primary">*</abbr>
-						</Label>
-						{emailAccounts.length > 0 ? (
-							<Select
-								value={
-									emailAccountId.value || fields.emailAccountId.initialValue
-								}
-								onValueChange={emailAccountId.change}
-								disabled={locked}
-							>
-								<SelectTrigger className="w-full bg-accent/25 backdrop-blur-sm">
-									<SelectValue placeholder="Select an email account" />
-								</SelectTrigger>
-								<SelectContent>
-									{emailAccounts.map(account => (
-										<SelectItem key={account.id} value={account.id}>
-											{`${capitalCase(account.user.firstName)} ${capitalCase(account.user.lastName)} <${account.email}>`}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-						) : (
-							<Alert variant="warning">
-								<Alert01Icon />
-								<AlertTitle>No valid email accounts connected</AlertTitle>
-								<AlertDescription>
-									Please connect an email account to send emails
-								</AlertDescription>
-							</Alert>
-						)}
-						<InputErrorWrapper>
-							<ErrorList errors={fields.emailAccountId.errors} />
-						</InputErrorWrapper>
-					</div>
-					<Field
-						inputProps={{
-							...getInputProps(fields.subject, {
-								type: 'text',
-							}),
-							className:
-								'bg-white focus:bg-accent border-0 focus:border shadow-none',
-							placeholder: 'Subject line',
-							value: subject,
-							onChange: e => setSubject(e.target.value),
-							disabled: locked,
-						}}
-						labelProps={{
-							children: 'Subject',
-							htmlFor: fields.subject.id,
-						}}
-						className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
-						labelWrapperClassName="flex items-baseline"
-						inputWrapperClassName="flex mt-0"
-						errorWrapperClassName="!min-h-0 !p-0"
-						errors={fields.subject.errors}
-					/>
-					<Field
-						inputProps={{
-							...getInputProps(fields.previewText, {
-								type: 'text',
-							}),
-							className:
-								'bg-white focus:bg-accent border-0 focus:border shadow-none',
-							placeholder: 'Preview text',
-							onChange: e => setPreviewText(e.target.value),
-							value: previewText,
-							disabled: locked,
-						}}
-						labelProps={{
-							children: 'Preview text',
-							htmlFor: fields.previewText.id,
-						}}
-						suffix={
-							<HintTooltip
-								text={
-									'Preview text is a short summary that appears next to the subject line in your inbox, giving you a quick glimpse of what the email is about before opening it.'
-								}
+							<Field
+								inputProps={{
+									...getInputProps(fields.subject, {
+										type: 'text',
+									}),
+									className:
+										'bg-white focus:bg-accent border-0 focus:border shadow-none',
+									placeholder: 'Subject line',
+									value: subject,
+									onChange: e => setSubject(e.target.value),
+									disabled: locked,
+								}}
+								labelProps={{
+									children: 'Subject',
+									htmlFor: fields.subject.id,
+								}}
+								className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
+								labelWrapperClassName="flex items-baseline"
+								inputWrapperClassName="flex mt-0"
+								errorWrapperClassName="!min-h-0 !p-0"
+								errors={fields.subject.errors}
 							/>
-						}
-						className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
-						labelWrapperClassName="flex items-baseline"
-						inputWrapperClassName="flex mt-0"
-						errors={fields.previewText.errors}
-						errorWrapperClassName="!min-h-0 !p-0"
-					/>
-				</div>
-				<Editor
-					contentJson={JSON.parse(
-						rawBody.value ??
-							JSON.stringify({
-								type: 'doc',
-								content: [
-									{
-										type: 'paragraph',
-										content: [],
+							<Field
+								inputProps={{
+									...getInputProps(fields.previewText, {
+										type: 'text',
+									}),
+									className:
+										'bg-white focus:bg-accent border-0 focus:border shadow-none',
+									placeholder: 'Preview text',
+									onChange: e => setPreviewText(e.target.value),
+									value: previewText,
+									disabled: locked,
+								}}
+								labelProps={{
+									children: 'Preview text',
+									htmlFor: fields.previewText.id,
+								}}
+								suffix={
+									<HintTooltip
+										text={
+											'Preview text is a short summary that appears next to the subject line in your inbox, giving you a quick glimpse of what the email is about before opening it.'
+										}
+									/>
+								}
+								className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
+								labelWrapperClassName="flex items-baseline"
+								inputWrapperClassName="flex mt-0"
+								errors={fields.previewText.errors}
+								errorWrapperClassName="!min-h-0 !p-0"
+							/>
+						</div>
+						<Editor
+							contentJson={JSON.parse(
+								rawBody.value ??
+									JSON.stringify({
+										type: 'doc',
+										content: [
+											{
+												type: 'paragraph',
+												content: [],
+											},
+										],
+									}),
+							)}
+							onCreate={editor => {
+								editorRef.current = editor
+							}}
+							onUpdate={editor => {
+								if (!editorRef.current || locked) return
+								body.change(editor?.getHTML() ?? '')
+								rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
+							}}
+							config={{
+								hasMenuBar: false,
+								wrapClassName:
+									'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
+								bodyClassName: '[&_img]:!object-contain [&_img]:!object-center',
+								contentClassName:
+									'[&_img]:!object-contain [&_img]:!object-center',
+							}}
+							editable={!locked}
+							extensions={[
+								VariableExtension.configure({
+									suggestion: getVariableSuggestions('@'),
+									variables: Object.keys(variables).map(name => ({
+										name,
+										required: false,
+									})),
+								}),
+								ImageUploadExtension.configure({
+									onImageUpload: async file => {
+										const url = await uploadImage(file)
+										return url ?? ''
 									},
-								],
-							}),
-					)}
-					onCreate={editor => {
-						editorRef.current = editor
-					}}
-					onUpdate={editor => {
-						if (!editorRef.current || locked) return
-						body.change(editor?.getHTML() ?? '')
-						rawBody.change(JSON.stringify(editor?.getJSON() ?? {}))
-					}}
-					config={{
-						hasMenuBar: false,
-						wrapClassName:
-							'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
-						bodyClassName: '[&_img]:!object-contain [&_img]:!object-center',
-						contentClassName: '[&_img]:!object-contain [&_img]:!object-center',
-					}}
-					editable={!locked}
-					extensions={[
-						VariableExtension.configure({
-							suggestion: getVariableSuggestions('@'),
-							variables: Object.keys(variables).map(name => ({
-								name,
-								required: false,
-							})),
-						}),
-						ImageUploadExtension.configure({
-							onImageUpload: async file => {
-								const url = await uploadImage(file)
-								return url ?? ''
-							},
-						}),
-					]}
-				/>
-				{!editorRef.current ? <Skeleton className="w-full h-20 mt-4" /> : null}
-				{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
+								}),
+							]}
+						/>
+						{!editorRef.current ? (
+							<Skeleton className="w-full h-20 mt-4" />
+						) : null}
+						{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
+					</div>
+				</ScrollArea>
 				<div className="mt-3 flex gap-3 justify-end">
 					{locked ? (
 						<LockedIcon className="size-6 text-muted-foreground" />
@@ -747,6 +754,6 @@ export function EmailTemplateFieldset({
 					)}
 				</div>
 			</div>
-		</div>
+		</>
 	)
 }

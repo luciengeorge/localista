@@ -1,5 +1,6 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
+import {Editor} from '@maily-to/core'
 import {type Channel, type TemplateType} from '@prisma/client'
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
@@ -10,6 +11,7 @@ import {EnvelopePlusIcon} from './icons/envelope_plus_icon'
 import {Spinner} from './spinner'
 import {Button} from './ui/button'
 import {Card} from './ui/card'
+import {ScrollArea} from './ui/scroll-area'
 
 export function TemplateSelectionForm({
 	type,
@@ -49,18 +51,28 @@ export function TemplateSelectionForm({
 			{...getFormProps(form)}
 			method="POST"
 			action={formAction}
-			className="grow"
+			className="h-px flex-grow flex flex-col"
 		>
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
 			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
-			<div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
-				<div className="flex flex-col h-full bg-accent border rounded-lg">
-					<iframe
-						srcDoc={styleTag + prefillTemplate.body}
-						title="template"
-						className="w-full grow border-b"
-					/>
+			<div className="w-full grid grid-cols-1 h-full md:grid-cols-2 gap-4">
+				<div className="flex flex-col h-[0] min-h-full bg-accent border rounded-lg ">
+					<ScrollArea className="h-full border-b">
+						<Editor
+							contentHtml={prefillTemplate.body}
+							editable={false}
+							config={{
+								hasMenuBar: false,
+								wrapClassName:
+									'w-full [&>div]:h-full [&>div]:border-0 [&>div]:px-0 !bg-transparent',
+								bodyClassName:
+									'[&_img]:!object-contain [&_img]:!object-center !bg-transparent',
+								contentClassName:
+									'[&_img]:!object-contain [&_img]:!object-center !bg-transparent',
+							}}
+						/>
+					</ScrollArea>
 					<Button
 						variant="primary"
 						name="intent"
