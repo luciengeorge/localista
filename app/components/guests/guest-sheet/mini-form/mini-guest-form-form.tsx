@@ -202,6 +202,7 @@ export function MiniGuestFormForm({
 						className="flex-1 relative"
 						disabled={isPending}
 						onClick={submit}
+						loading={isLoading}
 					>
 						{existingForm ? 'Update' : 'Add'}
 						<LoaderCircle className="size-5 absolute inset-y-0 h-full right-3 animate-spin" />
