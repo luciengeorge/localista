@@ -67,6 +67,7 @@ declare module '@tanstack/table-core' {
 	interface ColumnMeta<TData extends RowData, TValue> {
 		align?: 'left' | 'center' | 'right' | 'justify' | 'start' | 'end'
 		isDraggable?: boolean
+		lastChild?: boolean
 	}
 	// eslint-disable-next-line
 	interface TableMeta<TData extends RowData> {
@@ -370,6 +371,7 @@ function LocalistaTable({
 								cell.column.columnDef.meta?.align
 									? `text-${cell.column.columnDef.meta?.align}`
 									: 'text-center',
+								{'pr-0': cell.column.columnDef.meta?.lastChild},
 							)}
 							style={{...getCommonPinningStyles(cell.column)}}
 						>
@@ -396,8 +398,20 @@ function LocalistaTable({
 			onDragEnd={handleDragEnd}
 			sensors={sensors}
 		>
-			<div ref={parentRef} className="overflow-auto min-w-full h-full relative">
-				<div className="w-full relative">
+			<div
+				ref={parentRef}
+				className="overflow-auto min-w-full maw-w-full w-[100vh] h-full"
+				style={{position: 'relative'}}
+			>
+				<div
+					style={{
+						height: rest.manualPagination
+							? 'auto'
+							: `${virtualizer.getTotalSize()}px`,
+						width: '100%',
+						position: 'relative',
+					}}
+				>
 					<Table
 						style={{
 							...columnSizeVars,

@@ -235,7 +235,10 @@ export function GuestsTable({
 							}
 							case 'owner': {
 								const owner = findKeyValue(row, field.name)
-								return `${owner.firstName} ${owner.lastName}`
+								if (owner) {
+									return `${owner.firstName} ${owner.lastName}`
+								}
+								return null
 							}
 							case 'company': {
 								const company = findKeyValue(row, field.name)
@@ -296,7 +299,7 @@ export function GuestsTable({
 				header: '',
 				enableSorting: false,
 				cell: ({row: {original}}) => (
-					<div className="flex items-center justify-center gap-3">
+					<div className="flex items-center justify-center gap-3 bg-white group-hover:bg-accent">
 						<Link
 							to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnabledAt! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 							prefetch="intent"
@@ -337,6 +340,7 @@ export function GuestsTable({
 				size: 150,
 				meta: {
 					isDraggable: false,
+					lastChild: true,
 				},
 			}),
 		]
