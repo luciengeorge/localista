@@ -1,7 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {
-	AlertCircleIcon,
-	Link01Icon,
 	MailOpen01Icon,
 	TextFirstlineLeftIcon,
 	UserGroupIcon,
@@ -10,18 +8,11 @@ import {ReviewStatus} from '@prisma/client'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
 import {Outlet, data, useParams} from 'react-router'
-import {useSpinDelay} from 'spin-delay'
 import {CampaignGuest} from '~/components/campaign_guest'
 import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
 import {EmptyState} from '~/components/empty-state'
-import {Form} from '~/components/forms'
-import {LaunchCampaignForm} from '~/components/launch_campaign_form'
 import {SearchForm} from '~/components/search-form'
-import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
-import {Button} from '~/components/ui/button'
 import {ScrollArea} from '~/components/ui/scroll-area'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useIsPending} from '~/hooks/use-is-pending'
 import {launchCampaignTask} from '~/tasks/launch-campaign-task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
@@ -326,9 +317,6 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 	const {event, emailAccount, accessToken, runId, isEmailAccountValid} =
 		loaderData
 	const {guestId} = useParams()
-	const formAction = '/auth/email'
-	const isPending = useIsPending({formAction})
-	const isLoading = useSpinDelay(isPending)
 
 	return (
 		<div className="flex flex-col grow gap-3 overflow-hidden max-h-full relative">
@@ -337,68 +325,6 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 					<CampaignLaunchProgress runId={runId} />
 				</TriggerAuthContext.Provider>
 			) : null}
-			<div className="flex items-center justify-between">
-				<h1 className="mb-0">Communication summary</h1>
-				<div className="flex items-center justify-end gap-3">
-					{emailAccount?.email && isEmailAccountValid ? (
-						<LaunchCampaignForm event={event} emailAccount={emailAccount} />
-					) : (
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Form method="POST" action={formAction}>
-									<input
-										type="hidden"
-										name="redirectTo"
-										value={`/events/${event.id}/communication/summary`}
-									/>
-									<Button
-										type="submit"
-										className="w-full"
-										disabled={isPending}
-										loading={isLoading}
-									>
-										<span className="inline-flex items-center gap-1.5">
-											{emailAccount ? 'Reconnect' : 'Connect'} account{' '}
-											<Link01Icon className="size-4" />
-										</span>
-									</Button>
-								</Form>
-							</TooltipTrigger>
-							<TooltipContent className="max-w-40 text-center">
-								{emailAccount ? 'Reconnect' : 'Connect'} an email account to
-								launch the campaign
-							</TooltipContent>
-						</Tooltip>
-					)}
-				</div>
-			</div>
-			{emailAccount?.email && !isEmailAccountValid ? (
-				<Alert variant="destructive">
-					<AlertCircleIcon className="size-4" />
-					<AlertTitle>Reconnect your email account</AlertTitle>
-					<AlertDescription>
-						Your email account is no longer valid. Please reconnect it to
-						continue.
-					</AlertDescription>
-				</Alert>
-			) : !emailAccount?.email ? (
-				<Alert variant="warning">
-					<AlertCircleIcon className="size-4" />
-					<AlertTitle>No email account connected</AlertTitle>
-					<AlertDescription>
-						Connect an email account to launch the campaign
-					</AlertDescription>
-				</Alert>
-			) : (
-				<Alert variant="warning">
-					<AlertCircleIcon className="w-4 h-auto aspect-square" />
-					<AlertTitle>Warning</AlertTitle>
-					<AlertDescription>
-						Guests added after the campaign launch will only receive
-						communications scheduled from that point forward
-					</AlertDescription>
-				</Alert>
-			)}
 			<div className="grid grid-cols-8 grid-flow-row auto-rows-min h-min border rounded-lg">
 				<div className="hidden lg:flex lg:flex-col lg:col-span-2 p-2 bg-accent rounded-l-md border-r bg-white">
 					<div className="p-4">

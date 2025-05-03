@@ -1,5 +1,4 @@
 import {invariantResponse} from '@epic-web/invariant'
-import {AlertCircleIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {capitalCase} from 'change-case'
@@ -11,7 +10,6 @@ import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?u
 import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
-import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
 import {setAppsignalError} from '~/utils/analytics/appsignal.server'
@@ -42,15 +40,11 @@ export const CommTypeSchema = z.enum(['automated', 'campaign'])
 
 export const handle = {
 	breadcrumb: (data: LoaderReturnType) => data.slug,
-	actions: (data: LoaderReturnType) => [
-		{
-			label: 'Communication summary',
-			to: `/events/${data.event.id}/communication/summary`,
-		},
-	],
 }
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+
+export type TemplateContext = 'campaign' | 'automated'
 
 export function getCommunicationChannel(
 	slug: z.infer<typeof SlugSchema>,
@@ -292,9 +286,21 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		defaultEmailAccount?.accountId,
 	)
 
+	const context: TemplateContext = (
+		[
+			TemplateType.APPROVED,
+			TemplateType.REJECTED,
+			TemplateType.CONFIRMATION,
+			TemplateType.WAITLIST,
+		] as (TemplateType | undefined | null)[]
+	).includes(template?.type)
+		? 'automated'
+		: 'campaign'
+
 	return {
 		slug: result.data,
 		template,
+		context,
 		event,
 		user,
 		tab: tabResult.data,
@@ -436,8 +442,7 @@ export async function action({request, params}: Route.ActionArgs) {
 }
 
 export default function Template({loaderData}: Route.ComponentProps) {
-	const {slug, event, templates, template, skippedTemplateSelection} =
-		loaderData
+	const {slug, event, context} = loaderData
 	const isMobile = useIsMobile()
 	const [commType] = useQueryState('commType', {
 		defaultValue: event.waitlistEnabledAt
@@ -457,46 +462,26 @@ export default function Template({loaderData}: Route.ComponentProps) {
 	const result = currentTabEnum.success ? currentTabEnum.data : defaultTemplate
 
 	return (
-		<div className="grow">
-			<Alert variant="warning" className="mb-4">
-				<AlertCircleIcon className="w-4 h-auto aspect-square" />
-				<AlertTitle>Warning</AlertTitle>
-				<AlertDescription>
-					Before launching your campaign, ensure all necessary blocks
-					(invitation, follow-up, reminder, and/or additional follow-ups) are
-					included. While you can edit templates later, new blocks cannot be
-					added after launch.
-				</AlertDescription>
-			</Alert>
-			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
-				<TemplateNav
-					waitlistEnabled={!!event.waitlistEnabledAt}
-					templateTypes={
-						event.templates.map(t => t.type).filter(Boolean) as TemplateType[]
-					}
-				/>
-				<div
-					className={cn('col-span-6 p-6', {
-						'grid grid-cols-1 lg:grid-cols-7':
-							template?.id ||
-							templates.length === 0 ||
-							skippedTemplateSelection,
-					})}
-				>
-					<div className="col-span-1 lg:col-span-5 lg:col-start-2">
-						<div className="flex flex-col items-center w-full">
-							{match(slug)
-								.with(SlugSchema.Enum.email, () => (
-									<EmailTemplate type={result} />
-								))
-								.otherwise(slug => (
-									<div className="flex justify-center items-center grow">
-										<h1>{slug} templates are not supported yet 🚧</h1>
-									</div>
-								))}
+		<div
+			className={cn('h-[80vh] border rounded-xl', {
+				'grid grid-cols-8': !isMobile,
+			})}
+		>
+			<TemplateNav
+				context={context}
+				waitlistEnabled={!!event.waitlistEnabledAt}
+				templateTypes={
+					event.templates.map(t => t.type).filter(Boolean) as TemplateType[]
+				}
+			/>
+			<div className="flex flex-col col-span-6 p-4 h-full">
+				{match(slug)
+					.with(SlugSchema.Enum.email, () => <EmailTemplate type={result} />)
+					.otherwise(slug => (
+						<div className="flex justify-center items-center h-full">
+							<h1>{slug} templates are not supported yet 🚧</h1>
 						</div>
-					</div>
-				</div>
+					))}
 			</div>
 		</div>
 	)

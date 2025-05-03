@@ -1,10 +1,10 @@
 import {parseWithZod} from '@conform-to/zod'
-import {invariantResponse} from '@epic-web/invariant'
 import {Channel, TemplateType} from '@prisma/client'
 import {data, redirect} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
 import {requireUser} from '~/utils/auth/auth.server'
+import {getTemplatePrefillForType} from '~/utils/communication/emails/templates'
 import {
 	channelKey,
 	eventIdKey,
@@ -19,16 +19,11 @@ import {getReferrerRoute} from '~/utils/web-http/web'
 import type {Route} from './+types/select'
 
 export const TemplateSelectionFormSchema = z.object({
-	templateId: z.string(),
 	type: z.nativeEnum(TemplateType),
 	channel: z.nativeEnum(Channel),
 	eventId: z.string(),
-	intent: z.enum(['skip', 'save']),
+	intent: z.enum(['skip', 'use']),
 })
-
-export async function loader() {
-	return redirect('/')
-}
 
 export async function action({request}: Route.ActionArgs) {
 	await requireUser(request)
@@ -49,21 +44,8 @@ export async function action({request}: Route.ActionArgs) {
 		request.headers.get('cookie'),
 	)
 	switch (templateData.intent) {
-		case TemplateSelectionFormSchema.shape.intent.Values.save: {
-			const template = await prisma.template.findUnique({
-				where: {
-					id: templateData.templateId,
-				},
-				select: {
-					id: true,
-					body: true,
-					rawBody: true,
-					channel: true,
-					type: true,
-					eventId: true,
-				},
-			})
-			invariantResponse(template, 'Bad request', {status: 400})
+		case TemplateSelectionFormSchema.shape.intent.Values.use: {
+			const template = getTemplatePrefillForType(templateData.type)
 
 			await prisma.template.create({
 				data: {

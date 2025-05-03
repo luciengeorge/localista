@@ -1,6 +1,7 @@
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Relativeness, type TemplateType} from '@prisma/client'
+import {Relativeness, TemplateType} from '@prisma/client'
+import {capitalCase} from 'change-case'
 import {useActionData, useLoaderData} from 'react-router'
 import {
 	getCommunicationChannel,
@@ -21,11 +22,12 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		templates,
 		skippedTemplateSelection,
 		defaultEmailAccountId,
+		context,
 	} = useLoaderData<typeof templateLoader>()
 
 	const actionData = useActionData<typeof templatesAction>()
 	const [form, fields] = useForm({
-		id: 'templates',
+		id: `template-form-${template?.id ?? type}`,
 		constraint: getZodConstraint(TemplateFormSchema),
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		defaultValue: {
@@ -36,6 +38,7 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			eventId: template?.eventId ?? event.id,
 			relativeness: template?.relativeness ?? Relativeness.NOW,
 			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
+			body: template?.body || '',
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 			guestIds: (template?.guestIds ?? []).map(id => ({id})),
 		},
@@ -44,28 +47,41 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		},
 	})
 
+	const label = fields.type.initialValue
+		? fields.type.initialValue === TemplateType.BLAST
+			? 'Blast your guests'
+			: capitalCase(`${fields.type.initialValue} email`)
+		: 'Email'
+
 	return (
-		<div className="w-full">
-			{template?.id || templates.length === 0 || skippedTemplateSelection ? (
-				<Form {...getFormProps(form)} method="POST">
-					<div className="flex flex-col gap-6">
-						<EmailTemplateFieldset
-							fields={fields}
-							form={form}
-							type={type}
-							templateId={template?.id}
-							event={event}
-							emailAccounts={emailAccounts}
-						/>
-					</div>
-				</Form>
-			) : (
-				<TemplateSelectionForm
-					type={type}
-					channel={getCommunicationChannel(slug)}
-					eventId={event.id}
-				/>
-			)}
+		<div className="relative w-full h-full flex flex-col">
+			<span className="text-xl font-semibold mb-4">
+				{!template ? 'Use ' : ''}
+				{label}
+			</span>
+			<div className="flex flex-col h-px flex-grow">
+				{template?.id || templates.length === 0 || skippedTemplateSelection ? (
+					<Form {...getFormProps(form)} method="POST" className="h-full">
+						<div className="flex flex-col gap-6 w-full h-full">
+							<EmailTemplateFieldset
+								fields={fields}
+								form={form}
+								type={type}
+								context={context}
+								templateId={template?.id}
+								event={event}
+								emailAccounts={emailAccounts}
+							/>
+						</div>
+					</Form>
+				) : (
+					<TemplateSelectionForm
+						type={type}
+						channel={getCommunicationChannel(slug)}
+						eventId={event.id}
+					/>
+				)}
+			</div>
 		</div>
 	)
 }

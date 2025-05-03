@@ -9,6 +9,7 @@ const ScrollArea = React.forwardRef<
 		viewPortClassName?: string
 		scrollbarClassName?: string
 		equalizePadding?: boolean
+		useOpacityFade?: boolean
 	}
 >(
 	(
@@ -18,42 +19,136 @@ const ScrollArea = React.forwardRef<
 			scrollbarClassName,
 			equalizePadding,
 			children,
+			useOpacityFade = true,
 			...props
 		},
 		ref,
-	) => (
-		<ScrollAreaPrimitive.Root
-			ref={ref}
-			className={cn(
-				'relative overflow-hidden',
-				props.dir === 'ltr' || props.dir === 'rtl'
-					? equalizePadding
-						? 'py-2'
-						: 'pb-2'
-					: equalizePadding
-						? 'px-2'
-						: 'pr-2',
-				className,
-			)}
-			{...props}
-		>
-			<ScrollAreaPrimitive.Viewport
-				className={cn(
-					'h-full w-full rounded-[inherit] [&>div]:!block [&>div]:!h-full',
-					viewPortClassName,
-				)}
-			>
-				{children}
-			</ScrollAreaPrimitive.Viewport>
-			<ScrollBar
-				orientation={
-					props.dir === 'ltr' || props.dir === 'rtl' ? 'horizontal' : 'vertical'
-				}
-				className={scrollbarClassName}
-			/>
-			<ScrollAreaPrimitive.Corner />
-		</ScrollAreaPrimitive.Root>
-	),
+	) => {
+		const uid = React.useId().replaceAll(':', '')
+		const isHorizontal = props.dir === 'ltr' || props.dir === 'rtl'
+		const viewportRef = React.useRef<HTMLDivElement>(null)
+		const [scrollState, setScrollState] = React.useState({
+			isAtStart: true,
+			isAtEnd: true,
+		})
+		const handleScroll = React.useCallback(() => {
+			if (!viewportRef.current) return
+
+			const element = viewportRef.current
+
+			if (isHorizontal) {
+				const isAtStart = element.scrollLeft <= 1
+				const isAtEnd =
+					Math.abs(
+						element.scrollWidth - element.clientWidth - element.scrollLeft,
+					) <= 1
+
+				setScrollState({isAtStart, isAtEnd})
+			} else {
+				const isAtStart = element.scrollTop <= 1
+				const isAtEnd =
+					Math.abs(
+						element.scrollHeight - element.clientHeight - element.scrollTop,
+					) <= 1
+
+				setScrollState({isAtStart, isAtEnd})
+			}
+		}, [isHorizontal])
+
+		function checkForOverflow() {
+			const viewport = viewportRef.current
+			if (!viewport) return
+
+			const horizontalOverflow = viewport.scrollWidth > viewport.clientWidth
+			const verticalOverflow = viewport.scrollHeight > viewport.clientHeight
+			if (
+				(isHorizontal && horizontalOverflow) ||
+				(!isHorizontal && verticalOverflow)
+			)
+				setScrollState({isAtStart: true, isAtEnd: false})
+		}
+
+		React.useEffect(() => {
+			checkForOverflow()
+
+			window.addEventListener('resize', checkForOverflow)
+			return () => window.removeEventListener('resize', checkForOverflow)
+		}, [])
+
+		return (
+			<>
+				<style>
+					{`
+
+  #${uid}.masked-scrollarea-vertical {
+    z-index: 1;
+    position: relative;
+    mask-image: linear-gradient(
+      to bottom,
+      ${scrollState.isAtStart ? 'rgba(0, 0, 0, 1.0)' : 'transparent'} 0,
+      rgba(0, 0, 0, 1.0) 2rem,
+      rgba(0, 0, 0, 1) calc(100% - 2rem),
+      ${scrollState.isAtEnd ? 'rgba(0, 0, 0, 1.0)' : 'transparent'} 100%
+    );
+  }
+
+  #${uid}.masked-scrollarea-horizontal {
+    z-index: 1;
+    position: relative;
+    mask-image: linear-gradient(
+      to right,
+     ${scrollState.isAtStart ? 'rgba(0, 0, 0, 1.0)' : 'transparent'} 0,
+      rgba(0, 0, 0, 1.0) 2rem,
+      rgba(0, 0, 0, 1) calc(100% - 2rem),
+      ${scrollState.isAtEnd ? 'rgba(0, 0, 0, 1.0)' : 'transparent'} 100%
+    );
+  }
+          `}
+				</style>
+				<ScrollAreaPrimitive.Root
+					ref={ref}
+					className={cn(
+						'relative overflow-hidden',
+						props.dir === 'ltr' || props.dir === 'rtl'
+							? equalizePadding
+								? 'py-2'
+								: 'pb-2'
+							: equalizePadding
+								? 'px-2'
+								: 'pr-2',
+						className,
+					)}
+					{...props}
+				>
+					<ScrollAreaPrimitive.Viewport
+						ref={viewportRef}
+						id={uid}
+						className={cn(
+							'h-full w-full rounded-[inherit] [&>div]:!block [&>div]:!h-full',
+							useOpacityFade
+								? props.dir === 'ltr' || props.dir === 'rtl'
+									? 'masked-scrollarea-horizontal'
+									: 'masked-scrollarea-vertical'
+								: '',
+							viewPortClassName,
+						)}
+						onScroll={handleScroll}
+					>
+						{children}
+					</ScrollAreaPrimitive.Viewport>
+					<ScrollBar
+						orientation={
+							props.dir === 'ltr' || props.dir === 'rtl'
+								? 'horizontal'
+								: 'vertical'
+						}
+						className={scrollbarClassName}
+					/>
+					<ScrollAreaPrimitive.Corner />
+				</ScrollAreaPrimitive.Root>
+			</>
+		)
+	},
 )
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName
 

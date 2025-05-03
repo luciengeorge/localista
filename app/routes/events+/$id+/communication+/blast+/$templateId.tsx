@@ -248,20 +248,24 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 		},
 	})
 
+	const context = 'automated'
+
 	return (
-		<Form {...getFormProps(form)} method="POST">
-			<div className="flex flex-col gap-6">
+		<div className="relative w-full h-full flex flex-col">
+			<span className="text-xl font-semibold mb-4">Email</span>
+			<Form {...getFormProps(form)} method="POST" className="h-full">
 				<EmailTemplateFieldset
 					fields={fields}
+					context={context}
 					form={form}
 					type={TemplateType.BLAST}
 					event={event}
 					emailAccounts={emailAccounts}
-					label={'Email'}
+					label={''}
 					templateId={template.id}
 					locked={!!template.blastSentAt}
 				/>
-			</div>
-		</Form>
+			</Form>
+		</div>
 	)
 }

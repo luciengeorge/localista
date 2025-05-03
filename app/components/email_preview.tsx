@@ -1,4 +1,8 @@
 import {ViewIcon} from '@hugeicons/react'
+import {useEffect, useState} from 'react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
+import {action as renderPreviewEmailAction} from '~/routes/api+/_util+/render-preview-email'
 import {Button} from './ui/button'
 import {
 	Dialog,
@@ -9,14 +13,46 @@ import {
 	DialogTrigger,
 } from './ui/dialog'
 
-export function EmailPreviewDialog({previewHtml}: {previewHtml?: string}) {
+export function EmailPreviewDialog({
+	rawBody,
+	variables,
+}: {
+	rawBody?: string
+	variables?: Record<string, string>
+}) {
+	const [open, setOpen] = useState(false)
+	const [previewHtml, setPreviewHtml] = useState<string>('')
+
+	const previewFetcher = useAsyncFetcher<typeof renderPreviewEmailAction>()
+	const csrf = useAuthenticityToken()
+
+	useEffect(() => {
+		if (open) {
+			const formData = new FormData()
+			formData.append('csrf', csrf)
+			formData.append('rawBody', rawBody || '{}')
+			if (variables) formData.append('variables', JSON.stringify(variables))
+
+			previewFetcher
+				.submit(formData, {
+					method: 'POST',
+					action: '/api/render-preview-email',
+				})
+				.then(response => {
+					if (response?.status === 'success') {
+						setPreviewHtml(response.previewHtml)
+					}
+				})
+		}
+	}, [open])
+
 	return (
-		<Dialog>
+		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				<Button
 					type="button"
 					variant="ghost"
-					className="absolute top-1 right-1 z-20"
+					className="absolute top-0 right-0 z-20"
 				>
 					<span>Preview</span>
 					<ViewIcon />
