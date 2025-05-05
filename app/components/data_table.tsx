@@ -67,6 +67,9 @@ declare module '@tanstack/table-core' {
 	interface ColumnMeta<TData extends RowData, TValue> {
 		align?: 'left' | 'center' | 'right' | 'justify' | 'start' | 'end'
 		isDraggable?: boolean
+		lastChild?: boolean
+		class?: string
+		truncateHeader?: number
 	}
 	// eslint-disable-next-line
 	interface TableMeta<TData extends RowData> {
@@ -89,8 +92,8 @@ export function CellHeaderSortable<TData>({
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Button
-					variant="ghost"
-					className="-ml-3 h-8 data-[state=open]:bg-accent"
+					variant="link"
+					className="-ml-3 h-8 data-[state=open]:bg-accent w-full"
 				>
 					<span className="capitalize">{title}</span>
 					{column.getIsSorted() === 'desc' ? (
@@ -163,7 +166,6 @@ function HeaderCell({
 		transform: CSS.Translate.toString(transform),
 		transition: 'width transform 0.2s ease-in-out',
 		whiteSpace: 'nowrap',
-		width: header.column.getSize(),
 		zIndex: isDragging ? 1 : 0,
 		...(customStyle && {...customStyle}),
 	}
@@ -228,14 +230,35 @@ function LocalistaTable({
 		rest.columns.map(c => c.id!),
 	)
 
+	const table = useReactTable({
+		getCoreRowModel: getCoreRowModel(),
+		...rest,
+		state: {
+			...rest.state,
+			columnOrder: rest.state?.columnOrder || columnOrder,
+		},
+		onColumnOrderChange: rest.onColumnOrderChange || setColumnOrder,
+	})
+
 	function handleDragEnd(event: DragEndEvent) {
 		const {active, over} = event
 		if (active && over && active.id !== over.id) {
-			setColumnOrder(columnOrder => {
-				const oldIndex = columnOrder.indexOf(active.id as string)
-				const newIndex = columnOrder.indexOf(over.id as string)
-				return arrayMove(columnOrder, oldIndex, newIndex)
-			})
+			const arrayOrder = rest.state?.columnOrder || columnOrder
+			const oldIndex = arrayOrder.indexOf(active.id as string)
+			const newIndex = arrayOrder.indexOf(over.id as string)
+			const isColumnOveredNotDraggable = rest.columns.some(
+				item => item.id === over.id && item.meta?.isDraggable === false,
+			)
+			if (isColumnOveredNotDraggable) return
+
+			const newOrder = arrayMove(arrayOrder, oldIndex, newIndex)
+
+			if (rest.state?.columnOrder) {
+				table.setColumnOrder(newOrder)
+				return
+			}
+
+			setColumnOrder(newOrder)
 		}
 	}
 
@@ -244,16 +267,6 @@ function LocalistaTable({
 		useSensor(TouchSensor, {}),
 		useSensor(KeyboardSensor, {}),
 	)
-
-	const table = useReactTable({
-		getCoreRowModel: getCoreRowModel(),
-		...rest,
-		state: {
-			...rest.state,
-			columnOrder,
-		},
-		onColumnOrderChange: setColumnOrder,
-	})
 
 	const {rows} = table.getRowModel()
 	const parentRef = useRef<HTMLDivElement>(null)
@@ -295,7 +308,7 @@ function LocalistaTable({
 					isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
 				position: isPinned ? 'sticky' : 'relative',
 				width: column.getSize(),
-				zIndex: isPinned ? 10 : 0,
+				zIndex: isPinned ? 1 : 0,
 			}
 		},
 		[],
@@ -351,6 +364,8 @@ function LocalistaTable({
 								cell.column.columnDef.meta?.align
 									? `text-${cell.column.columnDef.meta?.align}`
 									: 'text-center',
+								{'pr-0': cell.column.columnDef.meta?.lastChild},
+								cell.column.columnDef.meta?.class,
 							)}
 							style={{...getCommonPinningStyles(cell.column)}}
 						>
@@ -377,8 +392,19 @@ function LocalistaTable({
 			onDragEnd={handleDragEnd}
 			sensors={sensors}
 		>
-			<div ref={parentRef} className="overflow-auto min-w-full h-full relative">
-				<div className="w-full relative">
+			<div
+				ref={parentRef}
+				className="overflow-auto min-w-full maw-w-full w-[100vh] h-[70vh]"
+			>
+				<div
+					style={{
+						height: rest.manualPagination
+							? 'auto'
+							: `${virtualizer.getTotalSize()}px`,
+						width: '100%',
+					}}
+					className="relative"
+				>
 					<Table
 						style={{
 							...columnSizeVars,
@@ -405,13 +431,7 @@ function LocalistaTable({
 								</TableRow>
 							))}
 						</TableHeader>
-						<TableBody
-							className="relative w-full"
-							style={{
-								height:
-									rows.length > 0 ? `${virtualizer.getTotalSize()}px` : 'auto',
-							}}
-						>
+						<TableBody className="relative w-full">
 							{componentTableBody}
 						</TableBody>
 					</Table>

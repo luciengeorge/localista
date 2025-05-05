@@ -98,7 +98,11 @@ import {
 import {prisma} from '~/utils/data/db.server'
 import {getIsPaidEvent} from '~/utils/events/events.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {getGuestlistFieldInfos, getGuests} from '~/utils/guests/guests.server'
+import {
+	getGuestListColumnsOrder,
+	getGuestlistFieldInfos,
+	getGuests,
+} from '~/utils/guests/guests.server'
 import {chunk} from '~/utils/misc/array'
 import {cn} from '~/utils/misc/misc'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
@@ -315,6 +319,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		waitlistEnabledAt: event.waitlistEnabledAt,
 		searchQuery,
 		showAllLeads,
+		showCustomFields: true,
 		tab: currentTab.data,
 		userId: user.id,
 		isThirdPartyEvent: !ownedEvent,
@@ -346,6 +351,13 @@ export async function loader({request, params}: Route.LoaderArgs) {
 
 	const crmView = getCrmViewCookieValue?.(request)
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
+	const eventColumnOrder = await getGuestListColumnsOrder(eventId)
+
+	guestListFieldInfos.sort(
+		(a, b) =>
+			eventColumnOrder.guestListColumnsOrder.indexOf(a.name) -
+			eventColumnOrder.guestListColumnsOrder.indexOf(b.name),
+	)
 
 	const tabs = ownedEvent
 		? [
@@ -1096,7 +1108,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 												Control which fields appear when viewing a guest
 											</p>
 											<DropdownMenuSeparator />
-											{aboutTabAvailableFields.map(field => (
+											{guestListFieldInfos.map(field => (
 												<DropdownMenuItem
 													asChild
 													key={`${field.name}-${field.custom ? 'custom' : 'base'}`}

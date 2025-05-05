@@ -614,6 +614,7 @@ model Event {
   form                  RegistrationForm?
   image                 EventImage?
   logo                  EventLogo?
+	guestListColumnsOrder	String[]
   guestlistHiddenFields String[]
   guests                Guest[]
   templates             Template[]

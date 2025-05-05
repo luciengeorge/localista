@@ -22,11 +22,13 @@ export async function getGuests({
 	showAllLeads,
 	userId,
 	isThirdPartyEvent,
+	showCustomFields,
 }: {
 	eventId: string
 	waitlistEnabledAt: Date | null
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
+	showCustomFields?: boolean
 	showAllLeads?: boolean
 	userId: string
 	isThirdPartyEvent: boolean
@@ -169,6 +171,8 @@ export async function getGuests({
 					crmId: true,
 					crmProvider: true,
 					clientId: true,
+					...(showCustomFields && {contactCustomFields: true}),
+					contactCustomFields: true,
 					company: {
 						select: {
 							id: true,
@@ -329,6 +333,20 @@ export async function getGuests({
 	}
 }
 
+export async function getGuestListColumnsOrder(eventId: string) {
+	const event = await prisma.event.findUnique({
+		where: {
+			id: eventId,
+		},
+		select: {
+			guestListColumnsOrder: true,
+		},
+	})
+
+	if (!event) throw new Error('Event not found')
+	return event
+}
+
 export async function getGuestlistFieldInfos(eventId: string) {
 	const event = await prisma.event.findUnique({
 		where: {id: eventId},
@@ -338,6 +356,7 @@ export async function getGuestlistFieldInfos(eventId: string) {
 					customFields: {
 						select: {
 							name: true,
+							id: true,
 						},
 					},
 				},
@@ -355,13 +374,15 @@ export async function getGuestlistFieldInfos(eventId: string) {
 		name: f,
 		hidden: hiddenFieldNames.includes(f),
 		custom: false,
+		id: undefined,
 	}))
 
 	const customFieldNames = (event.client.customFields ?? []).map(f => f.name)
-	const customFields = customFieldNames.map(f => ({
+	const customFields = customFieldNames.map((f, index) => ({
 		name: f,
 		hidden: hiddenFieldNames.includes(f),
 		custom: true,
+		id: event.client.customFields[index]?.id,
 	}))
 
 	return [...baseFields, ...customFields]

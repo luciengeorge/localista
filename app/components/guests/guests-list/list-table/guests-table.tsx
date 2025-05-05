@@ -8,34 +8,109 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {
-	type Contact,
 	type Guest,
 	type Payment,
+	type Prisma,
 	ReviewStatus,
 } from '@prisma/client'
 import {
 	type ColumnDef,
+	type ColumnOrderState,
 	type ColumnPinningState,
+	type IdentifiedColumnDef,
 	type RowSelectionState,
+	type VisibilityState,
+	createColumnHelper,
 	getSortedRowModel,
 } from '@tanstack/react-table'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useMemo, useState} from 'react'
-import {Link, useLoaderData, useSearchParams} from 'react-router'
+import {
+	Link,
+	useFetcher,
+	useLoaderData,
+	useParams,
+	useSearchParams,
+} from 'react-router'
 import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
 import {CellHeaderSortable, DataTable} from '~/components/data_table'
 import {Avatar, AvatarFallback} from '~/components/ui/avatar'
 import {Badge} from '~/components/ui/badge'
 import {Button} from '~/components/ui/button'
 import {Checkbox} from '~/components/ui/checkbox'
+import {type action} from '~/routes/api+/events+/$id+/guests+/column'
 import {
 	TabsSchema,
 	type loader as guestsLoader,
 } from '~/routes/events+/$id+/guests'
 import {mergeSearchParams} from '~/utils/web-http/web'
 
-type ColumnDefType = Guest & {contact: Contact} & {
+type Row = Guest & {
+	contact: Prisma.ContactGetPayload<{include: {contactCustomFields: true}}>
 	payments: Payment[]
+}
+
+function createCell(
+	accessorKey: keyof Row | ((row: Row) => string),
+	id: string,
+	ops?: IdentifiedColumnDef<Row>,
+) {
+	const columnHelper = createColumnHelper<Row>()
+	return columnHelper.accessor(accessorKey, {
+		id,
+		enableResizing: true,
+		enableHiding: true,
+		enableSorting: true,
+		minSize: 250,
+		sortingFn: 'textCaseSensitive',
+		header: ({column}) => (
+			<CellHeaderSortable
+				column={column}
+				title={camelCaseToHumanReadable(column.id)}
+			/>
+		),
+		cell: ({getValue}) => getValue() ?? '-',
+		...(ops && {...ops}),
+	})
+}
+
+function findKeyValue(
+	obj: {[key: string]: unknown},
+	targetKey: string,
+	excludeKeys: string[] = [],
+): any | null {
+	for (const key in obj) {
+		if (Object.prototype.hasOwnProperty.call(obj, key)) {
+			if (key === targetKey) {
+				return obj[key]
+			}
+
+			if (
+				typeof obj[key] === 'object' &&
+				obj[key] !== null &&
+				!excludeKeys.includes(key)
+			) {
+				const result = findKeyValue(
+					obj[key] as {[key: string]: unknown},
+					targetKey,
+					excludeKeys,
+				)
+				if (result !== null) {
+					return result
+				}
+			}
+		}
+	}
+	return null
+}
+
+function camelCaseToHumanReadable(camelCaseString: string) {
+	const humanReadableString = camelCaseString
+		.replace(/([A-Z])/g, ' $1')
+		.toLowerCase()
+	return (
+		humanReadableString.charAt(0).toUpperCase() + humanReadableString.slice(1)
+	)
 }
 
 export function GuestsTable({
@@ -43,9 +118,20 @@ export function GuestsTable({
 }: {
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {event, guests, isPaidEvent} = useLoaderData<typeof guestsLoader>()
+	const {event, guests, guestListFieldInfos, isPaidEvent} =
+		useLoaderData<typeof guestsLoader>()
+	const fetcherSetColumnOrderEvent = useFetcher<typeof action>()
+	const {id} = useParams()
+
 	const [open, setOpen] = useState<boolean>(false)
 	const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+	const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+	const [columnOrder, setColumnOrder] = useState<ColumnOrderState>([
+		'select',
+		'avatar',
+		...guestListFieldInfos.map(field => field.name),
+		'actions',
+	])
 	const [columnPinning] = useState<ColumnPinningState>({
 		left: [],
 		right: ['actions'],
@@ -54,9 +140,9 @@ export function GuestsTable({
 	const [tab] = useQueryState('tab', {defaultValue: TabsSchema.Values.invited})
 	const [searchParams] = useSearchParams()
 
-	const columns = useMemo<ColumnDef<ColumnDefType>[]>(
-		() => [
-			{
+	const columns = useMemo(() => {
+		return [
+			createColumnHelper<Row>().display({
 				id: 'select',
 				header: ({table}) => (
 					<Checkbox
@@ -82,31 +168,95 @@ export function GuestsTable({
 				meta: {
 					isDraggable: false,
 				},
-			},
-			{
-				id: 'avatar',
-				accessorFn: row =>
+			}),
+			createCell(
+				row =>
 					`${row.contact.firstName[0]?.toUpperCase()}${row.contact.lastName[0]?.toUpperCase()}`,
-				header: '',
-				cell: ({getValue}) => (
-					<div className="flex justify-center">
-						<Avatar>
-							<AvatarFallback>{getValue<string>()}</AvatarFallback>
-						</Avatar>
-					</div>
-				),
-				enableResizing: false,
-				maxSize: 70,
-				size: 70,
-				meta: {
-					isDraggable: false,
+				'avatar',
+				{
+					header: '',
+					cell: ({getValue}) => (
+						<div className="flex justify-center">
+							<Avatar>
+								<AvatarFallback>{getValue<string>()}</AvatarFallback>
+							</Avatar>
+						</div>
+					),
+					enableResizing: false,
+					maxSize: 70,
+					size: 70,
+					meta: {
+						isDraggable: false,
+					},
 				},
-			},
-			{
-				id: 'rsvp',
-				accessorKey: 'rsvp',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
+			),
+			createCell('payments', 'payment', {
+				cell: ({row}) => {
+					if (!isPaidEvent) {
+						return <Badge variant="default">free</Badge>
+					}
+					const isPaid = row.original.payments.length > 0
+					return isPaid ? (
+						<Badge variant="success">paid</Badge>
+					) : (
+						<Badge variant="warning">unpaid</Badge>
+					)
+				},
+			}),
+			...guestListFieldInfos
+				.map(field => {
+					const columnsToExclude = [
+						'companyPosition',
+						'birthdate',
+						'photoUrl',
+						'instagramHandle',
+						'description',
+						'tags',
+					]
+
+					if (columnsToExclude.includes(field.name)) return
+
+					const cellAccessor = (row: Row) => {
+						if (field.custom) {
+							const item = row.contact.contactCustomFields.find(
+								item => item.customFieldId === field.id,
+							)
+
+							if (item) {
+								return (item.data as {value: unknown}).value
+							}
+						}
+
+						switch (field.name) {
+							case 'firstName':
+							case 'lastName': {
+								return findKeyValue(row, field.name, ['reviewedBy']) ?? null
+							}
+							case 'owner': {
+								const owner = findKeyValue(row, field.name)
+								if (owner) {
+									return `${owner.firstName} ${owner.lastName}`
+								}
+								return null
+							}
+							case 'company': {
+								const company = findKeyValue(row, field.name)
+								return company ? company.name : null
+							}
+							default:
+								return findKeyValue(row, field.name) ?? null
+						}
+					}
+
+					return createCell(cellAccessor, field.name, {
+						...(field.name === 'preferredCommunicationChannel' && {
+							minSize: 350,
+						}),
+						...(field.name === 'établissementEtDépartement' && {minSize: 350}),
+					})
+				})
+				.filter(item => item),
+			createCell('rsvp', 'rsvp', {
 				header: ({column}) => {
 					return tab === TabsSchema.Values.rejected ? null : (
 						<CellHeaderSortable
@@ -143,117 +293,13 @@ export function GuestsTable({
 						</Badge>
 					)
 				},
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
-				id: 'payment',
-				accessorKey: 'payment',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id} />
-				),
-				cell: ({row}) => {
-					if (!isPaidEvent) {
-						return <Badge variant="default">free</Badge>
-					}
-					const isPaid = row.original.payments.length > 0
-					return isPaid ? (
-						<Badge variant="success">paid</Badge>
-					) : (
-						<Badge variant="warning">unpaid</Badge>
-					)
-				},
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
-				id: 'channel',
-				accessorKey: 'channel',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id} />
-				),
-				cell: ({getValue}) => getValue(),
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
-				id: 'First name',
-				accessorKey: 'contact.firstName',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id} />
-				),
-				cell: ({getValue}) => getValue(),
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
-				id: 'Last name',
-				accessorKey: 'contact.lastName',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id} />
-				),
-				cell: ({getValue}) => getValue(),
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
-				id: 'email',
-				accessorKey: 'contact.email',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id} />
-				),
-				cell: ({getValue}) => getValue(),
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
-				id: 'instagram',
-				accessorKey: 'contact.instagramHandle',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id} />
-				),
-				cell: ({getValue}) => getValue() ?? '-',
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
-				id: 'phone',
-				accessorKey: 'contact.phone',
-				enableSorting: true,
-				sortingFn: 'textCaseSensitive',
-				header: ({column}) => (
-					<CellHeaderSortable column={column} title={column.id} />
-				),
-				cell: ({getValue}) => getValue() ?? '-',
-				enableResizing: true,
-				minSize: 150,
-				size: 150,
-			},
-			{
+			}),
+			createColumnHelper<Row>().display({
 				id: 'actions',
 				header: '',
 				enableSorting: false,
 				cell: ({row: {original}}) => (
-					<div className="flex items-center justify-center gap-3">
+					<div className="flex items-center justify-center gap-3 bg-white group-hover:bg-accent">
 						<Link
 							to={`/events/${original.eventId}/guests/${original.id}?${mergeSearchParams(searchParams, {detailsTab: event.waitlistEnabledAt! && original.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 							prefetch="intent"
@@ -294,12 +340,12 @@ export function GuestsTable({
 				size: 150,
 				meta: {
 					isDraggable: false,
+					lastChild: true,
 				},
-			},
-		],
+			}),
+		]
 		// eslint-disable-next-line
-		[open],
-	)
+	}, [open, guestListFieldInfos])
 
 	const getRowId = useCallback((row: unknown) => (row as Guest).id, [])
 
@@ -308,16 +354,35 @@ export function GuestsTable({
 		// eslint-disable-next-line
 	}, [rowSelection])
 
+	useEffect(() => {
+		setColumnVisibility(state =>
+			guestListFieldInfos.reduce(
+				(prev, next) => ({...prev, [next.name]: next.hidden ? false : true}),
+				state,
+			),
+		)
+	}, [guestListFieldInfos])
+
+	useEffect(() => {
+		const shouldExclude = new Set(['select', 'avatar', 'actions'])
+		fetcherSetColumnOrderEvent.submit(
+			{value: columnOrder.filter(item => !shouldExclude.has(item))},
+			{method: 'POST', action: `/api/events/${id}/guests/column`},
+		)
+		// eslint-disable-next-line
+	}, [columnOrder])
+
 	return (
 		<DataTable
 			isFetching={!guests}
-			columns={columns}
+			columns={columns as ColumnDef<Row>[]}
 			data={guests}
 			columnResizeMode="onChange"
 			getSortedRowModel={getSortedRowModel()}
 			getRowId={getRowId}
-			state={{columnPinning, rowSelection}}
+			state={{columnPinning, rowSelection, columnVisibility, columnOrder}}
 			onRowSelectionChange={setRowSelection}
+			onColumnOrderChange={setColumnOrder}
 		/>
 	)
 }
