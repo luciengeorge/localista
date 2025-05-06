@@ -68,7 +68,7 @@ export const schema = z.object({
 	SENTRY_PROJECT: z.string(),
 	SENTRY_AUTH_TOKEN: z.string(),
 	SENTRY_ORG: z.string(),
-	VERCEL_GIT_COMMIT_SHA: z.string().optional(),
+	VERCEL_GIT_COMMIT_SHA: z.string(),
 })
 
 declare global {
@@ -107,6 +107,7 @@ export function getEnv() {
 		OPENPANEL_CLIENT_ID: process.env.OPENPANEL_CLIENT_ID,
 		FLY_IMAGE_REF: process.env.FLY_IMAGE_REF,
 		SENTRY_DSN: process.env.SENTRY_DSN,
+		VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA,
 	}
 }
 

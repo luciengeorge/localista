@@ -17,6 +17,7 @@ Sentry.init({
 	dsn: ENV.SENTRY_DSN,
 	environment: ENV.MODE,
 	enabled: ENV.MODE === 'production',
+	release: ENV.VERCEL_GIT_COMMIT_SHA,
 	sendDefaultPii: true,
 	beforeSend(event) {
 		if (event.request?.url) {
