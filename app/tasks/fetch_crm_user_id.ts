@@ -1,8 +1,8 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {captureException} from '@sentry/react-router'
 import {AbortTaskRunError, schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider-connection-form'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
 import {unified} from '~/utils/providers/unified.server'
@@ -117,11 +117,11 @@ export const fetchCrmUserId = schemaTask({
 				},
 			})
 		} catch (error) {
-			sendAppsignalError(error)
+			captureException(error)
 		}
 	},
 	onFailure: async (_, error) => {
 		if (error instanceof AbortTaskRunError) return
-		sendAppsignalError(error)
+		captureException(error)
 	},
 })

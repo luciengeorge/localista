@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {captureException} from '@sentry/react-router'
 import {data, type ActionFunctionArgs} from 'react-router'
 import {z} from 'zod'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {getData} from '~/utils/web-http/response.server'
@@ -73,7 +73,7 @@ export async function action({request, params}: ActionFunctionArgs) {
 			)
 		}
 
-		setAppsignalError(error)
+		captureException(error)
 		return data({status: 'error', message: 'Server error'} as const, {
 			status: 500,
 		})

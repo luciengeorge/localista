@@ -16,6 +16,7 @@ import {
 	type EventConfig,
 } from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {captureException} from '@sentry/react-router'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
@@ -30,6 +31,7 @@ import {z, type ZodTypeAny} from 'zod'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import BackLink from '~/components/backlink'
 import EventLogo from '~/components/events/logo'
+import {RegistrationFormField} from '~/components/events/registration-form-builder/field'
 import {ErrorList, Form} from '~/components/forms'
 import ArticleContainer from '~/components/ui/article-container'
 import {Button} from '~/components/ui/button'
@@ -39,10 +41,6 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {
-	sendAppsignalError,
-	setAppsignalError,
-} from '~/utils/analytics/appsignal.server'
 import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
 import {trackOpEvent} from '~/utils/analytics/openpanel/openpanel.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
@@ -78,7 +76,6 @@ import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
 import {cn, isObjectEmpty} from '~/utils/misc/misc'
 import {StripePaymentIntentStatusSchema} from '~/utils/stripe/schemas'
 import {getLocaleFromRequest} from '~/utils/web-http/request.server'
-import {RegistrationFormField} from '../../../components/events/registration-form-builder/field'
 import {type Route} from './+types/register'
 
 export const links: Route.LinksFunction = () => {
@@ -1203,10 +1200,7 @@ export async function action({request, params}: Route.ActionArgs) {
 			})
 
 			if (response && 'error' in response) {
-				sendAppsignalError(response.error, {
-					message: 'Error sending email',
-					category: 'email',
-				})
+				captureException(response.error)
 			} else if (response && 'messageId' in response) {
 				await prisma.communication.update({
 					where: {id: communicationId},
@@ -1247,10 +1241,7 @@ export async function action({request, params}: Route.ActionArgs) {
 		)
 	} catch (error) {
 		if (error instanceof Response) throw error
-		setAppsignalError(error, {
-			message: 'registration form action error',
-			category: 'registration',
-		})
+		captureException(error)
 		if (
 			error instanceof PrismaClientKnownRequestError &&
 			error.code === 'P2002' &&

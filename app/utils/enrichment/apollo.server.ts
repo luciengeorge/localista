@@ -1,5 +1,5 @@
+import {captureException} from '@sentry/react-router'
 import {APOLLO_PROVIDER_NAME} from '~/components/provider-connection-form'
-import {sendAppsignalError} from '../analytics/appsignal.server'
 import {ApolloResponseSchema} from './schemas'
 
 export class ApolloClient {
@@ -46,9 +46,7 @@ export class ApolloClient {
 			const data = await response.json()
 			return ApolloResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error, {
-				input,
-			})
+			captureException(error)
 			console.error('Apollo enrichment error:', error)
 			return null
 		}

@@ -1,10 +1,10 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {captureException} from '@sentry/react-router'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider-connection-form'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {unified} from '~/utils/providers/unified.server'
 
@@ -43,7 +43,7 @@ export const oauthConnectionState = async (clientId: string) => {
 				} as const
 			}
 
-			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			unifiedErrorObject.statusCode >= 500 && captureException(error)
 			return {
 				code: unifiedErrorObject.statusCode,
 				message: unifiedErrorObject.message,
@@ -51,7 +51,7 @@ export const oauthConnectionState = async (clientId: string) => {
 			} as const
 		}
 
-		sendAppsignalError(error)
+		captureException(error)
 		return {
 			status: 'error',
 			code: 500,

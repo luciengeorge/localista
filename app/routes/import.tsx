@@ -17,6 +17,7 @@ import {
 	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {LoaderCircle} from 'lucide-react'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
@@ -47,7 +48,6 @@ import {
 	type UpsertContactTagsTaskProps,
 } from '~/tasks/upsert_contact_tags_task'
 import {upsertCustomFieldsTask} from '~/tasks/upsert_custom_fields_task'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {
 	ContactSchema,
@@ -449,7 +449,7 @@ export async function action({request}: Route.ActionArgs) {
 			}
 		}
 	} catch (e) {
-		setAppsignalError(e)
+		captureException(e)
 		throw await redirectWithToast(`./?${searchParams.toString()}`, {
 			status: 'error',
 			title: 'Failed to import contacts',

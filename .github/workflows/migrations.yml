@@ -60,11 +60,20 @@ jobs:
 
       - name: Check for Empty Migration
         run: |
-          if grep -q 'This is an empty migration' script.sql; then
-            echo "No missing migrations."
-          else
-            echo "Migrations are missing"
+          # Filter out the plpgsql extension DDL, all SQL comments (lines starting with --),
+          # and empty/whitespace lines.
+          # The `grep -Ev` command filters out lines matching the pattern.
+          # The `grep -q '.'` checks if any character remains after filtering.
+          # If `grep -q '.'` finds any character (i.e., output from `grep -Ev` is not empty),
+          # it means there are actual migration changes, so it exits with 0 (true for the if).
+          if grep -Ev '(^CREATE EXTENSION IF NOT EXISTS "plpgsql" WITH SCHEMA "pg_catalog" VERSION "1\.0";$|^--.*$|^[[:space:]]*$)' script.sql | grep -q '.'; then
+            echo "Migrations are missing."
+            echo "Detected changes:"
+            # Print the actual detected changes for debugging
+            grep -Ev '(^CREATE EXTENSION IF NOT EXISTS "plpgsql" WITH SCHEMA "pg_catalog" VERSION "1\.0";$|^--.*$|^[[:space:]]*$)' script.sql
             exit 1
+          else
+            echo "No missing schema migrations (ignoring plpgsql extension and comments)."
           fi
 
   delete_neon_branch:

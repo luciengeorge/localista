@@ -1,4 +1,4 @@
-import {sendAppsignalError} from '../analytics/appsignal.server'
+import {captureException} from '@sentry/react-router'
 import {RocketSearchResponseSchema} from './schemas'
 
 export class RocketSearchClient {
@@ -31,10 +31,7 @@ export class RocketSearchClient {
 			const data = await response.json()
 			return RocketSearchResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error, {
-				input,
-				method: 'enrichContact',
-			})
+			captureException(error)
 			return null
 		}
 	}

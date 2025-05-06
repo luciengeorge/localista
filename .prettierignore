@@ -18,3 +18,5 @@ package-lock.json
 /assets/lottie/*.json
 .github/*
 README.md
+prisma/generated/
+prisma/generated/prisma/*

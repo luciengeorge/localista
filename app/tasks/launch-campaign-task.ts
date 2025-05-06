@@ -1,6 +1,6 @@
 import {ReviewStatus} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {logger, task} from '@trigger.dev/sdk/v3'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {prisma} from '~/utils/data/db.server'
 import {getIsPaidEvent} from '~/utils/events/events.server'
 import {chunk} from '~/utils/misc/array'
@@ -102,7 +102,7 @@ export const launchCampaignTask = task({
 			}
 		} catch (error) {
 			logger.error('Error launching campaign', {eventId, error})
-			sendAppsignalError(error)
+			captureException(error)
 		}
 	},
 })

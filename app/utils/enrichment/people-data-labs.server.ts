@@ -1,4 +1,4 @@
-import {sendAppsignalError} from '../analytics/appsignal.server'
+import {captureException} from '@sentry/react-router'
 import {
 	PeopleDataLabsEnrichCompanyResponseSchema,
 	PeopleDataLabsResponseSchema,
@@ -70,10 +70,7 @@ export class PeopleDataLabsClient {
 			const data = await response.json()
 			return PeopleDataLabsEnrichCompanyResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error, {
-				input: input,
-				method: 'enrichCompany',
-			})
+			captureException(error)
 			return null
 		}
 	}
@@ -108,10 +105,7 @@ export class PeopleDataLabsClient {
 			const data = await response.json()
 			return PeopleDataLabsResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error, {
-				input: {queryParams},
-				method: 'enrichContact',
-			})
+			captureException(error)
 			console.error('PeopleDataLabs enrichment error:', error, queryParams)
 			return null
 		}

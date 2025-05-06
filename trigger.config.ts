@@ -25,7 +25,7 @@ export default defineConfig({
 			}),
 		],
 		external: [
-			'@appsignal/nodejs',
+			'@sentry/react-router',
 			'isomorphic-dompurify',
 			'@maily-to/render',
 			'@react-email/render',

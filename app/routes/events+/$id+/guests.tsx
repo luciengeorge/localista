@@ -17,6 +17,7 @@ import {
 	EventType,
 	ReviewStatus,
 } from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
@@ -87,7 +88,6 @@ import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/g
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {ContactForm} from '~/routes/contacts+/__contact_form'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {ViewSchema, getCrmViewCookieValue} from '~/utils/cookies/crmView'
@@ -509,7 +509,7 @@ export async function action({request, params}: Route.ActionArgs) {
 			skipDuplicates: true,
 		})
 		.catch(async e => {
-			setAppsignalError(e)
+			captureException(e)
 			throw await redirectWithToast('/contacts', {
 				status: 'error',
 				title: 'Error',

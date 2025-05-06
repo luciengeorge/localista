@@ -1,4 +1,4 @@
-import {sendAppsignalError} from '../analytics/appsignal.server'
+import {captureException} from '@sentry/react-router'
 import {CoreSignalResponseSchema} from './schemas'
 
 export class CoresignalClient {
@@ -21,10 +21,7 @@ export class CoresignalClient {
 			const data = await response.json()
 			return CoreSignalResponseSchema.parse(data)
 		} catch (error) {
-			sendAppsignalError(error, {
-				input: {shorthand},
-				method: 'enrichContact',
-			})
+			captureException(error)
 			return null
 		}
 	}

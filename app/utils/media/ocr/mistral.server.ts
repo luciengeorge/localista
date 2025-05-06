@@ -1,6 +1,6 @@
 import {Mistral} from '@mistralai/mistralai'
+import {captureException} from '@sentry/react-router'
 import {type ZodSchema} from 'zod'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 
 export async function extractTextFromBase64Image(base64ImageString: string) {
 	try {
@@ -33,7 +33,7 @@ Return only the text that you can read with high confidence, preserving the orig
 
 		return (chatResponse.choices?.[0]?.message.content ?? '') as string
 	} catch (error) {
-		setAppsignalError(error)
+		captureException(error)
 		return null
 	}
 }
@@ -83,7 +83,7 @@ export async function extractJSONFromBase64Image<T>(
 			return null
 		}
 	} catch (error) {
-		setAppsignalError(error)
+		captureException(error)
 		return null
 	}
 }

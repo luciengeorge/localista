@@ -1,4 +1,4 @@
-import {sendAppsignalError} from '../analytics/appsignal.server'
+import {captureException} from '@sentry/react-router'
 import {
 	FindEmailByLinkedinUrlResponseSchema,
 	type FindPersonEmailInput,
@@ -31,10 +31,7 @@ export class AnyMailFinderClient {
 			const parsed = FindPersonEmailResponseSchema.parse(data)
 			return parsed
 		} catch (error) {
-			sendAppsignalError(error, {
-				input,
-				method: 'findPersonEmail',
-			})
+			captureException(error)
 			return {
 				success: false,
 				input: input,
@@ -71,10 +68,7 @@ export class AnyMailFinderClient {
 			const parsed = FindEmailByLinkedinUrlResponseSchema.parse(data)
 			return parsed
 		} catch (error) {
-			sendAppsignalError(error, {
-				input: {linkedin_url},
-				method: 'findEmailByLinkedinUrl',
-			})
+			captureException(error)
 			return {
 				success: false,
 				input: {linkedin_url},
@@ -109,10 +103,7 @@ export class AnyMailFinderClient {
 			const parsed = ValidateEmailResponseSchema.parse(data)
 			return parsed
 		} catch (error) {
-			sendAppsignalError(error, {
-				input: {email},
-				method: 'validateEmail',
-			})
+			captureException(error)
 			return null
 		}
 	}

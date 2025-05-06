@@ -4,6 +4,7 @@ import {z} from 'zod'
 import {NameSchema} from '~/utils/auth/auth-schemas'
 
 import {invariantResponse} from '@epic-web/invariant'
+import {captureException} from '@sentry/react-router'
 import {kebabCase} from 'change-case'
 import {useState} from 'react'
 import {data} from 'react-router'
@@ -14,13 +15,13 @@ import {Field, Form} from '~/components/forms'
 import {Button} from '~/components/ui/button'
 import {Separator} from '~/components/ui/separator'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {NOT_ALLOWED_COMPANY_NAMES} from '../_auth+/onboarding'
 import {type Route} from './+types/index'
+
 export const ClientSchema = z.object({
 	name: z.string(),
 	emailAccountId: z.string().optional(),
@@ -196,7 +197,7 @@ export async function action({request}: Route.ActionArgs) {
 			})
 		})
 		.catch(async e => {
-			setAppsignalError(e)
+			captureException(e)
 			return data({status: 'error', result: submission.reply()} as const, {
 				status: 500,
 				headers: await createToastHeaders({

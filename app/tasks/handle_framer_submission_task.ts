@@ -5,12 +5,12 @@ import {
 	Rsvp,
 } from '@prisma/client'
 import {type InputJsonValue} from '@prisma/client/runtime/library'
+import {captureException} from '@sentry/react-router'
 import {task} from '@trigger.dev/sdk/v3'
 import {camelCase, capitalCase} from 'change-case'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import stringSimilarity from 'string-similarity'
 import {z} from 'zod'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {EmailSchema} from '~/utils/auth/auth-schemas'
 import {prisma} from '~/utils/data/db.server'
 import {castDate} from '~/utils/date-time/date-time'
@@ -175,7 +175,7 @@ export const handleFramerSubmissionTask = task({
 	run: async (payload: unknown) => {
 		const payloadResult = FramerSubmission.safeParse(payload)
 		if (!payloadResult.success) {
-			setAppsignalError(payloadResult.error.errors)
+			captureException(payloadResult.error.errors)
 			return
 		}
 		const {data} = payloadResult.data
@@ -196,7 +196,7 @@ export const handleFramerSubmissionTask = task({
 
 		const result = FramerSchema.safeParse(normalizedPayload)
 		if (!result.success) {
-			setAppsignalError(result.error.errors)
+			captureException(result.error.errors)
 			return
 		}
 		const {

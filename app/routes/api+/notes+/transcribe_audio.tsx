@@ -1,5 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {captureException} from '@sentry/react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {getTranscript} from '~/utils/media/stt/helpers.server'
@@ -44,7 +44,7 @@ export async function action({request}: Route.ActionArgs) {
 		})
 	} catch (error) {
 		if (error instanceof Response) throw error
-		setAppsignalError(error)
+		captureException(error)
 		return await getData({
 			status: 'error',
 			statusCode: 400,

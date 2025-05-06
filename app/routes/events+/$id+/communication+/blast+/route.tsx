@@ -8,6 +8,7 @@ import {
 	Segmentation,
 	TemplateType,
 } from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import diff from 'arr-diff'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -27,10 +28,6 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {scheduleBlastEmailTask} from '~/tasks/schedule-blast-email-task'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {
-	sendAppsignalError,
-	setAppsignalError,
-} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {
 	createToastHeaders,
@@ -336,7 +333,7 @@ export async function action({request, params}: Route.ActionArgs) {
 						)
 					}
 				} catch (error) {
-					sendAppsignalError(error)
+					captureException(error)
 				}
 			}
 		}
@@ -352,7 +349,7 @@ export async function action({request, params}: Route.ActionArgs) {
 			},
 		)
 	} catch (e) {
-		setAppsignalError(e)
+		captureException(e)
 		return data(
 			{
 				status: 'error',

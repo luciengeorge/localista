@@ -1,7 +1,7 @@
 import {renderAsync} from '@react-email/components'
+import {captureException} from '@sentry/react-router'
 import {type ReactElement} from 'react'
 import {z} from 'zod'
-import {setAppsignalError} from '../analytics/appsignal.server'
 
 const resendErrorSchema = z.union([
 	z.object({
@@ -97,7 +97,7 @@ export async function sendEmail({
 			}
 		}
 	} catch (error) {
-		setAppsignalError(error)
+		captureException(error)
 		if (error instanceof Error) {
 			return {
 				status: 'error',

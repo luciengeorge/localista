@@ -1,9 +1,6 @@
 import {createClient} from '@deepgram/sdk'
+import {captureException} from '@sentry/react-router'
 import {type z} from 'zod'
-import {
-	sendAppsignalError,
-	setAppsignalError,
-} from '../../analytics/appsignal.server'
 import {getAudioQuality} from './helpers.server'
 import {type DeepgramSupportedLanguageCodes} from './schemas'
 
@@ -37,14 +34,11 @@ export async function transcribeAudioBuffer(
 		const audioQuality = getAudioQuality(qualityPercentage)
 
 		if (!transcript) {
-			sendAppsignalError(new Error('Transcript is empty'), {
-				result,
-				error,
-			})
+			captureException(new Error('Transcript is empty'))
 		}
 		return {transcript, audioQuality, paragraphs}
 	} catch (error) {
-		setAppsignalError(error)
+		captureException(error)
 		throw error
 	}
 }

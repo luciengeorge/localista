@@ -1,4 +1,5 @@
 import {Maily} from '@maily-to/render'
+import {captureException} from '@sentry/react-router'
 import {type JSONContent} from '@tiptap/core'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {camelCase} from 'change-case'
@@ -9,7 +10,6 @@ import DomPurify from 'isomorphic-dompurify'
 import * as QrCode from 'qrcode'
 import {type ReactElement} from 'react'
 import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {sendEmail} from '~/utils/communication/email-engine/helpers.server'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
 import {prisma} from '~/utils/data/db.server'
@@ -267,13 +267,8 @@ export const sendBlastEmailTask = task({
 					throw error
 				})
 		} catch (error) {
-			const appSignalUID = sendAppsignalError(error, {
-				message: 'send-blast-email task error',
-				category: 'trigger.dev/email',
-				taskId: SEND_BLAST_EMAIL_TASK_ID,
-				payload: {guestId, communicationId},
-			})
-			logger.error('Error:', {error, appSignalUID})
+			captureException(error)
+			logger.error('Error:', {error})
 			throw error
 		}
 	},
