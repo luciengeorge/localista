@@ -394,7 +394,7 @@ function LocalistaTable({
 		>
 			<div
 				ref={parentRef}
-				className="overflow-auto min-w-full maw-w-full w-[100vh] h-[70vh]"
+				className="overflow-auto min-w-full maw-w-full w-[100dvw] h-[70dvh]"
 			>
 				<div
 					style={{

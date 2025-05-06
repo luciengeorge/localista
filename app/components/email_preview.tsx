@@ -2,7 +2,7 @@ import {ViewIcon} from '@hugeicons/react'
 import {useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {action as renderPreviewEmailAction} from '~/routes/api+/_util+/render-preview-email'
+import {type action as renderPreviewEmailAction} from '~/routes/api+/_util+/render-preview-email'
 import {Button} from './ui/button'
 import {
 	Dialog,
@@ -44,7 +44,7 @@ export function EmailPreviewDialog({
 					}
 				})
 		}
-	}, [open])
+	}, [open, csrf, previewFetcher, rawBody, variables])
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>

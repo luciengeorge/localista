@@ -8,7 +8,7 @@ import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {
 	CommTypeSchema,
-	TemplateContext,
+	type TemplateContext,
 } from '~/routes/events+/$id+/communication+/$slug'
 import {TemplateTypeSchema} from '~/utils/events/campaigns/templates/schemas'
 import {cn} from '~/utils/misc/misc'
@@ -150,6 +150,7 @@ export function TemplateNav({
 												)
 												return (
 													<Card
+														key={template.name}
 														className={cn(
 															'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
 															template.name === result
@@ -215,6 +216,7 @@ export function TemplateNav({
 								const templateInUse = templateTypes.includes(template.name)
 								return (
 									<Card
+										key={template.name}
 										className={cn(
 											'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
 											template.name === result

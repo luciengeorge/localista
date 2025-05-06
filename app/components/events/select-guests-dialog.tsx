@@ -251,7 +251,7 @@ export function SelectGuestsDialog({
 								deferredSearch(e.target.value)
 							}}
 						/>
-						<div className="overflow-y-auto max-h-[80vh]">
+						<div className="overflow-y-auto max-h-[80dvh]">
 							<DataTable
 								isFetching={isPending}
 								columns={columns}

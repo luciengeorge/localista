@@ -375,84 +375,83 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 	const isMobile = useIsMobile()
 
 	return (
-		<div>
-			<div className={cn('border rounded-xl', {'grid grid-cols-8': !isMobile})}>
-				<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
-					<h3>Blast emails</h3>
-					<Link
-						to={`/events/${event.id}/communication/blast/new`}
-						className={cn(buttonVariants({variant: 'default'}))}
-					>
-						Create blast email
-					</Link>
+		<div
+			className={cn('h-full border rounded-xl', {
+				'grid grid-cols-8': !isMobile,
+			})}
+		>
+			<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
+				<h3>Blast emails</h3>
+				<Link
+					to={`/events/${event.id}/communication/blast/new`}
+					className={cn(buttonVariants({variant: 'default'}))}
+				>
+					Create blast email
+				</Link>
 
-					{templates.map(template => {
-						return (
-							<Card
-								key={template.id}
-								className={cn('relative isolate', {
-									'border-primary': templateId === template.id,
-								})}
-							>
-								<CardHeader className="!pb-0 !px-3 !pt-3">
-									<CardTitle>
-										<Link
-											to={`/events/${event.id}/communication/blast/${template.id}`}
-											className="text-inherit"
-											prefetch="intent"
-											reloadDocument
-										>
-											<span className="absolute inset-0" />
-											{template.subject}
-										</Link>
-									</CardTitle>
-								</CardHeader>
-								<CardContent className="!px-3 !py-0">
-									{template.previewText}
-								</CardContent>
-								<CardFooter className="!p-3 flex justify-end">
-									{template.blastSentAt ? (
-										<Badge className="gap-2" variant="success">
-											<SentIcon className="size-5" />
-											{format(
-												toZonedTime(template.blastSentAt, event.timezone),
-												`MMM d, yyyy 'at' h:mm aaa '${event.timezone}'`,
-											)}
-										</Badge>
-									) : null}
-									{template.computedSendAt && !template.blastSentAt ? (
-										<Badge className="gap-2">
-											<Clock01Icon className="size-5" />
-											{template.relativeness === Relativeness.NOW
-												? 'now'
-												: format(
-														toZonedTime(
-															template.computedSendAt,
-															event.timezone,
-														),
-														`MMM d, yyyy 'at' h:mm aaa '${event.timezone}'`,
-													)}
-										</Badge>
-									) : null}
-								</CardFooter>
+				{templates.map(template => {
+					return (
+						<Card
+							key={template.id}
+							className={cn('relative isolate', {
+								'border-primary': templateId === template.id,
+							})}
+						>
+							<CardHeader className="!pb-0 !px-3 !pt-3">
+								<CardTitle>
+									<Link
+										to={`/events/${event.id}/communication/blast/${template.id}`}
+										className="text-inherit"
+										prefetch="intent"
+										reloadDocument
+									>
+										<span className="absolute inset-0" />
+										{template.subject}
+									</Link>
+								</CardTitle>
+							</CardHeader>
+							<CardContent className="!px-3 !py-0">
+								{template.previewText}
+							</CardContent>
+							<CardFooter className="!p-3 flex justify-end">
 								{template.blastSentAt ? (
-									<Tooltip>
-										<TooltipTrigger asChild>
-											<CheckmarkBadge01Icon
-												className="size-6 text-emerald-600 absolute top-3 right-3"
-												variant="solid"
-											/>
-										</TooltipTrigger>
-										<TooltipContent>This email has been sent</TooltipContent>
-									</Tooltip>
+									<Badge className="gap-2" variant="success">
+										<SentIcon className="size-5" />
+										{format(
+											toZonedTime(template.blastSentAt, event.timezone),
+											`MMM d, yyyy 'at' h:mm aaa '${event.timezone}'`,
+										)}
+									</Badge>
 								) : null}
-							</Card>
-						)
-					})}
-				</div>
-				<div className="flex flex-col col-span-6 p-4 h-full">
-					<Outlet />
-				</div>
+								{template.computedSendAt && !template.blastSentAt ? (
+									<Badge className="gap-2">
+										<Clock01Icon className="size-5" />
+										{template.relativeness === Relativeness.NOW
+											? 'now'
+											: format(
+													toZonedTime(template.computedSendAt, event.timezone),
+													`MMM d, yyyy 'at' h:mm aaa '${event.timezone}'`,
+												)}
+									</Badge>
+								) : null}
+							</CardFooter>
+							{template.blastSentAt ? (
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<CheckmarkBadge01Icon
+											className="size-6 text-emerald-600 absolute top-3 right-3"
+											variant="solid"
+										/>
+									</TooltipTrigger>
+									<TooltipContent>This email has been sent</TooltipContent>
+								</Tooltip>
+							) : null}
+						</Card>
+					)
+				})}
+			</div>
+			<div className="flex flex-col col-span-6 p-4 h-full">
+				<Outlet />
 			</div>
 		</div>
 	)
