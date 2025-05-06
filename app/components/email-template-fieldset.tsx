@@ -44,9 +44,9 @@ import {type z} from 'zod'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {type action as testEmailAction} from '~/routes/api+/emails+/test'
-import {
+import type {
 	TemplateContext,
-	type LoaderReturnType as TemplateLoaderReturnType,
+	LoaderReturnType as TemplateLoaderReturnType,
 } from '~/routes/events+/$id+/communication+/$slug'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
 import {parseCustomFieldData} from '~/utils/custom-field/custom_field'

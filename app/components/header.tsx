@@ -1,6 +1,12 @@
 import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
 import type React from 'react'
-import {createContext, ReactNode, useContext, useEffect, useState} from 'react'
+import {
+	createContext,
+	type ReactNode,
+	useContext,
+	useEffect,
+	useState,
+} from 'react'
 import {useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
@@ -109,7 +115,11 @@ export function HeaderProvider({children}: {children: ReactNode}) {
 	}, [isMobile])
 
 	const contextValue = {heightPx}
-	return <HeaderContext.Provider value={contextValue} children={children} />
+	return (
+		<HeaderContext.Provider value={contextValue}>
+			{children}
+		</HeaderContext.Provider>
+	)
 }
 
 export function useHeaderContext() {

@@ -44,7 +44,7 @@ export function EmailPreviewDialog({
 					}
 				})
 		}
-	}, [open])
+	}, [open, csrf, previewFetcher, rawBody, variables])
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>

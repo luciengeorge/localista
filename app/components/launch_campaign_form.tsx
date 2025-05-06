@@ -1,5 +1,5 @@
 import {Alert01Icon, SentIcon, UnavailableIcon} from '@hugeicons/react'
-import {EmailAccount, Event} from '@prisma/client'
+import type {EmailAccount, Event} from '@prisma/client'
 import {useSpinDelay} from 'spin-delay'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {Form} from './forms'

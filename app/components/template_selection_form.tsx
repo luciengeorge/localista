@@ -61,7 +61,7 @@ export function TemplateSelectionForm({
 					<ScrollArea className="h-full border-b">
 						<Editor
 							key={type}
-							contentHtml={prefillTemplate.body}
+							contentHtml={styleTag + prefillTemplate.body}
 							editable={false}
 							config={{
 								hasMenuBar: false,

@@ -55,7 +55,7 @@ const ScrollArea = React.forwardRef<
 			}
 		}, [isHorizontal])
 
-		function checkForOverflow() {
+		const checkForOverflow = React.useCallback(function () {
 			const viewport = viewportRef.current
 			if (!viewport) return
 
@@ -66,14 +66,14 @@ const ScrollArea = React.forwardRef<
 				(!isHorizontal && verticalOverflow)
 			)
 				setScrollState({isAtStart: true, isAtEnd: false})
-		}
+		}, [])
 
 		React.useEffect(() => {
 			checkForOverflow()
 
 			window.addEventListener('resize', checkForOverflow)
 			return () => window.removeEventListener('resize', checkForOverflow)
-		}, [])
+		}, [checkForOverflow])
 
 		return (
 			<>

@@ -3,7 +3,7 @@ import {Maily} from '@maily-to/render'
 import {data} from 'react-router'
 import {z} from 'zod'
 import {validatePostRequest} from '~/utils/forms/forms.server'
-import {Route} from './+types/render-preview-email'
+import {type Route} from './+types/render-preview-email'
 
 const RenderPreviewEmailSchema = z.object({
 	rawBody: z.string(),

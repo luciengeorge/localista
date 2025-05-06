@@ -8,7 +8,7 @@ import {useBreakpoint} from '~/hooks/use-breakpoint'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {
 	CommTypeSchema,
-	TemplateContext,
+	type TemplateContext,
 } from '~/routes/events+/$id+/communication+/$slug'
 import {TemplateTypeSchema} from '~/utils/events/campaigns/templates/schemas'
 import {cn} from '~/utils/misc/misc'
