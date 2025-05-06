@@ -260,7 +260,9 @@ export function EmailTemplateFieldset({
 				rawBody={rawBody.value}
 				variables={
 					Object.fromEntries(
-						Object.entries(variables).filter(([k, v]) => typeof v === 'string'),
+						Object.entries(variables).filter(
+							([_k, v]) => typeof v === 'string',
+						),
 					) as Record<string, string>
 				}
 			/>
