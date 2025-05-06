@@ -1,10 +1,12 @@
 import {type Client} from '@prisma/client'
+import {setUser} from '@sentry/react-router'
 import {NuqsAdapter} from 'nuqs/adapters/react-router/v7'
 import posthogClient from 'posthog-js'
 import {useEffect} from 'react'
 import {IntlProvider} from 'react-intl'
 import {Outlet, data, redirect, useLoaderData, useLocation} from 'react-router'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
+import {getClientIPAddress} from 'remix-utils/get-client-ip-address'
 import {HoneypotProvider} from 'remix-utils/honeypot/react'
 import coverAssetUrl from '~/assets/images/cover.png?url'
 import globalStylesheetUrl from '~/assets/stylesheets/global.css?url'
@@ -175,6 +177,14 @@ export async function loader({request}: Route.LoaderArgs) {
 	const ENV = getEnv()
 	const user = await getUser(request)
 	const client = await getClient(request)
+	if (client && user && process.env.NODE_ENV === 'production') {
+		setUser({
+			id: user.id,
+			email: user.email,
+			username: client.slug,
+			ip_address: getClientIPAddress(request),
+		})
+	}
 	const locale = getLocaleFromRequest(request)
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
