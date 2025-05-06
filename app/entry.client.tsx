@@ -16,6 +16,7 @@ import {HydratedRouter} from 'react-router/dom'
 Sentry.init({
 	dsn: ENV.SENTRY_DSN,
 	environment: ENV.MODE,
+	enabled: ENV.MODE === 'production',
 	sendDefaultPii: true,
 	beforeSend(event) {
 		if (event.request?.url) {

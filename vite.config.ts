@@ -40,7 +40,7 @@ export default defineConfig(config => ({
 		tsconfigPaths(),
 		envOnlyMacros(),
 		dsv(),
-		/* process.env.NODE_ENV === 'production' && */ process.env.SENTRY_AUTH_TOKEN
+		process.env.NODE_ENV === 'production' && process.env.SENTRY_AUTH_TOKEN
 			? sentryReactRouter(sentryConfig, config)
 			: null,
 	],

@@ -6,6 +6,7 @@ import process from 'node:process'
 Sentry.init({
 	dsn: process.env.SENTRY_DSN,
 	environment: process.env.NODE_ENV,
+	enabled: process.env.NODE_ENV === 'production',
 	// Adds request headers and IP for users, for more info visit:
 	// https://docs.sentry.io/platforms/javascript/guides/react-router/configuration/options/#sendDefaultPii
 	sendDefaultPii: true,

@@ -10,7 +10,7 @@ export default {
 	presets: [vercelPreset()],
 	buildEnd: async ({viteConfig, reactRouterConfig, buildManifest}) => {
 		if (
-			// process.env.NODE_ENV === 'production' &&
+			process.env.NODE_ENV === 'production' &&
 			process.env.SENTRY_AUTH_TOKEN
 		) {
 			await sentryOnBuildEnd({
