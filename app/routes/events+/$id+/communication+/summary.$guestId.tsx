@@ -302,7 +302,7 @@ export default function SummaryGuestCommunication({
 
 	return (
 		<ResponsiveSheet open={open} onOpenChange={setOpen}>
-			<div className="flex flex-col">
+			<div className="flex flex-col h-full">
 				<div className="bg-accent p-3 rounded-t-lg relative">
 					<Link to=".." className="absolute lg:hidden top-3 right-3">
 						<span className="sr-only">close</span>
@@ -333,7 +333,7 @@ export default function SummaryGuestCommunication({
 						</div>
 					</div>
 				</div>
-				<div className="p-3 rounded-lg grow space-y-3">
+				<div className="p-3 rounded-lg space-y-3 h-px flex-grow">
 					{match(guest.channel)
 						.with(Channel.EMAIL, () => (
 							<EmailCampaignPreview guest={guest} customFields={customFields} />

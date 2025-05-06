@@ -3,6 +3,7 @@ import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summar
 import {Communication} from './communication'
 import {EmptyState} from './empty-state'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'
+import {ScrollArea} from './ui/scroll-area'
 
 export function EmailCampaignPreview({
 	guest,
@@ -36,12 +37,17 @@ export function EmailCampaignPreview({
 			</div>
 		)
 	}
-	return communications.map(communication => (
-		<Communication
-			communication={communication}
-			contact={contact}
-			customFields={customFields}
-			key={communication.id}
-		/>
-	))
+
+	return (
+		<ScrollArea className="h-full">
+			{communications.map(communication => (
+				<Communication
+					communication={communication}
+					contact={contact}
+					customFields={customFields}
+					key={communication.id}
+				/>
+			))}
+		</ScrollArea>
+	)
 }

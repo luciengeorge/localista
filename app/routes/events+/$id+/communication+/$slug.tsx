@@ -463,7 +463,7 @@ export default function Template({loaderData}: Route.ComponentProps) {
 
 	return (
 		<div
-			className={cn('h-[80vh] border rounded-xl', {
+			className={cn('h-full border rounded-xl', {
 				'grid grid-cols-8': !isMobile,
 			})}
 		>

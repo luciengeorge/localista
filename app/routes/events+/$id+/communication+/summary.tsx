@@ -314,19 +314,18 @@ export async function action({request, params}: Route.ActionArgs) {
 }
 
 export default function Campaign({loaderData}: Route.ComponentProps) {
-	const {event, emailAccount, accessToken, runId, isEmailAccountValid} =
-		loaderData
+	const {event, accessToken, runId} = loaderData
 	const {guestId} = useParams()
 
 	return (
-		<div className="flex flex-col grow gap-3 overflow-hidden max-h-full relative">
+		<div className="flex flex-col flex-grow gap-3 overflow-hidden h-full relative">
 			{accessToken && runId ? (
 				<TriggerAuthContext.Provider value={{accessToken}}>
 					<CampaignLaunchProgress runId={runId} />
 				</TriggerAuthContext.Provider>
 			) : null}
-			<div className="grid grid-cols-8 grid-flow-row auto-rows-min h-min border rounded-lg">
-				<div className="hidden lg:flex lg:flex-col lg:col-span-2 p-2 bg-accent rounded-l-md border-r bg-white">
+			<div className="grid grid-cols-8 grid-flow-row grid-rows-1 h-full border rounded-lg">
+				<div className="hidden lg:flex lg:flex-col lg:col-span-2 p-2 bg-accent rounded-l-md border-r bg-white h-full">
 					<div className="p-4">
 						<SearchForm />
 					</div>
@@ -340,7 +339,7 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 							/>
 						</div>
 					)}
-					<ScrollArea className="h-[calc(100dvh-364px)] grow">
+					<ScrollArea className="h-full grow">
 						<div className="flex flex-col gap-2 p-4 pt-0">
 							{event?.guests.map(guest => (
 								<CampaignGuest
@@ -353,7 +352,7 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 					</ScrollArea>
 				</div>
 
-				<div className="col-span-8 lg:col-span-6 bg-secondary-50 rounded-t-lg overflow-scroll flex flex-col gap-2">
+				<div className="col-span-8 lg:col-span-6 bg-secondary-50 rounded-t-lg flex flex-col gap-2 h-full">
 					<Outlet />
 					{guestId ? null : (
 						<>

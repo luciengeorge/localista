@@ -279,7 +279,9 @@ export default function EventCommunicationRoute({
 					))}
 				</div>
 			</ScrollArea>
-			<Outlet />
+			<div className="h-[85dvh]">
+				<Outlet />
+			</div>
 		</div>
 	)
 }

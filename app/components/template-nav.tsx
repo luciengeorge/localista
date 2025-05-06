@@ -150,6 +150,7 @@ export function TemplateNav({
 												)
 												return (
 													<Card
+														key={template.name}
 														className={cn(
 															'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
 															template.name === result
@@ -215,6 +216,7 @@ export function TemplateNav({
 								const templateInUse = templateTypes.includes(template.name)
 								return (
 									<Card
+										key={template.name}
 										className={cn(
 											'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
 											template.name === result
