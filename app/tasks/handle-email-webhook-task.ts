@@ -1,5 +1,5 @@
+import {captureException} from '@sentry/react-router'
 import {logger, task} from '@trigger.dev/sdk/v3'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {fetchAccount} from '~/utils/communication/email-engine/helpers.server'
 import {EmailEngineWebhookSchema} from '~/utils/communication/email-engine/schemas'
 import {prisma} from '~/utils/data/db.server'
@@ -17,7 +17,7 @@ export const handleEmailWebhookTask = task({
 	run: async ({data}: {data: unknown}) => {
 		const result = EmailEngineWebhookSchema.safeParse(data)
 		if (!result.success) {
-			setAppsignalError(result.error)
+			captureException(result.error)
 			return
 		}
 		switch (result.data.event) {

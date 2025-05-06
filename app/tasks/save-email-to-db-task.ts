@@ -1,7 +1,7 @@
 import {EmailStatus} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {
 	getEmailInfo,
 	searchMessages,
@@ -103,7 +103,7 @@ export const saveEmailToDbTask = task({
 				},
 			})
 		} catch (error) {
-			sendAppsignalError(error)
+			captureException(error)
 			throw error
 		}
 	},

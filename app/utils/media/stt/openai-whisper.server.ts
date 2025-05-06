@@ -1,7 +1,7 @@
+import {captureException} from '@sentry/react-router'
 import fs from 'fs'
 import OpenAI from 'openai'
 import {z} from 'zod'
-import {setAppsignalError} from '../../analytics/appsignal.server'
 import {TranscriptionAudioQuality} from './schemas'
 
 const OpenAISTTResponseSchema = z.object({
@@ -28,7 +28,7 @@ export async function transcribeAudioBuffer(audioBuffer: Buffer) {
 			paragraphs: {transcript},
 		}
 	} catch (error) {
-		setAppsignalError(error)
+		captureException(error)
 		throw error
 	}
 }

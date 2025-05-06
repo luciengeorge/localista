@@ -4,8 +4,6 @@ export const schema = z.object({
 	ANY_MAIL_FINDER_API_KEY: z.string(),
 	ANTHROPIC_API_KEY: z.string(),
 	APOLLO_API_KEY: z.string(),
-	APPSIGNAL_FRONTEND_KEY: z.string(),
-	APPSIGNAL_PUSH_API_KEY: z.string(),
 	CLIENT_SECRET: z.string(),
 	CLOUDFLARE_ACCOUNT_ID: z.string(),
 	CLOUDFLARE_API_TOKEN: z.string(),
@@ -66,6 +64,11 @@ export const schema = z.object({
 	STRIPE_CONNECT_WEBHOOK_SIGNING_SECRET: z.string(),
 	EMAIL_ENGINE_DOMAIN: z.string(),
 	BLOG_DOMAIN: z.string(),
+	SENTRY_DSN: z.string(),
+	SENTRY_PROJECT: z.string(),
+	SENTRY_AUTH_TOKEN: z.string(),
+	SENTRY_ORG: z.string(),
+	VERCEL_GIT_COMMIT_SHA: z.string().optional(),
 })
 
 declare global {
@@ -102,8 +105,8 @@ export function getEnv() {
 		MODE: process.env.NODE_ENV,
 		POSTHOG_PROJECT_ID: process.env.POSTHOG_PROJECT_ID,
 		OPENPANEL_CLIENT_ID: process.env.OPENPANEL_CLIENT_ID,
-		APPSIGNAL_FRONTEND_KEY: process.env.APPSIGNAL_FRONTEND_KEY,
 		FLY_IMAGE_REF: process.env.FLY_IMAGE_REF,
+		SENTRY_DSN: process.env.SENTRY_DSN,
 	}
 }
 

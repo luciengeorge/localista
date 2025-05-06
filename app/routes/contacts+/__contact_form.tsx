@@ -14,6 +14,7 @@ import {
 	type CustomField,
 	type Guest,
 } from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import IntlTelInput from 'intl-tel-input/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
@@ -51,7 +52,6 @@ import {Switch} from '~/components/ui/switch'
 import {useHydrated} from '~/hooks/use-hydrated'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
 import {type enrichTask} from '~/tasks/enrich-task'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {
 	findExistingContact,
@@ -403,7 +403,7 @@ export const action = serverOnly$(async function ({
 				) {
 					return {prismaContactId: null, status: 'error', error}
 				}
-				setAppsignalError(error)
+				captureException(error)
 				throw error
 			}
 		})
@@ -442,7 +442,7 @@ export const action = serverOnly$(async function ({
 			description: `${event?.id ? 'Guest' : 'Contact'} ${!existingContact ? 'created' : 'updated'}  successfully`,
 		})
 	} catch (error) {
-		setAppsignalError(error)
+		captureException(error)
 		return await getData({
 			status: 'error',
 			statusCode: 500,

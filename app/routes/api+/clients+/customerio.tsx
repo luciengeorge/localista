@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
 import {CustomerIoRegion} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {data, redirect} from 'react-router'
 import {z} from 'zod'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
@@ -44,7 +44,7 @@ export async function action({request}: Route.ActionArgs) {
 			},
 		})
 		.catch(async error => {
-			setAppsignalError(error)
+			captureException(error)
 			return data(
 				{
 					status: 'error',

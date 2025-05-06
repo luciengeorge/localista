@@ -1,5 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {Channel, Rsvp, TemplateType, type EventConfig} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import confetti from 'canvas-confetti'
 import {convert} from 'html-to-text'
 import {useEffect, useState} from 'react'
@@ -10,7 +11,6 @@ import {EventDetails} from '~/components/events/details/details'
 import {PaymentDialog} from '~/components/events/payment-dialog'
 import ArticleContainer from '~/components/ui/article-container'
 import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {getUser} from '~/utils/auth/auth.server'
 import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
 import {registrationStorage} from '~/utils/cookies/registration.server'
@@ -413,10 +413,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 				})
 
 				if (response && 'error' in response) {
-					sendAppsignalError(response.error, {
-						message: 'Error sending email',
-						category: 'email',
-					})
+					captureException(response.error)
 				} else if (response && 'messageId' in response) {
 					await prisma.communication.update({
 						where: {id: communicationId},

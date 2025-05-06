@@ -1,11 +1,11 @@
 import {Channel, CustomFieldDataType, type Prisma} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import diff from 'arr-diff'
 import * as chrono from 'chrono-node'
 import clsx, {type ClassValue} from 'clsx'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {twMerge} from 'tailwind-merge'
 import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
-import {captureError} from '../analytics/appsignal.client'
 
 export const LOCALISTA = 'localista'
 export const HEALTHCHECK_PATH = '/api/healthcheck'
@@ -215,7 +215,7 @@ export function getParsedPhoneNumber(phone?: string | null) {
 			return null
 		}
 
-		captureError(error)
+		captureException(error)
 		throw error
 	}
 }

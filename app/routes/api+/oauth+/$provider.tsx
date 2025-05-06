@@ -1,6 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import {type Prisma} from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {captureException} from '@sentry/react-router'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {type Connection} from '@unified-api/typescript-sdk/sdk/models/shared'
 import {capitalCase} from 'change-case'
@@ -10,7 +11,6 @@ import {
 	ProviderNameSchema,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider-connection-form'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {connectionSessionStorage} from '~/utils/cookies/connections.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
@@ -327,7 +327,7 @@ export async function action({request, params}: Route.ActionArgs) {
 			err = new Error(message)
 		}
 
-		sendAppsignalError(error, {request})
+		captureException(error)
 		return redirectWithErrorToast(err, connectionStorage)
 	}
 }

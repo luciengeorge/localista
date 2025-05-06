@@ -1,13 +1,13 @@
 import {parseWithZod} from '@conform-to/zod'
 import type {CrmProvider} from '@prisma/client'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {captureException} from '@sentry/react-router'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {CrmContact} from '@unified-api/typescript-sdk/sdk/models/shared'
 import {data} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z, ZodError} from 'zod'
 import {HUBSPOT_PROVIDER_NAME} from '~/components/provider-connection-form'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast, type ToastInput} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
@@ -303,7 +303,7 @@ export async function action({request}: Route.ActionArgs) {
 			const unifiedErrorObject = JSON.parse(error.body)
 
 			if (unifiedErrorObject.statusCode >= 500) {
-				sendAppsignalError(error)
+				captureException(error)
 
 				toastParams.description =
 					process.env.NODE_ENV === 'development'
@@ -330,7 +330,7 @@ export async function action({request}: Route.ActionArgs) {
 
 		if (error instanceof Error) {
 			if (!toastParams.code) {
-				sendAppsignalError(error)
+				captureException(error)
 
 				toastParams.description = error.message
 				toastParams.code = 500

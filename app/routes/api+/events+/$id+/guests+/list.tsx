@@ -1,6 +1,6 @@
 import {invariantResponse} from '@epic-web/invariant'
+import {captureException} from '@sentry/react-router'
 import {data} from 'react-router'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import type {Route} from './+types/list'
@@ -48,7 +48,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			)
 		}
 
-		setAppsignalError(error)
+		captureException(error)
 		return data({status: 'error', message: 'Server error'} as const, {
 			status: 500,
 		})

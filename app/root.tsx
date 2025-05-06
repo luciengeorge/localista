@@ -1,9 +1,7 @@
-import {setSessionData} from '@appsignal/nodejs'
-import {ErrorBoundary as AppsignalErrorBoundary} from '@appsignal/react'
 import {type Client} from '@prisma/client'
 import {NuqsAdapter} from 'nuqs/adapters/react-router/v7'
 import posthogClient from 'posthog-js'
-import {useCallback, useEffect} from 'react'
+import {useEffect} from 'react'
 import {IntlProvider} from 'react-intl'
 import {Outlet, data, redirect, useLoaderData, useLocation} from 'react-router'
 import {AuthenticityTokenProvider} from 'remix-utils/csrf/react'
@@ -13,7 +11,7 @@ import globalStylesheetUrl from '~/assets/stylesheets/global.css?url'
 import tableAssetUrl from '~/assets/stylesheets/table.css?url'
 import tailwindStylesheetUrl from '~/assets/stylesheets/tailwind.css?url'
 import {Error} from '~/components/error.tsx'
-import {GeneralErrorBoundary} from '~/components/general_error_boundary.tsx'
+import {GeneralErrorBoundary} from '~/components/general-error-boundary'
 import {ShowToast} from '~/components/show_toast.tsx'
 import {getUser} from '~/utils/auth/auth.server'
 import {csrf} from '~/utils/cookies/csrf.server.ts'
@@ -31,7 +29,6 @@ import {TouchProvider} from './providers/touch-provider'
 import {EVENT_PATH_REGEX} from './routes/events+/$id+'
 import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
-import {appsignal} from './utils/analytics/appsignal.client'
 import {getHints} from './utils/client/client-hints'
 import {getClient} from './utils/client/client.server'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
@@ -179,12 +176,6 @@ export async function loader({request}: Route.LoaderArgs) {
 	const user = await getUser(request)
 	const client = await getClient(request)
 	const locale = getLocaleFromRequest(request)
-	if (user || client) {
-		setSessionData({
-			userId: user?.id,
-			clientId: client?.id,
-		})
-	}
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
 	const clients = user?.admin
@@ -356,87 +347,73 @@ function App({loaderData}: {loaderData: Route.ComponentProps['loaderData']}) {
 }
 
 export default function AppWithProviders({loaderData}: Route.ComponentProps) {
-	const fallback = useCallback(() => <ErrorBoundary />, [])
 	return (
-		<AppsignalErrorBoundary instance={appsignal} fallback={fallback}>
-			<IntlProvider locale={loaderData.locale}>
-				<NuqsAdapter>
-					<TouchProvider>
-						<TooltipProvider delayDuration={0}>
-							<HoneypotProvider {...loaderData.honeyProps}>
-								<AuthenticityTokenProvider token={loaderData.csrfToken}>
-									<App loaderData={loaderData} />
-								</AuthenticityTokenProvider>
-							</HoneypotProvider>
-						</TooltipProvider>
-					</TouchProvider>
-				</NuqsAdapter>
-			</IntlProvider>
-		</AppsignalErrorBoundary>
+		<IntlProvider locale={loaderData.locale}>
+			<NuqsAdapter>
+				<TouchProvider>
+					<TooltipProvider delayDuration={0}>
+						<HoneypotProvider {...loaderData.honeyProps}>
+							<AuthenticityTokenProvider token={loaderData.csrfToken}>
+								<App loaderData={loaderData} />
+							</AuthenticityTokenProvider>
+						</HoneypotProvider>
+					</TooltipProvider>
+				</TouchProvider>
+			</NuqsAdapter>
+		</IntlProvider>
 	)
 }
 
 export function ErrorBoundary() {
 	return (
-		<Document>
-			<GeneralErrorBoundary
-				statusHandlers={{
-					400: () => (
-						<Error statusCode={400}>
-							<Error.Title>Bad Request</Error.Title>
-							<Error.Message>
-								Your request is invalid, please try again
-							</Error.Message>
-							<Error.CTA to="/">Go back home</Error.CTA>
-						</Error>
-					),
-					403: () => (
-						<Error statusCode={403}>
-							<Error.Title>Forbidden</Error.Title>
-							<Error.Message>
-								You don't have permission to access this page
-							</Error.Message>
-							<Error.CTA to="/">Go back home</Error.CTA>
-						</Error>
-					),
-					404: () => (
-						<Error statusCode={404}>
-							<Error.Title>Page not found</Error.Title>
-							<Error.Message>
-								The page you're looking for doesn't exist
-							</Error.Message>
-							<Error.CTA to="/">Go back home</Error.CTA>
-						</Error>
-					),
-					405: () => (
-						<Error statusCode={405}>
-							<Error.Title>Method not allowed</Error.Title>
-							<Error.Message>
-								The method you're using is not allowed for this route
-							</Error.Message>
-							<Error.CTA to="/">Go back home</Error.CTA>
-						</Error>
-					),
-					429: () => (
-						<Error statusCode={429}>
-							<Error.Title>Too many requests</Error.Title>
-							<Error.Message>
-								You've made too many requests, please try again later
-							</Error.Message>
-							<Error.CTA to="/">Go back home</Error.CTA>
-						</Error>
-					),
-					500: () => (
-						<Error statusCode={500}>
-							<Error.Title>Sorry, something went wrong</Error.Title>
-							<Error.Message>
-								We're working on getting this fixed as soon as we can
-							</Error.Message>
-							<Error.CTA to="/">Go back home</Error.CTA>
-						</Error>
-					),
-				}}
-				unexpectedErrorHandler={() => (
+		<GeneralErrorBoundary
+			statusHandlers={{
+				400: () => (
+					<Error statusCode={400}>
+						<Error.Title>Bad Request</Error.Title>
+						<Error.Message>
+							Your request is invalid, please try again
+						</Error.Message>
+						<Error.CTA to="/">Go back home</Error.CTA>
+					</Error>
+				),
+				403: () => (
+					<Error statusCode={403}>
+						<Error.Title>Forbidden</Error.Title>
+						<Error.Message>
+							You don't have permission to access this page
+						</Error.Message>
+						<Error.CTA to="/">Go back home</Error.CTA>
+					</Error>
+				),
+				404: () => (
+					<Error statusCode={404}>
+						<Error.Title>Page not found</Error.Title>
+						<Error.Message>
+							The page you're looking for doesn't exist
+						</Error.Message>
+						<Error.CTA to="/">Go back home</Error.CTA>
+					</Error>
+				),
+				405: () => (
+					<Error statusCode={405}>
+						<Error.Title>Method not allowed</Error.Title>
+						<Error.Message>
+							The method you're using is not allowed for this route
+						</Error.Message>
+						<Error.CTA to="/">Go back home</Error.CTA>
+					</Error>
+				),
+				429: () => (
+					<Error statusCode={429}>
+						<Error.Title>Too many requests</Error.Title>
+						<Error.Message>
+							You've made too many requests, please try again later
+						</Error.Message>
+						<Error.CTA to="/">Go back home</Error.CTA>
+					</Error>
+				),
+				500: () => (
 					<Error statusCode={500}>
 						<Error.Title>Sorry, something went wrong</Error.Title>
 						<Error.Message>
@@ -444,8 +421,17 @@ export function ErrorBoundary() {
 						</Error.Message>
 						<Error.CTA to="/">Go back home</Error.CTA>
 					</Error>
-				)}
-			/>
-		</Document>
+				),
+			}}
+			unexpectedErrorHandler={() => (
+				<Error statusCode={500}>
+					<Error.Title>Sorry, something went wrong</Error.Title>
+					<Error.Message>
+						We're working on getting this fixed as soon as we can
+					</Error.Message>
+					<Error.CTA to="/">Go back home</Error.CTA>
+				</Error>
+			)}
+		/>
 	)
 }

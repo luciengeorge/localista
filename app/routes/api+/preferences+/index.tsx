@@ -1,4 +1,4 @@
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
+import {captureException} from '@sentry/react-router'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
@@ -44,13 +44,13 @@ export async function action({request}: Route.ActionArgs) {
 		let message = 'Oups.. Something went wrong. Try again or contact us'
 
 		if (error instanceof Response) {
-			if (error.status >= 500) sendAppsignalError(error)
+			if (error.status >= 500) captureException(error)
 
 			message = process.env.NODE_ENV === 'development' ? '' : message
 		}
 
 		if (error instanceof Error) {
-			sendAppsignalError(error)
+			captureException(error)
 			message = process.env.NODE_ENV === 'development' ? error.message : message
 		}
 

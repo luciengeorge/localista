@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {CustomFieldDataType} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {z} from 'zod'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {
 	upsertCustomField,
@@ -91,7 +91,7 @@ export async function action({request, params}: Route.ActionArgs) {
 	} catch (error) {
 		console.error(error)
 		if (error instanceof Response) throw error
-		setAppsignalError(error)
+		captureException(error)
 		return await getData({
 			status: 'error',
 			toast: {

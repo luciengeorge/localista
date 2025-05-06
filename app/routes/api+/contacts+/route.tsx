@@ -1,8 +1,8 @@
 import {parseWithZod} from '@conform-to/zod'
+import {captureException} from '@sentry/react-router'
 import pluralize from 'pluralize'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server'
 import {
@@ -64,7 +64,7 @@ export async function action({request}: Route.ActionArgs) {
 			},
 		})
 		.catch(async e => {
-			setAppsignalError(e)
+			captureException(e)
 			throw await redirectWithToast(`/contacts`, {
 				status: 'error',
 				title: 'Error',

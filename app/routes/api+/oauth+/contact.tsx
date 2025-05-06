@@ -1,10 +1,10 @@
+import {captureException} from '@sentry/react-router'
 import {redirect} from 'react-router'
 import {z} from 'zod'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
 } from '~/components/provider-connection-form'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
 import {requireUser} from '~/utils/auth/auth.server'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
@@ -150,7 +150,7 @@ export async function action({request}: Route.ActionArgs) {
 
 		return redirect(`/events/${body.eventId}/guests`)
 	} catch (error: Error | any) {
-		sendAppsignalError(error)
+		captureException(error)
 		const redirectUrl = new URL(request.headers.get('referer') || '')
 		return await redirectWithToast(redirectUrl.pathname, {
 			status: 'error',

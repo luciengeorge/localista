@@ -1,4 +1,5 @@
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
+import {captureException} from '@sentry/react-router'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {
 	CrmDeal,
@@ -8,7 +9,6 @@ import type {
 	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
 import {data} from 'react-router'
-import {sendAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {prisma} from '~/utils/data/db.server'
 import {oauthConnectionState} from '~/utils/oauth_connection.server'
@@ -121,7 +121,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 				}
 			}
 
-			unifiedErrorObject.statusCode >= 500 && sendAppsignalError(error)
+			unifiedErrorObject.statusCode >= 500 && captureException(error)
 			return data(
 				{
 					code: unifiedErrorObject.statusCode,
@@ -132,7 +132,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			)
 		}
 
-		sendAppsignalError(error, {request})
+		captureException(error)
 		return data(
 			{
 				status: 'error',

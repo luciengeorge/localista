@@ -1,3 +1,4 @@
+import {captureException} from '@sentry/react-router'
 import {useEffect} from 'react'
 import {
 	isRouteErrorResponse,
@@ -5,7 +6,6 @@ import {
 	useRouteError,
 	type ErrorResponse,
 } from 'react-router'
-import {captureError} from '~/utils/analytics/appsignal.client'
 import {getErrorMessage} from '~/utils/misc/misc'
 
 type StatusHandler = (info: {
@@ -28,6 +28,7 @@ export function GeneralErrorBoundary({
 }) {
 	const error = useRouteError()
 	const params = useParams()
+	const isResponse = isRouteErrorResponse(error)
 
 	if (
 		typeof document !== 'undefined' &&
@@ -37,10 +38,10 @@ export function GeneralErrorBoundary({
 	}
 
 	useEffect(() => {
-		if (error) {
-			captureError(error)
-		}
-	}, [error])
+		if (isResponse) return
+
+		captureException(error)
+	}, [error, isResponse])
 
 	return isRouteErrorResponse(error)
 		? (statusHandlers?.[error.status] ?? defaultStatusHandler)({

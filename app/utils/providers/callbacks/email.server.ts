@@ -1,4 +1,4 @@
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
+import {captureException} from '@sentry/react-router'
 import {type CurrentUser} from '~/utils/auth/auth.server'
 import {fetchAccount} from '~/utils/communication/email-engine/helpers.server'
 import {
@@ -60,7 +60,7 @@ export async function handleEmailCallback({
 			},
 		})
 		.catch(async e => {
-			setAppsignalError(e)
+			captureException(e)
 			throw await redirectWithToast(
 				['/settings/integrations', searchParams?.toString()]
 					.filter(Boolean)

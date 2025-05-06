@@ -1,5 +1,5 @@
+import {captureException} from '@sentry/react-router'
 import {type z} from 'zod'
-import {sendAppsignalError} from '../analytics/appsignal.server'
 import {unified} from '../providers/unified.server'
 import {
 	HUBSPOT_CONTACT_OBJECT_TYPE_ID,
@@ -68,12 +68,7 @@ export class HubspotClient {
 			return data.result
 		} catch (error) {
 			console.error('getMeeting', error)
-			sendAppsignalError(error, {
-				message: 'HubspotClient.getMeeting() sdk error',
-				category: 'unified.to/meetings#read',
-				taskId: 'handle-hubspot-webhook',
-				payload: {meetingId, connectionId: this.connectionId},
-			})
+			captureException(error)
 			return null
 		}
 	}
@@ -98,12 +93,7 @@ export class HubspotClient {
 			return data.result
 		} catch (error) {
 			console.error('getOwner', error)
-			sendAppsignalError(error, {
-				message: 'HubspotClient.getOwner() sdk error',
-				category: 'unified.to/owners#read',
-				taskId: 'handle-hubspot-webhook',
-				payload: {ownerId, connectionId: this.connectionId},
-			})
+			captureException(error)
 			return null
 		}
 	}
@@ -128,12 +118,7 @@ export class HubspotClient {
 			return data.result
 		} catch (error) {
 			console.error('getContact', error)
-			sendAppsignalError(error, {
-				message: 'HubspotClient.getContact() sdk error',
-				category: 'unified.to/contacts#read',
-				taskId: 'handle-hubspot-webhook',
-				payload: {contactId, connectionId: this.connectionId},
-			})
+			captureException(error)
 			return null
 		}
 	}
@@ -180,11 +165,7 @@ export class HubspotClient {
 			return [...meetings, ...data.result.results]
 		} catch (error) {
 			console.error('getMeetingLinks', error)
-			sendAppsignalError(error, {
-				message: 'HubspotClient.getMeetingLinks() sdk error',
-				category: 'unified.to/meeting-links#read',
-				payload: {connectionId: this.connectionId},
-			})
+			captureException(error)
 			throw error
 		}
 	}

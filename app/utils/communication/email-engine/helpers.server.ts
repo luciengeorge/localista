@@ -1,6 +1,6 @@
 import {EmailAccountState} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {type z} from 'zod'
-import {sendAppsignalError} from '../../analytics/appsignal.server'
 import {
 	AuthenticationFormLinkSchema,
 	DeleteAccountSchema,
@@ -44,7 +44,7 @@ export async function generateAuthenticationLink({
 		const data = await response.json()
 		return AuthenticationFormLinkSchema.parse(data)
 	} catch (error) {
-		sendAppsignalError(error)
+		captureException(error)
 		return {url: null}
 	}
 }
@@ -63,7 +63,7 @@ export async function fetchAccount(accountId: string) {
 
 		return FullAccountInfoSchema.parse(data)
 	} catch (error) {
-		sendAppsignalError(error)
+		captureException(error)
 		return null
 	}
 }
@@ -167,7 +167,7 @@ export async function sendEmail({
 		return SendEmailSchema.parse(data)
 	} catch (error) {
 		console.error({error})
-		sendAppsignalError(error)
+		captureException(error)
 		return {
 			error: 'Something went wrong',
 			message: 'Failed to send email',
@@ -190,7 +190,7 @@ export async function deleteAccount(providerId: string) {
 		return DeleteAccountSchema.parse(data)
 	} catch (error) {
 		console.error('email_engine deleteAccount() error:', error)
-		sendAppsignalError(error)
+		captureException(error)
 		return {account: providerId, deleted: false}
 	}
 }
@@ -231,7 +231,7 @@ export async function searchMessages({
 		return MessageSearchSchema.parse(data)
 	} catch (error) {
 		console.error('email_engine searchMessages() error:', error)
-		sendAppsignalError(error)
+		captureException(error)
 		return {messages: [], total: 0, page: 0, pages: 0}
 	}
 }
@@ -258,7 +258,7 @@ export async function getEmailInfo({
 		return MessageDetailsSchema.parse(data)
 	} catch (error) {
 		console.error('email_engine searchMessages() error:', error)
-		sendAppsignalError(error)
+		captureException(error)
 		return null
 	}
 }

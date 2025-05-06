@@ -1,6 +1,7 @@
 import {invariantResponse} from '@epic-web/invariant'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {data, redirect} from 'react-router'
@@ -12,7 +13,6 @@ import {EmailTemplate} from '~/components/email_template'
 import {TemplateNav} from '~/components/template-nav'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {setAppsignalError} from '~/utils/analytics/appsignal.server'
 import {requireUser} from '~/utils/auth/auth.server'
 import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
 import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
@@ -414,7 +414,7 @@ export async function action({request, params}: Route.ActionArgs) {
 			}
 		}
 	} catch (e) {
-		setAppsignalError(e)
+		captureException(e)
 		return data(
 			{
 				status: 'error',
