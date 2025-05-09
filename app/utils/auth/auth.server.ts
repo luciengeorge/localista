@@ -228,6 +228,7 @@ export async function getUser(request: Request) {
 			firstName: true,
 			lastName: true,
 			admin: true,
+			hubspotUserId: true,
 			client: {select: {id: true}},
 		},
 	})
