@@ -2,7 +2,7 @@ import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
-import {requireUser} from '~/utils/auth/auth.server.ts'
+import {getUser} from '~/utils/auth/auth.server.ts'
 import {saveStripeAccount} from '~/utils/stripe/helpers.server.ts'
 import {getClientTimezone} from '~/utils/web-http/request.server.ts'
 import {getReferrerRoute} from '~/utils/web-http/web.ts'
@@ -48,7 +48,7 @@ export const meta: Route.MetaFunction = ({matches}) => {
 }
 
 export async function loader({request}: Route.LoaderArgs) {
-	const {client} = await requireUser(request)
+	const {user, client} = await getUser(request)
 	// TODO: Uncomment this when we have a way to check if the client has a Stripe account
 	// const allowedToCreateEvent = await canCreateEvent(client)
 	// if (!allowedToCreateEvent) {
@@ -59,10 +59,12 @@ export async function loader({request}: Route.LoaderArgs) {
 	// 	})
 	// }
 
-	const searchParams = new URL(request.url).searchParams
-	const stripeAccountId = searchParams.get('stripe_account')
-	if (stripeAccountId) {
-		throw await saveStripeAccount(stripeAccountId, client.id)
+	if (client) {
+		const searchParams = new URL(request.url).searchParams
+		const stripeAccountId = searchParams.get('stripe_account')
+		if (stripeAccountId) {
+			throw await saveStripeAccount(stripeAccountId, client.id)
+		}
 	}
 
 	const response = await getClientTimezone(request)
@@ -85,11 +87,13 @@ export async function loader({request}: Route.LoaderArgs) {
 		: getReferrerRoute(request)
 
 	return {
+		user,
 		localTimezone,
 		countries,
 		timezones,
 		referrerRoute,
 		clientHasStripeAccount:
+			client !== null &&
 			!!client.stripeAccount?.stripeId &&
 			client.stripeAccount?.detailsSubmitted &&
 			client.stripeAccount?.chargesEnabled,

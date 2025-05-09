@@ -10,7 +10,7 @@
     "dev": "run-p dev:server dev:worker",
     "dev:ngrok": "ngrok http --region eu --domain=localista-will.ngrok.app 3000",
     "dev:reset": "npm ci && prisma migrate dev && npm run typegen && rm -rf ./node_modules/.vite && npm run dev",
-    "dev:server": "NODE_OPTIONS='--import ./instrument.server.mjs' react-router dev",
+    "dev:server": "NODE_OPTIONS='--import ./instrument.server.mjs' react-router dev --host 0.0.0.0",
     "dev:worker": "npx trigger.dev@latest dev",
     "emailengine": "emailengine --dbs.redis='redis://127.0.0.1:6379/0' --api.port=3001",
     "prisma:studio": "prisma studio",

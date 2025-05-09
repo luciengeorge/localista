@@ -210,9 +210,10 @@ export async function getUserId(request: Request) {
 export async function getUser(request: Request) {
 	const userId = await getUserId(request)
 	if (!userId) {
-		return null
+		return {user: null, client: null}
 	}
-	return await prisma.user.findUnique({
+
+	const user = await prisma.user.findUnique({
 		where: {id: userId},
 		select: {
 			id: true,
@@ -223,6 +224,54 @@ export async function getUser(request: Request) {
 			client: {select: {id: true}},
 		},
 	})
+	let client
+	const clientSession = await clientStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const clientId = clientSession.get(CLIENT_STORAGE_KEY)
+	if (user?.admin && clientId) {
+		client = await prisma.client.findUnique({
+			where: {id: clientId},
+			select: {
+				id: true,
+				slug: true,
+				name: true,
+				domains: {select: {domain: true}},
+				preferences: true,
+				stripeCustomerId: true,
+				stripeAccount: {
+					select: {
+						id: true,
+						stripeId: true,
+						chargesEnabled: true,
+						detailsSubmitted: true,
+					},
+				},
+			},
+		})
+	}
+
+	client = await prisma.client.findUnique({
+		where: {id: user?.client.id},
+		select: {
+			id: true,
+			slug: true,
+			name: true,
+			domains: {select: {domain: true}},
+			preferences: true,
+			stripeCustomerId: true,
+			stripeAccount: {
+				select: {
+					id: true,
+					stripeId: true,
+					chargesEnabled: true,
+					detailsSubmitted: true,
+				},
+			},
+		},
+	})
+
+	return {user, client}
 }
 
 export async function requireUserId(

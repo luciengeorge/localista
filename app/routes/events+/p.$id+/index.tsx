@@ -153,7 +153,7 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 
 export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.id
-	const user = await getUser(request)
+	const {user} = await getUser(request)
 	const locale = getLocaleFromRequest(request)
 	const url = new URL(request.url)
 	const searchParams = url.searchParams
