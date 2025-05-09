@@ -107,6 +107,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 		timezones,
 		countries,
 		referrerRoute,
+		authenticated,
 		clientHasStripeAccount,
 	} = loaderData
 
@@ -119,6 +120,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 				countries={countries}
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
+				authenticated={authenticated}
 			/>
 		</div>
 	)

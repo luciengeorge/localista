@@ -5,20 +5,22 @@ import {Navbar} from './navbar'
 import {SidebarInset, SidebarProvider} from './ui/sidebar'
 
 export function MainLayout({children}: {children: React.ReactNode}) {
-	const {user, isPublicEventPage, navbarCollapsed} =
+	const {user, client, isPublicEventPage, navbarCollapsed} =
 		useLoaderData<typeof rootLoader>()
+
+	const isUnAuthenticated = !user || !client
+	const sidebarHeaderHidden = isPublicEventPage || isUnAuthenticated
 
 	return (
 		<HeaderProvider>
-			<SidebarProvider defaultOpen={navbarCollapsed}>
-				{!isPublicEventPage ? (
-					<>
-						<Navbar />
-					</>
-				) : null}
+			<SidebarProvider
+				defaultOpen={navbarCollapsed}
+				hidden={sidebarHeaderHidden}
+			>
+				{!sidebarHeaderHidden ? <Navbar /> : null}
 
 				<SidebarInset className="w-full">
-					{user && !isPublicEventPage ? <Header /> : null}
+					{!sidebarHeaderHidden ? <Header /> : null}
 					<div className="flex flex-1 flex-col gap-4 p-6 pt-10">{children}</div>
 				</SidebarInset>
 			</SidebarProvider>

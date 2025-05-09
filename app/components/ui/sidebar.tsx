@@ -6,6 +6,7 @@ import * as React from 'react'
 import {Button} from '~/components/ui/button'
 import {Input} from '~/components/ui/input'
 import {Separator} from '~/components/ui/separator'
+
 import {
 	Sheet,
 	SheetContent,
@@ -19,13 +20,10 @@ import {cn} from '~/utils/misc/misc'
 
 export const SIDEBAR_COOKIE_NAME = 'sidebar:state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = '16rem'
-const SIDEBAR_WIDTH_MOBILE = '18rem'
-const SIDEBAR_WIDTH_ICON = '3rem'
 const SIDEBAR_KEYBOARD_SHORTCUT = 'b'
 
 type SidebarContext = {
-	state: 'expanded' | 'collapsed'
+	state: 'expanded' | 'collapsed' | 'hidden'
 	open: boolean
 	setOpen: (open: boolean) => void
 	openMobile: boolean
@@ -51,6 +49,7 @@ const SidebarProvider = React.forwardRef<
 		defaultOpen?: boolean
 		open?: boolean
 		onOpenChange?: (open: boolean) => void
+		hidden?: boolean
 	}
 >(
 	(
@@ -61,6 +60,7 @@ const SidebarProvider = React.forwardRef<
 			className,
 			style,
 			children,
+			hidden,
 			...props
 		},
 		ref,
@@ -110,11 +110,20 @@ const SidebarProvider = React.forwardRef<
 
 		// We add a state so that we can do data-state="expanded" or "collapsed".
 		// This makes it easier to style the sidebar with Tailwind classes.
-		const state = open ? 'expanded' : 'collapsed'
+		const state = hidden ? 'hidden' : open ? 'expanded' : 'collapsed'
+		const widths = React.useMemo(
+			() => ({
+				default: state === 'hidden' ? '0' : '16rem',
+				icon: state === 'hidden' ? '0' : '3rem',
+				mobile: state === 'hidden' ? '0' : '100%',
+			}),
+			[state],
+		)
 
 		const contextValue = React.useMemo<SidebarContext>(
 			() => ({
 				state,
+				widths,
 				open,
 				setOpen,
 				isMobile,
@@ -125,6 +134,7 @@ const SidebarProvider = React.forwardRef<
 			[
 				state,
 				open,
+				widths,
 				setOpen,
 				isMobile,
 				openMobile,
@@ -138,8 +148,9 @@ const SidebarProvider = React.forwardRef<
 				<div
 					style={
 						{
-							'--sidebar-width': SIDEBAR_WIDTH,
-							'--sidebar-width-icon': SIDEBAR_WIDTH_ICON,
+							'--sidebar-width': widths.default,
+							'--sidebar-width-icon': widths.icon,
+							'--sidebar-width-mobile': widths.mobile,
 							...style,
 						} as React.CSSProperties
 					}
@@ -200,12 +211,7 @@ const Sidebar = React.forwardRef<
 					<SheetContent
 						data-sidebar="sidebar"
 						data-mobile="true"
-						className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
-						style={
-							{
-								'--sidebar-width': SIDEBAR_WIDTH_MOBILE,
-							} as React.CSSProperties
-						}
+						className="w-[--sidebar-width-mobile] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
 						side={side}
 					>
 						<SheetHeader className="sr-only">
@@ -236,6 +242,13 @@ const Sidebar = React.forwardRef<
 							? 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]'
 							: 'group-data-[collapsible=icon]:w-[--sidebar-width-icon]',
 					)}
+					style={
+						state === 'hidden'
+							? ({
+									'--sidebar-width': '0px',
+								} as React.CSSProperties)
+							: {}
+					}
 				/>
 				<div
 					className={cn(

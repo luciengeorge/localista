@@ -84,7 +84,7 @@ export function Navbar() {
 		})
 	}
 
-	if (!user || !client) {
+	if (!user || !client || state === 'hidden') {
 		return null
 	}
 

@@ -390,6 +390,7 @@ export function EventForm({
 	countries,
 	referrerRoute,
 	clientHasStripeAccount,
+	authenticated = true,
 }: {
 	event?: Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
 		address: Pick<
@@ -416,6 +417,7 @@ export function EventForm({
 	countries: Array<ComboboxRecord>
 	referrerRoute: string
 	clientHasStripeAccount: boolean
+	authenticated?: boolean
 }) {
 	const [paidTicketsEnabled, setPaidTicketsEnabled] = useState(
 		Boolean(event?.ticketPriceCents),
@@ -997,6 +999,7 @@ export function EventForm({
 					</div>
 				</div>
 
+				{/* TODO  */}
 				<div className="h-[60px] w-full" />
 				<div
 					className={cn(
@@ -1015,18 +1018,21 @@ export function EventForm({
 							disabled={isPending}
 							loading={isLoading}
 						>
+							{authenticated ? '' : 'Sign up & '}
 							Save
 						</Button>
-						<Button
-							variant="default"
-							type="submit"
-							value="draft"
-							name="submit"
-							disabled={isPending}
-							loading={isLoading}
-						>
-							Save as draft
-						</Button>
+						{authenticated ? (
+							<Button
+								variant="default"
+								type="submit"
+								value="draft"
+								name="submit"
+								disabled={isPending}
+								loading={isLoading}
+							>
+								Save as draft
+							</Button>
+						) : null}
 						<Link
 							to={referrerRoute}
 							className={cn(
