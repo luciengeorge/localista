@@ -22,7 +22,7 @@ const SESSION_EXPIRATION_TIME = 1000 * 60 * 60 * 24 * 30 // 30 days
 export const getSessionExpirationDate = () =>
 	new Date(Date.now() + SESSION_EXPIRATION_TIME)
 
-export const sessionKey = 'sessionId'
+export const sessionIdKey = 'sessionId'
 export const authenticator = new Authenticator<ProviderUser>(
 	connectionSessionStorage,
 )
@@ -80,7 +80,7 @@ export async function logout(
 	const clientSession = await clientStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	const sessionId = cookieSession.get(sessionKey)
+	const sessionId = cookieSession.get(sessionIdKey)
 	if (sessionId) {
 		void prisma.session.deleteMany({where: {id: sessionId}}).catch(() => {})
 	}
@@ -187,14 +187,15 @@ export async function getPasswordHash(password: string) {
 	return hash
 }
 
-export async function getUserId(request: Request) {
+async function getSessionFromRequest(request: Request) {
 	const cookieSession = await sessionStorage.getSession(
 		request.headers.get('Cookie'),
 	)
-	const sessionId = cookieSession.get(sessionKey)
+	const sessionId = cookieSession.get(sessionIdKey) ?? null
 	if (!sessionId) {
 		return null
 	}
+
 	const session = await prisma.session.findUnique({
 		select: {user: {select: {id: true}}},
 		where: {id: sessionId, expirationDate: {gt: new Date()}},
@@ -204,11 +205,17 @@ export async function getUserId(request: Request) {
 		throw await logout({request})
 	}
 
-	return session.user.id
+	return session
+}
+
+async function getSessionUserId(request: Request) {
+	const session = await getSessionFromRequest(request)
+
+	return session?.user.id ?? null
 }
 
 export async function getUser(request: Request) {
-	const userId = await getUserId(request)
+	const userId = await getSessionUserId(request)
 	if (!userId) {
 		return {user: null, client: null}
 	}
@@ -224,6 +231,7 @@ export async function getUser(request: Request) {
 			client: {select: {id: true}},
 		},
 	})
+
 	let client
 	const clientSession = await clientStorage.getSession(
 		request.headers.get('cookie'),
@@ -274,32 +282,8 @@ export async function getUser(request: Request) {
 	return {user, client}
 }
 
-export async function requireUserId(
-	request: Request,
-	{redirectTo}: {redirectTo?: string | null} = {},
-) {
-	const userId = await getUserId(request)
-	if (!userId) {
-		const requestUrl = new URL(request.url)
-		redirectTo =
-			redirectTo === null
-				? null
-				: (redirectTo ?? `${requestUrl.pathname}${requestUrl.search}`)
-		const loginParams = redirectTo ? new URLSearchParams({redirectTo}) : null
-		const loginRedirect = ['/login', loginParams?.toString()]
-			.filter(Boolean)
-			.join('?')
-		throw await redirectWithToast(loginRedirect, {
-			title: 'Login required',
-			description: 'Please login to continue',
-			status: 'warning',
-		})
-	}
-	return userId
-}
-
 export async function requireAnonymous(request: Request) {
-	const userId = await getUserId(request)
+	const userId = await getSessionUserId(request)
 	if (userId) {
 		throw await redirectWithToast('/', {
 			description: 'You are already logged in',
@@ -308,72 +292,27 @@ export async function requireAnonymous(request: Request) {
 	}
 }
 
-export async function requireUser(request: Request) {
-	const userId = await requireUserId(request)
-	const user = await prisma.user.findUnique({
-		select: {
-			id: true,
-			email: true,
-			firstName: true,
-			lastName: true,
-			admin: true,
-			hubspotUserId: true,
-			client: {select: {id: true}},
-		},
-		where: {id: userId},
+export async function loginAndRedirectResponse(request: Request) {
+	const requestUrl = new URL(request.url)
+	const redirectTo = `${requestUrl.pathname}${requestUrl.search}`
+	const loginParams = redirectTo ? new URLSearchParams({redirectTo}) : null
+	const loginRedirect = ['/login', loginParams?.toString()]
+		.filter(Boolean)
+		.join('?')
+	await redirectWithToast(loginRedirect, {
+		title: 'Login required',
+		description: 'Please login to continue',
+		status: 'warning',
 	})
+}
+
+export async function requireUser(request: Request) {
+	const {user, client} = await getUser(request)
+
 	if (!user) {
-		throw await logout({request})
-	}
-	const clientSession = await clientStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const clientId = clientSession.get(CLIENT_STORAGE_KEY)
-	if (user.admin && clientId) {
-		const client = await prisma.client.findUnique({
-			where: {id: clientId},
-			select: {
-				id: true,
-				slug: true,
-				name: true,
-				domains: {select: {domain: true}},
-				preferences: true,
-				stripeCustomerId: true,
-				stripeAccount: {
-					select: {
-						id: true,
-						stripeId: true,
-						chargesEnabled: true,
-						detailsSubmitted: true,
-					},
-				},
-			},
-		})
-		if (!client) {
-			throw await logout({request})
-		}
-		return {user, client}
+		throw await loginAndRedirectResponse(request)
 	}
 
-	const client = await prisma.client.findUnique({
-		where: {id: user.client.id},
-		select: {
-			id: true,
-			slug: true,
-			name: true,
-			domains: {select: {domain: true}},
-			preferences: true,
-			stripeCustomerId: true,
-			stripeAccount: {
-				select: {
-					id: true,
-					stripeId: true,
-					chargesEnabled: true,
-					detailsSubmitted: true,
-				},
-			},
-		},
-	})
 	if (!client) {
 		throw await logout({request})
 	}
@@ -383,9 +322,11 @@ export async function requireUser(request: Request) {
 
 export async function requireAdmin(request: Request) {
 	const {user, client} = await requireUser(request)
+
 	if (!user.admin) {
 		throw new Response(null, {status: 404})
 	}
+
 	return {user, client}
 }
 

@@ -12,7 +12,7 @@ import {Logo} from '~/components/icons/logo'
 import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {LoginSchema} from '~/utils/auth/auth-schemas'
-import {login, requireAnonymous, sessionKey} from '~/utils/auth/auth.server'
+import {login, requireAnonymous, sessionIdKey} from '~/utils/auth/auth.server'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server'
@@ -64,7 +64,7 @@ export const handleNewSession = serverOnly$(
 		const cookieSession = await sessionStorage.getSession(
 			request.headers.get('cookie'),
 		)
-		cookieSession.set(sessionKey, session.id)
+		cookieSession.set(sessionIdKey, session.id)
 
 		return await redirectWithToast(
 			safeRedirect(redirectTo),

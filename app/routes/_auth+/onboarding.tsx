@@ -14,7 +14,7 @@ import {
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
-	sessionKey,
+	sessionIdKey,
 	signup,
 } from '~/utils/auth/auth.server.ts'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
@@ -249,7 +249,7 @@ export async function action({request}: Route.ActionArgs) {
 	const cookieSession = await sessionStorage.getSession(
 		request.headers.get('cookie'),
 	)
-	cookieSession.set(sessionKey, session.id)
+	cookieSession.set(sessionIdKey, session.id)
 	const verifySession = await verifySessionStorage.getSession(
 		request.headers.get('cookie'),
 	)
