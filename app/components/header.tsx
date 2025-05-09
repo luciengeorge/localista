@@ -1,12 +1,6 @@
 import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
 import type React from 'react'
-import {
-	createContext,
-	type ReactNode,
-	useContext,
-	useEffect,
-	useState,
-} from 'react'
+import {type ReactNode, useEffect, useState} from 'react'
 import {useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
@@ -100,13 +94,13 @@ const MatchesSchema = z.object({
 	data: z.record(z.string(), z.any()).optional().nullable(),
 })
 
-interface HeaderContextType {
-	heightPx: number
-}
-
-const HeaderContext = createContext<HeaderContextType>({heightPx: 80})
-
-export function HeaderProvider({children}: {children: ReactNode}) {
+export function HeaderStyle({
+	children,
+	hidden,
+}: {
+	children: ReactNode
+	hidden?: boolean
+}) {
 	const isMobile = useIsMobile()
 	const [heightPx, setHeightPx] = useState(80)
 
@@ -114,27 +108,23 @@ export function HeaderProvider({children}: {children: ReactNode}) {
 		setHeightPx(isMobile ? 60 : 80)
 	}, [isMobile])
 
-	const contextValue = {heightPx}
 	return (
-		<HeaderContext.Provider value={contextValue}>
+		<div
+			style={
+				{
+					'--header-height': `${hidden ? '0' : heightPx}px`,
+				} as React.CSSProperties
+			}
+		>
 			{children}
-		</HeaderContext.Provider>
+		</div>
 	)
-}
-
-export function useHeaderContext() {
-	const context = useContext(HeaderContext)
-	if (!context) {
-		throw new Error('useHeaderContext must be used within a HeaderProvider')
-	}
-	return context
 }
 
 export function Header() {
 	const matches = useMatches()
 	const {pathname} = useLocation()
 	const isMobile = useIsMobile()
-	const {heightPx} = useHeaderContext()
 
 	const matchesData = matches
 		.map(match => {
@@ -197,10 +187,7 @@ export function Header() {
 	const right = rightMatches.at(-1) ?? null
 
 	return (
-		<header
-			className="flex sticky bg-background top-0 shrink-0 items-center justify-between gap-2 border-b px-4 z-20"
-			style={{height: `${heightPx}px`}}
-		>
+		<header className="w-full h-[--header-height] flex fixed bg-background top-0 shrink-0 items-center justify-between gap-2 border-b px-4 z-20">
 			<div className="flex items-center gap-2">
 				<SidebarTrigger id="sidebar-trigger" className="-ml-1" />
 				<Separator orientation="vertical" className="mr-2 h-4" />
