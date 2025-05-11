@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useQueryState} from 'nuqs'
-import {Link, data} from 'react-router'
+import {data, Link} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
@@ -13,6 +13,10 @@ import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {LoginSchema} from '~/utils/auth/auth-schemas'
 import {login, requireAnonymous, sessionIdKey} from '~/utils/auth/auth.server'
+import {
+	eventDataStorage,
+	NEW_EVENT_DATA_COOKIE_KEY,
+} from '~/utils/cookies/event.server'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server'
@@ -145,7 +149,15 @@ export async function action({request}: Route.ActionArgs) {
 	}
 
 	const {session, remember, redirectTo} = submission.value
-	return await handleNewSession!({session, remember, request, redirectTo})
+	const cookie = request.headers.get('cookie')
+	const eventDataSession = await eventDataStorage.getSession(cookie)
+	const redirectToEventForm = !!eventDataSession.get(NEW_EVENT_DATA_COOKIE_KEY)
+	return await handleNewSession!({
+		session,
+		remember,
+		request,
+		redirectTo: redirectToEventForm ? '/events/new' : redirectTo,
+	})
 }
 
 export default function Login({actionData}: Route.ComponentProps) {
