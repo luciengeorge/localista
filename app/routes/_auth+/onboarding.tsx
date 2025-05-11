@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Link, data, redirect, useSearchParams} from 'react-router'
+import {data, Link, redirect, useSearchParams} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -36,6 +36,10 @@ import {OnboardingCarouselContent} from '~/components/onboarding_carousel_conten
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
+import {
+	eventDataStorage,
+	NEW_EVENT_DATA_COOKIE_KEY,
+} from '~/utils/cookies/event.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 import type {Route} from './+types/onboarding'
 
@@ -246,17 +250,15 @@ export async function action({request}: Route.ActionArgs) {
 
 	const {session, remember, redirectTo} = submission.value
 
-	const cookieSession = await sessionStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	cookieSession.set(sessionIdKey, session.id)
-	const verifySession = await verifySessionStorage.getSession(
-		request.headers.get('cookie'),
-	)
+	const cookie = request.headers.get('cookie')
+
+	const authSession = await sessionStorage.getSession(cookie)
+	authSession.set(sessionIdKey, session.id)
+	const verifySession = await verifySessionStorage.getSession(cookie)
 	const headers = new Headers()
 	headers.append(
 		'set-cookie',
-		await sessionStorage.commitSession(cookieSession, {
+		await sessionStorage.commitSession(authSession, {
 			expires: remember ? getSessionExpirationDate() : undefined,
 		}),
 	)
@@ -265,8 +267,27 @@ export async function action({request}: Route.ActionArgs) {
 		await verifySessionStorage.destroySession(verifySession),
 	)
 
+	const eventDataSession = await eventDataStorage.getSession(cookie)
+	const redirectToEventForm = !!eventDataSession.get(NEW_EVENT_DATA_COOKIE_KEY)
+
+	// if (redirectToEventForm) {
+	// 	const response = await fetch(`${process.env.APP_URL}/events/new`, {
+	// 		method: 'POST',
+	// 		headers: {
+	// 			'Content-Type': 'application/json',
+	// 			Cookie: request.headers.get('Cookie') ?? '',
+	// 		},
+	// 		body: JSON.stringify(formData),
+	// 	})
+
+	// 	if (response.ok) {
+	// 		const result = await response.json()
+	// 		return redirect(`/events/${result.id}`)
+	// 	}
+	// }
+
 	return await redirectWithToast(
-		safeRedirect(redirectTo),
+		redirectToEventForm ? '/events/new' : safeRedirect(redirectTo),
 		{
 			title: 'Sign up successful!',
 			description: `Welcome ${session.user.firstName}!`,

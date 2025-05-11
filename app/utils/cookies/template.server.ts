@@ -13,6 +13,6 @@ export const templateSessionStorage = createCookieSessionStorage({
 		httpOnly: true,
 		sameSite: 'lax',
 		secure: process.env.NODE_ENV === 'production',
-		secrets: [process.env.TEMPLATE_SECRET],
+		secrets: [process.env.EVENT_DATA_SECRET],
 	},
 })

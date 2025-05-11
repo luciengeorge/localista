@@ -64,7 +64,6 @@ export async function loader({request}: Route.LoaderArgs) {
 }
 
 export async function action({request}: Route.ActionArgs) {
-	await requireUser(request)
 	const formData = await request.formData()
 	await validateCSRF(formData, request.headers)
 

@@ -30,8 +30,8 @@ import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
-import {useCallback, useState} from 'react'
-import {Link, data, useActionData} from 'react-router'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {data, Link, redirect, useActionData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -59,8 +59,13 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
-import {requireUser} from '~/utils/auth/auth.server'
+import {getUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
+import {
+	eventDataStorage,
+	NEW_EVENT_DATA_COOKIE_KEY,
+	NEW_EVENT_DATA_COOKIE_MAX_AGE,
+} from '~/utils/cookies/event.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -96,7 +101,7 @@ export const action = serverOnly$(async function ({
 	request,
 	params,
 }: Route.ActionArgs) {
-	const {client, user} = await requireUser(request)
+	const {client, user} = await getUser(request)
 	const eventId = params.id
 
 	const formData = await parseFormData(
@@ -108,6 +113,32 @@ export const action = serverOnly$(async function ({
 
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
+
+	if (!user || !client) {
+		const formDataStringified = JSON.stringify({
+			...Object.fromEntries(formData.entries()),
+			timestamp: Date.now(),
+		})
+
+		const eventDataSession = await eventDataStorage.getSession()
+		eventDataSession.set(NEW_EVENT_DATA_COOKIE_KEY, formDataStringified)
+
+		const cookie = await eventDataStorage.commitSession(eventDataSession, {
+			maxAge: NEW_EVENT_DATA_COOKIE_MAX_AGE,
+		})
+
+		return redirect('/signup', {
+			headers: {
+				'Set-Cookie': cookie,
+			},
+		})
+	}
+
+	const cookie = request.headers.get('cookie')
+	const eventDataSession = await eventDataStorage.getSession(cookie)
+	const deleteEventDataHeader = {
+		'Set-Cookie': await eventDataStorage.destroySession(eventDataSession),
+	}
 
 	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(async (data, ctx) => {
@@ -259,6 +290,7 @@ export const action = serverOnly$(async function ({
 			} as const,
 			{
 				status: submission.status === 'error' ? 400 : 200,
+				headers: deleteEventDataHeader,
 			},
 		)
 	}
@@ -337,10 +369,16 @@ export const action = serverOnly$(async function ({
 			"EEEE, MMMM do, yyyy 'at' h:mm a",
 		)
 
-		return await redirectWithToast(`/events/${event.id}`, {
-			title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
-			description: `${event.title} will happen on ${startDate}`,
-		})
+		return await redirectWithToast(
+			`/events/${event.id}`,
+			{
+				title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
+				description: `${event.title} will happen on ${startDate}`,
+			},
+			{
+				headers: deleteEventDataHeader,
+			},
+		)
 	} catch (error) {
 		if (
 			error instanceof Error ||
@@ -355,11 +393,14 @@ export const action = serverOnly$(async function ({
 				} as const,
 				{
 					status: 400,
-					headers: await createToastHeaders({
-						title: 'Error',
-						description: error.message,
-						status: 'error',
-					}),
+					headers: {
+						...deleteEventDataHeader,
+						...(await createToastHeaders({
+							title: 'Error',
+							description: error.message,
+							status: 'error',
+						})),
+					},
 				},
 			)
 		} else {
@@ -372,11 +413,14 @@ export const action = serverOnly$(async function ({
 				} as const,
 				{
 					status: 400,
-					headers: await createToastHeaders({
-						title: 'Error',
-						description: 'An unknown error occurred',
-						status: 'error',
-					}),
+					headers: {
+						...deleteEventDataHeader,
+						...(await createToastHeaders({
+							title: 'Error',
+							description: 'An unknown error occurred',
+							status: 'error',
+						})),
+					},
 				},
 			)
 		}
@@ -388,6 +432,7 @@ export function EventForm({
 	localTimezone,
 	timezones,
 	countries,
+	formData,
 	referrerRoute,
 	clientHasStripeAccount,
 	authenticated = true,
@@ -418,7 +463,9 @@ export function EventForm({
 	referrerRoute: string
 	clientHasStripeAccount: boolean
 	authenticated?: boolean
+	formData?: FormData | null
 }) {
+	const submitRef = useRef<HTMLButtonElement>(null)
 	const [paidTicketsEnabled, setPaidTicketsEnabled] = useState(
 		Boolean(event?.ticketPriceCents),
 	)
@@ -426,13 +473,22 @@ export function EventForm({
 	const isMobile = useIsMobile()
 	const actionData = useActionData<typeof action>()
 
-	const initialTimezone = event?.timezone || localTimezone
+	const initialTimezone =
+		event?.timezone || (formData?.get('timezone') as string) || localTimezone
 	const defaultStartDate = initializeDate(
-		event?.startDate,
+		event?.startDate || formData?.get('startDate')
+			? new Date(formData?.get('startDate') as string)
+			: undefined,
 		initialTimezone,
 		true,
 	)
-	const defaultEndDate = initializeDate(event?.endDate, initialTimezone, false)
+	const defaultEndDate = initializeDate(
+		event?.endDate || formData?.get('endDate')
+			? new Date(formData?.get('endDate') as string)
+			: undefined,
+		initialTimezone,
+		false,
+	)
 
 	const [form, fields] = useForm({
 		id: event?.id ? `edit-event-${event.id}` : 'new-event',
@@ -440,7 +496,14 @@ export function EventForm({
 		lastResult: actionData?.result,
 		defaultValue: {
 			...(event ? event : {}),
-			type: event?.type || EventType.OWNED,
+			title: event?.title || (formData?.get('title') as string) || '',
+			type: event?.type || (formData?.get('type') as string) || EventType.OWNED,
+			capacity:
+				event?.capacity || (formData?.get('capacity') as string) || null,
+			externalLandingPageUrl:
+				event?.externalLandingPageUrl ||
+				(formData?.get('externalLandingPageUrl') as string) ||
+				null,
 			startDate: defaultStartDate
 				? fromZonedTime(defaultStartDate, initialTimezone).toISOString()
 				: null,
@@ -448,10 +511,26 @@ export function EventForm({
 				? fromZonedTime(defaultEndDate, initialTimezone).toISOString()
 				: null,
 			timezone: initialTimezone,
-			description: event?.description ?? '',
+			description:
+				event?.description ?? (formData?.get('description') as string) ?? '',
 			image: event?.image,
-			address: event?.address,
-			waitlistEnabled: (!!event?.waitlistEnabledAt).toString(),
+			address:
+				event?.address || formData
+					? {
+							street: formData?.get('address.street') as string,
+							street2: formData?.get('address.street2') as string,
+							city: formData?.get('address.city') as string,
+							state: formData?.get('address.state') as string,
+							postalCode: formData?.get('address.postalCode') as string,
+							country: formData?.get('address.country') as string,
+							latitude: formData?.get('address.latitude') as string,
+							longitude: formData?.get('address.longitude') as string,
+							placeId: formData?.get('address.placeId') as string,
+						}
+					: undefined,
+			waitlistEnabled:
+				(formData?.get('waitlistEnabled') as string) ||
+				(!!event?.waitlistEnabledAt).toString(),
 			ticketPrice:
 				event?.ticketPriceCents && event?.ticketCurrency
 					? currency(event.ticketPriceCents, {
@@ -459,7 +538,10 @@ export function EventForm({
 							symbol: event.ticketCurrency,
 						}).value
 					: undefined,
-			ticketCurrency: event?.ticketCurrency ?? 'EUR',
+			ticketCurrency:
+				event?.ticketCurrency ??
+				(formData?.get('ticketCurrency') as string) ??
+				'EUR',
 		},
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: EventFormSchema})
@@ -507,6 +589,12 @@ export function EventForm({
 		},
 		[timezone],
 	)
+
+	useEffect(() => {
+		if (formData && submitRef.current) {
+			submitRef.current.click()
+		}
+	}, [formData])
 
 	return (
 		<>
@@ -1012,6 +1100,7 @@ export function EventForm({
 				>
 					<div className="max-w-screen-2xl mx-auto flex flex-row-reverse justify-start items-center gap-3 ">
 						<Button
+							ref={submitRef}
 							type="submit"
 							value="submit"
 							name="submit"
