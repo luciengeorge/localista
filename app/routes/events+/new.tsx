@@ -3,13 +3,9 @@ import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
 import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
 import {getUser} from '~/utils/auth/auth.server.ts'
-import {
-	eventDataStorage,
-	NEW_EVENT_DATA_COOKIE_KEY,
-} from '~/utils/cookies/event.server.ts'
 import {saveStripeAccount} from '~/utils/stripe/helpers.server.ts'
 import {getClientTimezone} from '~/utils/web-http/request.server.ts'
-import {getReferrerRoute, parseFormData} from '~/utils/web-http/web.ts'
+import {getReferrerRoute} from '~/utils/web-http/web.ts'
 import {type Route} from './+types/new'
 import {action, EventForm} from './__event_form.tsx'
 
@@ -53,7 +49,6 @@ export const meta: Route.MetaFunction = ({matches}) => {
 
 export async function loader({request}: Route.LoaderArgs) {
 	const {user, client} = await getUser(request)
-	const requestCookie = request.headers.get('cookie')
 
 	// TODO: Uncomment this when we have a way to check if the client has a Stripe account
 	// const allowedToCreateEvent = await canCreateEvent(client)
@@ -64,11 +59,6 @@ export async function loader({request}: Route.LoaderArgs) {
 	// 		status: 'error',
 	// 	})
 	// }
-
-	const eventDataSession = await eventDataStorage.getSession(requestCookie)
-	const eventFormDataStringified = eventDataSession.get(
-		NEW_EVENT_DATA_COOKIE_KEY,
-	) as string | null
 
 	if (client) {
 		const searchParams = new URL(request.url).searchParams
@@ -99,7 +89,6 @@ export async function loader({request}: Route.LoaderArgs) {
 
 	return {
 		user,
-		eventFormDataStringified,
 		authenticated: !!user && !!client,
 		localTimezone,
 		countries,
@@ -121,12 +110,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 		referrerRoute,
 		authenticated,
 		clientHasStripeAccount,
-		eventFormDataStringified,
 	} = loaderData
-
-	const eventFormData = eventFormDataStringified
-		? parseFormData(eventFormDataStringified)
-		: null
 
 	return (
 		<div className="max-w-screen-2xl mx-auto">
@@ -138,7 +122,6 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
 				authenticated={authenticated}
-				formData={eventFormData}
 			/>
 		</div>
 	)

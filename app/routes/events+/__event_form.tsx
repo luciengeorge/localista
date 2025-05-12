@@ -15,6 +15,7 @@ import {
 	PencilEdit01Icon,
 	Upload04Icon,
 } from '@hugeicons/react'
+// import {parseFormData} from '@mjackson/form-data-parser'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
 	EventType,
@@ -31,7 +32,7 @@ import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {data, Link, redirect, useActionData} from 'react-router'
+import {data, Link, useActionData, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -59,13 +60,9 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {useIsMobile} from '~/hooks/use-mobile'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
-import {getUser} from '~/utils/auth/auth.server'
+import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
-import {
-	eventDataStorage,
-	NEW_EVENT_DATA_COOKIE_KEY,
-	NEW_EVENT_DATA_COOKIE_MAX_AGE,
-} from '~/utils/cookies/event.server'
+
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -82,8 +79,9 @@ import {createMemoryUploadHandler} from '~/utils/media/upload.server'
 import {getSymbolNative} from '~/utils/misc/currencies'
 import {cn} from '~/utils/misc/misc'
 import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
+import {EventDataStorage} from '~/utils/storage/new-event-data'
 import {checkHoneypot} from '~/utils/web-http/honeypot.server'
-import {stringifyFormData} from '~/utils/web-http/web'
+import {parseStringifiedFormData, stringifyFormData} from '~/utils/web-http/web'
 import {type Route} from './+types/new'
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -102,7 +100,7 @@ export const action = serverOnly$(async function ({
 	request,
 	params,
 }: Route.ActionArgs) {
-	const {client, user} = await getUser(request)
+	const {client, user} = await requireUser(request)
 	const eventId = params.id
 
 	const formData = await parseFormData(
@@ -114,31 +112,6 @@ export const action = serverOnly$(async function ({
 
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
-
-	if (!user || !client) {
-		const formDataStringified = await stringifyFormData(formData)
-		const eventDataStorageSession = await eventDataStorage.getSession()
-		eventDataStorageSession.set(NEW_EVENT_DATA_COOKIE_KEY, formDataStringified)
-
-		const eventDataStorageCookie = await eventDataStorage.commitSession(
-			eventDataStorageSession,
-			{
-				maxAge: NEW_EVENT_DATA_COOKIE_MAX_AGE,
-			},
-		)
-
-		return redirect('/signup', {
-			headers: {
-				'Set-Cookie': eventDataStorageCookie,
-			},
-		})
-	}
-
-	const cookie = request.headers.get('cookie')
-	const eventDataSession = await eventDataStorage.getSession(cookie)
-	const deleteEventDataHeader = {
-		'Set-Cookie': await eventDataStorage.destroySession(eventDataSession),
-	}
 
 	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(async (data, ctx) => {
@@ -283,16 +256,10 @@ export const action = serverOnly$(async function ({
 	})
 
 	if (submission.status !== 'success') {
-		return data(
-			{
-				status: 'error',
-				result: submission.reply(),
-			} as const,
-			{
-				status: submission.status === 'error' ? 400 : 200,
-				headers: deleteEventDataHeader,
-			},
-		)
+		return data({
+			status: 'error',
+			result: submission.reply(),
+		} as const)
 	}
 
 	const {
@@ -369,16 +336,10 @@ export const action = serverOnly$(async function ({
 			"EEEE, MMMM do, yyyy 'at' h:mm a",
 		)
 
-		return await redirectWithToast(
-			`/events/${event.id}`,
-			{
-				title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
-				description: `${event.title} will happen on ${startDate}`,
-			},
-			{
-				headers: deleteEventDataHeader,
-			},
-		)
+		return await redirectWithToast(`/events/${event.id}`, {
+			title: `Your event was successfully ${event.draft ? 'saved as draft' : createMode ? 'created' : 'updated'}!`,
+			description: `${event.title} will happen on ${startDate}`,
+		})
 	} catch (error) {
 		if (
 			error instanceof Error ||
@@ -393,14 +354,11 @@ export const action = serverOnly$(async function ({
 				} as const,
 				{
 					status: 400,
-					headers: {
-						...deleteEventDataHeader,
-						...(await createToastHeaders({
-							title: 'Error',
-							description: error.message,
-							status: 'error',
-						})),
-					},
+					headers: await createToastHeaders({
+						title: 'Error',
+						description: error.message,
+						status: 'error',
+					}),
 				},
 			)
 		} else {
@@ -413,14 +371,11 @@ export const action = serverOnly$(async function ({
 				} as const,
 				{
 					status: 400,
-					headers: {
-						...deleteEventDataHeader,
-						...(await createToastHeaders({
-							title: 'Error',
-							description: 'An unknown error occurred',
-							status: 'error',
-						})),
-					},
+					headers: await createToastHeaders({
+						title: 'Error',
+						description: 'An unknown error occurred',
+						status: 'error',
+					}),
 				},
 			)
 		}
@@ -432,7 +387,6 @@ export function EventForm({
 	localTimezone,
 	timezones,
 	countries,
-	formData,
 	referrerRoute,
 	clientHasStripeAccount,
 	authenticated = true,
@@ -463,8 +417,35 @@ export function EventForm({
 	referrerRoute: string
 	clientHasStripeAccount: boolean
 	authenticated?: boolean
-	formData?: FormData | null
 }) {
+	const navigate = useNavigate()
+	const [imageProcessed, setImageProcessed] = useState(false)
+	const newEventDataStorage = new EventDataStorage()
+	const newEventData = newEventDataStorage.read()
+	const newEventFormData = newEventData
+		? parseStringifiedFormData(newEventData)
+		: null
+	const imageInputRef = useRef<HTMLInputElement>(null)
+	function updateImageInput(blob: (Blob & {name: string}) | undefined) {
+		if (!imageInputRef.current || !blob || !blob.name) return
+
+		const file = new File([blob], blob.name, {
+			type: blob.type || 'image/jpeg',
+			lastModified: Date.now(),
+		})
+
+		const dataTransfer = new DataTransfer()
+		dataTransfer.items.add(file)
+		imageInputRef.current.files = dataTransfer.files
+
+		const changeEvent = new Event('change', {bubbles: true})
+		imageInputRef.current.dispatchEvent(changeEvent)
+
+		setImageProcessed(true)
+	}
+	updateImageInput(
+		newEventFormData?.get('image.file') as (Blob & {name: string}) | undefined,
+	)
 	const submitRef = useRef<HTMLButtonElement>(null)
 	const [paidTicketsEnabled, setPaidTicketsEnabled] = useState(
 		Boolean(event?.ticketPriceCents),
@@ -474,17 +455,19 @@ export function EventForm({
 	const actionData = useActionData<typeof action>()
 
 	const initialTimezone =
-		event?.timezone || (formData?.get('timezone') as string) || localTimezone
+		event?.timezone ||
+		(newEventFormData?.get('timezone') as string) ||
+		localTimezone
 	const defaultStartDate = initializeDate(
-		event?.startDate || formData?.get('startDate')
-			? new Date(formData?.get('startDate') as string)
+		event?.startDate || newEventFormData?.get('startDate')
+			? new Date(newEventFormData?.get('startDate') as string)
 			: undefined,
 		initialTimezone,
 		true,
 	)
 	const defaultEndDate = initializeDate(
-		event?.endDate || formData?.get('endDate')
-			? new Date(formData?.get('endDate') as string)
+		event?.endDate || newEventFormData?.get('endDate')
+			? new Date(newEventFormData?.get('endDate') as string)
 			: undefined,
 		initialTimezone,
 		false,
@@ -496,13 +479,18 @@ export function EventForm({
 		lastResult: actionData?.result,
 		defaultValue: {
 			...(event ? event : {}),
-			title: event?.title || (formData?.get('title') as string) || '',
-			type: event?.type || (formData?.get('type') as string) || EventType.OWNED,
+			title: event?.title || (newEventFormData?.get('title') as string) || '',
+			type:
+				event?.type ||
+				(newEventFormData?.get('type') as string) ||
+				EventType.OWNED,
 			capacity:
-				event?.capacity || (formData?.get('capacity') as string) || null,
+				event?.capacity ||
+				(newEventFormData?.get('capacity') as string) ||
+				null,
 			externalLandingPageUrl:
 				event?.externalLandingPageUrl ||
-				(formData?.get('externalLandingPageUrl') as string) ||
+				(newEventFormData?.get('externalLandingPageUrl') as string) ||
 				null,
 			startDate: defaultStartDate
 				? fromZonedTime(defaultStartDate, initialTimezone).toISOString()
@@ -512,24 +500,26 @@ export function EventForm({
 				: null,
 			timezone: initialTimezone,
 			description:
-				event?.description ?? (formData?.get('description') as string) ?? '',
+				event?.description ??
+				(newEventFormData?.get('description') as string) ??
+				'',
 			image: event?.image,
 			address:
-				event?.address || formData
+				event?.address || newEventFormData
 					? {
-							street: formData?.get('address.street') as string,
-							street2: formData?.get('address.street2') as string,
-							city: formData?.get('address.city') as string,
-							state: formData?.get('address.state') as string,
-							postalCode: formData?.get('address.postalCode') as string,
-							country: formData?.get('address.country') as string,
-							latitude: formData?.get('address.latitude') as string,
-							longitude: formData?.get('address.longitude') as string,
-							placeId: formData?.get('address.placeId') as string,
+							street: newEventFormData?.get('address.street') as string,
+							street2: newEventFormData?.get('address.street2') as string,
+							city: newEventFormData?.get('address.city') as string,
+							state: newEventFormData?.get('address.state') as string,
+							postalCode: newEventFormData?.get('address.postalCode') as string,
+							country: newEventFormData?.get('address.country') as string,
+							latitude: newEventFormData?.get('address.latitude') as string,
+							longitude: newEventFormData?.get('address.longitude') as string,
+							placeId: newEventFormData?.get('address.placeId') as string,
 						}
 					: undefined,
 			waitlistEnabled:
-				(formData?.get('waitlistEnabled') as string) ||
+				(newEventFormData?.get('waitlistEnabled') as string) ||
 				(!!event?.waitlistEnabledAt).toString(),
 			ticketPrice:
 				event?.ticketPriceCents && event?.ticketCurrency
@@ -540,7 +530,7 @@ export function EventForm({
 					: undefined,
 			ticketCurrency:
 				event?.ticketCurrency ??
-				(formData?.get('ticketCurrency') as string) ??
+				(newEventFormData?.get('ticketCurrency') as string) ??
 				'EUR',
 		},
 		onValidate({formData}) {
@@ -590,15 +580,38 @@ export function EventForm({
 		[timezone],
 	)
 
+	const [redirecting, setRedirecting] = useState(false)
+	const formRef = useRef<HTMLFormElement>(null)
+
+	async function saveFormDataAndRedirect() {
+		if (!formRef.current) return
+		setRedirecting(true)
+		const formData = new FormData(formRef.current)
+		const formDataStringified = await stringifyFormData(formData)
+		newEventDataStorage.write(formDataStringified)
+		navigate(`/signup?redirectTo=/events/new`)
+	}
+
 	useEffect(() => {
-		if (formData && submitRef.current) {
+		if (
+			imageProcessed &&
+			newEventFormData &&
+			submitRef.current &&
+			!redirecting
+		) {
+			newEventDataStorage.clear()
 			submitRef.current.click()
 		}
-	}, [formData])
+	}, [newEventFormData, redirecting, newEventDataStorage, imageProcessed])
 
 	return (
 		<>
-			<Form method="POST" {...getFormProps(form)} encType="multipart/form-data">
+			<Form
+				ref={formRef}
+				method="POST"
+				{...getFormProps(form)}
+				encType="multipart/form-data"
+			>
 				<div>
 					<button
 						type="submit"
@@ -872,6 +885,7 @@ export function EventForm({
 												/>
 											) : null}
 											<input
+												ref={imageInputRef}
 												aria-label="Image"
 												className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
 												onChange={event => {
@@ -1106,6 +1120,12 @@ export function EventForm({
 							name="submit"
 							disabled={isPending}
 							loading={isLoading}
+							onClick={e => {
+								if (!authenticated) {
+									e.preventDefault()
+									saveFormDataAndRedirect()
+								}
+							}}
 						>
 							{authenticated ? '' : 'Sign up & '}
 							Save

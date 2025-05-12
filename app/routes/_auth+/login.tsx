@@ -13,13 +13,10 @@ import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {LoginSchema} from '~/utils/auth/auth-schemas'
 import {login, requireAnonymous, sessionIdKey} from '~/utils/auth/auth.server'
-import {
-	eventDataStorage,
-	NEW_EVENT_DATA_COOKIE_KEY,
-} from '~/utils/cookies/event.server'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY} from '~/utils/storage/new-event-data'
 import {combineResponseInits} from '~/utils/web-http/web'
 import type {Route} from './+types/login'
 
@@ -150,10 +147,8 @@ export async function action({request}: Route.ActionArgs) {
 	}
 
 	const {session, remember, redirectTo} = submission.value
-	const eventDataStorageSession =
-		await eventDataStorage.getSession(requestCookie)
-	const redirectToEventForm = !!eventDataStorageSession.get(
-		NEW_EVENT_DATA_COOKIE_KEY,
+	const redirectToEventForm = !!requestCookie?.includes(
+		`${NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY}=`,
 	)
 
 	return await handleNewSession!({

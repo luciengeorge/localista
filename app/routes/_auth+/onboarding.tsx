@@ -37,11 +37,11 @@ import {OnboardingCarouselContent} from '~/components/onboarding_carousel_conten
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
-import {
-	eventDataStorage,
-	NEW_EVENT_DATA_COOKIE_KEY,
-} from '~/utils/cookies/event.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import {
+	EventDataStorage,
+	NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY,
+} from '~/utils/storage/new-event-data.ts'
 import type {Route} from './+types/onboarding'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [
@@ -137,14 +137,6 @@ export async function loader({request}: Route.LoaderArgs) {
 	const {email, clientId, verificationId} =
 		await requireOnboardingInfo!(request)
 
-	const requestCookie = request.headers.get('cookie')
-
-	const eventDataStorageSession =
-		await eventDataStorage.getSession(requestCookie)
-	const showPendingEventNotice = !!eventDataStorageSession.get(
-		NEW_EVENT_DATA_COOKIE_KEY,
-	)
-
 	const client = clientId
 		? await prisma.client.findUnique({
 				where: {id: clientId},
@@ -170,7 +162,7 @@ export async function loader({request}: Route.LoaderArgs) {
 		})
 	}
 
-	return {email, client, verification, showPendingEventNotice}
+	return {email, client, verification}
 }
 
 export async function action({request}: Route.ActionArgs) {
@@ -277,11 +269,8 @@ export async function action({request}: Route.ActionArgs) {
 		'set-cookie',
 		await verifySessionStorage.destroySession(verifySession),
 	)
-
-	const eventDataStorageSession =
-		await eventDataStorage.getSession(requestCookie)
-	const redirectToEventForm = !!eventDataStorageSession.get(
-		NEW_EVENT_DATA_COOKIE_KEY,
+	const redirectToEventForm = !!requestCookie?.includes(
+		`${NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY}=`,
 	)
 
 	return await redirectWithToast(
@@ -299,7 +288,8 @@ export default function Onboarding({
 	loaderData,
 	actionData,
 }: Route.ComponentProps) {
-	const {email, client, verification, showPendingEventNotice} = loaderData
+	const {email, client, verification} = loaderData
+	const showPendingEventNotice = !!new EventDataStorage().read()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({

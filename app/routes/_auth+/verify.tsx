@@ -43,15 +43,12 @@ import {
 } from '~/utils/auth/auth-schemas.ts'
 import {requireAnonymous} from '~/utils/auth/auth.server.ts'
 import {
-	eventDataStorage,
-	NEW_EVENT_DATA_COOKIE_KEY,
-} from '~/utils/cookies/event.server.ts'
-import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import {EventDataStorage} from '~/utils/storage/new-event-data.ts'
 import {getDomainUrl} from '~/utils/web-http/web.ts'
 import type {Route} from './+types/verify'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
@@ -294,14 +291,6 @@ const validateRequest = serverOnly$(
 export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
 
-	const requestCookie = request.headers.get('cookie')
-
-	const eventDataStorageSession =
-		await eventDataStorage.getSession(requestCookie)
-	const showPendingEventNotice = !!eventDataStorageSession.get(
-		NEW_EVENT_DATA_COOKIE_KEY,
-	)
-
 	if (!request.method.match(/^GET$/i)) {
 		return data({status: 'idle', result: {}} as const)
 	}
@@ -329,7 +318,6 @@ export async function loader({request}: Route.LoaderArgs) {
 				initialValue: Object.fromEntries(params) as Record<string, string>,
 				error: {} as Record<string, Array<string>>,
 			},
-			showPendingEventNotice,
 		}
 	}
 
@@ -345,8 +333,7 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function Verify({loaderData, actionData}: Route.ComponentProps) {
-	// @ts-expect-error comment
-	const {showPendingEventNotice} = loaderData
+	const showPendingEventNotice = !!new EventDataStorage().read()
 	const [searchParams] = useSearchParams()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)

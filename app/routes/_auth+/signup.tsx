@@ -12,15 +12,12 @@ import {Button} from '~/components/ui/button'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {EmailSchema} from '~/utils/auth/auth-schemas'
 import {requireAnonymous} from '~/utils/auth/auth.server'
-import {
-	eventDataStorage,
-	NEW_EVENT_DATA_COOKIE_KEY,
-} from '~/utils/cookies/event.server'
 import {createToastHeaders} from '~/utils/cookies/toast.server'
 import {prisma} from '~/utils/data/db.server'
 import {OnboardingTypeSchema} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {sendEmail} from '~/utils/providers/resend.server'
+import {EventDataStorage} from '~/utils/storage/new-event-data'
 import type {Route} from './+types/signup'
 import {FIFTEEN_MINUTES} from './forgot-password'
 import {prepareVerification} from './verify'
@@ -31,15 +28,7 @@ const SignupSchema = z.object({
 
 export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
-	const requestCookie = request.headers.get('cookie')
-
-	const eventDataStorageSession =
-		await eventDataStorage.getSession(requestCookie)
-	const showPendingEventNotice = !!eventDataStorageSession.get(
-		NEW_EVENT_DATA_COOKIE_KEY,
-	)
-
-	return {showPendingEventNotice}
+	return {}
 }
 
 export async function action({request}: Route.ActionArgs) {
@@ -126,8 +115,8 @@ export async function action({request}: Route.ActionArgs) {
 	}
 }
 
-export default function Signup({loaderData, actionData}: Route.ComponentProps) {
-	const {showPendingEventNotice} = loaderData
+export default function Signup({actionData}: Route.ComponentProps) {
+	const showPendingEventNotice = !!new EventDataStorage().read()
 	const [redirectTo] = useQueryState('redirectTo')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(SignupSchema),
