@@ -83,6 +83,7 @@ import {getSymbolNative} from '~/utils/misc/currencies'
 import {cn} from '~/utils/misc/misc'
 import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
 import {checkHoneypot} from '~/utils/web-http/honeypot.server'
+import {stringifyFormData} from '~/utils/web-http/web'
 import {type Route} from './+types/new'
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -115,10 +116,7 @@ export const action = serverOnly$(async function ({
 	checkHoneypot(formData)
 
 	if (!user || !client) {
-		const formDataStringified = JSON.stringify(
-			Object.fromEntries(formData.entries()),
-		)
-
+		const formDataStringified = await stringifyFormData(formData)
 		const eventDataStorageSession = await eventDataStorage.getSession()
 		eventDataStorageSession.set(NEW_EVENT_DATA_COOKIE_KEY, formDataStringified)
 

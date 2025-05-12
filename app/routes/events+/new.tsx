@@ -9,7 +9,7 @@ import {
 } from '~/utils/cookies/event.server.ts'
 import {saveStripeAccount} from '~/utils/stripe/helpers.server.ts'
 import {getClientTimezone} from '~/utils/web-http/request.server.ts'
-import {getReferrerRoute} from '~/utils/web-http/web.ts'
+import {getReferrerRoute, parseFormData} from '~/utils/web-http/web.ts'
 import {type Route} from './+types/new'
 import {action, EventForm} from './__event_form.tsx'
 
@@ -53,6 +53,7 @@ export const meta: Route.MetaFunction = ({matches}) => {
 
 export async function loader({request}: Route.LoaderArgs) {
 	const {user, client} = await getUser(request)
+	const requestCookie = request.headers.get('cookie')
 
 	// TODO: Uncomment this when we have a way to check if the client has a Stripe account
 	// const allowedToCreateEvent = await canCreateEvent(client)
@@ -64,16 +65,10 @@ export async function loader({request}: Route.LoaderArgs) {
 	// 	})
 	// }
 
-	const cookie = request.headers.get('cookie')
-	const eventDataSession = await eventDataStorage.getSession(cookie)
-	const formDataStringified = eventDataSession.get(
+	const eventDataSession = await eventDataStorage.getSession(requestCookie)
+	const eventFormDataStringified = eventDataSession.get(
 		NEW_EVENT_DATA_COOKIE_KEY,
 	) as string | null
-	const formDataEntries = formDataStringified
-		? (Object.entries(JSON.parse(formDataStringified)) as Array<
-				[string, string]
-			>)
-		: null
 
 	if (client) {
 		const searchParams = new URL(request.url).searchParams
@@ -104,7 +99,7 @@ export async function loader({request}: Route.LoaderArgs) {
 
 	return {
 		user,
-		formDataEntries,
+		eventFormDataStringified,
 		authenticated: !!user && !!client,
 		localTimezone,
 		countries,
@@ -126,16 +121,12 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 		referrerRoute,
 		authenticated,
 		clientHasStripeAccount,
-		formDataEntries,
+		eventFormDataStringified,
 	} = loaderData
 
-	let formData: FormData | null = null
-	if (formDataEntries) {
-		formData = new FormData()
-		for (const [key, value] of formDataEntries) {
-			formData.append(key, value)
-		}
-	}
+	const eventFormData = eventFormDataStringified
+		? parseFormData(eventFormDataStringified)
+		: null
 
 	return (
 		<div className="max-w-screen-2xl mx-auto">
@@ -147,7 +138,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
 				authenticated={authenticated}
-				formData={formData}
+				formData={eventFormData}
 			/>
 		</div>
 	)

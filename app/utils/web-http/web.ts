@@ -1,3 +1,68 @@
+export async function stringifyFormData(formData: FormData): Promise<string> {
+	const entries: Array<
+		[
+			string,
+			(
+				| string
+				| {
+						__type: 'Blob'
+						name: string
+						type: string
+						size: number
+						base64: string
+				  }
+			),
+		]
+	> = []
+
+	for (const [key, value] of formData.entries()) {
+		if (value instanceof Blob) {
+			const arrayBuffer = await value.arrayBuffer()
+			const base64 = btoa(
+				Array.from(new Uint8Array(arrayBuffer))
+					.map(b => String.fromCharCode(b))
+					.join(''),
+			)
+
+			entries.push([
+				key,
+				{
+					__type: 'Blob',
+					name: value.name,
+					type: value.type,
+					size: value.size,
+					base64,
+				},
+			])
+		} else {
+			entries.push([key, value])
+		}
+	}
+
+	return JSON.stringify(entries)
+}
+
+export function parseFormData(serializedData: string): FormData {
+	const parsedEntries = JSON.parse(serializedData)
+	const formData = new FormData()
+
+	for (const [key, value] of parsedEntries) {
+		if (value && value.__type === 'Blob') {
+			const blobData = atob(value.base64)
+			const byteCharacters = new Uint8Array(blobData.length)
+			for (let i = 0; i < blobData.length; i++) {
+				byteCharacters[i] = blobData.charCodeAt(i)
+			}
+			const blob = new Blob([byteCharacters], {type: value.type})
+			formData.append(key, blob, value.name)
+		} else {
+			formData.append(key, value)
+		}
+	}
+
+	return formData
+}
+
 export async function blobToBase64(blob: Blob): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader()
