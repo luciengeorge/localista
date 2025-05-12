@@ -16,6 +16,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
+import PendingEventNotice from '~/components/events/pending-event-notice.tsx'
 import {ErrorList, Form} from '~/components/forms.tsx'
 import {MailIcon} from '~/components/icons/mail-icon.tsx'
 import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
@@ -41,6 +42,10 @@ import {
 	type VerificationTypes,
 } from '~/utils/auth/auth-schemas.ts'
 import {requireAnonymous} from '~/utils/auth/auth.server.ts'
+import {
+	eventDataStorage,
+	NEW_EVENT_DATA_COOKIE_KEY,
+} from '~/utils/cookies/event.server.ts'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -167,7 +172,7 @@ export const isCodeValid = serverOnly$(
 		type: VerificationTypes
 		target: string
 	}) => {
-		console.log({code, env: process.env.NODE_ENV})
+		// ? To allow fake email signups in DEV
 		if (code === '123456' && process.env.NODE_ENV === 'development') {
 			return true
 		}
@@ -288,6 +293,15 @@ const validateRequest = serverOnly$(
 
 export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
+
+	const requestCookie = request.headers.get('cookie')
+
+	const eventDataStorageSession =
+		await eventDataStorage.getSession(requestCookie)
+	const showPendingEventNotice = !!eventDataStorageSession.get(
+		NEW_EVENT_DATA_COOKIE_KEY,
+	)
+
 	if (!request.method.match(/^GET$/i)) {
 		return data({status: 'idle', result: {}} as const)
 	}
@@ -315,8 +329,10 @@ export async function loader({request}: Route.LoaderArgs) {
 				initialValue: Object.fromEntries(params) as Record<string, string>,
 				error: {} as Record<string, Array<string>>,
 			},
+			showPendingEventNotice,
 		}
 	}
+
 	return validateRequest!(request, params)
 }
 
@@ -329,6 +345,8 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function Verify({loaderData, actionData}: Route.ComponentProps) {
+	// @ts-expect-error comment
+	const {showPendingEventNotice} = loaderData
 	const [searchParams] = useSearchParams()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -360,6 +378,7 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 
 	return (
 		<>
+			<PendingEventNotice visible={showPendingEventNotice} />
 			<div className="flex w-full flex-col items-center gap-6">
 				<MailIcon className="size-26" />
 				<div className="flex flex-col gap-3 items-center justify-center">

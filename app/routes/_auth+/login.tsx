@@ -100,6 +100,7 @@ export async function loader({request}: Route.LoaderArgs) {
 export async function action({request}: Route.ActionArgs) {
 	await requireAnonymous(request)
 	const formData = await validatePostRequest(request)
+	const requestCookie = request.headers.get('cookie')
 
 	const submission = await parseWithZod(formData, {
 		schema: intent =>
@@ -149,9 +150,12 @@ export async function action({request}: Route.ActionArgs) {
 	}
 
 	const {session, remember, redirectTo} = submission.value
-	const cookie = request.headers.get('cookie')
-	const eventDataSession = await eventDataStorage.getSession(cookie)
-	const redirectToEventForm = !!eventDataSession.get(NEW_EVENT_DATA_COOKIE_KEY)
+	const eventDataStorageSession =
+		await eventDataStorage.getSession(requestCookie)
+	const redirectToEventForm = !!eventDataStorageSession.get(
+		NEW_EVENT_DATA_COOKIE_KEY,
+	)
+
 	return await handleNewSession!({
 		session,
 		remember,

@@ -9,7 +9,7 @@ export const eventDataStorage = createCookieSessionStorage({
 		sameSite: 'lax',
 		path: '/',
 		httpOnly: true,
-		secrets: [process.env.EVENT_DATA_SECRET],
+		secrets: [process.env.EVENT_STORAGE_SECRET],
 		secure: process.env.NODE_ENV === 'production',
 	},
 })

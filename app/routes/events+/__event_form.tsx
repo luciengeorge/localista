@@ -115,21 +115,23 @@ export const action = serverOnly$(async function ({
 	checkHoneypot(formData)
 
 	if (!user || !client) {
-		const formDataStringified = JSON.stringify({
-			...Object.fromEntries(formData.entries()),
-			timestamp: Date.now(),
-		})
+		const formDataStringified = JSON.stringify(
+			Object.fromEntries(formData.entries()),
+		)
 
-		const eventDataSession = await eventDataStorage.getSession()
-		eventDataSession.set(NEW_EVENT_DATA_COOKIE_KEY, formDataStringified)
+		const eventDataStorageSession = await eventDataStorage.getSession()
+		eventDataStorageSession.set(NEW_EVENT_DATA_COOKIE_KEY, formDataStringified)
 
-		const cookie = await eventDataStorage.commitSession(eventDataSession, {
-			maxAge: NEW_EVENT_DATA_COOKIE_MAX_AGE,
-		})
+		const eventDataStorageCookie = await eventDataStorage.commitSession(
+			eventDataStorageSession,
+			{
+				maxAge: NEW_EVENT_DATA_COOKIE_MAX_AGE,
+			},
+		)
 
 		return redirect('/signup', {
 			headers: {
-				'Set-Cookie': cookie,
+				'Set-Cookie': eventDataStorageCookie,
 			},
 		})
 	}

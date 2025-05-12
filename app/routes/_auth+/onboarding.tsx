@@ -31,6 +31,7 @@ import {type VerifyFunctionArgs} from './verify.tsx'
 import {Usage} from '@prisma/client'
 import {kebabCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
+import PendingEventNotice from '~/components/events/pending-event-notice.tsx'
 import {Logo} from '~/components/icons/logo.tsx'
 import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
 import {Button} from '~/components/ui/button.tsx'
@@ -135,6 +136,15 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 export async function loader({request}: Route.LoaderArgs) {
 	const {email, clientId, verificationId} =
 		await requireOnboardingInfo!(request)
+
+	const requestCookie = request.headers.get('cookie')
+
+	const eventDataStorageSession =
+		await eventDataStorage.getSession(requestCookie)
+	const showPendingEventNotice = !!eventDataStorageSession.get(
+		NEW_EVENT_DATA_COOKIE_KEY,
+	)
+
 	const client = clientId
 		? await prisma.client.findUnique({
 				where: {id: clientId},
@@ -160,12 +170,13 @@ export async function loader({request}: Route.LoaderArgs) {
 		})
 	}
 
-	return {email, client, verification}
+	return {email, client, verification, showPendingEventNotice}
 }
 
 export async function action({request}: Route.ActionArgs) {
 	const {email, clientId} = await requireOnboardingInfo!(request)
 	const formData = await validatePostRequest(request)
+	const requestCookie = request.headers.get('cookie')
 
 	const submission = await parseWithZod(formData, {
 		schema: OnboardingFormSchema.superRefine(async (data, ctx) => {
@@ -250,11 +261,11 @@ export async function action({request}: Route.ActionArgs) {
 
 	const {session, remember, redirectTo} = submission.value
 
-	const cookie = request.headers.get('cookie')
-
-	const authSession = await sessionStorage.getSession(cookie)
+	const authSession = await sessionStorage.getSession(requestCookie)
 	authSession.set(sessionIdKey, session.id)
-	const verifySession = await verifySessionStorage.getSession(cookie)
+
+	const verifySession = await verifySessionStorage.getSession(requestCookie)
+
 	const headers = new Headers()
 	headers.append(
 		'set-cookie',
@@ -267,24 +278,11 @@ export async function action({request}: Route.ActionArgs) {
 		await verifySessionStorage.destroySession(verifySession),
 	)
 
-	const eventDataSession = await eventDataStorage.getSession(cookie)
-	const redirectToEventForm = !!eventDataSession.get(NEW_EVENT_DATA_COOKIE_KEY)
-
-	// if (redirectToEventForm) {
-	// 	const response = await fetch(`${process.env.APP_URL}/events/new`, {
-	// 		method: 'POST',
-	// 		headers: {
-	// 			'Content-Type': 'application/json',
-	// 			Cookie: request.headers.get('Cookie') ?? '',
-	// 		},
-	// 		body: JSON.stringify(formData),
-	// 	})
-
-	// 	if (response.ok) {
-	// 		const result = await response.json()
-	// 		return redirect(`/events/${result.id}`)
-	// 	}
-	// }
+	const eventDataStorageSession =
+		await eventDataStorage.getSession(requestCookie)
+	const redirectToEventForm = !!eventDataStorageSession.get(
+		NEW_EVENT_DATA_COOKIE_KEY,
+	)
 
 	return await redirectWithToast(
 		redirectToEventForm ? '/events/new' : safeRedirect(redirectTo),
@@ -301,7 +299,7 @@ export default function Onboarding({
 	loaderData,
 	actionData,
 }: Route.ComponentProps) {
-	const {email, client, verification} = loaderData
+	const {email, client, verification, showPendingEventNotice} = loaderData
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({
@@ -328,6 +326,7 @@ export default function Onboarding({
 
 	return (
 		<>
+			<PendingEventNotice visible={showPendingEventNotice} />
 			<div className="w-full">
 				<Form
 					method="POST"

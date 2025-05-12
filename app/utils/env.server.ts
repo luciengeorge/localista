@@ -17,7 +17,7 @@ export const schema = z.object({
 	DOMAIN: z.string(),
 	EMAIL_ENGINE_TOKEN: z.string(),
 	EMAIL_ENGINE_WEBHOOK_SECRET: z.string(),
-	EVENT_DATA_SECRET: z.string(),
+	EVENT_STORAGE_SECRET: z.string(),
 	FLY_IMAGE_REF: z.string(),
 	GOOGLE_APPLICATION_CREDENTIALS: z.string(),
 	GOOGLE_CLIENT_ID: z.string(),
