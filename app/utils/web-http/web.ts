@@ -43,15 +43,10 @@ export async function stringifyFormData(formData: FormData): Promise<string> {
 }
 
 export function parseStringifiedFormData(serializedData: string): FormData {
-	console.log('serializedData: ', serializedData)
 	const parsedEntries = JSON.parse(serializedData)
-	console.log('typeof parsedEntries: ', typeof parsedEntries)
-	console.log('parsedEntries: ', parsedEntries)
 	const formData = new FormData()
 
 	for (const [key, value] of parsedEntries) {
-		console.log('key: ', key)
-		console.log('value: ', value)
 		if (value && value.__type === 'Blob') {
 			const blobData = atob(value.base64)
 			const byteCharacters = new Uint8Array(blobData.length)
