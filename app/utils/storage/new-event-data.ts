@@ -3,7 +3,7 @@ import {createCookie, deleteCookie} from '../cookies/cookies.client'
 export const NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY = 'newEventDataPresent'
 export const NEW_EVENT_DATA_STORAGE_KEY = 'newEventData'
 
-export class EventDataStorage {
+export class NewEventDataStorage {
 	private storage: string | null = null
 	private readonly storageKey = NEW_EVENT_DATA_STORAGE_KEY
 

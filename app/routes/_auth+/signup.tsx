@@ -17,7 +17,7 @@ import {prisma} from '~/utils/data/db.server'
 import {OnboardingTypeSchema} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {sendEmail} from '~/utils/providers/resend.server'
-import {EventDataStorage} from '~/utils/storage/new-event-data'
+import {NewEventDataStorage} from '~/utils/storage/new-event-data'
 import type {Route} from './+types/signup'
 import {FIFTEEN_MINUTES} from './forgot-password'
 import {prepareVerification} from './verify'
@@ -116,7 +116,7 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function Signup({actionData}: Route.ComponentProps) {
-	const showPendingEventNotice = !!new EventDataStorage().read()
+	const showPendingEventNotice = !!new NewEventDataStorage().read()
 	const [redirectTo] = useQueryState('redirectTo')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(SignupSchema),

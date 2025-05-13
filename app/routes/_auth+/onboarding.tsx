@@ -39,8 +39,8 @@ import {Carousel} from '~/components/ui/carousel.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
 import {
-	EventDataStorage,
 	NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY,
+	NewEventDataStorage,
 } from '~/utils/storage/new-event-data.ts'
 import type {Route} from './+types/onboarding'
 
@@ -289,7 +289,7 @@ export default function Onboarding({
 	actionData,
 }: Route.ComponentProps) {
 	const {email, client, verification} = loaderData
-	const showPendingEventNotice = !!new EventDataStorage().read()
+	const showPendingEventNotice = !!new NewEventDataStorage().read()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({

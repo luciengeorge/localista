@@ -48,7 +48,7 @@ import {
 } from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
-import {EventDataStorage} from '~/utils/storage/new-event-data.ts'
+import {NewEventDataStorage} from '~/utils/storage/new-event-data.ts'
 import {getDomainUrl} from '~/utils/web-http/web.ts'
 import type {Route} from './+types/verify'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
@@ -333,7 +333,7 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function Verify({loaderData, actionData}: Route.ComponentProps) {
-	const showPendingEventNotice = !!new EventDataStorage().read()
+	const showPendingEventNotice = !!new NewEventDataStorage().read()
 	const [searchParams] = useSearchParams()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)

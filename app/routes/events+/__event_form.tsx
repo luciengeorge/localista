@@ -79,7 +79,7 @@ import {createMemoryUploadHandler} from '~/utils/media/upload.server'
 import {getSymbolNative} from '~/utils/misc/currencies'
 import {cn} from '~/utils/misc/misc'
 import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
-import {EventDataStorage} from '~/utils/storage/new-event-data'
+import {NewEventDataStorage} from '~/utils/storage/new-event-data'
 import {checkHoneypot} from '~/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '~/utils/web-http/web'
 import {type Route} from './+types/new'
@@ -428,7 +428,7 @@ export function EventForm({
 	const submitRef = useRef<HTMLButtonElement>(null)
 	const imageInputRef = useRef<HTMLInputElement>(null)
 	const [newEventDataProcessed, setNewEventDataProcessed] = useState(false)
-	const newEventDataStorage = useMemo(() => new EventDataStorage(), [])
+	const newEventDataStorage = useMemo(() => new NewEventDataStorage(), [])
 	const newEventData = newEventDataStorage.read()
 	const newEventFormData = newEventData
 		? parseStringifiedFormData(newEventData)
