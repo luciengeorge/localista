@@ -300,7 +300,7 @@ export async function loginAndRedirectResponse(request: Request) {
 	const loginRedirect = ['/login', loginParams?.toString()]
 		.filter(Boolean)
 		.join('?')
-	await redirectWithToast(loginRedirect, {
+	return await redirectWithToast(loginRedirect, {
 		title: 'Login required',
 		description: 'Please login to continue',
 		status: 'warning',
