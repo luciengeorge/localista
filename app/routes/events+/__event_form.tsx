@@ -31,7 +31,7 @@ import {format, isAfter} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import DomPurify from 'isomorphic-dompurify'
 import moment from 'moment-timezone'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {data, Link, useActionData, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
@@ -418,41 +418,25 @@ export function EventForm({
 	clientHasStripeAccount: boolean
 	authenticated?: boolean
 }) {
+	const actionData = useActionData<typeof action>()
+
+	const isMobile = useIsMobile()
 	const navigate = useNavigate()
-	const [imageProcessed, setImageProcessed] = useState(false)
-	const newEventDataStorage = new EventDataStorage()
+	const {state} = useSidebar()
+
+	const formRef = useRef<HTMLFormElement>(null)
+	const submitRef = useRef<HTMLButtonElement>(null)
+	const imageInputRef = useRef<HTMLInputElement>(null)
+	const [newEventDataProcessed, setNewEventDataProcessed] = useState(false)
+	const newEventDataStorage = useMemo(() => new EventDataStorage(), [])
 	const newEventData = newEventDataStorage.read()
 	const newEventFormData = newEventData
 		? parseStringifiedFormData(newEventData)
 		: null
-	const imageInputRef = useRef<HTMLInputElement>(null)
-	function updateImageInput(blob: (Blob & {name: string}) | undefined) {
-		if (!imageInputRef.current || !blob || !blob.name) return
 
-		const file = new File([blob], blob.name, {
-			type: blob.type || 'image/jpeg',
-			lastModified: Date.now(),
-		})
-
-		const dataTransfer = new DataTransfer()
-		dataTransfer.items.add(file)
-		imageInputRef.current.files = dataTransfer.files
-
-		const changeEvent = new Event('change', {bubbles: true})
-		imageInputRef.current.dispatchEvent(changeEvent)
-
-		setImageProcessed(true)
-	}
-	updateImageInput(
-		newEventFormData?.get('image.file') as (Blob & {name: string}) | undefined,
-	)
-	const submitRef = useRef<HTMLButtonElement>(null)
 	const [paidTicketsEnabled, setPaidTicketsEnabled] = useState(
 		Boolean(event?.ticketPriceCents),
 	)
-	const {state} = useSidebar()
-	const isMobile = useIsMobile()
-	const actionData = useActionData<typeof action>()
 
 	const initialTimezone =
 		event?.timezone ||
@@ -580,29 +564,53 @@ export function EventForm({
 		[timezone],
 	)
 
-	const [redirecting, setRedirecting] = useState(false)
-	const formRef = useRef<HTMLFormElement>(null)
-
 	async function saveFormDataAndRedirect() {
 		if (!formRef.current) return
-		setRedirecting(true)
+
 		const formData = new FormData(formRef.current)
 		const formDataStringified = await stringifyFormData(formData)
 		newEventDataStorage.write(formDataStringified)
-		navigate(`/signup?redirectTo=/events/new`)
+		navigate(`/signup`)
 	}
 
+	function updateImageInputFromNewEventData(
+		blob: (Blob & {name: string}) | undefined,
+	) {
+		if (!imageInputRef.current || !blob || !blob.name) return
+
+		const file = new File([blob], blob.name, {
+			type: blob.type || 'image/jpeg',
+			lastModified: Date.now(),
+		})
+
+		const dataTransfer = new DataTransfer()
+		dataTransfer.items.add(file)
+		imageInputRef.current.files = dataTransfer.files
+
+		const changeEvent = new Event('change', {bubbles: true})
+		imageInputRef.current.dispatchEvent(changeEvent)
+	}
+
+	const handleNewEventData = useCallback(
+		function () {
+			if (!newEventDataProcessed && newEventFormData && submitRef.current) {
+				setNewEventDataProcessed(true)
+
+				updateImageInputFromNewEventData(
+					newEventFormData?.get('image.file') as
+						| (Blob & {name: string})
+						| undefined,
+				)
+				newEventDataStorage.clear()
+				submitRef.current.click()
+			}
+		},
+		[newEventDataProcessed, newEventDataStorage, newEventFormData],
+	)
+
 	useEffect(() => {
-		if (
-			imageProcessed &&
-			newEventFormData &&
-			submitRef.current &&
-			!redirecting
-		) {
-			newEventDataStorage.clear()
-			submitRef.current.click()
-		}
-	}, [newEventFormData, redirecting, newEventDataStorage, imageProcessed])
+		handleNewEventData()
+	}, [handleNewEventData])
 
 	return (
 		<>
