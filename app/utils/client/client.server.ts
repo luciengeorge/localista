@@ -7,7 +7,7 @@ export const CLIENT_NOT_FOUND = 'client_not_found'
 export const IPAG_BUSINESS_SCHOOL_CLIENT_SLUG = 'ipag-business-school'
 
 export async function getClient(request: Request) {
-	const user = await getUser(request)
+	const {user} = await getUser(request)
 	if (!user) return null
 
 	const clientSession = await clientStorage.getSession(

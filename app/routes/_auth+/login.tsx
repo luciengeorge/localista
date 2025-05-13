@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useQueryState} from 'nuqs'
-import {Link, data} from 'react-router'
+import {data, Link} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {useSpinDelay} from 'spin-delay'
 import {parse} from 'tldts'
@@ -12,10 +12,11 @@ import {Logo} from '~/components/icons/logo'
 import {Button} from '~/components/ui/button.tsx'
 import {useIsPending} from '~/hooks/use-is-pending'
 import {LoginSchema} from '~/utils/auth/auth-schemas'
-import {login, requireAnonymous, sessionKey} from '~/utils/auth/auth.server'
+import {login, requireAnonymous, sessionIdKey} from '~/utils/auth/auth.server'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
 import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server'
+import {NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY} from '~/utils/storage/new-event-data'
 import {combineResponseInits} from '~/utils/web-http/web'
 import type {Route} from './+types/login'
 
@@ -64,7 +65,7 @@ export const handleNewSession = serverOnly$(
 		const cookieSession = await sessionStorage.getSession(
 			request.headers.get('cookie'),
 		)
-		cookieSession.set(sessionKey, session.id)
+		cookieSession.set(sessionIdKey, session.id)
 
 		return await redirectWithToast(
 			safeRedirect(redirectTo),
@@ -96,6 +97,7 @@ export async function loader({request}: Route.LoaderArgs) {
 export async function action({request}: Route.ActionArgs) {
 	await requireAnonymous(request)
 	const formData = await validatePostRequest(request)
+	const requestCookie = request.headers.get('cookie')
 
 	const submission = await parseWithZod(formData, {
 		schema: intent =>
@@ -145,7 +147,16 @@ export async function action({request}: Route.ActionArgs) {
 	}
 
 	const {session, remember, redirectTo} = submission.value
-	return await handleNewSession!({session, remember, request, redirectTo})
+	const redirectToEventForm = !!requestCookie?.includes(
+		`${NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY}=`,
+	)
+
+	return await handleNewSession!({
+		session,
+		remember,
+		request,
+		redirectTo: redirectToEventForm ? '/events/new' : redirectTo,
+	})
 }
 
 export default function Login({actionData}: Route.ComponentProps) {

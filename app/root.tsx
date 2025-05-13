@@ -175,7 +175,7 @@ export const meta: Route.MetaFunction = ({data}) => {
 
 export async function loader({request}: Route.LoaderArgs) {
 	const ENV = getEnv()
-	const user = await getUser(request)
+	const {user} = await getUser(request)
 	const client = await getClient(request)
 	if (client && user && process.env.NODE_ENV === 'production') {
 		setUser({

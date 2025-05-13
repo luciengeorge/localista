@@ -1,10 +1,11 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useQueryState} from 'nuqs'
-import {Link, data, redirect} from 'react-router'
+import {data, Link, redirect} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
 import {VerificationEmail} from '~/components/emails/verification_email'
+import PendingEventNotice from '~/components/events/pending-event-notice'
 import {ErrorList, Field, Form} from '~/components/forms'
 import {Logo} from '~/components/icons/logo'
 import {Button} from '~/components/ui/button'
@@ -16,6 +17,7 @@ import {prisma} from '~/utils/data/db.server'
 import {OnboardingTypeSchema} from '~/utils/emails/schemas'
 import {validatePostRequest} from '~/utils/forms/forms.server'
 import {sendEmail} from '~/utils/providers/resend.server'
+import {NewEventDataStorage} from '~/utils/storage/new-event-data'
 import type {Route} from './+types/signup'
 import {FIFTEEN_MINUTES} from './forgot-password'
 import {prepareVerification} from './verify'
@@ -114,6 +116,7 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function Signup({actionData}: Route.ComponentProps) {
+	const showPendingEventNotice = !!new NewEventDataStorage().read()
 	const [redirectTo] = useQueryState('redirectTo')
 	const [form, fields] = useForm({
 		constraint: getZodConstraint(SignupSchema),
@@ -129,62 +132,65 @@ export default function Signup({actionData}: Route.ComponentProps) {
 	const isLoading = useSpinDelay(isPending)
 
 	return (
-		<div className="w-full p-5">
-			<div className="flex w-full flex-col items-center gap-6">
-				<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
-				<div className="flex flex-col gap-3 items-center justify-center">
-					<h2 className="text-center leading-9 tracking-tight text-gray-900">
-						Welcome to Localista
-					</h2>
-					<p className="text-center">Let’s create an account.</p>
+		<>
+			<PendingEventNotice visible={showPendingEventNotice} />
+			<div className="w-full p-5">
+				<div className="flex w-full flex-col items-center gap-6">
+					<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
+					<div className="flex flex-col gap-3 items-center justify-center">
+						<h2 className="text-center leading-9 tracking-tight text-gray-900">
+							Welcome to Localista
+						</h2>
+						<p className="text-center">Let’s create an account.</p>
+					</div>
+				</div>
+				<div className="w-full">
+					<Form method="POST" {...getFormProps(form)}>
+						<Field
+							inputProps={{
+								...getInputProps(fields.email, {type: 'email'}),
+								autoFocus: true,
+								placeholder: 'Enter your email',
+								autoComplete: 'email',
+							}}
+							labelProps={{
+								htmlFor: fields.email.id,
+								children: 'Email',
+							}}
+							errors={fields.email.errors}
+						/>
+						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
+						<ErrorList errors={form.errors} />
+						<Button
+							type="submit"
+							className="w-full relative"
+							disabled={isPending}
+							variant={
+								Boolean(form.errors?.length) ||
+								Boolean(fields.email.errors?.length)
+									? 'destructive'
+									: 'primary'
+							}
+							loading={isLoading}
+						>
+							Sign up
+						</Button>
+						<p>
+							Already have an account?{' '}
+							<Link
+								to={
+									redirectTo
+										? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
+										: '/login'
+								}
+								className="underline-offset-4 text-sm font-medium"
+							>
+								Login
+							</Link>
+						</p>
+					</Form>
 				</div>
 			</div>
-			<div className="w-full">
-				<Form method="POST" {...getFormProps(form)}>
-					<Field
-						inputProps={{
-							...getInputProps(fields.email, {type: 'email'}),
-							autoFocus: true,
-							placeholder: 'Enter your email',
-							autoComplete: 'email',
-						}}
-						labelProps={{
-							htmlFor: fields.email.id,
-							children: 'Email',
-						}}
-						errors={fields.email.errors}
-					/>
-					<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
-					<ErrorList errors={form.errors} />
-					<Button
-						type="submit"
-						className="w-full relative"
-						disabled={isPending}
-						variant={
-							Boolean(form.errors?.length) ||
-							Boolean(fields.email.errors?.length)
-								? 'destructive'
-								: 'primary'
-						}
-						loading={isLoading}
-					>
-						Sign up
-					</Button>
-					<p>
-						Already have an account?{' '}
-						<Link
-							to={
-								redirectTo
-									? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
-									: '/login'
-							}
-							className="underline-offset-4 text-sm font-medium"
-						>
-							Login
-						</Link>
-					</p>
-				</Form>
-			</div>
-		</div>
+		</>
 	)
 }

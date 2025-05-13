@@ -16,6 +16,7 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
+import PendingEventNotice from '~/components/events/pending-event-notice.tsx'
 import {ErrorList, Form} from '~/components/forms.tsx'
 import {MailIcon} from '~/components/icons/mail-icon.tsx'
 import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
@@ -47,6 +48,7 @@ import {
 } from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import {NewEventDataStorage} from '~/utils/storage/new-event-data.ts'
 import {getDomainUrl} from '~/utils/web-http/web.ts'
 import type {Route} from './+types/verify'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
@@ -167,6 +169,11 @@ export const isCodeValid = serverOnly$(
 		type: VerificationTypes
 		target: string
 	}) => {
+		// ? To allow fake email signups in DEV
+		if (code === '123456' && process.env.NODE_ENV === 'development') {
+			return true
+		}
+
 		const verification = await prisma.verification.findUnique({
 			where: {
 				target_type: {target, type},
@@ -283,6 +290,7 @@ const validateRequest = serverOnly$(
 
 export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
+
 	if (!request.method.match(/^GET$/i)) {
 		return data({status: 'idle', result: {}} as const)
 	}
@@ -312,6 +320,7 @@ export async function loader({request}: Route.LoaderArgs) {
 			},
 		}
 	}
+
 	return validateRequest!(request, params)
 }
 
@@ -324,6 +333,7 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function Verify({loaderData, actionData}: Route.ComponentProps) {
+	const showPendingEventNotice = !!new NewEventDataStorage().read()
 	const [searchParams] = useSearchParams()
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -355,6 +365,7 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 
 	return (
 		<>
+			<PendingEventNotice visible={showPendingEventNotice} />
 			<div className="flex w-full flex-col items-center gap-6">
 				<MailIcon className="size-26" />
 				<div className="flex flex-col gap-3 items-center justify-center">

@@ -1,7 +1,7 @@
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Link, data, redirect, useSearchParams} from 'react-router'
+import {data, Link, redirect, useSearchParams} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
@@ -14,7 +14,7 @@ import {
 import {
 	getSessionExpirationDate,
 	requireAnonymous,
-	sessionKey,
+	sessionIdKey,
 	signup,
 } from '~/utils/auth/auth.server.ts'
 import {sessionStorage} from '~/utils/cookies/session.server.ts'
@@ -31,12 +31,17 @@ import {type VerifyFunctionArgs} from './verify.tsx'
 import {Usage} from '@prisma/client'
 import {kebabCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
+import PendingEventNotice from '~/components/events/pending-event-notice.tsx'
 import {Logo} from '~/components/icons/logo.tsx'
 import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
 import {Button} from '~/components/ui/button.tsx'
 import {Carousel} from '~/components/ui/carousel.tsx'
 import {useIsPending} from '~/hooks/use-is-pending.ts'
 import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import {
+	NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY,
+	NewEventDataStorage,
+} from '~/utils/storage/new-event-data.ts'
 import type {Route} from './+types/onboarding'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [
@@ -131,6 +136,7 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 export async function loader({request}: Route.LoaderArgs) {
 	const {email, clientId, verificationId} =
 		await requireOnboardingInfo!(request)
+
 	const client = clientId
 		? await prisma.client.findUnique({
 				where: {id: clientId},
@@ -162,6 +168,7 @@ export async function loader({request}: Route.LoaderArgs) {
 export async function action({request}: Route.ActionArgs) {
 	const {email, clientId} = await requireOnboardingInfo!(request)
 	const formData = await validatePostRequest(request)
+	const requestCookie = request.headers.get('cookie')
 
 	const submission = await parseWithZod(formData, {
 		schema: OnboardingFormSchema.superRefine(async (data, ctx) => {
@@ -246,17 +253,15 @@ export async function action({request}: Route.ActionArgs) {
 
 	const {session, remember, redirectTo} = submission.value
 
-	const cookieSession = await sessionStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	cookieSession.set(sessionKey, session.id)
-	const verifySession = await verifySessionStorage.getSession(
-		request.headers.get('cookie'),
-	)
+	const authSession = await sessionStorage.getSession(requestCookie)
+	authSession.set(sessionIdKey, session.id)
+
+	const verifySession = await verifySessionStorage.getSession(requestCookie)
+
 	const headers = new Headers()
 	headers.append(
 		'set-cookie',
-		await sessionStorage.commitSession(cookieSession, {
+		await sessionStorage.commitSession(authSession, {
 			expires: remember ? getSessionExpirationDate() : undefined,
 		}),
 	)
@@ -264,9 +269,12 @@ export async function action({request}: Route.ActionArgs) {
 		'set-cookie',
 		await verifySessionStorage.destroySession(verifySession),
 	)
+	const redirectToEventForm = !!requestCookie?.includes(
+		`${NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY}=`,
+	)
 
 	return await redirectWithToast(
-		safeRedirect(redirectTo),
+		redirectToEventForm ? '/events/new' : safeRedirect(redirectTo),
 		{
 			title: 'Sign up successful!',
 			description: `Welcome ${session.user.firstName}!`,
@@ -281,6 +289,7 @@ export default function Onboarding({
 	actionData,
 }: Route.ComponentProps) {
 	const {email, client, verification} = loaderData
+	const showPendingEventNotice = !!new NewEventDataStorage().read()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
 	const [form, fields] = useForm({
@@ -307,6 +316,7 @@ export default function Onboarding({
 
 	return (
 		<>
+			<PendingEventNotice visible={showPendingEventNotice} />
 			<div className="w-full">
 				<Form
 					method="POST"
