@@ -94,6 +94,7 @@ export async function loader({request}: Route.LoaderArgs) {
 		countries,
 		timezones,
 		referrerRoute,
+		client,
 		clientHasStripeAccount:
 			client !== null &&
 			!!client.stripeAccount?.stripeId &&
@@ -110,6 +111,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 		referrerRoute,
 		authenticated,
 		clientHasStripeAccount,
+		client,
 	} = loaderData
 
 	return (
@@ -121,6 +123,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
 				authenticated={authenticated}
+				client={client}
 			/>
 		</div>
 	)

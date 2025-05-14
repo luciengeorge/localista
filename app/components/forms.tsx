@@ -219,9 +219,11 @@ export const EmbeddedField = React.forwardRef<
 						</div>
 					) : null}
 				</div>
-				<InputErrorWrapper>
-					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-				</InputErrorWrapper>
+				{errors && errors.length > 0 ? (
+					<InputErrorWrapper>
+						{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+					</InputErrorWrapper>
+				) : null}
 			</>
 		)
 	},

@@ -1,15 +1,12 @@
-import {ArrowDown01Icon} from '@hugeicons/react'
 import {type Address, type Event} from '@prisma/client'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {Link} from 'react-router'
-import {getAbbreviation} from '~/utils/date-time/date-time'
 import {formatAddress} from '~/utils/events/events'
-import {lightenHexColor} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
-import {Calendar} from './calendar'
+import EventDateWidget from './events/event-date-widget'
 import {AppleIcon} from './icons/apple_icon'
 import {GoogleCalendarIcon} from './icons/google_calendar_icon'
 import {MicrosoftIcon} from './icons/microsoft_icon'
@@ -94,74 +91,18 @@ export function CalendarDropdown({
 	return (
 		<Popover>
 			<PopoverTrigger
-				className={cn(
-					buttonVariants({variant: 'ghost'}),
-					'w-max gap-3 h-auto px-0',
-					{'hover:bg-transparent hover:opacity-85': bgColor},
-				)}
 				id="calendar-dropdown"
 				aria-controls="calendar-dropdown-content"
+				asChild
 			>
-				<div className="flex items-center gap-3">
-					<Calendar
-						date={event.startDate}
-						tz={event.timezone}
-						color={color}
-						bgColor={bgColor}
-						className="shrink-0"
-					/>
-					<div className="flex flex-col justify-start">
-						{sameDay ? (
-							<>
-								<p
-									className="text-base font-heading uppercase font-semibold text-left"
-									style={{color: color ?? ''}}
-									suppressHydrationWarning
-								>
-									{formattedStartDate}
-								</p>
-								<div className="flex items-center gap-1">
-									<p
-										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
-										style={{color: color ? lightenHexColor(color, 30) : ''}}
-										suppressHydrationWarning
-									>{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
-									<ArrowDown01Icon
-										className="size-4 text-muted-foreground"
-										stroke="standard"
-										variant="solid"
-										style={{color: color ? lightenHexColor(color, 30) : ''}}
-										suppressHydrationWarning
-									/>
-								</div>
-							</>
-						) : (
-							<>
-								<p
-									className="text-base font-heading uppercase font-semibold text-left"
-									style={{color: color ?? ''}}
-									suppressHydrationWarning
-								>
-									{formattedStartDate}
-								</p>
-								<div className="flex items-center gap-1">
-									<p
-										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
-										style={{color: color ? lightenHexColor(color, 10) : ''}}
-										suppressHydrationWarning
-									>{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
-									<ArrowDown01Icon
-										className="size-4 text-muted-foreground"
-										stroke="standard"
-										variant="solid"
-										style={{color: color ? lightenHexColor(color, 10) : ''}}
-										suppressHydrationWarning
-									/>
-								</div>
-							</>
-						)}
-					</div>
-				</div>
+				<EventDateWidget
+					startDate={event.startDate}
+					endDate={event.endDate}
+					timezone={event.timezone}
+					color={color}
+					bgColor={bgColor}
+					asDropdown={true}
+				/>
 			</PopoverTrigger>
 			<PopoverContent
 				className="min-w-[180px]"

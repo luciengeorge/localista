@@ -10,7 +10,6 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
 import {
 	Cancel01Icon,
-	Globe02Icon,
 	InformationCircleIcon,
 	PencilEdit01Icon,
 	Upload04Icon,
@@ -18,6 +17,7 @@ import {
 // import {parseFormData} from '@mjackson/form-data-parser'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
+	Client,
 	EventType,
 	Prisma,
 	type Address,
@@ -39,7 +39,6 @@ import {z} from 'zod'
 import {ConnectStripeAccountForm} from '~/components/billing/connect-stripe-account-form'
 import {AddressFieldset} from '~/components/events/form/address-fieldset'
 import {
-	CalendarField,
 	ComboboxField,
 	EmbeddedField,
 	ErrorList,
@@ -47,28 +46,26 @@ import {
 	Form,
 	TipTapEditorField,
 	type ComboboxRecord,
-	type InputControlFieldProps,
 } from '~/components/forms.tsx'
 import {LocalistaEnvelope} from '~/components/icons/localista-envelope'
 import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
 import {Label} from '~/components/ui/label'
-import {useSidebar} from '~/components/ui/sidebar'
 import {Switch} from '~/components/ui/switch'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
 import {useIsPending} from '~/hooks/use-is-pending'
-import {useIsMobile} from '~/hooks/use-mobile'
 import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
 
+import EventDateSelect from '~/components/events/form/date-select'
 import {
 	createToastHeaders,
 	redirectWithToast,
 } from '~/utils/cookies/toast.server.ts'
 import {prisma} from '~/utils/data/db.server'
-import {initializeDate, preserveTime} from '~/utils/date-time/timepicker'
+import {initializeDate} from '~/utils/date-time/timepicker'
 import {
 	createMiniGuestForm,
 	createRegistrationForm,
@@ -391,6 +388,7 @@ export function EventForm({
 	countries,
 	referrerRoute,
 	clientHasStripeAccount,
+	client,
 	authenticated = true,
 }: {
 	event?: Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
@@ -419,12 +417,10 @@ export function EventForm({
 	referrerRoute: string
 	clientHasStripeAccount: boolean
 	authenticated?: boolean
+	client?: Pick<Client, 'name' | 'id'> | null
 }) {
 	const actionData = useActionData<typeof action>()
-
-	const isMobile = useIsMobile()
 	const navigate = useNavigate()
-	const {state} = useSidebar()
 
 	const formRef = useRef<HTMLFormElement>(null)
 	const submitRef = useRef<HTMLButtonElement>(null)
@@ -541,28 +537,6 @@ export function EventForm({
 	)
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
-	)
-	const onSelectedDate = useCallback(
-		(
-			selectedDate: Date | undefined,
-			dateField: InputControlFieldProps<string>,
-		) => {
-			if (selectedDate) {
-				const existingDate = dateField.value
-					? new Date(dateField.value)
-					: undefined
-
-				const dateWithPreservedTime = preserveTime(
-					selectedDate,
-					existingDate,
-					timezone,
-				)
-				dateField.change(dateWithPreservedTime?.toISOString())
-			} else {
-				dateField.change(undefined)
-			}
-		},
-		[timezone],
 	)
 
 	async function saveFormDataAndRedirect() {
@@ -688,121 +662,33 @@ export function EventForm({
 					/>
 					<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
 						<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
-							<EmbeddedField
-								inputProps={{
-									...getInputProps(fields.title, {type: 'text'}),
-									placeholder: 'Event name',
-									autoFocus: true,
-								}}
-								inputClassName="font-unbounded text-3xl"
-								errors={fields.title.errors}
-							/>
-							<div className="bg-accent border p-3 rounded-md">
-								<div className="flex w-full">
-									<div className="relative flex flex-col items-center justify-around py-3">
-										<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
-											<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
-										</div>
-										<div className="grow flex w-6 justify-center">
-											<div className="w-px bg-secondary-200" />
-										</div>
-
-										<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
-											<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
-										</div>
-									</div>
-									<div className="grow grid grid-cols-[auto_1fr]">
-										<CalendarField
-											inputProps={{
-												...getInputProps(fields.startDate, {type: 'hidden'}),
-												defaultValue: startDate.value,
-											}}
-											calendarProps={{
-												mode: 'single',
-												selected: startDate.value
-													? toZonedTime(new Date(startDate.value), timezone)
-													: toZonedTime(new Date(), timezone),
-												onSelect: selectedDate => {
-													onSelectedDate(selectedDate, startDate)
-												},
-												dateField: startDate,
-												timezone: timezoneField.value,
-											}}
-											labelProps={{
-												htmlFor: fields.startDate.id,
-												children: 'Starts at',
-												className: '!shrink-0 flex items-center',
-											}}
-											wrapperProps={{
-												className:
-													'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
-											}}
-										/>
-
-										<CalendarField
-											inputProps={{
-												...getInputProps(fields.endDate, {type: 'hidden'}),
-												defaultValue: endDate.value,
-											}}
-											calendarProps={{
-												mode: 'single',
-												selected: endDate.value
-													? new TZDate(endDate.value, timezone || 'UTC')
-													: undefined,
-												onSelect: selectedDate => {
-													onSelectedDate(selectedDate, endDate)
-												},
-												dateField: endDate,
-												timezone: timezoneField.value,
-											}}
-											labelProps={{
-												htmlFor: fields.endDate.id,
-												children: 'Ends at',
-												className: '!shrink-0 flex items-center',
-											}}
-											wrapperProps={{
-												className:
-													'grid grid-cols-subgrid col-span-full justify-start align-baseline gap-x-4',
-											}}
-										/>
-									</div>
-								</div>
-								<div className="items-start justify-end grow flex">
-									<div className="flex items-center justify-end gap-2">
-										<Globe02Icon className="size-4 shrink-0" />
-										<ComboboxField
-											inputProps={{
-												...getInputProps(fields.timezone, {type: 'text'}),
-												placeholder: 'Select a timezone',
-												className: 'bg-accent border-0 shadow-none shrink',
-												onChange: event => {
-													setTimezone(event.target.value)
-												},
-												value: timezone,
-											}}
-											labelProps={{
-												htmlFor: fields.timezone.id,
-											}}
-											records={timezones}
-											comboBoxProps={{
-												onChange: selectedValue => {
-													if (Array.isArray(selectedValue)) {
-														timezoneField.change(selectedValue[0].value)
-														setTimezone(selectedValue[0].value)
-													} else {
-														timezoneField.change(
-															selectedValue?.value ?? localTimezone,
-														)
-														setTimezone(selectedValue?.value ?? localTimezone)
-													}
-												},
-											}}
-											errorsClassNameWrapper="min-h-0 p-0"
-											className="flex items-center"
-										/>
-									</div>
-								</div>
+							<div className="mb-2">
+								<EmbeddedField
+									inputProps={{
+										...getInputProps(fields.title, {type: 'text'}),
+										placeholder: 'Event name',
+										autoFocus: true,
+									}}
+									inputClassName="font-unbounded text-3xl"
+									errors={fields.title.errors}
+									inputWrapperClassName="my-0"
+								/>
+								<h2 className="text-base my-0">
+									Hosted by {client?.name ?? '[your company name]'}
+								</h2>
 							</div>
+
+							<EventDateSelect
+								fields={{
+									startDate: fields.startDate,
+									endDate: fields.endDate,
+									timezone: fields.timezone,
+								}}
+								localTimezone={localTimezone}
+								initialTimezone={initialTimezone}
+								timezones={timezones}
+							/>
+
 							<InputErrorWrapper>
 								{fields.startDate.errors ? (
 									<ErrorList
