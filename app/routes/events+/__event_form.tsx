@@ -704,7 +704,7 @@ export function EventForm({
 
 								<EventAddressSelect
 									event={event}
-                  addressField={fields.address}
+									addressField={fields.address}
 									addressState={addressState}
 									countries={countries}
 								/>
