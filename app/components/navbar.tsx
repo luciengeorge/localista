@@ -11,9 +11,10 @@ import {
 	UserMultipleIcon,
 } from '@hugeicons/react'
 import {ChevronDown, ChevronUp} from 'lucide-react'
-import {Suspense, useId, useState} from 'react'
+import {Suspense, useState} from 'react'
 import {Await, Link, NavLink, useLoaderData} from 'react-router'
 import {match} from 'ts-pattern'
+import {useCssSafeId} from '~/hooks/use-css-safe-id'
 import {type loader as rootLoader} from '~/root'
 import {cn} from '~/utils/misc/misc'
 import {CommandMenu} from './command_menu'
@@ -45,7 +46,7 @@ export function Navbar() {
 	const {user, client, clients} = useLoaderData<typeof rootLoader>()
 	const [open, setOpen] = useState(false)
 	const {isMobile, setOpenMobile, state} = useSidebar()
-	const formId = useId()
+	const formId = useCssSafeId()
 
 	const items = [
 		{

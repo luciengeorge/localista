@@ -1,9 +1,10 @@
 import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
 import type React from 'react'
-import {useCallback, useEffect, useId, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {HexAlphaColorPicker} from 'react-colorful'
 import {Input} from '~/components/ui/input'
 import {ScrollArea} from '~/components/ui/scroll-area'
+import {useCssSafeId} from '~/hooks/use-css-safe-id'
 import {HEX_COLOR_REGEXP, isHighLuminance} from '~/utils/misc/colors'
 import {cn} from '~/utils/misc/misc'
 import HintTooltip from './ui/hint-tooltip'
@@ -23,8 +24,8 @@ export default function ColorInput({
 	inputProps,
 	defaultColor = '#000000',
 }: Props) {
-	const fallbackId = useId()
-	const iid = inputProps?.id ?? fallbackId
+	const fallbackId = useCssSafeId()
+	const id = inputProps?.id ?? fallbackId
 	const [colorValid, setColorValid] = useState(true)
 	const [colorPickerOpen, setColorPickerOpen] = useState(false)
 	const [colorPalleteOpen, setColorPalleteOpen] = useState(false)
@@ -34,15 +35,15 @@ export default function ColorInput({
 			if (e.target) {
 				const target = e.target as HTMLElement
 				if (
-					target.id !== `${iid}-color-pallete` &&
-					target.id !== `${iid}-color-pallete-toggle` &&
-					!target.closest(`#${iid}-color-pallete`)
+					target.id !== `${id}-color-pallete` &&
+					target.id !== `${id}-color-pallete-toggle` &&
+					!target.closest(`#${id}-color-pallete`)
 				) {
 					setColorPalleteOpen(false)
 				}
 			}
 		},
-		[iid],
+		[id],
 	)
 
 	const closePickerOnOutsideClick = useCallback(
@@ -50,15 +51,15 @@ export default function ColorInput({
 			if (e.target) {
 				const target = e.target as HTMLElement
 				if (
-					target.id !== `${iid}-color-picker` &&
-					target.id !== `${iid}-color-picker-toggle` &&
-					!target.closest(`#${iid}-color-picker`)
+					target.id !== `${id}-color-picker` &&
+					target.id !== `${id}-color-picker-toggle` &&
+					!target.closest(`#${id}-color-picker`)
 				) {
 					setColorPickerOpen(false)
 				}
 			}
 		},
-		[iid],
+		[id],
 	)
 
 	useEffect(() => {
@@ -88,7 +89,7 @@ export default function ColorInput({
 		<div className="relative w-fit h-fit min-w-[150px] flex-shrink flex-grow">
 			<Input
 				{...inputProps}
-				id={iid}
+				id={id}
 				onChange={e => handleColorChange(e.target.value)}
 				className="border-secondary-200"
 				style={{
@@ -103,7 +104,7 @@ export default function ColorInput({
 				{colorSuggestions ? (
 					<button
 						type="button"
-						id={`${iid}-color-pallete-toggle`}
+						id={`${id}-color-pallete-toggle`}
 						onClick={() => setColorPalleteOpen(!colorPalleteOpen)}
 						className="p-1 !bg-transparent !border-none !outline-none"
 					>
@@ -116,7 +117,7 @@ export default function ColorInput({
 				) : null}
 				<button
 					type="button"
-					id={`${iid}-color-picker-toggle`}
+					id={`${id}-color-picker-toggle`}
 					onClick={() => setColorPickerOpen(!colorPickerOpen)}
 					className="p-1 !bg-transparent !border-none !outline-none"
 				>
@@ -129,7 +130,7 @@ export default function ColorInput({
 			</div>
 			{colorSuggestions ? (
 				<ScrollArea
-					id={`${iid}-color-pallete`}
+					id={`${id}-color-pallete`}
 					className={cn(
 						'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2] w-[125px] h-[200px] overflow-y-auto flex flex-col bg-white rounded-lg border border-secondary-200',
 						{
@@ -157,7 +158,7 @@ export default function ColorInput({
 				</ScrollArea>
 			) : null}
 			<HexAlphaColorPicker
-				id={`${iid}-color-picker`}
+				id={`${id}-color-picker`}
 				color={value}
 				onChange={handleColorChange}
 				className={cn(

@@ -1,5 +1,5 @@
 import QrScanner from 'qr-scanner'
-import {useCallback, useEffect, useId, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {
 	Drawer,
@@ -10,6 +10,7 @@ import {
 } from '~/components/ui/drawer'
 import {Label} from '~/components/ui/label'
 import {Switch} from '~/components/ui/switch'
+import {useCssSafeId} from '~/hooks/use-css-safe-id'
 import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
 import {getDeviceMediaStream} from '~/utils/media/media'
 
@@ -24,7 +25,7 @@ export function GuestCheckInScanner({
 	onScan: (scanData: string, speedCheckinEnabled: boolean) => void
 	fetcherKey: string
 }) {
-	const id = useId().replaceAll(':', '')
+	const id = useCssSafeId()
 	const fetcher = useFetcher<typeof checkInAction>({key: fetcherKey})
 	const stream = useRef<MediaStream | null>(null)
 	const qrScanner = useRef<QrScanner | null>(null)
