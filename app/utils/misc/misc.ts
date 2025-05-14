@@ -12,6 +12,31 @@ export const HEALTHCHECK_PATH = '/api/healthcheck'
 export const QR_CODE_URL =
 	'https://res.cloudinary.com/dkslekzyh/image/upload/v1736874152/Screenshot_2025-01-14_at_5.01.38_pm_dgealw.png'
 
+export function isTargetInSelection(
+	target: HTMLElement,
+	{
+		selectionIds,
+		selectionClassNames,
+	}: {selectionIds?: string[]; selectionClassNames?: string[]},
+) {
+	if (
+		(!selectionIds || selectionIds.length === 0) &&
+		(!selectionClassNames || selectionClassNames.length === 0)
+	)
+		throw new Error('No ids or classNames provided')
+
+	for (const id of selectionIds || []) {
+		if (target.id === id || target.closest(`#${id}`)) return true
+	}
+
+	for (const className of selectionClassNames || []) {
+		if (target.classList.contains(className) || target.closest(`.${className}`))
+			return true
+	}
+
+	return false
+}
+
 export function normalizeString(value: string) {
 	return value.replace(/\s/, '').toLowerCase()
 }
