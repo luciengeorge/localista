@@ -41,6 +41,7 @@ import {AddressFieldset} from '~/components/events/form/address-fieldset'
 import {
 	CalendarField,
 	ComboboxField,
+	EmbeddedField,
 	ErrorList,
 	Field,
 	Form,
@@ -53,7 +54,6 @@ import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '~/components/ui/button.tsx'
 import {Label} from '~/components/ui/label'
-import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
 import {useSidebar} from '~/components/ui/sidebar'
 import {Switch} from '~/components/ui/switch'
 import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
@@ -85,6 +85,8 @@ import {parseStringifiedFormData, stringifyFormData} from '~/utils/web-http/web'
 import {type Route} from './+types/new'
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
+const DEFAULT_DESCRIPTION =
+	'<p>Secure your spot by <strong>[[RSVP deadline]]</strong> to ensure you receive personalized event details and further information about our agenda. Don’t miss out on this exclusive opportunity to be part of <strong>[[Event Name]].</strong></p><p></p><h4>Insightful Sessions</h4><p>Hear from leading experts on <strong>[[relevant topics]],</strong> offering fresh perspectives and actionable strategies tailored to <strong>[industry or focus area]</strong>. Participate in interactive sessions, from <strong>[[mention key activities, e.g., roundtable discussions, live demos, or team-building exercises]]</strong>, designed to deepen your connection with fellow attendees.</p><p></p><h4>Personalized Networking</h4><p>Connect with peers and influencers in a relaxed atmosphere. Our team ensures personalized introductions to make every interaction meaningful.</p><p></p><h4>Drinks and Bites</h4><p>Savor a curated selection of drinks and bites throughout the event, giving you the perfect opportunity to unwind and enjoy casual conversations with fellow attendees. From refreshing beverages to delicious appetizers, every moment is designed to elevate your experience.</p>'
 
 export const ImageFieldsetSchema = z.object({
 	id: z.string().optional(),
@@ -537,7 +539,6 @@ export function EventForm({
 	const [previewImage, setPreviewImage] = useState<string | null>(
 		event?.image?.variants?.[0]?.url || null,
 	)
-	const [showDescription, setShowDescription] = useState(true)
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
 	)
@@ -619,8 +620,52 @@ export function EventForm({
 				method="POST"
 				{...getFormProps(form)}
 				encType="multipart/form-data"
+				className="flex flex-col border rounded-xl"
 			>
-				<div>
+				<div className="w-full flex flex-row-reverse justify-start items-center gap-x-3 border-b p-4">
+					<Button
+						ref={submitRef}
+						type="submit"
+						size="lg"
+						value="submit"
+						name="submit"
+						disabled={isPending}
+						loading={isLoading}
+						className="rounded-xl"
+						onClick={e => {
+							if (!authenticated) {
+								e.preventDefault()
+								saveFormDataAndRedirect()
+							}
+						}}
+					>
+						Create Event
+					</Button>
+					{authenticated ? (
+						<>
+							<Button
+								variant="default"
+								type="submit"
+								value="draft"
+								name="submit"
+								disabled={isPending}
+								loading={isLoading}
+							>
+								Save as draft
+							</Button>
+							<Link
+								to={referrerRoute}
+								className={cn(
+									buttonVariants({variant: 'link'}),
+									'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
+								)}
+							>
+								Cancel <Cancel01Icon className="size-4" />
+							</Link>
+						</>
+					) : null}
+				</div>
+				<div className="w-full p-4">
 					<button
 						type="submit"
 						className="sr-only"
@@ -643,37 +688,13 @@ export function EventForm({
 					/>
 					<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
 						<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
-							<Label>Is this an owned or third party event?</Label>
-							<RadioGroup
-								defaultValue={EventType.OWNED}
-								onValueChange={type.change}
-								className="flex mt-2"
-							>
-								<div className="flex items-center space-x-2 group">
-									<RadioGroupItem
-										value={EventType.OWNED}
-										id={EventType.OWNED}
-									/>
-									<Label htmlFor={EventType.OWNED}>Owned</Label>
-								</div>
-								<div className="flex items-center space-x-2 group">
-									<RadioGroupItem
-										value={EventType.THIRD_PARTY}
-										id={EventType.THIRD_PARTY}
-									/>
-									<Label htmlFor={EventType.THIRD_PARTY}>Third Party</Label>
-								</div>
-							</RadioGroup>
-							<Field
+							<EmbeddedField
 								inputProps={{
 									...getInputProps(fields.title, {type: 'text'}),
 									placeholder: 'Event name',
 									autoFocus: true,
 								}}
-								labelProps={{
-									htmlFor: fields.title.id,
-									children: 'Name',
-								}}
+								inputClassName="font-unbounded text-3xl"
 								errors={fields.title.errors}
 							/>
 							<div className="bg-accent border p-3 rounded-md">
@@ -807,24 +828,23 @@ export function EventForm({
 								textareaProps={{
 									...getTextareaProps(fields.description),
 									defaultValue: description.value,
+									placeholder: 'Add details about your event here...',
 								}}
 								labelProps={{
 									htmlFor: fields.description.id,
 									children: (
 										<div className="flex items-center justify-between">
-											Description
-											<Switch
+											About the event
+											{/* <Switch
 												checked={showDescription}
 												onCheckedChange={setShowDescription}
-											/>
+											/> */}
 										</div>
 									),
 									className: 'text-secondary-700',
 								}}
+								prefill={DEFAULT_DESCRIPTION}
 								errors={fields.description.errors}
-								wrapperClassName={cn('wrapper', {
-									'opacity-0': !showDescription,
-								})}
 								field={description}
 							/>
 							{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
@@ -1106,59 +1126,6 @@ export function EventForm({
 								errors={fields.capacity.errors}
 							/>
 						</div>
-					</div>
-				</div>
-
-				{/* TODO  */}
-				<div className="h-[60px] w-full" />
-				<div
-					className={cn(
-						'fixed bottom-0 right-0 bg-background px-4 py-3 transition-all',
-						state === 'collapsed'
-							? 'left-[var(--sidebar-width-icon)]'
-							: 'left-[var(--sidebar-width)]',
-						{'left-0': isMobile},
-					)}
-				>
-					<div className="max-w-screen-2xl mx-auto flex flex-row-reverse justify-start items-center gap-3 ">
-						<Button
-							ref={submitRef}
-							type="submit"
-							value="submit"
-							name="submit"
-							disabled={isPending}
-							loading={isLoading}
-							onClick={e => {
-								if (!authenticated) {
-									e.preventDefault()
-									saveFormDataAndRedirect()
-								}
-							}}
-						>
-							{authenticated ? '' : 'Sign up & '}
-							Save
-						</Button>
-						{authenticated ? (
-							<Button
-								variant="default"
-								type="submit"
-								value="draft"
-								name="submit"
-								disabled={isPending}
-								loading={isLoading}
-							>
-								Save as draft
-							</Button>
-						) : null}
-						<Link
-							to={referrerRoute}
-							className={cn(
-								buttonVariants({variant: 'link'}),
-								'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
-							)}
-						>
-							Cancel <Cancel01Icon className="size-4" />
-						</Link>
 					</div>
 				</div>
 			</Form>
