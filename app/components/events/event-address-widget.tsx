@@ -1,0 +1,67 @@
+import {PinLocation03Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
+import {lightenHexColor, shiftHexColor} from '~/utils/misc/colors'
+import {cn} from '~/utils/misc/misc'
+import {buttonVariants} from '../ui/button'
+
+interface EventAddressWidgetProps {
+	addressFormatted: string | null
+	cityAndCountry: string | null
+	color?: string
+	bgColor?: string
+}
+
+export default function EventAddressWidget({
+	addressFormatted,
+	cityAndCountry,
+	color,
+	bgColor,
+}: EventAddressWidgetProps) {
+	return (
+		<div
+			className={cn(
+				buttonVariants({variant: 'ghost'}),
+				'w-max flex-1 md:flex-none h-auto flex items-center gap-3 px-0',
+				{'hover:bg-transparent hover:opacity-85': bgColor},
+			)}
+		>
+			<div
+				className="flex items-center justify-center size-11 shrink-0 bg-accent border border-primary rounded-lg"
+				style={{
+					backgroundColor: bgColor ? shiftHexColor(bgColor, 10) : '',
+					borderColor: bgColor ? shiftHexColor(bgColor, 30) : '',
+				}}
+				suppressHydrationWarning
+			>
+				<PinLocation03Icon
+					className="size-5 text-primary"
+					variant="solid"
+					style={{color: color ?? ''}}
+					suppressHydrationWarning
+				/>
+			</div>
+			<div className="flex flex-col">
+				<div className="flex items-center gap-3">
+					<span
+						className="font-semibold text-base"
+						style={{color: color ?? ''}}
+						suppressHydrationWarning
+					>
+						{addressFormatted}
+					</span>
+				</div>
+				<span
+					className="font-semibold text-sm text-muted-foreground"
+					style={{color: color ? lightenHexColor(color, 30) : ''}}
+					suppressHydrationWarning
+				>
+					{cityAndCountry}{' '}
+					<SquareArrowUpRightIcon
+						className="size-4 inline-block"
+						style={{color: color ? lightenHexColor(color, 30) : ''}}
+						suppressHydrationWarning
+					/>
+				</span>
+			</div>
+		</div>
+	)
+}
