@@ -258,27 +258,27 @@ export async function getUser(request: Request) {
 				},
 			},
 		})
-	}
-
-	client = await prisma.client.findUnique({
-		where: {id: user?.client.id},
-		select: {
-			id: true,
-			slug: true,
-			name: true,
-			domains: {select: {domain: true}},
-			preferences: true,
-			stripeCustomerId: true,
-			stripeAccount: {
-				select: {
-					id: true,
-					stripeId: true,
-					chargesEnabled: true,
-					detailsSubmitted: true,
+	} else {
+		client = await prisma.client.findUnique({
+			where: {id: user?.client.id},
+			select: {
+				id: true,
+				slug: true,
+				name: true,
+				domains: {select: {domain: true}},
+				preferences: true,
+				stripeCustomerId: true,
+				stripeAccount: {
+					select: {
+						id: true,
+						stripeId: true,
+						chargesEnabled: true,
+						detailsSubmitted: true,
+					},
 				},
 			},
-		},
-	})
+		})
+	}
 
 	return {user, client}
 }
