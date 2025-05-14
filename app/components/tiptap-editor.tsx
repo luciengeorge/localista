@@ -477,13 +477,27 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 						<Button
 							type="button"
 							variant="link"
-							className="absolute bottom-1 right-3 outline-none ring-0 !text-xxs px-0"
+							size="sm"
+							className="absolute bottom-1 right-1 outline-none ring-0 !text-xxs bg-accent border"
 							onClick={() => {
 								editor.commands.setContent(prefill)
 								field.change(prefill)
 							}}
 						>
 							Prefill with our template
+						</Button>
+					) : field.value ? (
+						<Button
+							type="button"
+							variant="link"
+							size="sm"
+							className="absolute bottom-1 right-1 outline-none ring-0 !text-xxs bg-accent border"
+							onClick={() => {
+								editor.commands.setContent('')
+								field.change('')
+							}}
+						>
+							Clear
 						</Button>
 					) : null}
 				</div>
