@@ -8,6 +8,7 @@ interface EventAddressWidgetProps {
 	cityAndCountry: string | null
 	color?: string
 	bgColor?: string
+	noAddressSet?: boolean
 }
 
 export default function EventAddressWidget({
@@ -15,6 +16,7 @@ export default function EventAddressWidget({
 	cityAndCountry,
 	color,
 	bgColor,
+	noAddressSet = false,
 }: EventAddressWidgetProps) {
 	return (
 		<div
@@ -40,27 +42,39 @@ export default function EventAddressWidget({
 				/>
 			</div>
 			<div className="flex flex-col">
-				<div className="flex items-center gap-3">
+				{noAddressSet ? (
 					<span
-						className="font-semibold text-base"
+						className="font-semibold text-base !text-muted-foreground"
 						style={{color: color ?? ''}}
 						suppressHydrationWarning
 					>
-						{addressFormatted}
+						No address set
 					</span>
-				</div>
-				<span
-					className="font-semibold text-sm text-muted-foreground"
-					style={{color: color ? lightenHexColor(color, 30) : ''}}
-					suppressHydrationWarning
-				>
-					{cityAndCountry}{' '}
-					<SquareArrowUpRightIcon
-						className="size-4 inline-block"
-						style={{color: color ? lightenHexColor(color, 30) : ''}}
-						suppressHydrationWarning
-					/>
-				</span>
+				) : (
+					<>
+						<div className="flex items-center gap-3">
+							<span
+								className="font-semibold text-base"
+								style={{color: color ?? ''}}
+								suppressHydrationWarning
+							>
+								{addressFormatted}
+							</span>
+						</div>
+						<span
+							className="font-semibold text-sm text-muted-foreground"
+							style={{color: color ? lightenHexColor(color, 30) : ''}}
+							suppressHydrationWarning
+						>
+							{cityAndCountry}{' '}
+							<SquareArrowUpRightIcon
+								className="size-4 inline-block"
+								style={{color: color ? lightenHexColor(color, 30) : ''}}
+								suppressHydrationWarning
+							/>
+						</span>
+					</>
+				)}
 			</div>
 		</div>
 	)

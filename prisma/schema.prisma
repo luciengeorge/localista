@@ -561,7 +561,7 @@ model EventConfig {
   textFontSize   String
   btnColor       String
   bgColor        String
-  showAttendance Boolean
+  showAttendance Boolean @default(true)
   showLocation   Boolean @default(true)
 
   createdAt DateTime @default(now())

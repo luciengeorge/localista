@@ -37,7 +37,6 @@ import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 import {ConnectStripeAccountForm} from '~/components/billing/connect-stripe-account-form'
-import {AddressFieldset} from '~/components/events/form/address-fieldset'
 import {
 	ComboboxField,
 	EmbeddedField,
@@ -59,7 +58,9 @@ import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
 import {requireUser} from '~/utils/auth/auth.server'
 import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
 
+import {EventAddressSelect} from '~/components/events/form/address-select'
 import EventDateSelect from '~/components/events/form/date-select'
+import {LocationPreview} from '~/components/events/form/location-preview'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -389,6 +390,7 @@ export function EventForm({
 	referrerRoute,
 	clientHasStripeAccount,
 	client,
+	googleMapsAPIKey,
 	authenticated = true,
 }: {
 	event?: Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {
@@ -418,6 +420,7 @@ export function EventForm({
 	clientHasStripeAccount: boolean
 	authenticated?: boolean
 	client?: Pick<Client, 'name' | 'id'> | null
+	googleMapsAPIKey?: string
 }) {
 	const actionData = useActionData<typeof action>()
 	const navigate = useNavigate()
@@ -522,14 +525,10 @@ export function EventForm({
 
 	const type = useInputControl(fields.type)
 	const waitlistEnabled = useInputControl(fields.waitlistEnabled)
-	const startDate = useInputControl(fields.startDate)
-	const endDate = useInputControl(fields.endDate)
 	const description = useInputControl(fields.description)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const timezoneField = useInputControl(fields.timezone)
 	const currencyValue = useInputControl(fields.ticketCurrency)
-	const [timezone, setTimezone] = useState(initialTimezone)
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
 	const [previewImage, setPreviewImage] = useState<string | null>(
@@ -538,6 +537,19 @@ export function EventForm({
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
 	)
+
+	const addressFieldset = fields.address.getFieldset()
+	const addressState = {
+		street: useInputControl(addressFieldset.street),
+		street2: useInputControl(addressFieldset.street2),
+		city: useInputControl(addressFieldset.city),
+		state: useInputControl(addressFieldset.state),
+		postalCode: useInputControl(addressFieldset.postalCode),
+		country: useInputControl(addressFieldset.country),
+		latitude: useInputControl(addressFieldset.latitude),
+		longitude: useInputControl(addressFieldset.longitude),
+		placeId: useInputControl(addressFieldset.placeId),
+	}
 
 	async function saveFormDataAndRedirect() {
 		if (!formRef.current) return
@@ -678,37 +690,25 @@ export function EventForm({
 								</h2>
 							</div>
 
-							<EventDateSelect
-								fields={{
-									startDate: fields.startDate,
-									endDate: fields.endDate,
-									timezone: fields.timezone,
-								}}
-								localTimezone={localTimezone}
-								initialTimezone={initialTimezone}
-								timezones={timezones}
-							/>
+							<div className="flex flex-col gap-2">
+								<EventDateSelect
+									fields={{
+										startDate: fields.startDate,
+										endDate: fields.endDate,
+										timezone: fields.timezone,
+									}}
+									localTimezone={localTimezone}
+									initialTimezone={initialTimezone}
+									timezones={timezones}
+								/>
 
-							<InputErrorWrapper>
-								{fields.startDate.errors ? (
-									<ErrorList
-										id={fields.startDate.id}
-										errors={fields.startDate.errors}
-									/>
-								) : null}
-								{fields.endDate.errors ? (
-									<ErrorList
-										id={fields.endDate.id}
-										errors={fields.endDate.errors}
-									/>
-								) : null}
-							</InputErrorWrapper>
-
-							<AddressFieldset
-								event={event}
-								config={fields.address}
-								countries={countries}
-							/>
+								<EventAddressSelect
+									event={event}
+                  addressField={fields.address}
+									addressState={addressState}
+									countries={countries}
+								/>
+							</div>
 
 							<TipTapEditorField
 								textareaProps={{
@@ -719,19 +719,22 @@ export function EventForm({
 								labelProps={{
 									htmlFor: fields.description.id,
 									children: (
-										<div className="flex items-center justify-between">
+										<span className="flex items-center justify-between text-lg font-heading normal-case font-semibold">
 											About the event
-											{/* <Switch
-												checked={showDescription}
-												onCheckedChange={setShowDescription}
-											/> */}
-										</div>
+										</span>
 									),
 									className: 'text-secondary-700',
 								}}
 								prefill={DEFAULT_DESCRIPTION}
 								errors={fields.description.errors}
 								field={description}
+							/>
+							<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold">
+								Location
+							</Label>
+							<LocationPreview
+								addressState={addressState}
+								googleMapsAPIKey={googleMapsAPIKey}
 							/>
 							{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
 						</div>

@@ -1,7 +1,7 @@
 import {
-	type FieldMetadata,
 	getInputProps,
 	useInputControl,
+	type FieldMetadata,
 } from '@conform-to/react'
 import {TZDate} from '@date-fns/tz'
 import {Globe02Icon} from '@hugeicons/react'
@@ -11,9 +11,11 @@ import {useCallback, useState} from 'react'
 import {
 	CalendarField,
 	ComboboxField,
+	ErrorList,
 	type ComboboxRecord,
 	type InputControlFieldProps,
 } from '~/components/forms.tsx'
+import {InputErrorWrapper} from '~/components/input_error_wrapper'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
@@ -71,7 +73,7 @@ export default function EventDateSelect({
 
 	return (
 		<ResponsiveDialog open={open} onOpenChange={setOpen}>
-			<ResponsiveDialogTrigger>
+			<ResponsiveDialogTrigger className="p-2 px-4 bg-accent border rounded-lg hover:opacity-75">
 				<EventDateWidget
 					startDate={startDate.value ? new Date(startDate.value) : new Date()}
 					endDate={endDate.value ? new Date(endDate.value) : new Date()}
@@ -183,6 +185,20 @@ export default function EventDateSelect({
 							className="flex items-center"
 						/>
 					</div>
+					<InputErrorWrapper>
+						{fields.startDate.errors ? (
+							<ErrorList
+								id={fields.startDate.id}
+								errors={fields.startDate.errors}
+							/>
+						) : null}
+						{fields.endDate.errors ? (
+							<ErrorList
+								id={fields.endDate.id}
+								errors={fields.endDate.errors}
+							/>
+						) : null}
+					</InputErrorWrapper>
 				</div>
 			</ResponsiveDialogContent>
 		</ResponsiveDialog>

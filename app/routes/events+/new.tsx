@@ -87,9 +87,12 @@ export async function loader({request}: Route.LoaderArgs) {
 		? '/events'
 		: getReferrerRoute(request)
 
+	const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
+
 	return {
 		user,
 		authenticated: !!user && !!client,
+		googleMapsAPIKey,
 		localTimezone,
 		countries,
 		timezones,
@@ -111,6 +114,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 		referrerRoute,
 		authenticated,
 		clientHasStripeAccount,
+		googleMapsAPIKey,
 		client,
 	} = loaderData
 
@@ -123,6 +127,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
 				authenticated={authenticated}
+				googleMapsAPIKey={googleMapsAPIKey}
 				client={client}
 			/>
 		</div>
