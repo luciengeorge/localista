@@ -1,8 +1,8 @@
+import {type enrichTask} from '@/tasks/enrich-task'
 import {Cancel01Icon, CheckmarkBadge01Icon} from '@hugeicons/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import {LoaderCircle} from 'lucide-react'
 import {useEffect, useState} from 'react'
-import {type enrichTask} from '~/tasks/enrich-task'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'
 
 interface Service {

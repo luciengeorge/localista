@@ -1,8 +1,25 @@
+import {EnrichmentProgress} from '@/components/enrichment-progress'
+import {EnrichmentForm} from '@/components/enrichments/form'
+import {EnrichmentNotes} from '@/components/enrichments/notes'
+import {Button, buttonVariants} from '@/components/ui/button'
+import {
+	ResponsiveSheetFooter,
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from '@/components/ui/responsive-sheet'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs'
+import {type enrichTask} from '@/tasks/enrich-task'
+import {requireUser} from '@/utils/auth/auth.server'
+import {createToastHeaders} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {EnrichmentFormSchema} from '@/utils/enrichment/schemas'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {cn} from '@/utils/misc/misc'
 import {getFormProps, useForm} from '@conform-to/react'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {UserEdit01Icon} from '@hugeicons/react'
-import {EnrichmentStatus} from '@prisma/client'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import {useRef, useState} from 'react'
 import {data, Link, redirect, useFetcher, useNavigation} from 'react-router'
@@ -10,24 +27,7 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {EnrichmentProgress} from '~/components/enrichment-progress'
-import {EnrichmentForm} from '~/components/enrichments/form'
-import {EnrichmentNotes} from '~/components/enrichments/notes'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {
-	ResponsiveSheetFooter,
-	ResponsiveSheetHeader,
-	ResponsiveSheetTitle,
-} from '~/components/ui/responsive-sheet'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {type enrichTask} from '~/tasks/enrich-task'
-import {requireUser} from '~/utils/auth/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {EnrichmentFormSchema} from '~/utils/enrichment/schemas'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn} from '~/utils/misc/misc'
+import {EnrichmentStatus} from '~/prisma/client'
 import {type Route} from './+types/enrichments.$enrichmentId'
 
 const TabsSchema = z.enum(['About', 'Notes'])

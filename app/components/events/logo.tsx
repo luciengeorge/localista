@@ -1,5 +1,5 @@
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {cn} from '~/utils/misc/misc'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {cn} from '@/utils/misc/misc'
 import EventLogoForm from './details/event-logo-form'
 
 interface EventLogoProps {

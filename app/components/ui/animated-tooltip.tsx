@@ -1,3 +1,4 @@
+import {cn} from '@/utils/misc/misc'
 import {
 	AnimatePresence,
 	motion,
@@ -6,7 +7,6 @@ import {
 	useTransform,
 } from 'motion/react'
 import {useState} from 'react'
-import {cn} from '~/utils/misc/misc'
 
 export const AnimatedTooltip = ({
 	items,

@@ -1,14 +1,14 @@
-import {getFormProps, useForm} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Relativeness, TemplateType} from '@prisma/client'
-import {capitalCase} from 'change-case'
-import {useActionData, useLoaderData} from 'react-router'
 import {
 	getCommunicationChannel,
 	type loader as templateLoader,
 	type action as templatesAction,
-} from '~/routes/events+/$id+/communication+/$slug'
-import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
+} from '@/routes/events+/$id+/communication+/$slug'
+import {TemplateFormSchema} from '@/utils/events/campaigns/templates/schemas'
+import {getFormProps, useForm} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {capitalCase} from 'change-case'
+import {useActionData, useLoaderData} from 'react-router'
+import {Relativeness, TemplateType} from '~/prisma/client'
 import {EmailTemplateFieldset} from './email-template-fieldset'
 import {Form} from './forms'
 import {TemplateSelectionForm} from './template_selection_form'

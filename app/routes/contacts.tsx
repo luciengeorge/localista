@@ -1,3 +1,28 @@
+import {Contacts as ContactsComponent} from '@/components/contacts/contacts'
+import {EmptyState, type Action} from '@/components/contacts/contacts-table'
+import {Form} from '@/components/forms'
+import {Button, buttonVariants} from '@/components/ui/button'
+import {Card, CardContent, CardFooter, CardHeader} from '@/components/ui/card'
+import {
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+} from '@/components/ui/responsive-sheet'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {requireUser} from '@/utils/auth/auth.server'
+import {fetchContacts} from '@/utils/contacts/contacts.server'
+import {
+	ColumnVisibilityFormSchema,
+	ContactSchema,
+} from '@/utils/contacts/schemas'
+import {
+	CRM_COOKIE_KEY,
+	crmStorage,
+	getCrmExpirationDate,
+} from '@/utils/cookies/crm.server'
+import {createToastHeaders} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {cn} from '@/utils/misc/misc'
 import {parseWithZod} from '@conform-to/zod'
 import {
 	File02Icon,
@@ -25,31 +50,6 @@ import {
 } from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Contacts as ContactsComponent} from '~/components/contacts/contacts'
-import {EmptyState, type Action} from '~/components/contacts/contacts-table'
-import {Form} from '~/components/forms'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {
-	ResponsiveSheet,
-	ResponsiveSheetContent,
-} from '~/components/ui/responsive-sheet'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {requireUser} from '~/utils/auth/auth.server'
-import {fetchContacts} from '~/utils/contacts/contacts.server'
-import {
-	ColumnVisibilityFormSchema,
-	ContactSchema,
-} from '~/utils/contacts/schemas'
-import {
-	CRM_COOKIE_KEY,
-	crmStorage,
-	getCrmExpirationDate,
-} from '~/utils/cookies/crm.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn} from '~/utils/misc/misc'
 import {type Route} from './+types/contacts'
 
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'

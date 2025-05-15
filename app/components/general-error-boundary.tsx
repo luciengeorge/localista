@@ -1,3 +1,4 @@
+import {getErrorMessage} from '@/utils/misc/misc'
 import {captureException} from '@sentry/react-router'
 import {useEffect} from 'react'
 import {
@@ -6,7 +7,6 @@ import {
 	useRouteError,
 	type ErrorResponse,
 } from 'react-router'
-import {getErrorMessage} from '~/utils/misc/misc'
 
 type StatusHandler = (info: {
 	error: ErrorResponse

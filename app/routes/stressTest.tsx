@@ -1,15 +1,15 @@
+import {stressTestTask} from '@/tasks/stress_test_task'
+import {requireAdmin} from '@/utils/auth/auth.server'
 import {data} from 'react-router'
-import {stressTestTask} from '~/tasks/stress_test_task'
-import {requireAdmin} from '~/utils/auth/auth.server'
 
+import {Field, Form} from '@/components/forms'
+import {Button} from '@/components/ui/button'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {createToastHeaders} from '@/utils/cookies/toast.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {z} from 'zod'
-import {Field, Form} from '~/components/forms'
-import {Button} from '~/components/ui/button'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
 import {type Route} from './+types/stressTest'
 const StressTestFormSchema = z.object({
 	to: z.string().email(),

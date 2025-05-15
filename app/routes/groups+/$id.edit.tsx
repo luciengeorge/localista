@@ -1,16 +1,16 @@
-import {invariantResponse} from '@epic-web/invariant'
-import {UserGroupIcon} from '@hugeicons/react'
-import {useEffect, useState} from 'react'
-import {useNavigate} from 'react-router'
 import {
 	Dialog,
 	DialogContent,
 	DialogHeader,
 	DialogTitle,
-} from '~/components/ui/dialog'
-import {GroupForm, action} from '~/routes/groups+/__group_form'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
+} from '@/components/ui/dialog'
+import {GroupForm, action} from '@/routes/groups+/__group_form'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {invariantResponse} from '@epic-web/invariant'
+import {UserGroupIcon} from '@hugeicons/react'
+import {useEffect, useState} from 'react'
+import {useNavigate} from 'react-router'
 import {type Route} from './+types/$id.edit'
 
 export {action}

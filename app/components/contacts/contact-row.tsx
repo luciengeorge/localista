@@ -1,3 +1,10 @@
+import {type action as createCustomTagAction} from '@/routes/api+/contacts+/$id.contactTags'
+import {type LoaderReturnType, serialize} from '@/routes/contacts'
+import {
+	type ContactSchema,
+	type EditableContact,
+} from '@/utils/contacts/schemas'
+import {cn} from '@/utils/misc/misc'
 import {
 	ArrowExpandIcon,
 	CorporateIcon,
@@ -5,19 +12,12 @@ import {
 	MinusSignIcon,
 	PencilEdit02Icon,
 } from '@hugeicons/react'
-import {type CustomField as CustomFieldModel} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {Link, useFetcher} from 'react-router'
 import {match} from 'ts-pattern'
-import {type action as createCustomTagAction} from '~/routes/api+/contacts+/$id.contactTags'
-import {type LoaderReturnType, serialize} from '~/routes/contacts'
-import {
-	type ContactSchema,
-	type EditableContact,
-} from '~/utils/contacts/schemas'
-import {cn} from '~/utils/misc/misc'
+import {type CustomField as CustomFieldModel} from '~/prisma/client'
 import {ChannelForm} from '../channel-form'
 import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
 import {CustomField} from '../custom_field'

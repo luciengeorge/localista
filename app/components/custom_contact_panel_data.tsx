@@ -1,7 +1,7 @@
 import {
 	type ContactCustomField,
 	type CustomField as CustomFieldModel,
-} from '@prisma/client'
+} from '~/prisma/client'
 import {CustomField} from './custom_field'
 import {Skeleton} from './ui/skeleton'
 

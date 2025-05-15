@@ -1,3 +1,4 @@
+import {z} from 'zod'
 import {
 	Channel,
 	Reference,
@@ -5,8 +6,7 @@ import {
 	Segmentation,
 	TemplateType,
 	TimeRelation,
-} from '@prisma/client'
-import {z} from 'zod'
+} from '~/prisma/client'
 
 export const GuestIdSchema = z.object({
 	id: z.string(),

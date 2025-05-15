@@ -1,8 +1,8 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {getActiveSubscription} from '@/utils/stripe/helpers.server'
+import {stripe} from '@/utils/stripe/stripe.server'
 import {redirect} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {getActiveSubscription} from '~/utils/stripe/helpers.server'
-import {stripe} from '~/utils/stripe/stripe.server'
 import type {Route} from './+types/manage'
 
 export async function loader({request}: Route.LoaderArgs) {

@@ -6,18 +6,18 @@ import {
 	INSTAGRAM_PROVIDER_NAME,
 	STRIPE_CONNECT_PROVIDER_NAME,
 	STRIPE_PROVIDER_NAME,
-} from '~/components/provider-connection-form'
-import {handleEmailWebhookTask} from '~/tasks/handle-email-webhook-task'
-import {handleHubspotWebhookTask} from '~/tasks/handle-hubspot-webhook-task'
-import {handleStripeWebhookTask} from '~/tasks/handle-stripe-webhook-task'
-import {handleFramerSubmissionTask} from '~/tasks/handle_framer_submission_task'
-import {handleInstagramWebhookTask} from '~/tasks/handle_instagram_webhook_task'
+} from '@/components/provider-connection-form'
+import {handleEmailWebhookTask} from '@/tasks/handle-email-webhook-task'
+import {handleHubspotWebhookTask} from '@/tasks/handle-hubspot-webhook-task'
+import {handleStripeWebhookTask} from '@/tasks/handle-stripe-webhook-task'
+import {handleFramerSubmissionTask} from '@/tasks/handle_framer_submission_task'
+import {handleInstagramWebhookTask} from '@/tasks/handle_instagram_webhook_task'
 import {
 	verifyEmailSignature,
 	verifyHubspotSignature,
 	verifyInstagramSignature,
-} from '~/utils/providers/signatures.server'
-import {verifyStripeSignature} from '~/utils/stripe/webhooks.server'
+} from '@/utils/providers/signatures.server'
+import {verifyStripeSignature} from '@/utils/stripe/webhooks.server'
 import type {Route} from './+types/$slug'
 
 export async function loader({request}: Route.LoaderArgs) {

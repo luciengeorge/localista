@@ -1,12 +1,12 @@
+import {Input} from '@/components/ui/input'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {useCssSafeId} from '@/hooks/use-css-safe-id'
+import {HEX_COLOR_REGEXP, isHighLuminance} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {ColorPickerIcon, PaintBoardIcon} from '@hugeicons/react'
 import type React from 'react'
 import {useCallback, useEffect, useState} from 'react'
 import {HexAlphaColorPicker} from 'react-colorful'
-import {Input} from '~/components/ui/input'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {useCssSafeId} from '~/hooks/use-css-safe-id'
-import {HEX_COLOR_REGEXP, isHighLuminance} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 import HintTooltip from './ui/hint-tooltip'
 
 interface Props {

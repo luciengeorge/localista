@@ -1,9 +1,8 @@
+import {cn} from '@/utils/misc/misc'
 import * as React from 'react'
-import {cn} from '~/utils/misc/misc'
 
-import {Cancel01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
-import {Badge} from '~/components/ui/badge'
-import {Button} from '~/components/ui/button'
+import {Badge} from '@/components/ui/badge'
+import {Button} from '@/components/ui/button'
 import {
 	Command,
 	CommandEmpty,
@@ -11,8 +10,9 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from '~/components/ui/command'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
+} from '@/components/ui/command'
+import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
+import {Cancel01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 
 export type OptionType = {
 	label: string

@@ -1,6 +1,6 @@
-import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import parsecurrency from 'parsecurrency'
 import {z} from 'zod'
+import {CustomFieldDataType, type CustomField} from '~/prisma/client'
 import {type ContactsSchema} from '../contacts/schemas'
 import {getCode} from '../misc/currencies'
 import {

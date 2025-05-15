@@ -1,4 +1,4 @@
-import {cn} from '~/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 
 export function EnvelopePlusIcon(props: React.SVGProps<SVGSVGElement>) {
 	return (

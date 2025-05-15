@@ -1,25 +1,25 @@
-import {AlertDiamondIcon, CheckmarkBadge02Icon} from '@hugeicons/react'
-import confetti from 'canvas-confetti'
-import {useEffect} from 'react'
-import {Link, redirect} from 'react-router'
-import type Stripe from 'stripe'
-import {buttonVariants} from '~/components/ui/button'
+import {buttonVariants} from '@/components/ui/button'
 import {
 	Card,
 	CardContent,
 	CardFooter,
 	CardHeader,
 	CardTitle,
-} from '~/components/ui/card'
-import {requireUser} from '~/utils/auth/auth.server'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/card'
+import {requireUser} from '@/utils/auth/auth.server'
+import {cn} from '@/utils/misc/misc'
 import {
 	StripeCheckoutSessionModeSchema,
 	StripeCheckoutSessionStatusSchema,
 	StripePaymentIntentStatusSchema,
 	StripeSubscriptionStatusSchema,
-} from '~/utils/stripe/schemas'
-import {stripe} from '~/utils/stripe/stripe.server'
+} from '@/utils/stripe/schemas'
+import {stripe} from '@/utils/stripe/stripe.server'
+import {AlertDiamondIcon, CheckmarkBadge02Icon} from '@hugeicons/react'
+import confetti from 'canvas-confetti'
+import {useEffect} from 'react'
+import {Link, redirect} from 'react-router'
+import type Stripe from 'stripe'
 import type {Route} from './+types/success'
 
 export function meta({matches}: Route.MetaArgs) {

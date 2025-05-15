@@ -1,5 +1,5 @@
+import {prisma} from '@/utils/data/db.server'
 import {task} from '@trigger.dev/sdk/v3'
-import {prisma} from '~/utils/data/db.server'
 
 export interface UpsertContactTagsTaskProps {
 	clientId: string

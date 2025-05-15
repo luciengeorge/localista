@@ -1,10 +1,10 @@
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {shiftHexColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {useState} from 'react'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {shiftHexColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 
-import {LocalistaEnvelope} from '~/components/icons/localista-envelope'
-import {AspectRatio} from '~/components/ui/aspect-ratio'
+import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
+import {AspectRatio} from '@/components/ui/aspect-ratio'
 import {type EventProps} from './details'
 
 interface EventImageProps {

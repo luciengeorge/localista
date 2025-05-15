@@ -1,11 +1,11 @@
-import {type Connection, type User} from '@prisma/client'
-import {task} from '@trigger.dev/sdk/v3'
-import {type z} from 'zod'
 import {
 	InstagramApi,
 	type InstagramMessagesSchema,
-} from '~/utils/instagram/api.server'
-import {getMessage} from '~/utils/instagram/webhooks.server'
+} from '@/utils/instagram/api.server'
+import {getMessage} from '@/utils/instagram/webhooks.server'
+import {task} from '@trigger.dev/sdk/v3'
+import {type z} from 'zod'
+import {type Connection, type User} from '~/prisma/client'
 
 export const fetchInstagramMessagesTask = task({
 	id: 'fetch-instagram-messages',

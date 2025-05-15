@@ -1,6 +1,6 @@
-import {action} from '~/routes/contacts+/__contact_form'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
+import {action} from '@/routes/contacts+/__contact_form'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
 import type {Route} from './+types/new'
 export {action}
 

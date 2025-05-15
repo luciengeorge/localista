@@ -1,7 +1,7 @@
+import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
-import {EventType} from '@prisma/client'
 import {Outlet} from 'react-router'
-import {prisma} from '~/utils/data/db.server'
+import {EventType} from '~/prisma/client'
 import {type Route} from './+types/route'
 
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/

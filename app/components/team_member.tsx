@@ -1,5 +1,5 @@
-import {type Client, type User} from '@prisma/client'
 import {useState} from 'react'
+import {type Client, type User} from '~/prisma/client'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {Button} from './ui/button'
 import {TableCell, TableRow} from './ui/table'

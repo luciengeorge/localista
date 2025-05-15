@@ -1,3 +1,31 @@
+import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
+import {Field} from '@/components/forms'
+import RsvpField from '@/components/rsvp_field'
+import {TruncatedText} from '@/components/truncated_text'
+import {Badge} from '@/components/ui/badge'
+import {Button} from '@/components/ui/button'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '@/components/ui/hybrid-tooltip'
+import {INPUT_CLASSNAMES} from '@/components/ui/input'
+import {Label} from '@/components/ui/label'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {useHydrated} from '@/hooks/use-hydrated'
+import {type action as deleteFieldAction} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
+import {getCoreFieldDecoratorProps} from '@/utils/contacts/contacts'
+import {getCustomFieldTypeDecoratorProps} from '@/utils/custom-field/custom_field'
+import {type CustomFieldFormFieldSchema} from '@/utils/custom-field/schema'
+import {shiftHexColor} from '@/utils/misc/colors'
+import {cn, getParsedPhoneNumber} from '@/utils/misc/misc'
 import {type FieldMetadata} from '@conform-to/react'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
@@ -8,7 +36,6 @@ import {
 	PencilEdit01Icon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
-import {FieldType, type Rsvp} from '@prisma/client'
 import IntlTelInput from 'intl-tel-input/react'
 import {
 	useState,
@@ -18,34 +45,7 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
-import {ContactCustomFieldFieldset} from '~/components/contacts/contact_custom_field_fieldset'
-import {Field} from '~/components/forms'
-import RsvpField from '~/components/rsvp_field'
-import {TruncatedText} from '~/components/truncated_text'
-import {Badge} from '~/components/ui/badge'
-import {Button} from '~/components/ui/button'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from '~/components/ui/hybrid-tooltip'
-import {INPUT_CLASSNAMES} from '~/components/ui/input'
-import {Label} from '~/components/ui/label'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {type action as deleteFieldAction} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
-import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
-import {getCustomFieldTypeDecoratorProps} from '~/utils/custom-field/custom_field'
-import {type CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
-import {shiftHexColor} from '~/utils/misc/colors'
-import {cn, getParsedPhoneNumber} from '~/utils/misc/misc'
+import {FieldType, type Rsvp} from '~/prisma/client'
 import {type loader} from '../../../routes/events+/$id+/pages+/form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<

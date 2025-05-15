@@ -1,15 +1,15 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {validateCSRF} from '@/utils/cookies/csrf.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
 import {parseWithZod} from '@conform-to/zod'
 import {captureException} from '@sentry/react-router'
 import pluralize from 'pluralize'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth/auth.server'
-import {validateCSRF} from '~/utils/cookies/csrf.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
 import type {Route} from './+types/route'
 
 const DeleteContactsSchema = z.object({

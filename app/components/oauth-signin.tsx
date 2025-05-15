@@ -1,9 +1,9 @@
-import {useMemo} from 'react'
-import {useNavigation} from 'react-router'
 import {
 	type HUBSPOT_PROVIDER_NAME,
 	type SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider-connection-form'
+} from '@/components/provider-connection-form'
+import {useMemo} from 'react'
+import {useNavigation} from 'react-router'
 import {Form} from './forms'
 import {Button} from './ui/button'
 

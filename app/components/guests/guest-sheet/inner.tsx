@@ -1,3 +1,44 @@
+import {ContactAvatar} from '@/components/contacts/contact-avatar'
+import {EmptyState} from '@/components/empty-state'
+import {GuestSheetAbout} from '@/components/guests/guest-sheet/about'
+import {MiniGuestForm} from '@/components/guests/guest-sheet/mini-form/mini-guest-form'
+import {
+	MiniGuestFormForm,
+	type MiniGuestFormType,
+} from '@/components/guests/guest-sheet/mini-form/mini-guest-form-form'
+import {GuestSheetNotes} from '@/components/guests/guest-sheet/notes'
+import {CalendarIcon} from '@/components/icons/calendar-icon'
+import {ChecklistIcon} from '@/components/icons/checklist-icon'
+import {CloudIcon} from '@/components/icons/cloud-icon'
+import {FlameIcon} from '@/components/icons/flame-icon'
+import {MicrophoneIcon} from '@/components/icons/microphone-icon'
+import {UserCrownIcon} from '@/components/icons/user_crown_icon'
+import {ReviewRegistrationForm} from '@/components/review-registration-form'
+import {Button} from '@/components/ui/button'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '@/components/ui/hybrid-tooltip'
+import {Link} from '@/components/ui/link'
+import {
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from '@/components/ui/responsive-sheet'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import {TabsLink} from '@/components/ui/tabs'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {type action as ChangeLeadTypeAction} from '@/routes/api+/guests+/$id+/change-lead-type'
+import {TabsSchema, serialize} from '@/routes/events+/$id+/guests'
+import {type LoaderReturnType} from '@/routes/events+/$id+/guests+/$guestId+/index'
+import {cn} from '@/utils/misc/misc'
 import {
 	AlertCircleIcon,
 	Calendar03Icon,
@@ -9,54 +50,13 @@ import {
 	UserGroupIcon,
 	Video02Icon,
 } from '@hugeicons/react'
-import {ContactLeadType, EventType, ReviewStatus} from '@prisma/client'
 import {ExternalLinkIcon} from 'lucide-react'
 import {motion} from 'motion/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
 import {Await, useNavigate, useNavigation} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {ContactAvatar} from '~/components/contacts/contact-avatar'
-import {EmptyState} from '~/components/empty-state'
-import {GuestSheetAbout} from '~/components/guests/guest-sheet/about'
-import {MiniGuestForm} from '~/components/guests/guest-sheet/mini-form/mini-guest-form'
-import {
-	MiniGuestFormForm,
-	type MiniGuestFormType,
-} from '~/components/guests/guest-sheet/mini-form/mini-guest-form-form'
-import {GuestSheetNotes} from '~/components/guests/guest-sheet/notes'
-import {CalendarIcon} from '~/components/icons/calendar-icon'
-import {ChecklistIcon} from '~/components/icons/checklist-icon'
-import {CloudIcon} from '~/components/icons/cloud-icon'
-import {FlameIcon} from '~/components/icons/flame-icon'
-import {MicrophoneIcon} from '~/components/icons/microphone-icon'
-import {UserCrownIcon} from '~/components/icons/user_crown_icon'
-import {ReviewRegistrationForm} from '~/components/review-registration-form'
-import {Button} from '~/components/ui/button'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from '~/components/ui/hybrid-tooltip'
-import {Link} from '~/components/ui/link'
-import {
-	ResponsiveSheetHeader,
-	ResponsiveSheetTitle,
-} from '~/components/ui/responsive-sheet'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
-import {TabsLink} from '~/components/ui/tabs'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {type action as ChangeLeadTypeAction} from '~/routes/api+/guests+/$id+/change-lead-type'
-import {TabsSchema, serialize} from '~/routes/events+/$id+/guests'
-import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+/index'
-import {cn} from '~/utils/misc/misc'
+import {ContactLeadType, EventType, ReviewStatus} from '~/prisma/client'
 
 interface GuestSheetInnerProps {
 	loaderData: Pick<

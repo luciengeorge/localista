@@ -1,17 +1,17 @@
+import {ContactAvatar} from '@/components/contacts/contact-avatar'
+import {buttonVariants} from '@/components/ui/button'
+import {Link} from '@/components/ui/link'
+import {
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+} from '@/components/ui/responsive-sheet'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {cn} from '@/utils/misc/misc'
 import {invariantResponse} from '@epic-web/invariant'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {useRouteLoaderData} from 'react-router'
-import {ContactAvatar} from '~/components/contacts/contact-avatar'
-import {buttonVariants} from '~/components/ui/button'
-import {Link} from '~/components/ui/link'
-import {
-	ResponsiveSheetHeader,
-	ResponsiveSheetTitle,
-} from '~/components/ui/responsive-sheet'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
-import {cn} from '~/utils/misc/misc'
 import {ContactForm} from '../__contact_form'
 import type {Route} from './+types/edit'
 import {ROUTE_ID, type LoaderReturnType} from './route'

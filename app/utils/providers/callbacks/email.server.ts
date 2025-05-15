@@ -1,12 +1,12 @@
-import {captureException} from '@sentry/react-router'
-import {type CurrentUser} from '~/utils/auth/auth.server'
-import {fetchAccount} from '~/utils/communication/email-engine/helpers.server'
+import {type CurrentUser} from '@/utils/auth/auth.server'
+import {fetchAccount} from '@/utils/communication/email-engine/helpers.server'
 import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
-} from '~/utils/cookies/redirect-cookie.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
+} from '@/utils/cookies/redirect-cookie.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {captureException} from '@sentry/react-router'
 
 export async function handleEmailCallback({
 	request,

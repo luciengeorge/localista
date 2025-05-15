@@ -1,7 +1,7 @@
+import {requireUser} from '@/utils/auth/auth.server'
 import ogs from 'open-graph-scraper'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth/auth.server'
 import type {Route} from './+types/links'
 
 const LinkSchema = z

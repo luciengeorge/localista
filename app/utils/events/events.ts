@@ -1,4 +1,4 @@
-import {EventType, type Address} from '@prisma/client'
+import {EventType, type Address} from '~/prisma/client'
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 5 // 5MB
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"

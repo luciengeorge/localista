@@ -1,3 +1,7 @@
+import {Link} from '@/components/ui/link'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {prisma} from '@/utils/data/db.server'
+import {cn} from '@/utils/misc/misc'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Outlet,
@@ -5,10 +9,6 @@ import {
 	useLocation,
 	type LoaderFunctionArgs,
 } from 'react-router'
-import {Link} from '~/components/ui/link'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {prisma} from '~/utils/data/db.server'
-import {cn} from '~/utils/misc/misc'
 import type {Route} from './+types/route'
 
 export function meta({data, matches}: Route.MetaArgs) {

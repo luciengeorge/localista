@@ -1,6 +1,6 @@
+import {BorderTrail} from '@/components/ui/border-trail'
+import {cn} from '@/utils/misc/misc'
 import {Outlet} from 'react-router'
-import {BorderTrail} from '~/components/ui/border-trail'
-import {cn} from '~/utils/misc/misc'
 import {type Route} from './+types/_auth'
 
 export const meta: Route.MetaFunction = () => []

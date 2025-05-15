@@ -1,22 +1,22 @@
+import {Button} from '@/components/ui/button'
+import {Input} from '@/components/ui/input'
+import {Separator} from '@/components/ui/separator'
 import {Menu02Icon} from '@hugeicons/react'
 import {Slot} from '@radix-ui/react-slot'
 import {type VariantProps, cva} from 'class-variance-authority'
 import {PanelLeftClose, PanelLeftOpen} from 'lucide-react'
 import * as React from 'react'
-import {Button} from '~/components/ui/button'
-import {Input} from '~/components/ui/input'
-import {Separator} from '~/components/ui/separator'
 
 import {
 	Sheet,
 	SheetContent,
 	SheetHeader,
 	SheetTitle,
-} from '~/components/ui/sheet'
-import {Skeleton} from '~/components/ui/skeleton'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/sheet'
+import {Skeleton} from '@/components/ui/skeleton'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {cn} from '@/utils/misc/misc'
 
 export const SIDEBAR_COOKIE_NAME = 'sidebar:state'
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7

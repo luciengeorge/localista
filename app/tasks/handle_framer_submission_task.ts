@@ -1,19 +1,19 @@
-import {
-	CustomerIoRegion,
-	type CustomField,
-	CustomFieldDataType,
-	Rsvp,
-} from '@prisma/client'
-import {type InputJsonValue} from '@prisma/client/runtime/library'
+import {EmailSchema} from '@/utils/auth/auth-schemas'
+import {prisma} from '@/utils/data/db.server'
+import {castDate} from '@/utils/date-time/date-time'
 import {captureException} from '@sentry/react-router'
 import {task} from '@trigger.dev/sdk/v3'
 import {camelCase, capitalCase} from 'change-case'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import stringSimilarity from 'string-similarity'
 import {z} from 'zod'
-import {EmailSchema} from '~/utils/auth/auth-schemas'
-import {prisma} from '~/utils/data/db.server'
-import {castDate} from '~/utils/date-time/date-time'
+import {
+	CustomerIoRegion,
+	type CustomField,
+	CustomFieldDataType,
+	Rsvp,
+} from '~/prisma/client'
+import {type InputJsonValue} from '~/prisma/client/runtime/library'
 
 const CONTACT_PREDEFINED_FIELDS = [
 	{

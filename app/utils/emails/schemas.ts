@@ -1,5 +1,5 @@
-import {Rsvp} from '@prisma/client'
 import {z} from 'zod'
+import {Rsvp} from '~/prisma/client'
 
 export const SlugSchema = z.enum([
 	'forgot_password',

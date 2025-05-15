@@ -1,12 +1,12 @@
 import {useEffect, useState} from 'react'
 import {Outlet, useLocation, useNavigate} from 'react-router'
 
-import {invariantResponse} from '@epic-web/invariant'
 import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
-} from '~/components/ui/responsive-sheet'
-import {prisma} from '~/utils/data/db.server'
+} from '@/components/ui/responsive-sheet'
+import {prisma} from '@/utils/data/db.server'
+import {invariantResponse} from '@epic-web/invariant'
 import {WorkshopTypeSchema} from '../../../../route'
 import type {Route} from './+types/route'
 

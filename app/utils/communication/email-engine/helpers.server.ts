@@ -1,6 +1,6 @@
-import {EmailAccountState} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {type z} from 'zod'
+import {EmailAccountState} from '~/prisma/client'
 import {
 	AuthenticationFormLinkSchema,
 	DeleteAccountSchema,

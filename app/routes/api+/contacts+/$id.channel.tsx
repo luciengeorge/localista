@@ -1,12 +1,12 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {createToastHeaders} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {Channel} from '@prisma/client'
 import {data, redirect} from 'react-router'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
+import {Channel} from '~/prisma/client'
 import type {Route} from './+types/$id.channel'
 
 export const ChannelFormSchema = z.object({

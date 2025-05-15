@@ -5,9 +5,9 @@ import {
 } from '@radix-ui/react-icons'
 import * as React from 'react'
 
+import {buttonVariants, type ButtonProps} from '@/components/ui/button'
+import {cn} from '@/utils/misc/misc'
 import {Link} from 'react-router'
-import {buttonVariants, type ButtonProps} from '~/components/ui/button'
-import {cn} from '~/utils/misc/misc'
 
 const Pagination = ({className, ...props}: React.ComponentProps<'nav'>) => (
 	<nav

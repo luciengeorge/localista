@@ -1,10 +1,10 @@
+import {cn} from '@/utils/misc/misc'
 import {
 	DashboardSquare01Icon,
 	UserAccountIcon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
 import {NavLink, Outlet, useLocation} from 'react-router'
-import {cn} from '~/utils/misc/misc'
 import {type Route} from './+types/settings'
 
 export const handle = {

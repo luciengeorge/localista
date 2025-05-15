@@ -1,4 +1,8 @@
 import {
+	type CustomFieldPossibleValueSchema,
+	type NewCustomFieldSchema,
+} from '@/utils/custom-field/schema'
+import {
 	getFieldsetProps,
 	getInputProps,
 	type FieldMetadata,
@@ -7,10 +11,6 @@ import {
 import {Cancel01Icon} from '@hugeicons/react'
 import converter from 'number-to-words'
 import {type z} from 'zod'
-import {
-	type CustomFieldPossibleValueSchema,
-	type NewCustomFieldSchema,
-} from '~/utils/custom-field/schema'
 import {Field} from './forms'
 
 export function PossibleValuesFieldset({

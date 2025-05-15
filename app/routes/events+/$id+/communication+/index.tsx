@@ -1,8 +1,8 @@
+import {buttonVariants} from '@/components/ui/button'
+import {Card, CardContent, CardHeader} from '@/components/ui/card'
+import {channels} from '@/routes/events+/$id+/communication+/route'
+import {cn} from '@/utils/misc/misc'
 import {Link} from 'react-router'
-import {buttonVariants} from '~/components/ui/button'
-import {Card, CardContent, CardHeader} from '~/components/ui/card'
-import {channels} from '~/routes/events+/$id+/communication+/route'
-import {cn} from '~/utils/misc/misc'
 
 export async function loader() {
 	return {}

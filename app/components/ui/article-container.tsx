@@ -1,5 +1,5 @@
+import {cn} from '@/utils/misc/misc'
 import type React from 'react'
-import {cn} from '~/utils/misc/misc'
 
 export default function ArticleContainer({
 	className,

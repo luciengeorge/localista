@@ -1,12 +1,12 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {createToastHeaders} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {addProtocolToLink} from '@/utils/web-http/web'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth/auth.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {addProtocolToLink} from '~/utils/web-http/web'
 import type {Route} from './+types/$id'
 
 const TermsConsentBoxEditSchema = z.object({

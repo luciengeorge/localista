@@ -1,8 +1,8 @@
+import {useCssSafeId} from '@/hooks/use-css-safe-id'
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area'
 import * as React from 'react'
-import {useCssSafeId} from '~/hooks/use-css-safe-id'
 
-import {cn} from '~/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 
 const ScrollArea = React.forwardRef<
 	React.ElementRef<typeof ScrollAreaPrimitive.Root>,

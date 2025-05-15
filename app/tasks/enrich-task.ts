@@ -1,16 +1,16 @@
-import {EnrichmentStatus, Prisma} from '@prisma/client'
-import {type Return} from '@prisma/client/runtime/library'
-import {logger, schemaTask} from '@trigger.dev/sdk/v3'
-import {z} from 'zod'
-import {prisma} from '~/utils/data/db.server'
-import {isEnoughData} from '~/utils/enrichment/helpers.server'
-import {enrich} from '~/utils/enrichment/pipeline.server'
-import {ResponseDataSchema} from '~/utils/media/ocr/schemas.server'
+import {prisma} from '@/utils/data/db.server'
+import {isEnoughData} from '@/utils/enrichment/helpers.server'
+import {enrich} from '@/utils/enrichment/pipeline.server'
+import {ResponseDataSchema} from '@/utils/media/ocr/schemas.server'
 import {
 	deleteFromCloudflare,
 	uploadFromUrlToCloudflare,
-} from '~/utils/providers/cloudflare.server'
-import {ENRICHMENT_QUEUE} from '~/utils/providers/trigger.server'
+} from '@/utils/providers/cloudflare.server'
+import {ENRICHMENT_QUEUE} from '@/utils/providers/trigger.server'
+import {logger, schemaTask} from '@trigger.dev/sdk/v3'
+import {z} from 'zod'
+import {EnrichmentStatus, Prisma} from '~/prisma/client'
+import {type Return} from '~/prisma/client/runtime/library'
 
 export type EnrichTaskResult = Extract<
 	Awaited<Return<typeof enrichTask.triggerAndWait>>,

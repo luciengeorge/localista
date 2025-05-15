@@ -15,16 +15,28 @@ import {
 	Upload04Icon,
 } from '@hugeicons/react'
 // import {parseFormData} from '@mjackson/form-data-parser'
-import {parseFormData} from '@mjackson/form-data-parser'
+import {ConnectStripeAccountForm} from '@/components/billing/connect-stripe-account-form'
 import {
-	EventType,
-	Prisma,
-	type Address,
-	type Client,
-	type Event,
-	type EventImage,
-	type EventImageVariant,
-} from '@prisma/client'
+	ComboboxField,
+	EmbeddedField,
+	ErrorList,
+	Field,
+	Form,
+	TipTapEditorField,
+	type ComboboxRecord,
+} from '@/components/forms.tsx'
+import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
+import {InputErrorWrapper} from '@/components/input_error_wrapper'
+import {AspectRatio} from '@/components/ui/aspect-ratio'
+import {Button, buttonVariants} from '@/components/ui/button.tsx'
+import {Label} from '@/components/ui/label'
+import {Switch} from '@/components/ui/switch'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {deleteCloudflareImageTask} from '@/tasks/delete_cloudflare_image_task'
+import {requireUser} from '@/utils/auth/auth.server'
+import {validateCSRF} from '@/utils/cookies/csrf.server.ts'
+import {parseFormData} from '@mjackson/form-data-parser'
 import {currencies} from 'currencies.json'
 import currency from 'currency.js'
 import {format, isAfter} from 'date-fns'
@@ -36,50 +48,38 @@ import {data, Link, useActionData, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {ConnectStripeAccountForm} from '~/components/billing/connect-stripe-account-form'
 import {
-	ComboboxField,
-	EmbeddedField,
-	ErrorList,
-	Field,
-	Form,
-	TipTapEditorField,
-	type ComboboxRecord,
-} from '~/components/forms.tsx'
-import {LocalistaEnvelope} from '~/components/icons/localista-envelope'
-import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {AspectRatio} from '~/components/ui/aspect-ratio'
-import {Button, buttonVariants} from '~/components/ui/button.tsx'
-import {Label} from '~/components/ui/label'
-import {Switch} from '~/components/ui/switch'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {deleteCloudflareImageTask} from '~/tasks/delete_cloudflare_image_task'
-import {requireUser} from '~/utils/auth/auth.server'
-import {validateCSRF} from '~/utils/cookies/csrf.server.ts'
+	EventType,
+	Prisma,
+	type Address,
+	type Client,
+	type Event,
+	type EventImage,
+	type EventImageVariant,
+} from '~/prisma/client'
 
-import {EventAddressSelect} from '~/components/events/form/address-select'
-import EventDateSelect from '~/components/events/form/date-select'
-import {LocationPreview} from '~/components/events/form/location-preview'
+import {EventAddressSelect} from '@/components/events/form/address-select'
+import EventDateSelect from '@/components/events/form/date-select'
+import {LocationPreview} from '@/components/events/form/location-preview'
 import {
 	createToastHeaders,
 	redirectWithToast,
-} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/data/db.server'
-import {initializeDate} from '~/utils/date-time/timepicker'
+} from '@/utils/cookies/toast.server.ts'
+import {prisma} from '@/utils/data/db.server'
+import {initializeDate} from '@/utils/date-time/timepicker'
 import {
 	createMiniGuestForm,
 	createRegistrationForm,
-} from '~/utils/events/events.server'
-import {EventFormSchema, SubmitSchema} from '~/utils/events/schemas'
-import {MAX_FILE_SIZE, sanitizeFilename} from '~/utils/media/media'
-import {createMemoryUploadHandler} from '~/utils/media/upload.server'
-import {getSymbolNative} from '~/utils/misc/currencies'
-import {cn} from '~/utils/misc/misc'
-import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
-import {NewEventDataStorage} from '~/utils/storage/new-event-data'
-import {checkHoneypot} from '~/utils/web-http/honeypot.server'
-import {parseStringifiedFormData, stringifyFormData} from '~/utils/web-http/web'
+} from '@/utils/events/events.server'
+import {EventFormSchema, SubmitSchema} from '@/utils/events/schemas'
+import {MAX_FILE_SIZE, sanitizeFilename} from '@/utils/media/media'
+import {createMemoryUploadHandler} from '@/utils/media/upload.server'
+import {getSymbolNative} from '@/utils/misc/currencies'
+import {cn} from '@/utils/misc/misc'
+import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
+import {NewEventDataStorage} from '@/utils/storage/new-event-data'
+import {checkHoneypot} from '@/utils/web-http/honeypot.server'
+import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
 import {type Route} from './+types/new'
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"

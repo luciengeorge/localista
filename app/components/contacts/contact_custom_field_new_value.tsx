@@ -1,9 +1,9 @@
+import {type action as addPossibleValueAction} from '@/routes/api+/customFields+/$id.addPossibleValue'
 import {Cancel01Icon, PlusSignIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
 import {Button} from '../ui/button'
 import {Input} from '../ui/input'
 

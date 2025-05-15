@@ -1,11 +1,11 @@
+import {Group} from '@/components/group'
+import {buttonVariants} from '@/components/ui/button'
+import {Card, CardContent, CardFooter, CardHeader} from '@/components/ui/card'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {cn} from '@/utils/misc/misc'
 import {UserGroupIcon} from '@hugeicons/react'
 import {Link, Outlet} from 'react-router'
-import {Group} from '~/components/group'
-import {buttonVariants} from '~/components/ui/button'
-import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
-import {cn} from '~/utils/misc/misc'
 import {type Route} from './+types/index'
 export const meta: Route.MetaFunction = ({matches}) => {
 	const parentMeta = matches

@@ -1,11 +1,11 @@
-import {invariantResponse} from '@epic-web/invariant'
-import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider-connection-form'
+import {INSTAGRAM_PROVIDER_NAME} from '@/components/provider-connection-form'
 import {
 	INSTAGRAM_LONG_LIVED_TOKEN_ENDPOINT,
 	INSTAGRAM_REDIRECT_URI,
 	INSTAGRAM_SHORT_LIVED_TOKEN_ENDPOINT,
 	INSTAGRAM_USER_INFO_ENDPOINT,
-} from '~/utils/instagram/api.server'
+} from '@/utils/instagram/api.server'
+import {invariantResponse} from '@epic-web/invariant'
 import {
 	LongLivedAccessTokenSchema,
 	ShortLivedResponseSchema,

@@ -1,4 +1,4 @@
-import {prisma} from '~/utils/data/db.server'
+import {prisma} from '@/utils/data/db.server'
 
 async function main() {
 	await prisma.$transaction(

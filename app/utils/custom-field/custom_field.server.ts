@@ -1,11 +1,11 @@
-import {CustomFieldDataType} from '@prisma/client'
-import {camelCase, capitalCase} from 'change-case'
-import {type z} from 'zod'
 import {
 	type CustomFieldDataSchema,
 	CustomFieldSelectMultiChoiceSchema,
-} from '~/utils/custom-field/schema'
-import {prisma} from '~/utils/data/db.server'
+} from '@/utils/custom-field/schema'
+import {prisma} from '@/utils/data/db.server'
+import {camelCase, capitalCase} from 'change-case'
+import {type z} from 'zod'
+import {CustomFieldDataType} from '~/prisma/client'
 import {prepareCustomFieldData, processFieldValue} from './custom_field'
 
 export const IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID =

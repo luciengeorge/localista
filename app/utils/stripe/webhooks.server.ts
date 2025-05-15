@@ -1,8 +1,8 @@
+import {prisma} from '@/utils/data/db.server'
+import {stripe} from '@/utils/stripe/stripe.server'
 import {logger} from '@trigger.dev/sdk/v3'
 import {data} from 'react-router'
 import type Stripe from 'stripe'
-import {prisma} from '~/utils/data/db.server'
-import {stripe} from '~/utils/stripe/stripe.server'
 import {
 	StripeAccountMetadataSchema,
 	StripePaymentIntentMetadataSchema,

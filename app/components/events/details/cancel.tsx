@@ -1,7 +1,7 @@
+import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
+import {Button} from '@/components/ui/button'
 import {Cancel01Icon} from '@hugeicons/react'
 import {useState} from 'react'
-import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {Button} from '~/components/ui/button'
 
 interface EventCancelProps {
 	open?: boolean

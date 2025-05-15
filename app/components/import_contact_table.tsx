@@ -1,11 +1,16 @@
 import {
+	ContactSchema,
+	type RowSchema,
+	type RowsSchema,
+} from '@/utils/contacts/schemas'
+import {cn} from '@/utils/misc/misc'
+import {
 	ArrowDown01Icon,
 	ArrowRight02Icon,
 	Cancel01Icon,
 	MinusSignIcon,
 	Tick02Icon,
 } from '@hugeicons/react'
-import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {
 	flexRender,
 	getCoreRowModel,
@@ -21,12 +26,7 @@ import {format} from 'date-fns'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
-import {
-	ContactSchema,
-	type RowSchema,
-	type RowsSchema,
-} from '~/utils/contacts/schemas'
-import {cn} from '~/utils/misc/misc'
+import {CustomFieldDataType, type CustomField} from '~/prisma/client'
 import {type MatchesControl} from './contacts/contact_import_form'
 import {Button} from './ui/button'
 import {

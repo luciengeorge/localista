@@ -1,15 +1,15 @@
-import {ListViewIcon} from '@hugeicons/react'
-import {LayoutGridIcon} from 'lucide-react'
-import {useCallback} from 'react'
-import {type z} from 'zod'
-import {ToggleGroup, ToggleGroupItem} from '~/components/ui/toggle-group'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {ToggleGroup, ToggleGroupItem} from '@/components/ui/toggle-group'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {
 	CRM_VIEW_COOKIE_KEY,
 	CRM_VIEW_COOKIE_MAX_AGE,
 	ViewSchema,
-} from '~/utils/cookies/crmView'
-import {cn} from '~/utils/misc/misc'
+} from '@/utils/cookies/crmView'
+import {cn} from '@/utils/misc/misc'
+import {ListViewIcon} from '@hugeicons/react'
+import {LayoutGridIcon} from 'lucide-react'
+import {useCallback} from 'react'
+import {type z} from 'zod'
 
 type ViewOption = z.infer<typeof ViewSchema>
 interface ViewSelectProps {

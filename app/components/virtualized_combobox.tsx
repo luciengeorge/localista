@@ -1,7 +1,4 @@
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
-import {useVirtualizer} from '@tanstack/react-virtual'
-import {useRef, useState} from 'react'
-import {Button} from '~/components/ui/button'
+import {Button} from '@/components/ui/button'
 import {
 	Command,
 	CommandEmpty,
@@ -9,9 +6,12 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from '~/components/ui/command'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/command'
+import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
+import {cn} from '@/utils/misc/misc'
+import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {useVirtualizer} from '@tanstack/react-virtual'
+import {useRef, useState} from 'react'
 
 type Option = {
 	value: string

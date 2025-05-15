@@ -1,11 +1,11 @@
-import {convert} from 'html-to-text'
 import {
 	type PreviewEventConfig,
 	type RelativeFontSizeValues,
-} from '~/routes/events+/p.$id+'
-import {RelativeFontSizeValuesByType} from '~/routes/events+/p.$id+/register'
-import {getEventConfigComponentProps} from '~/utils/events/event-config'
-import {cn} from '~/utils/misc/misc'
+} from '@/routes/events+/p.$id+'
+import {RelativeFontSizeValuesByType} from '@/routes/events+/p.$id+/register'
+import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {cn} from '@/utils/misc/misc'
+import {convert} from 'html-to-text'
 import {type EventProps} from './details'
 
 interface EventDescriptionProps {

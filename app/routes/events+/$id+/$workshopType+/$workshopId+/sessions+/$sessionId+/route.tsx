@@ -1,3 +1,36 @@
+import {ConfirmDialog} from '@/components/confirm_dialog'
+import {GuestCheckInScanner} from '@/components/guests/guests-list/guest-checkin-scanner'
+import {SearchForm} from '@/components/search-form'
+import {Button} from '@/components/ui/button'
+import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import {Tabs, TabsContent, TabsList, TabsTrigger} from '@/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {WorkshopGuestCard} from '@/components/workshop_guest_card'
+import {type action as toggleGuestAction} from '@/routes/api+/workshop_sessions+/$id.toggleGuest'
+import {requireUser} from '@/utils/auth/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {formatDateTime, formatTimeDuration} from '@/utils/date-time/date-time'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {getGuests} from '@/utils/guests/guests.server'
+import {cn} from '@/utils/misc/misc'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	Clock01Icon,
@@ -11,7 +44,6 @@ import {
 	Tick01Icon,
 	UserIcon,
 } from '@hugeicons/react'
-import {EventType, ReviewStatus} from '@prisma/client'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
@@ -20,39 +52,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link, Outlet, data, useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
-import {ConfirmDialog} from '~/components/confirm_dialog'
-import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
-import {SearchForm} from '~/components/search-form'
-import {Button} from '~/components/ui/button'
-import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
-import {Tabs, TabsContent, TabsList, TabsTrigger} from '~/components/ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {WorkshopGuestCard} from '~/components/workshop_guest_card'
-import {type action as toggleGuestAction} from '~/routes/api+/workshop_sessions+/$id.toggleGuest'
-import {requireUser} from '~/utils/auth/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {formatDateTime, formatTimeDuration} from '~/utils/date-time/date-time'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {getGuests} from '~/utils/guests/guests.server'
-import {cn} from '~/utils/misc/misc'
+import {EventType, ReviewStatus} from '~/prisma/client'
 import {WorkshopTypeSchema} from '../../../route'
 import type {Route} from './+types/route'
 

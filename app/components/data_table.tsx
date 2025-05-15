@@ -1,3 +1,4 @@
+import {cn} from '@/utils/misc/misc'
 import {
 	DndContext,
 	KeyboardSensor,
@@ -36,7 +37,6 @@ import {
 	useState,
 	type CSSProperties,
 } from 'react'
-import {cn} from '~/utils/misc/misc'
 import {Button} from './ui/button'
 import {
 	DropdownMenu,

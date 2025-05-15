@@ -1,15 +1,15 @@
-import {invariantResponse} from '@epic-web/invariant'
-import {createId} from '@paralleldrive/cuid2'
-import {Rsvp} from '@prisma/client'
-import {capitalCase} from 'change-case'
-import * as QrCode from 'qrcode'
-import {prisma} from '~/utils/data/db.server'
-import {getIframeHtml} from '~/utils/emails/helpers.server'
+import {prisma} from '@/utils/data/db.server'
+import {getIframeHtml} from '@/utils/emails/helpers.server'
 import {
 	OnboardingTypeSchema,
 	RsvpSchema,
 	SlugSchema,
-} from '~/utils/emails/schemas'
+} from '@/utils/emails/schemas'
+import {invariantResponse} from '@epic-web/invariant'
+import {createId} from '@paralleldrive/cuid2'
+import {capitalCase} from 'change-case'
+import * as QrCode from 'qrcode'
+import {Rsvp} from '~/prisma/client'
 import {type Route} from './+types/$slug.preview'
 
 export async function loader({request, params}: Route.LoaderArgs) {

@@ -1,7 +1,7 @@
-import {EventType} from '@prisma/client'
 import {currencies} from 'currencies.json'
 import {isAfter} from 'date-fns'
 import {z} from 'zod'
+import {EventType} from '~/prisma/client'
 import {MAX_FILE_SIZE} from './events'
 
 export const ImageFieldsetSchema = z.object({
@@ -33,6 +33,7 @@ export const EventFormSchema = z
 		title: z.string({message: 'Please enter a title'}),
 		type: z.nativeEnum(EventType),
 		description: z.string().optional(),
+		placeholderImageNumber: z.number().optional(),
 		startDate: z
 			.string({message: 'Start date must be a valid date'})
 			.datetime({offset: true}),

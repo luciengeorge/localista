@@ -1,24 +1,24 @@
+import {Field} from '@/components/forms'
+import {Button} from '@/components/ui/button'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	type Contact,
-	type ContactImage,
-	type ContactImageVariant,
-	type Group,
-} from '@prisma/client'
 import {Form, data, useActionData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {Field} from '~/components/forms'
-import {Button} from '~/components/ui/button'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
+import {
+	type Contact,
+	type ContactImage,
+	type ContactImageVariant,
+	type Group,
+} from '~/prisma/client'
 import {type Route} from './+types/index'
 
 export const NewGroupFormSchema = z.object({

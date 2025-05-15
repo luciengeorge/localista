@@ -1,3 +1,7 @@
+import {
+	TagSchema,
+	type action as createCustomTagAction,
+} from '@/routes/api+/contacts+/$id.contactTags'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {AddCircleIcon} from '@hugeicons/react'
@@ -5,10 +9,6 @@ import {useEffect, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {
-	TagSchema,
-	type action as createCustomTagAction,
-} from '~/routes/api+/contacts+/$id.contactTags'
 import {Field} from '../forms'
 import {Button} from '../ui/button'
 

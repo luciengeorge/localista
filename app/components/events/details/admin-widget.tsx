@@ -1,8 +1,8 @@
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {getContrastingColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {BrushIcon, File01Icon, Settings02Icon} from '@hugeicons/react'
 import {Link} from 'react-router'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {getContrastingColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 import {Badge} from '../../ui/badge'
 import {Button, buttonVariants} from '../../ui/button'
 import {

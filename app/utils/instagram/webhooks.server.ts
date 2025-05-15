@@ -1,9 +1,14 @@
-import {Channel, ReactionType, type Connection, type User} from '@prisma/client'
+import {INSTAGRAM_PROVIDER_NAME} from '@/components/provider-connection-form'
+import {prisma} from '@/utils/data/db.server'
 import {createHmac, timingSafeEqual} from 'crypto'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {INSTAGRAM_PROVIDER_NAME} from '~/components/provider-connection-form'
-import {prisma} from '~/utils/data/db.server'
+import {
+	Channel,
+	ReactionType,
+	type Connection,
+	type User,
+} from '~/prisma/client'
 import {type InstagramApi} from './api.server'
 
 export const WebhookTypes = z.enum(['message', 'reaction', 'read', 'postback'])

@@ -1,5 +1,5 @@
+import {convertLangToCountryCode} from '@/utils/misc/language'
 import ReactCountryFlagComponent from 'react-country-flag'
-import {convertLangToCountryCode} from '~/utils/misc/language'
 import {
 	Select,
 	SelectContent,
@@ -8,7 +8,7 @@ import {
 	SelectValue,
 } from './ui/select'
 
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 interface LanguageSelectDropdownProps {
 	countryCodes: string[]
 	code: string

@@ -1,3 +1,9 @@
+import {Label} from '@/components/ui/label'
+import {
+	type action as customerIoAction,
+	CustomerIoFormSchema,
+} from '@/routes/api+/clients+/customerio'
+import {type loader as settingsLoader} from '@/routes/settings+/integrations'
 import {
 	getFormProps,
 	getInputProps,
@@ -6,17 +12,11 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ArrowRight01Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
-import {CustomerIoRegion} from '@prisma/client'
 import {Link, useFetcher, useLoaderData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {Label} from '~/components/ui/label'
-import {
-	type action as customerIoAction,
-	CustomerIoFormSchema,
-} from '~/routes/api+/clients+/customerio'
-import {type loader as settingsLoader} from '~/routes/settings+/integrations'
+import {CustomerIoRegion} from '~/prisma/client'
 import {ErrorList, Field} from './forms'
 import {CustomerIoIcon} from './icons/customer_io_icon'
 import {InputErrorWrapper} from './input_error_wrapper'

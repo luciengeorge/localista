@@ -1,12 +1,12 @@
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {
+	type ResponseDataSchema,
+	type action as extractFieldsAction,
+} from '@/routes/api+/contacts+/extract-fields'
 import pluralize from 'pluralize'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import {type z} from 'zod'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {
-	type ResponseDataSchema,
-	type action as extractFieldsAction,
-} from '~/routes/api+/contacts+/extract-fields'
 import {DocumentScanner} from './document-scanner'
 
 export type ExtractFieldsMatch = z.infer<

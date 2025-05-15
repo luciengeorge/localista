@@ -1,7 +1,7 @@
-import {type Address} from '@prisma/client'
+import {formatAddress} from '@/utils/events/events'
 import {createMapLink} from 'create-map-link'
 import {Link} from 'react-router'
-import {formatAddress} from '~/utils/events/events'
+import {type Address} from '~/prisma/client'
 import EventAddressWidget from '../event-address-widget'
 
 interface EventAddressProps {

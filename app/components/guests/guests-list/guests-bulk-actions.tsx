@@ -1,3 +1,13 @@
+import {ConfirmDialog} from '@/components/confirm_dialog'
+import {ImportContactFromCrm} from '@/components/guests/guests-list/add-from-crm-submenu'
+import {HUBSPOT_PROVIDER_NAME} from '@/components/provider-connection-form'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {type action as guestsAction} from '@/routes/api+/guests+/route'
+import {type action as pushToCrmAction} from '@/routes/api+/oauth+/resources'
+import {serialize, TabsSchema} from '@/routes/events+/$id+/guests'
+import {cn} from '@/utils/misc/misc'
 import {
 	DatabaseSync01Icon,
 	Download04Icon,
@@ -5,7 +15,6 @@ import {
 	UserEdit01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {EventType, type Connection, type Event, type User} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {LoaderCircle} from 'lucide-react'
 import {useQueryState} from 'nuqs'
@@ -16,16 +25,12 @@ import {
 	useAuthenticityToken,
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {ConfirmDialog} from '~/components/confirm_dialog'
-import {ImportContactFromCrm} from '~/components/guests/guests-list/add-from-crm-submenu'
-import {HUBSPOT_PROVIDER_NAME} from '~/components/provider-connection-form'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {type action as guestsAction} from '~/routes/api+/guests+/route'
-import {type action as pushToCrmAction} from '~/routes/api+/oauth+/resources'
-import {serialize, TabsSchema} from '~/routes/events+/$id+/guests'
-import {cn} from '~/utils/misc/misc'
+import {
+	EventType,
+	type Connection,
+	type Event,
+	type User,
+} from '~/prisma/client'
 import {
 	Menubar,
 	MenubarContent,

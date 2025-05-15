@@ -1,27 +1,27 @@
+import {CampaignGuest} from '@/components/campaign_guest'
+import {CampaignLaunchProgress} from '@/components/campaign_launch_progress'
+import {EmptyState} from '@/components/empty-state'
+import {SearchForm} from '@/components/search-form'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {launchCampaignTask} from '@/tasks/launch-campaign-task'
+import {requireUser} from '@/utils/auth/auth.server'
+import {isAccountValid} from '@/utils/communication/email-engine/helpers.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	MailOpen01Icon,
 	TextFirstlineLeftIcon,
 	UserGroupIcon,
 } from '@hugeicons/react'
-import {ReviewStatus} from '@prisma/client'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
 import {Outlet, data, useParams} from 'react-router'
-import {CampaignGuest} from '~/components/campaign_guest'
-import {CampaignLaunchProgress} from '~/components/campaign_launch_progress'
-import {EmptyState} from '~/components/empty-state'
-import {SearchForm} from '~/components/search-form'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {launchCampaignTask} from '~/tasks/launch-campaign-task'
-import {requireUser} from '~/utils/auth/auth.server'
-import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
+import {ReviewStatus} from '~/prisma/client'
 import type {Route} from './+types/summary'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

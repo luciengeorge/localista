@@ -1,9 +1,9 @@
+import {GuestSheetInner} from '@/components/guests/guest-sheet/inner'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {getGuestlistFieldInfos} from '@/utils/guests/guests.server'
 import {invariantResponse} from '@epic-web/invariant'
 import * as QrCode from 'qrcode'
-import {GuestSheetInner} from '~/components/guests/guest-sheet/inner'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
-import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 import type {Route} from './+types/index'
 
 export async function loader({request, params}: Route.LoaderArgs) {

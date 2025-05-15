@@ -1,6 +1,6 @@
+import {lightenHexColor, shiftHexColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {PinLocation03Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
-import {lightenHexColor, shiftHexColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 import {buttonVariants} from '../ui/button'
 
 interface EventAddressWidgetProps {

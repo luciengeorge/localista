@@ -1,8 +1,8 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {captureException} from '@sentry/react-router'
 import {data} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
 import type {Route} from './+types/list'
 
 export async function loader({request, params}: Route.LoaderArgs) {

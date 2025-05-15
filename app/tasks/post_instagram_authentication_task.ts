@@ -1,5 +1,5 @@
-import {type Connection, type User} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
+import {type Connection, type User} from '~/prisma/client'
 import {fetchInstagramConversationsTask} from './fetch_instagram_conversations_task'
 import {subscribeToInstagramWebhooksTask} from './susbcribe_to_instagram_webhooks_task'
 

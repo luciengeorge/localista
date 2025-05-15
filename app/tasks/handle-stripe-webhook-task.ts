@@ -1,13 +1,13 @@
-import {task} from '@trigger.dev/sdk/v3'
-import type Stripe from 'stripe'
-import {stripe, stripeWithAccount} from '~/utils/stripe/stripe.server'
+import {stripe, stripeWithAccount} from '@/utils/stripe/stripe.server'
 import {
 	handleAccountUpdated,
 	handleCheckoutSessionCompleted,
 	handleInvoicePaid,
 	handleInvoicePaymentFailed,
 	handleSubscriptionWebhook,
-} from '~/utils/stripe/webhooks.server'
+} from '@/utils/stripe/webhooks.server'
+import {task} from '@trigger.dev/sdk/v3'
+import type Stripe from 'stripe'
 
 export const handleStripeWebhookTask = task({
 	id: 'handle-stripe-webhook',

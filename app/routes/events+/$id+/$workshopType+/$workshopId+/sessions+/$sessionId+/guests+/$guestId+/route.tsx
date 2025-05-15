@@ -1,5 +1,5 @@
+import {Error} from '@/components/error'
 import {Outlet, useParams} from 'react-router'
-import {Error} from '~/components/error'
 
 export async function loader() {
 	return {}

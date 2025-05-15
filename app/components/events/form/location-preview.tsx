@@ -1,5 +1,5 @@
+import {AspectRatio} from '@/components/ui/aspect-ratio'
 import {MapsIcon} from '@hugeicons/react'
-import {AspectRatio} from '~/components/ui/aspect-ratio'
 
 type useInputControlType = {
 	value: string | undefined

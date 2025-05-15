@@ -1,10 +1,10 @@
-import {logger, task} from '@trigger.dev/sdk/v3'
-import {prisma} from '~/utils/data/db.server'
-import {imageValid} from '~/utils/media/media.ts'
+import {prisma} from '@/utils/data/db.server'
+import {imageValid} from '@/utils/media/media.ts'
 import {
 	deleteFromCloudflare,
 	uploadFromUrlToCloudflare,
-} from '~/utils/providers/cloudflare.server'
+} from '@/utils/providers/cloudflare.server'
+import {logger, task} from '@trigger.dev/sdk/v3'
 
 export const uploadCloudflareImageTask = task({
 	id: 'upload-cloudflare-image',

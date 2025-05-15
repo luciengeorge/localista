@@ -1,6 +1,6 @@
+import {cn} from '@/utils/misc/misc'
 import {cva, type VariantProps} from 'class-variance-authority'
 import type * as React from 'react'
-import {cn} from '~/utils/misc/misc'
 
 export type BadgeVariant =
 	| 'default'

@@ -1,6 +1,6 @@
+import {prisma} from '@/utils/data/db.server'
 import {logger, schedules} from '@trigger.dev/sdk/v3'
 import {subWeeks} from 'date-fns'
-import {prisma} from '~/utils/data/db.server'
 
 export const cleanVerificationsTask = schedules.task({
 	id: 'clean-verifications',

@@ -1,10 +1,10 @@
+import {type ComboboxRecord} from '@/components/forms'
+import {requireUser} from '@/utils/auth/auth.server'
+import {validateCSRF} from '@/utils/cookies/csrf.server'
 import {parseWithZod} from '@conform-to/zod'
 import ky from 'ky'
 import {data, redirect} from 'react-router'
 import {z} from 'zod'
-import {type ComboboxRecord} from '~/components/forms'
-import {requireUser} from '~/utils/auth/auth.server'
-import {validateCSRF} from '~/utils/cookies/csrf.server'
 import type {Route} from './+types/search'
 
 const QuerySchema = z.object({

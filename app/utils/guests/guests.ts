@@ -1,4 +1,4 @@
-import {ReviewStatus, Rsvp} from '@prisma/client'
+import {ReviewStatus, Rsvp} from '~/prisma/client'
 
 export function getSemanticRSVPLabel(rsvp: Rsvp): string {
 	if (rsvp === Rsvp.YES) {

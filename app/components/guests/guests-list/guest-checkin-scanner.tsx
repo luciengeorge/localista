@@ -1,18 +1,18 @@
-import QrScanner from 'qr-scanner'
-import {useCallback, useEffect, useRef, useState} from 'react'
-import {useFetcher} from 'react-router'
 import {
 	Drawer,
 	DrawerContent,
 	DrawerDescription,
 	DrawerHeader,
 	DrawerTitle,
-} from '~/components/ui/drawer'
-import {Label} from '~/components/ui/label'
-import {Switch} from '~/components/ui/switch'
-import {useCssSafeId} from '~/hooks/use-css-safe-id'
-import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
-import {getDeviceMediaStream} from '~/utils/media/media'
+} from '@/components/ui/drawer'
+import {Label} from '@/components/ui/label'
+import {Switch} from '@/components/ui/switch'
+import {useCssSafeId} from '@/hooks/use-css-safe-id'
+import {type action as checkInAction} from '@/routes/api+/guests+/check-in'
+import {getDeviceMediaStream} from '@/utils/media/media'
+import QrScanner from 'qr-scanner'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {useFetcher} from 'react-router'
 
 export function GuestCheckInScanner({
 	open,

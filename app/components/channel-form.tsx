@@ -1,20 +1,20 @@
 import {
+	ChannelFormSchema,
+	type action as channelAction,
+} from '@/routes/api+/contacts+/$id.channel'
+import {cn} from '@/utils/misc/misc'
+import {
 	getFormProps,
 	getInputProps,
 	useForm,
 	useInputControl,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {Channel, type Contact} from '@prisma/client'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {
-	ChannelFormSchema,
-	type action as channelAction,
-} from '~/routes/api+/contacts+/$id.channel'
-import {cn} from '~/utils/misc/misc'
+import {Channel, type Contact} from '~/prisma/client'
 import {
 	Select,
 	SelectContent,

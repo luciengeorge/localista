@@ -1,18 +1,18 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
-import {CustomFieldDataType, ViewFieldType} from '@prisma/client'
 import {camelCase} from 'change-case'
 import {data} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
+import {CustomFieldDataType, ViewFieldType} from '~/prisma/client'
 
-import {parseWithZod} from '@conform-to/zod'
-import {type ShouldRevalidateFunction} from 'react-router'
-import {z} from 'zod'
 import {
 	createToastHeaders,
 	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
+} from '@/utils/cookies/toast.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {parseWithZod} from '@conform-to/zod'
+import {type ShouldRevalidateFunction} from 'react-router'
+import {z} from 'zod'
 import type {Route} from './+types/$id'
 
 const miniGuestFormFormSchema = z.object({

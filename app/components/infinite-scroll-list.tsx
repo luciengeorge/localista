@@ -1,6 +1,4 @@
-import {Check, ChevronsUpDown, LoaderCircle} from 'lucide-react'
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {Button} from '~/components/ui/button'
+import {Button} from '@/components/ui/button'
 import {
 	Command,
 	CommandEmpty,
@@ -8,9 +6,11 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from '~/components/ui/command'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/command'
+import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
+import {cn} from '@/utils/misc/misc'
+import {Check, ChevronsUpDown, LoaderCircle} from 'lucide-react'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 
 export function InfiniteScrollList({
 	list,

@@ -1,6 +1,6 @@
+import {type LoaderReturnType} from '@/routes/groups+/$id'
 import {Delete02Icon} from '@hugeicons/react'
 import {useState} from 'react'
-import {type LoaderReturnType} from '~/routes/groups+/$id'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ContactAvatar} from './contacts/contact-avatar'
 import {Badge} from './ui/badge'

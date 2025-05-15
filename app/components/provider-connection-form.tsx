@@ -1,8 +1,8 @@
+import {Button} from '@/components/ui/button.tsx'
+import {useIsPending} from '@/hooks/use-is-pending'
 import {useSearchParams} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Button} from '~/components/ui/button.tsx'
-import {useIsPending} from '~/hooks/use-is-pending'
 import {Form} from './forms'
 
 export const INSTAGRAM_PROVIDER_NAME = 'instagram'

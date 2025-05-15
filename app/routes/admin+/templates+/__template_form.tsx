@@ -1,3 +1,30 @@
+import {ErrorList, Field, Form} from '@/components/forms'
+import {InputErrorWrapper} from '@/components/input_error_wrapper'
+import {Button, buttonVariants} from '@/components/ui/button'
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from '@/components/ui/dialog'
+import {Label} from '@/components/ui/label'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import {Skeleton} from '@/components/ui/skeleton'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {SAMPLE_DATA} from '@/utils/events/campaigns/templates/schemas'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {uploadImage} from '@/utils/media/media.client'
+import {cn} from '@/utils/misc/misc'
 import {
 	getFormProps,
 	getInputProps,
@@ -13,40 +40,13 @@ import {
 	VariableExtension,
 } from '@maily-to/core/extensions'
 import {Maily} from '@maily-to/render'
-import {Channel, type Template} from '@prisma/client'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {useEffect, useState} from 'react'
 import {data, useActionData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {ErrorList, Field, Form} from '~/components/forms'
-import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from '~/components/ui/dialog'
-import {Label} from '~/components/ui/label'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
-import {Skeleton} from '~/components/ui/skeleton'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {SAMPLE_DATA} from '~/utils/events/campaigns/templates/schemas'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {uploadImage} from '~/utils/media/media.client'
-import {cn} from '~/utils/misc/misc'
+import {Channel, type Template} from '~/prisma/client'
 import type {Route} from './+types/new'
 
 const TemplateSchema = z.object({

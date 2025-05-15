@@ -68,7 +68,7 @@ module.exports = {
 			plugins: ['@typescript-eslint', 'import', 'react-hooks'],
 			parser: '@typescript-eslint/parser',
 			parserOptions: {
-				project: true,
+				project: 'tsconfig.json',
 			},
 			settings: {
 				'import/internal-regex': '^~/',

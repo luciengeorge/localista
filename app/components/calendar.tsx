@@ -1,7 +1,7 @@
+import {shiftHexColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {shiftHexColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 
 interface CalendarProps extends React.HTMLAttributes<HTMLDivElement> {
 	date: Date | string

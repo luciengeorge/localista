@@ -1,15 +1,30 @@
 import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card'
+import {
+	ChartContainer,
+	ChartTooltip,
+	ChartTooltipContent,
+} from '@/components/ui/chart'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '@/components/ui/hybrid-tooltip'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {
 	InboxDownloadIcon,
 	PercentIcon,
 	TeacherIcon,
 	UserGroupIcon,
 	UserRemove02Icon,
 } from '@hugeicons/react'
-import {Rsvp} from '@prisma/client'
-import {
-	getCheckinsByCheckedInAtMonth,
-	getRsvpsByResponse,
-} from '@prisma/client/sql'
 import {format} from 'date-fns'
 import {Link} from 'react-router'
 import {
@@ -24,26 +39,11 @@ import {
 	XAxis,
 	YAxis,
 } from 'recharts'
+import {Rsvp} from '~/prisma/client'
 import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
-import {
-	ChartContainer,
-	ChartTooltip,
-	ChartTooltipContent,
-} from '~/components/ui/chart'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from '~/components/ui/hybrid-tooltip'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
+	getCheckinsByCheckedInAtMonth,
+	getRsvpsByResponse,
+} from '~/prisma/client/sql'
 import {type Route} from './+types/dashboard'
 
 export const handle = {

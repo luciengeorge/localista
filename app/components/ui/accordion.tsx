@@ -1,8 +1,8 @@
+import {cn} from '@/utils/misc/misc'
 import * as AccordionPrimitive from '@radix-ui/react-accordion'
 import {ChevronDownIcon} from '@radix-ui/react-icons'
 import * as React from 'react'
 import {Link} from 'react-router'
-import {cn} from '~/utils/misc/misc'
 
 const Accordion = AccordionPrimitive.Root
 

@@ -1,3 +1,20 @@
+import {useHydrated} from '@/hooks/use-hydrated'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {type action as testEmailAction} from '@/routes/api+/emails+/test'
+import type {
+	TemplateContext,
+	LoaderReturnType as TemplateLoaderReturnType,
+} from '@/routes/events+/$id+/communication+/$slug'
+import {CAMPAIGN_TEMPLATES} from '@/utils/communication/emails/schemas'
+import {parseCustomFieldData} from '@/utils/custom-field/custom_field'
+import {preserveTime} from '@/utils/date-time/timepicker'
+import {
+	SAMPLE_DATA,
+	type TemplateFormSchema,
+} from '@/utils/events/campaigns/templates/schemas'
+import {formatAddress, getEventPublicUrl} from '@/utils/events/events'
+import {uploadImage} from '@/utils/media/media.client'
+import {cn, QR_CODE_URL} from '@/utils/misc/misc'
 import {
 	getInputProps,
 	useInputControl,
@@ -16,13 +33,6 @@ import {
 	ImageUploadExtension,
 	VariableExtension,
 } from '@maily-to/core/extensions'
-import {
-	Reference,
-	Relativeness,
-	Segmentation,
-	TemplateType,
-	TimeRelation,
-} from '@prisma/client'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -41,23 +51,13 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {type action as testEmailAction} from '~/routes/api+/emails+/test'
-import type {
-	TemplateContext,
-	LoaderReturnType as TemplateLoaderReturnType,
-} from '~/routes/events+/$id+/communication+/$slug'
-import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
-import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
-import {preserveTime} from '~/utils/date-time/timepicker'
 import {
-	SAMPLE_DATA,
-	type TemplateFormSchema,
-} from '~/utils/events/campaigns/templates/schemas'
-import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
-import {uploadImage} from '~/utils/media/media.client'
-import {cn, QR_CODE_URL} from '~/utils/misc/misc'
+	Reference,
+	Relativeness,
+	Segmentation,
+	TemplateType,
+	TimeRelation,
+} from '~/prisma/client'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EmailPreviewDialog} from './email_preview'
 import {QrCode} from './emails/qr_code'

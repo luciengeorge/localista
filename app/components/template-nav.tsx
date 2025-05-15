@@ -1,17 +1,17 @@
+import {useBreakpoint} from '@/hooks/use-breakpoint'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {
+	CommTypeSchema,
+	type TemplateContext,
+} from '@/routes/events+/$id+/communication+/$slug'
+import {TemplateTypeSchema} from '@/utils/events/campaigns/templates/schemas'
+import {cn} from '@/utils/misc/misc'
 import {Add01Icon, CheckmarkBadge01Icon, Menu01Icon} from '@hugeicons/react'
-import {TemplateType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {Fragment, useMemo} from 'react'
 import {Link} from 'react-router'
-import {useBreakpoint} from '~/hooks/use-breakpoint'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {
-	CommTypeSchema,
-	type TemplateContext,
-} from '~/routes/events+/$id+/communication+/$slug'
-import {TemplateTypeSchema} from '~/utils/events/campaigns/templates/schemas'
-import {cn} from '~/utils/misc/misc'
+import {TemplateType} from '~/prisma/client'
 import {FollowUpIcon} from './icons/follow-up-icon'
 import {GuestApprovedIcon} from './icons/guest-approved-icon'
 import {GuestPendingIcon} from './icons/guest-pending-icon'

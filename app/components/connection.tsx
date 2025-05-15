@@ -1,15 +1,15 @@
+import {Badge} from '@/components/ui/badge'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {
+	icons,
+	type LoaderReturnType,
+	type loader as integrationsLoader,
+} from '@/routes/settings+/integrations'
 import {CheckmarkBadge01Icon, Settings02Icon} from '@hugeicons/react'
 import pluralize from 'pluralize'
 import {Suspense, useMemo, useState} from 'react'
 import {Await, useLoaderData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
-import {Badge} from '~/components/ui/badge'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {
-	icons,
-	type LoaderReturnType,
-	type loader as integrationsLoader,
-} from '~/routes/settings+/integrations'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {ConnectHubspotMeetingForm} from './connect-hubspot-meeting-form'
 import {DialogMappingCrmFields} from './dialog-mapping-crm-fields'

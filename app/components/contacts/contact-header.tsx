@@ -1,3 +1,4 @@
+import {createPageLink} from '@/utils/web-http/web'
 import {
 	ArrowDown01Icon,
 	ArrowUp01Icon,
@@ -6,11 +7,10 @@ import {
 	UnfoldMoreIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
-import {type CustomField} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {Link, useSearchParams} from 'react-router'
-import {createPageLink} from '~/utils/web-http/web'
+import {type CustomField} from '~/prisma/client'
 import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
 import {RenameCustomFieldDialog} from '../rename-custom-field-dialog'
 import {Button} from '../ui/button'

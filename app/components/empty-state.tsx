@@ -1,8 +1,8 @@
+import {Button, buttonVariants} from '@/components/ui/button'
+import {cn} from '@/utils/misc/misc'
 import {type HugeiconsProps} from '@hugeicons/react'
 import * as React from 'react'
 import {Link} from 'react-router'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {cn} from '~/utils/misc/misc'
 type ArrayOfLength<
 	N extends number,
 	T,

@@ -1,9 +1,9 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {getReferrerRoute} from '@/utils/web-http/web'
 import {invariantResponse} from '@epic-web/invariant'
 import {data} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {getReferrerRoute} from '~/utils/web-http/web'
 import type {Route} from './+types/route'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

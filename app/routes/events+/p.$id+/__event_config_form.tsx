@@ -1,3 +1,10 @@
+import ColorInput from '@/components/color-input'
+import FontSelect from '@/components/font_select'
+import FontSizeSelect from '@/components/font_size_select'
+import {ErrorList, Form} from '@/components/forms'
+import {Button} from '@/components/ui/button'
+import {type action as createEditAction} from '@/routes/api+/events+/$id+/eventConfig'
+import {type action as resetAction} from '@/routes/api+/events+/$id+/eventConfig.reset'
 import {
 	getFormProps,
 	getInputProps,
@@ -6,37 +13,30 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useEffect, useRef, useState} from 'react'
-import ColorInput from '~/components/color-input'
-import FontSelect from '~/components/font_select'
-import FontSizeSelect from '~/components/font_size_select'
-import {ErrorList, Form} from '~/components/forms'
-import {Button} from '~/components/ui/button'
-import {type action as createEditAction} from '~/routes/api+/events+/$id+/eventConfig'
-import {type action as resetAction} from '~/routes/api+/events+/$id+/eventConfig.reset'
 
-import {Alert01Icon} from '@hugeicons/react'
-import {type FontInfo} from '@prisma/client'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {ConfirmDialog} from '~/components/confirm_dialog'
-import {Alert, AlertDescription, AlertTitle} from '~/components/ui/alert'
-import {Label} from '~/components/ui/label'
-import {ScrollArea} from '~/components/ui/scroll-area'
+import {ConfirmDialog} from '@/components/confirm_dialog'
+import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
+import {Label} from '@/components/ui/label'
+import {ScrollArea} from '@/components/ui/scroll-area'
 import {
 	Sheet,
 	SheetContent,
 	SheetFooter,
 	SheetHeader,
 	SheetTitle,
-} from '~/components/ui/sheet'
-import {Switch} from '~/components/ui/switch'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {EventConfigSchema} from '~/routes/api+/events+/$id+/eventConfig'
+} from '@/components/ui/sheet'
+import {Switch} from '@/components/ui/switch'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {EventConfigSchema} from '@/routes/api+/events+/$id+/eventConfig'
 import {
 	getContrastingColor,
 	isLowContrast,
 	shiftHexColor,
-} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
+} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
+import {Alert01Icon} from '@hugeicons/react'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {type FontInfo} from '~/prisma/client'
 import {RelativeFontSizeValuesByType, type PreviewEventConfig} from '.'
 
 const presetColors = [

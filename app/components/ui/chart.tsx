@@ -1,8 +1,8 @@
+import {useCssSafeId} from '@/hooks/use-css-safe-id'
 import * as React from 'react'
 import * as RechartsPrimitive from 'recharts'
-import {useCssSafeId} from '~/hooks/use-css-safe-id'
 
-import {cn} from '~/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 
 const THEMES = {light: '', dark: '.dark'} as const
 

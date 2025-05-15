@@ -1,14 +1,14 @@
-import {RulerIcon, Tick02Icon} from '@hugeicons/react'
-import {useState} from 'react'
 import {
 	Command,
 	CommandGroup,
 	CommandItem,
 	CommandList,
-} from '~/components/ui/command'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {type RelativeFontSizeValues} from '~/routes/events+/p.$id+'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/command'
+import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
+import {type RelativeFontSizeValues} from '@/routes/events+/p.$id+'
+import {cn} from '@/utils/misc/misc'
+import {RulerIcon, Tick02Icon} from '@hugeicons/react'
+import {useState} from 'react'
 
 interface Props {
 	value: string

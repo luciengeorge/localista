@@ -1,3 +1,5 @@
+import {type action as sampleContactsAction} from '@/routes/api+/contacts+/sample'
+import {type loader as eventsLoader} from '@/routes/api+/events+/index'
 import {
 	Add01Icon,
 	ArrowDown01Icon,
@@ -13,17 +15,15 @@ import {
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {z} from 'zod'
-import {type action as sampleContactsAction} from '~/routes/api+/contacts+/sample'
-import {type loader as eventsLoader} from '~/routes/api+/events+/index'
 
+import {useIsPending} from '@/hooks/use-is-pending'
+import {type action as contactsAction} from '@/routes/api+/contacts+/route'
+import {serialize} from '@/routes/contacts'
+import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/index'
+import {cn} from '@/utils/misc/misc'
 import {ScanLineIcon} from 'lucide-react'
 import {parseAsInteger, parseAsString, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {type action as contactsAction} from '~/routes/api+/contacts+/route'
-import {serialize} from '~/routes/contacts'
-import {EVENT_PATH_REGEX} from '~/routes/events+/$id+/index'
-import {cn} from '~/utils/misc/misc'
 import {EventMenuBarItem} from '../events/add-to-event-button'
 import {
 	Menubar,

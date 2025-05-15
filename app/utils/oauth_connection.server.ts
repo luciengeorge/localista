@@ -1,12 +1,12 @@
-import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
-import {captureException} from '@sentry/react-router'
-import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider-connection-form'
-import {prisma} from '~/utils/data/db.server'
-import {unified} from '~/utils/providers/unified.server'
+} from '@/components/provider-connection-form'
+import {prisma} from '@/utils/data/db.server'
+import {unified} from '@/utils/providers/unified.server'
+import {captureException} from '@sentry/react-router'
+import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
+import {PrismaClientKnownRequestError} from '~/prisma/client/runtime/library'
 
 export const oauthConnectionState = async (clientId: string) => {
 	let connection

@@ -1,4 +1,4 @@
-import {type Event} from '@prisma/client'
+import {getEventPublicUrl} from '@/utils/events/events'
 import {
 	Body,
 	Column,
@@ -15,7 +15,7 @@ import {
 } from '@react-email/components'
 import {format, isSameDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {getEventPublicUrl} from '~/utils/events/events'
+import {type Event} from '~/prisma/client'
 import {LocalistaEnvelope} from '../icons/localista-envelope'
 import {EmailFooter} from './email_footer'
 

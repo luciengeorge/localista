@@ -1,7 +1,7 @@
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {redirect} from 'react-router'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
 import type {Route} from './+types/$id'
 
 export async function loader() {

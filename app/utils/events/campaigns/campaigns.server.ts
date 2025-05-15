@@ -1,10 +1,10 @@
+import {add, sub} from 'date-fns'
 import {
 	Reference,
 	Relativeness,
 	TemplateType,
 	TimeRelation,
-} from '@prisma/client'
-import {add, sub} from 'date-fns'
+} from '~/prisma/client'
 import {prisma} from '../../data/db.server'
 
 type ComputeSendAtPayload = {

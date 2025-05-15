@@ -1,8 +1,8 @@
 // import {configure, runs} from '@trigger.dev/sdk/v3'
-import {EmailAccountType} from '@prisma/client'
 import {configure} from '@trigger.dev/sdk/v3'
 import {parse} from 'date-fns'
 import {z} from 'zod'
+import {EmailAccountType} from '~/prisma/client'
 
 configure({
 	accessToken: process.env.TRIGGER_SECRET_KEY,

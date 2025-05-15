@@ -1,10 +1,10 @@
+import {type GuestIdSchema} from '@/utils/events/campaigns/templates/schemas'
 import {
 	getFieldsetProps,
 	getInputProps,
 	type FieldMetadata,
 } from '@conform-to/react'
 import {type z} from 'zod'
-import {type GuestIdSchema} from '~/utils/events/campaigns/templates/schemas'
 
 export function GuestIdInput({
 	config,

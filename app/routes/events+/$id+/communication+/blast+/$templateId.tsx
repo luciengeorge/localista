@@ -1,6 +1,15 @@
+import campaignFormStylesheetUrl from '@/assets/stylesheets/campaigns/form.css?url'
+import {EmailTemplateFieldset} from '@/components/email-template-fieldset'
+import {Form} from '@/components/forms'
+import {requireUser} from '@/utils/auth/auth.server'
+import {isAccountValid} from '@/utils/communication/email-engine/helpers.server'
+import {prisma} from '@/utils/data/db.server'
+import {TemplateFormSchema} from '@/utils/events/campaigns/templates/schemas'
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {add, sub} from 'date-fns'
+import {useActionData} from 'react-router'
 import {
 	Channel,
 	type Event,
@@ -10,16 +19,7 @@ import {
 	type Template,
 	TemplateType,
 	TimeRelation,
-} from '@prisma/client'
-import {add, sub} from 'date-fns'
-import {useActionData} from 'react-router'
-import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
-import {EmailTemplateFieldset} from '~/components/email-template-fieldset'
-import {Form} from '~/components/forms'
-import {requireUser} from '~/utils/auth/auth.server'
-import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
-import {prisma} from '~/utils/data/db.server'
-import {TemplateFormSchema} from '~/utils/events/campaigns/templates/schemas'
+} from '~/prisma/client'
 import type {Route} from './+types/$templateId'
 import {action} from './route'
 

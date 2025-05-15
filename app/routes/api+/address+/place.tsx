@@ -1,8 +1,8 @@
+import {requireUser} from '@/utils/auth/auth.server'
 import {parseWithZod} from '@conform-to/zod'
 import ky from 'ky'
 import {data, redirect} from 'react-router'
 import {z} from 'zod'
-import {requireUser} from '~/utils/auth/auth.server'
 import type {Route} from './+types/place'
 const BodySchema = z.object({
 	placeId: z.string(),

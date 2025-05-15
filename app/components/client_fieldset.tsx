@@ -1,3 +1,8 @@
+import {Label} from '@/components/ui/label'
+import {
+	type ClientSchema,
+	type loader as settingsLoader,
+} from '@/routes/settings+'
 import {
 	type FieldMetadata,
 	getFieldsetProps,
@@ -6,11 +11,6 @@ import {
 } from '@conform-to/react'
 import {useLoaderData} from 'react-router'
 import {type z} from 'zod'
-import {Label} from '~/components/ui/label'
-import {
-	type ClientSchema,
-	type loader as settingsLoader,
-} from '~/routes/settings+'
 import {ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {

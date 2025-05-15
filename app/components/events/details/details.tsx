@@ -1,16 +1,16 @@
+import {AspectRatio} from '@/components/ui/aspect-ratio'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {cn} from '@/utils/misc/misc'
+import {toZonedTime} from 'date-fns-tz'
+import {useQueryState} from 'nuqs'
 import {
 	type Address,
 	type Client,
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-} from '@prisma/client'
-import {toZonedTime} from 'date-fns-tz'
-import {useQueryState} from 'nuqs'
-import {AspectRatio} from '~/components/ui/aspect-ratio'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {getEventConfigComponentProps} from '~/utils/events/event-config'
-import {cn} from '~/utils/misc/misc'
+} from '~/prisma/client'
 import {CalendarDropdown} from '../../calendar-dropdown'
 import EventLogo from '../logo'
 import AdminWidget from './admin-widget'

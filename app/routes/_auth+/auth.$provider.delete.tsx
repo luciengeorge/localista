@@ -1,10 +1,10 @@
+import {ProviderNameSchema} from '@/components/provider-connection-form'
+import {requireUser} from '@/utils/auth/auth.server'
+import {deleteAccount} from '@/utils/communication/email-engine/helpers.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server.ts'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {redirect} from 'react-router'
-import {ProviderNameSchema} from '~/components/provider-connection-form'
-import {requireUser} from '~/utils/auth/auth.server'
-import {deleteAccount} from '~/utils/communication/email-engine/helpers.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
 import type {Route} from './+types/auth.$provider.delete'
 export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)

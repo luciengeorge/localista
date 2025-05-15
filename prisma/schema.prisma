@@ -1,5 +1,6 @@
 generator client {
-  provider        = "prisma-client-js"
+  provider = "prisma-client-js"
+  output = "./client"
   previewFeatures = ["fullTextSearchPostgres", "relationJoins", "driverAdapters", "typedSql", "postgresqlExtensions"]
 }
 
@@ -609,6 +610,7 @@ model Event {
   type                   EventType @default(OWNED)
   ticketPriceCents       Int?
   ticketCurrency         String?
+  placeholderImageNumber Int?
 
   address               Address?
   form                  RegistrationForm?

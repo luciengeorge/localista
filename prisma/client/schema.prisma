@@ -1,0 +1,1287 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "./client"
+  previewFeatures = ["fullTextSearchPostgres", "relationJoins", "driverAdapters", "typedSql", "postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DATABASE_URL_UNPOOLED")
+  extensions = [citext]
+}
+
+model Client {
+  id String @id @default(cuid())
+
+  name                  String
+  slug                  String   @unique
+  usage                 Usage
+  teamSize              String
+  numberOfEvents        String
+  customerIoSiteId      String?
+  customerIoApiKey      String?
+  customerIoEnabled     Boolean? @default(false)
+  defaultEmailAccountId String?  @unique
+  preferences           Json?    @default("{ \"syncCrm\": false }")
+  stripeCustomerId      String?  @unique
+
+  urls                Url[]
+  users               User[]
+  events              Event[]
+  domains             Domain[]
+  customFields        CustomField[]
+  contacts            Contact[]
+  groups              Group[]
+  tags                Tag[]
+  verifications       Verification[]
+  connections         Connection[]
+  mappedCrmFields     MappedCrmField[]
+  subscriptions       Subscription[]
+  customerIoRegion    CustomerIoRegion?
+  defaultEmailAccount EmailAccount?     @relation(fields: [defaultEmailAccountId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  stripeAccount       StripeAccount?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StripeAccount {
+  id String @id @default(cuid())
+
+  clientId         String  @unique
+  client           Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  stripeId         String  @unique
+  chargesEnabled   Boolean @default(false)
+  detailsSubmitted Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MappedCrmField {
+  id                String      @id @default(cuid())
+  clientId          String
+  client            Client      @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  provider          CrmProvider
+  unifiedObjectType String
+  from              String
+  fromValue         String
+  type              String
+  to                String
+  toValue           String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, from, to])
+}
+
+model Domain {
+  id String @id @default(cuid())
+
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId String
+
+  domain String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, domain])
+}
+
+model User {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  email         String  @unique
+  firstName     String  @db.Citext
+  lastName      String  @db.Citext
+  role          String
+  admin         Boolean @default(false)
+  hubspotUserId String? @unique
+
+  password         Password?
+  sessions         Session[]
+  groups           Group[]
+  connections      Connection[]
+  conversations    GuestConversation[]
+  messages         Message[]
+  emailAccount     EmailAccount?
+  events           Event[]
+  workshopSessions WorkshopSession[]
+  reviewedGuests   Guest[]             @relation(name: "guestReviewedBy")
+  ownedContacts    Contact[]
+  meetingLinks     MeetingLink[]
+  scans            GuestScan[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, email])
+}
+
+model Subscription {
+  id                String    @id @default(cuid())
+  startDate         DateTime  @default(now())
+  endDate           DateTime
+  cancelAtPeriodEnd Boolean   @default(false)
+  status            String
+  stripeId          String    @unique
+  priceId           String
+  interval          String?
+  trialStart        DateTime?
+  trialEnd          DateTime?
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, stripeId])
+  @@index([clientId])
+}
+
+model Session {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  expirationDate DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Password {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  hash String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Verification {
+  id String @id @default(cuid())
+
+  clientId String?
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  type       String
+  target     String
+  secret     String
+  algorithm  String
+  period     Int
+  digits     Int
+  charSet    String
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([target, type])
+}
+
+model Connection {
+  id String @id @default(cuid())
+
+  providerName String
+  providerId   String    @unique
+  accessToken  String    @unique
+  refreshToken String?
+  expiresAt    DateTime?
+  tokenType    String
+  extra        Json?     @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId String
+
+  client   Client? @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  clientId String?
+
+  meetingLinks MeetingLink[]
+
+  @@unique([providerName, providerId])
+  @@unique([userId, providerName])
+  @@index([userId])
+}
+
+model EmailAccount {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  accountId String
+  email     String
+  type      EmailAccountType
+  state     EmailAccountState?
+
+  emails    Email[]
+  templates Template[]
+  client    Client?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([accountId])
+  @@unique([userId, type])
+  @@unique([userId, email])
+}
+
+model Email {
+  id String @id @default(cuid())
+
+  emailAccountId String
+  emailAccount   EmailAccount @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  uid           Int?
+  emailEngineId String
+  emailId       String      @unique
+  threadId      String
+  sentAt        DateTime
+  seen          Boolean     @default(false)
+  subject       String?
+  from          Json
+  replyTo       Json
+  to            Json
+  cc            Json?
+  bcc           Json?
+  messageId     String      @unique
+  textId        String
+  test          Boolean     @default(false)
+  status        EmailStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([emailAccountId, emailEngineId])
+}
+
+model MeetingParticipant {
+  id String @id @default(cuid())
+
+  meetingId String
+  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([meetingId, contactId])
+}
+
+model MeetingLink {
+  id String @id @default(cuid())
+
+  providerId      String  @unique
+  slug            String
+  name            String
+  link            String
+  type            String
+  organizerUserId String
+  organizationId  String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  connectionId String?
+  connection   Connection? @relation(fields: [connectionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  meetings Meeting[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, slug])
+}
+
+model Meeting {
+  id String @id @default(cuid())
+
+  meetingLinkId String
+  meetingLink   MeetingLink @relation(fields: [meetingLinkId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  providerId     String   @unique
+  title          String?
+  startTime      DateTime
+  endTime        DateTime
+  outcome        String?
+  hubspotOwnerId String
+  location       String?
+  body           String?
+  timestamp      DateTime
+  timezone       String
+
+  meetingParticipants MeetingParticipant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Url {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  name  String
+  value String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, value])
+  @@unique([clientId, name])
+}
+
+model ContactCustomField {
+  id String @id @default(cuid())
+
+  customFieldId String
+  customField   CustomField @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId     String
+  contact       Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  data Json? @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([customFieldId, contactId])
+}
+
+model Contact {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client  @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  ownerId  String?
+  owner    User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  email              String?
+  firstName          String           @db.Citext
+  lastName           String           @db.Citext
+  birthdate          String?
+  description        String?
+  phone              String?
+  instagramHandle    String?
+  igsid              String?
+  crmId              String?
+  crmProvider        CrmProvider?
+  leadType           ContactLeadType?
+  linkedinProfileUrl String?
+  companyName        String?
+  companyPosition    String?
+  crmModule          String?
+  stripeCustomerId   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contactCustomFields           ContactCustomField[]
+  image                         ContactImage?
+  guests                        Guest[]
+  preferredCommunicationChannel Channel              @default(EMAIL)
+  members                       GroupMember[]
+  contactTags                   ContactTag[]
+  messages                      Message[]
+  meetingParticipants           MeetingParticipant[]
+  companyId                     String?
+  company                       Company?             @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([crmId])
+  @@unique([igsid])
+  @@unique([crmId, crmProvider])
+  @@unique([clientId, email])
+  @@index([clientId, firstName])
+  @@index([clientId, lastName])
+  @@index([clientId, email])
+  @@index([clientId, instagramHandle])
+  @@index([clientId, createdAt])
+  @@index([clientId, updatedAt])
+}
+
+model Company {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  domain      String?
+  linkedinUrl String?
+  logoUrl     String?
+  websiteUrl  String?
+  emailDomain String?
+  size        String?
+
+  contacts Contact[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CustomField {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  name        String
+  label       String
+  datatype    CustomFieldDataType
+  defaultData Json?               @default("{}")
+
+  contactCustomFields ContactCustomField[]
+  miniGuestFormFields MiniGuestFormField[]
+  formFields          FormField[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, name])
+}
+
+model Address {
+  id String @id @default(cuid())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  placeId    String?
+  street     String?
+  street2    String?
+  city       String?
+  state      String?
+  postalCode String?
+  country    String?
+  latitude   Float?
+  longitude  Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId])
+}
+
+model FontInfo {
+  id String @id @default(cuid())
+
+  family       String
+  subsets      String[]
+  weights      Int[]
+  styles       String[]
+  defSubset    String
+  variable     Boolean
+  lastModified String
+  category     String
+  version      String
+  type         String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Workshop {
+  id String @id @default(cuid())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  title       String
+  description String?
+  type        WorkshopType @default(WORKSHOP)
+
+  sessions WorkshopSession[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WorkshopSession {
+  id String @id @default(cuid())
+
+  hostId     String?
+  host       User?    @relation(fields: [hostId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  workshopId String
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  plannedStartTime DateTime?
+  plannedEndTime   DateTime?
+  startedAt        DateTime?
+  endedAt          DateTime?
+
+  attendances WorkshopSessionAttendance[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WorkshopSessionAttendance {
+  id String @id @default(cuid())
+
+  session   WorkshopSession @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sessionId String
+  guestId   String
+  guest     Guest           @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventConfig {
+  id String @id @default(cuid())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  titleColor     String
+  titleFont      String
+  titleFontSize  String
+  accentColor    String
+  accentFont     String
+  accentFontSize String
+  textColor      String
+  textFont       String
+  textFontSize   String
+  btnColor       String
+  bgColor        String
+  showAttendance Boolean @default(true)
+  showLocation   Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId])
+}
+
+model EventCheckIn {
+  id String @id @default(cuid())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestId String
+  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  checkedInAt  DateTime
+  checkedOutAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  title                  String
+  startDate              DateTime
+  endDate                DateTime
+  timezone               String
+  capacity               Int?
+  description            String?
+  draft                  Boolean   @default(false)
+  isPublic               Boolean   @default(false)
+  campaignSentAt         DateTime?
+  externalLandingPageUrl String?
+  externalRsvpUrl        String?
+  cancelledAt            DateTime?
+  waitlistEnabledAt      DateTime?
+  type                   EventType @default(OWNED)
+  ticketPriceCents       Int?
+  ticketCurrency         String?
+  placeholderImageNumber Int?
+
+  address               Address?
+  form                  RegistrationForm?
+  image                 EventImage?
+  logo                  EventLogo?
+  guestListColumnsOrder String[]
+  guestlistHiddenFields String[]
+  guests                Guest[]
+  templates             Template[]
+  eventConfig           EventConfig?
+  eventCheckIns         EventCheckIn[]
+  eventWorkshops        Workshop[]
+  miniGuestForms        MiniGuestForm[]
+  meetingLinks          MeetingLink[]
+  enrichments           Enrichment[]
+  payments              Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+}
+
+model RegistrationForm {
+  id String @id @default(cuid())
+
+  eventId String @unique
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  isInitial                Boolean @default(true)
+  redirectTo               String?
+  submitButtonText         String?
+  termsConsentUrl          String?
+  termsConsentText         String?
+  termsConsentRequired     Boolean @default(true)
+  marketingConsentUrl      String?
+  marketingConsentText     String?
+  marketingConsentRequired Boolean @default(false)
+
+  steps FormStep[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FormStep {
+  id String @id @default(cuid())
+
+  form     RegistrationForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  formId   String
+  number   Int
+  fields   FormField[]
+  title    String?
+  subTitle String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FormField {
+  id String @id @default(cuid())
+
+  step   FormStep @relation(fields: [stepId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  stepId String
+
+  customFieldId String?
+  customField   CustomField? @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  order           Int
+  type            FieldType
+  name            String
+  label           String
+  base            Boolean              @default(false)
+  labelHidden     Boolean              @default(false)
+  required        Boolean              @default(true)
+  placeholder     String?
+  customFieldType CustomFieldDataType?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([stepId, order])
+}
+
+model MiniGuestFormField {
+  id String @id @default(cuid())
+
+  formId        String
+  form          MiniGuestForm @relation(fields: [formId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  customFieldId String?
+  customField   CustomField?  @relation(fields: [customFieldId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  fieldType ViewFieldType
+  coreField ContactCoreField?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([formId, coreField])
+  @@unique([formId, customFieldId])
+}
+
+model MiniGuestForm {
+  id String @id @default(cuid())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  title      String
+  showRating Boolean @default(true)
+
+  fields MiniGuestFormField[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, title])
+}
+
+model GuestConversationNote {
+  id String @id @default(cuid())
+
+  guestConversationId String
+  guestConversation   GuestConversation @relation(fields: [guestConversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  body String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GuestConversation {
+  id String @id @default(cuid())
+
+  guestId String
+  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  number    Int       @default(autoincrement())
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
+  notes GuestConversationNote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guestId, number])
+}
+
+model Payment {
+  id                     String  @id @default(cuid())
+  stripeId               String? @unique
+  status                 String
+  guestId                String
+  guest                  Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  expectedAmountCents    Int
+  expectedAmountCurrency String
+  amountCents            Int?
+  amountCurrency         String?
+  eventId                String
+  event                  Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guestId, stripeId])
+}
+
+model Guest {
+  id String @id @default(cuid())
+
+  eventId      String
+  event        Event   @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId    String
+  contact      Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  reviewedById String?
+  reviewedBy   User?   @relation(name: "guestReviewedBy", fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  channel                Channel      @default(EMAIL)
+  rsvp                   Rsvp         @default(PENDING)
+  rsvpedAt               DateTime?
+  rsvpManuallyUpdatedAt  DateTime?
+  token                  String       @unique @default(cuid())
+  notes                  String?
+  rating                 Int?
+  plusOnes               Int          @default(0)
+  reviewedAt             DateTime?
+  reviewStatus           ReviewStatus @default(PENDING)
+  consentedToTermsAt     DateTime?
+  consentedToMarketingAt DateTime?
+  payments               Payment[]
+
+  communications      Communication[]
+  conversations       GuestConversation[]
+  workshopAttendances WorkshopSessionAttendance[]
+  eventCheckIns       EventCheckIn[]
+  scans               GuestScan[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([eventId, contactId])
+}
+
+model Enrichment {
+  id String @id @default(cuid())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  firstName          String?
+  lastName           String?
+  email              String?
+  companyName        String?
+  companyPosition    String?
+  phone              String?
+  linkedinProfileUrl String?
+  notes              String?
+  status             EnrichmentStatus @default(PENDING)
+  guestScan          GuestScan?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GuestScan {
+  id String @id @default(cuid())
+
+  enrichmentId String?     @unique
+  enrichment   Enrichment? @relation(fields: [enrichmentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  guestId      String?
+  guest        Guest?      @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  scannedAt DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Communication {
+  id String @id @default(cuid())
+
+  guestId    String
+  guest      Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  templateId String
+  template   Template @relation(fields: [templateId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  channel       Channel   @default(EMAIL)
+  messageId     String?
+  body          String?
+  rawBody       Json?
+  subject       String?
+  previewText   String?
+  triggerTaskId String?
+  clickedAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guestId, templateId])
+}
+
+model EventImage {
+  id String @id @default(cuid())
+
+  eventId String @unique
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  cloudflareId       String
+  filename           String
+  uploadedAt         DateTime
+  requiredSignedURLs Boolean
+
+  variants EventImageVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventImageVariant {
+  id String @id @default(cuid())
+
+  imageId String
+  image   EventImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  url String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventLogo {
+  id String @id @default(cuid())
+
+  eventId String @unique
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  cloudflareId       String
+  filename           String
+  uploadedAt         DateTime
+  requiredSignedURLs Boolean
+
+  variants EventLogoVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model EventLogoVariant {
+  id String @id @default(cuid())
+
+  imageId String
+  image   EventLogo @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  url String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactImage {
+  id String @id @default(cuid())
+
+  contactId String  @unique
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  cloudflareId       String
+  filename           String
+  uploadedAt         DateTime
+  requiredSignedURLs Boolean
+
+  variants ContactImageVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactImageVariant {
+  id String @id @default(cuid())
+
+  imageId String
+  image   ContactImage @relation(fields: [imageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  url String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Group {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  name        String
+  description String?
+
+  members GroupMember[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clientId])
+}
+
+model GroupMember {
+  id String @id @default(cuid())
+
+  groupId   String
+  group     Group   @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([groupId, contactId])
+}
+
+model Tag {
+  id String @id @default(cuid())
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  name String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contactTags ContactTag[]
+
+  @@unique([clientId, name])
+}
+
+model ContactTag {
+  id String @id @default(cuid())
+
+  tagId     String
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tagId, contactId])
+}
+
+model Template {
+  id String @id @default(cuid())
+
+  eventId        String?
+  event          Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  emailAccountId String?
+  emailAccount   EmailAccount? @relation(fields: [emailAccountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  name         String?
+  type         TemplateType?
+  body         String
+  rawBody      Json?
+  subject      String?
+  previewText  String?
+  channel      Channel
+  segmentation Segmentation? @default(ALL)
+  guestIds     String[]      @default([])
+  relativeness Relativeness? @default(NOW)
+  days         Int?
+  timeRelation TimeRelation?
+  reference    Reference?
+  sendAt       DateTime?
+  blastSentAt  DateTime?
+
+  communications Communication[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId, type, channel])
+}
+
+model Message {
+  id String @id @default(cuid())
+
+  contactId String
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  body              String
+  channel           Channel
+  readAt            DateTime?
+  providerId        String    @unique
+  providerCreatedAt DateTime?
+
+  reactions Reaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([contactId])
+}
+
+model Reaction {
+  id String @id @default(cuid())
+
+  messageId String
+  message   Message @relation(fields: [messageId], references: [providerId], onDelete: Cascade, onUpdate: Cascade)
+
+  action    ReactionType
+  reaction  String
+  emoji     String
+  reactorId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([messageId, reactorId])
+}
+
+enum CrmProvider {
+  SALESFORCE
+  HUBSPOT
+}
+
+enum FieldType {
+  CONTACT
+  CONTACTCUSTOM
+  RSVP
+}
+
+enum Channel {
+  EMAIL
+  INSTAGRAM
+  LINKEDIN
+  SMS
+  TELEGRAM
+  TWITTER
+  WHATSAPP
+}
+
+enum TemplateType {
+  INVITATION
+  FOLLOW_UP
+  REMINDER
+  POST_EVENT
+  WAITLIST
+  APPROVED
+  REJECTED
+  CONFIRMATION
+  BLAST
+}
+
+enum Segmentation {
+  ALL
+  CHECKED_IN
+  NO_SHOW
+  WAITLIST
+  RSVPED
+  NO_RSVP
+  GOING
+  NOT_GOING
+  MAYBE
+  CUSTOM
+}
+
+enum CustomFieldDataType {
+  DATETIME
+  EMAIL
+  MONEY
+  NUMBER
+  PHONE
+  SELECT
+  MULTICHOICE
+  TEXT
+  TEXTLARGE
+  URL
+  BOOLEAN
+}
+
+enum ContactLeadType {
+  HOT
+  COLD
+}
+
+enum Rsvp {
+  PENDING
+  MAYBE
+  NO
+  YES
+}
+
+enum ReactionType {
+  react
+  unreact
+}
+
+enum EmailAccountType {
+  gmail
+  imap
+  gmailService
+  outlook
+  mailRu
+  oauth2
+}
+
+enum Segment {
+  ALL
+  OPENED
+  CLICKED
+  REPLIED
+  GOING
+  NOT_GOING
+  MAYBE
+}
+
+enum EventType {
+  OWNED
+  THIRD_PARTY
+}
+
+enum Reference {
+  INVITATION_EMAIL
+  FOLLOW_UP_EMAIL
+  EVENT_START
+  EVENT_END
+}
+
+enum Relativeness {
+  NOW
+  ON
+  IN
+}
+
+enum TimeRelation {
+  BEFORE
+  AFTER
+}
+
+enum Usage {
+  PERSONAL
+  TEAM
+}
+
+enum CustomerIoRegion {
+  EU
+  US
+}
+
+enum EmailAccountState {
+  init
+  syncing
+  connecting
+  connected
+  authenticationError
+  connectError
+  unset
+  disconnected
+}
+
+enum ViewFieldType {
+  CORE
+  CUSTOM
+}
+
+enum ContactCoreField {
+  EMAIL
+  FIRST_NAME
+  LAST_NAME
+  BIRTHDATE
+  DESCRIPTION
+  PHONE
+  INSTAGRAM_HANDLE
+}
+
+enum WorkshopType {
+  WORKSHOP
+  VISIT
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  OPENED
+  CLICKED
+  BOUNCED
+  DELIVERY_ERROR
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum EnrichmentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum EventManagerRole {
+  OWNER
+  EDITOR
+  VIEWER
+}

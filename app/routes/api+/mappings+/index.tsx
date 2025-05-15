@@ -1,11 +1,11 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server.ts'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {invariantResponse} from '@epic-web/invariant'
-import {type MappedCrmField} from '@prisma/client'
-import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {captureException} from '@sentry/react-router'
 import {data} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server.ts'
-import {validatePostRequest} from '~/utils/forms/forms.server'
+import {type MappedCrmField} from '~/prisma/client'
+import {PrismaClientKnownRequestError} from '~/prisma/client/runtime/library'
 import type {Route} from './+types/index'
 
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>

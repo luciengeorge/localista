@@ -1,6 +1,6 @@
+import {cn} from '@/utils/misc/misc'
 import {Alert01Icon, InformationCircleIcon} from '@hugeicons/react'
 import {useState} from 'react'
-import {cn} from '~/utils/misc/misc'
 import {
 	HybridTooltip,
 	HybridTooltipContent,

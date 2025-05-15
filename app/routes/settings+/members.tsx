@@ -1,3 +1,24 @@
+import {VerificationEmail} from '@/components/emails/verification_email.tsx'
+import {ErrorList, Field, Form} from '@/components/forms.tsx'
+import {InputErrorWrapper} from '@/components/input_error_wrapper.tsx'
+import {TeamMember} from '@/components/team_member.tsx'
+import {Button} from '@/components/ui/button.tsx'
+import {
+	Table,
+	TableBody,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from '@/components/ui/table.tsx'
+import {VerificationRow} from '@/components/verification_row.tsx'
+import {useIsPending} from '@/hooks/use-is-pending.ts'
+import {REDIRECT_TO_QUERY_PARAM, UserSchema} from '@/utils/auth/auth-schemas.ts'
+import {requireUser} from '@/utils/auth/auth.server.ts'
+import {requireClient} from '@/utils/client/client.server.ts'
+import {createToastHeaders} from '@/utils/cookies/toast.server.ts'
+import {prisma} from '@/utils/data/db.server.ts'
+import {validatePostRequest} from '@/utils/forms/forms.server.ts'
+import {sendEmail} from '@/utils/providers/resend.server.ts'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {SentIcon} from '@hugeicons/react'
@@ -5,27 +26,6 @@ import {useRef} from 'react'
 import {data} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {VerificationEmail} from '~/components/emails/verification_email.tsx'
-import {ErrorList, Field, Form} from '~/components/forms.tsx'
-import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
-import {TeamMember} from '~/components/team_member.tsx'
-import {Button} from '~/components/ui/button.tsx'
-import {
-	Table,
-	TableBody,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from '~/components/ui/table.tsx'
-import {VerificationRow} from '~/components/verification_row.tsx'
-import {useIsPending} from '~/hooks/use-is-pending.ts'
-import {REDIRECT_TO_QUERY_PARAM, UserSchema} from '~/utils/auth/auth-schemas.ts'
-import {requireUser} from '~/utils/auth/auth.server.ts'
-import {requireClient} from '~/utils/client/client.server.ts'
-import {createToastHeaders} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/data/db.server.ts'
-import {validatePostRequest} from '~/utils/forms/forms.server.ts'
-import {sendEmail} from '~/utils/providers/resend.server.ts'
 import {prepareVerification} from '../_auth+/verify.tsx'
 import {type Route} from './+types/members'
 

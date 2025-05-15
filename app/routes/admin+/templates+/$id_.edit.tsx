@@ -1,9 +1,9 @@
+import overrideDialogStylesheet from '@/assets/stylesheets/override-dialog.css?url'
+import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Link} from 'react-router'
-import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
-import {prisma} from '~/utils/data/db.server'
 import type {Route} from './+types/$id_.edit'
 import {TemplateForm, action} from './__template_form'
 

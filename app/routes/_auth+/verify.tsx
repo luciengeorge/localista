@@ -1,3 +1,37 @@
+import PendingEventNotice from '@/components/events/pending-event-notice.tsx'
+import {ErrorList, Form} from '@/components/forms.tsx'
+import {MailIcon} from '@/components/icons/mail-icon.tsx'
+import {InputErrorWrapper} from '@/components/input_error_wrapper.tsx'
+import {Button} from '@/components/ui/button.tsx'
+import {
+	InputOTP,
+	InputOTPGroup,
+	InputOTPSeparator,
+	InputOTPSlot,
+} from '@/components/ui/input-otp.tsx'
+import {Label} from '@/components/ui/label.tsx'
+import {useIsPending} from '@/hooks/use-is-pending.ts'
+import {
+	NewCodeSchema,
+	type action as newCodeAction,
+} from '@/routes/api+/verifications+/code.tsx'
+import {
+	CODE_QUERY_PARAM,
+	REDIRECT_TO_QUERY_PARAM,
+	TARGET_QUERY_PARAM,
+	TYPE_QUERY_PARAM,
+	VerifySchema,
+	type VerificationTypes,
+} from '@/utils/auth/auth-schemas.ts'
+import {requireAnonymous} from '@/utils/auth/auth.server.ts'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server.ts'
+import {prisma} from '@/utils/data/db.server.ts'
+import {validatePostRequest} from '@/utils/forms/forms.server.ts'
+import {NewEventDataStorage} from '@/utils/storage/new-event-data.ts'
+import {getDomainUrl} from '@/utils/web-http/web.ts'
 import {
 	getFormProps,
 	getInputProps,
@@ -16,40 +50,6 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import PendingEventNotice from '~/components/events/pending-event-notice.tsx'
-import {ErrorList, Form} from '~/components/forms.tsx'
-import {MailIcon} from '~/components/icons/mail-icon.tsx'
-import {InputErrorWrapper} from '~/components/input_error_wrapper.tsx'
-import {Button} from '~/components/ui/button.tsx'
-import {
-	InputOTP,
-	InputOTPGroup,
-	InputOTPSeparator,
-	InputOTPSlot,
-} from '~/components/ui/input-otp.tsx'
-import {Label} from '~/components/ui/label.tsx'
-import {useIsPending} from '~/hooks/use-is-pending.ts'
-import {
-	NewCodeSchema,
-	type action as newCodeAction,
-} from '~/routes/api+/verifications+/code.tsx'
-import {
-	CODE_QUERY_PARAM,
-	REDIRECT_TO_QUERY_PARAM,
-	TARGET_QUERY_PARAM,
-	TYPE_QUERY_PARAM,
-	VerifySchema,
-	type VerificationTypes,
-} from '~/utils/auth/auth-schemas.ts'
-import {requireAnonymous} from '~/utils/auth/auth.server.ts'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/data/db.server.ts'
-import {validatePostRequest} from '~/utils/forms/forms.server.ts'
-import {NewEventDataStorage} from '~/utils/storage/new-event-data.ts'
-import {getDomainUrl} from '~/utils/web-http/web.ts'
 import type {Route} from './+types/verify'
 import {handleVerification as handleOnboardingVerification} from './onboarding.tsx'
 import {handleVerification as handleResetPasswordVerification} from './reset-password.tsx'

@@ -1,6 +1,6 @@
+import {type loader as rootLoader} from '@/root.tsx'
 import {invariantResponse} from '@epic-web/invariant'
 import {useRouteLoaderData} from 'react-router'
-import {type loader as rootLoader} from '~/root.tsx'
 
 /**
  * @returns the request info from the root loader

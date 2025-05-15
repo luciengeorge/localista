@@ -1,5 +1,5 @@
+import {prisma} from '@/utils/data/db.server'
 import {z} from 'zod'
-import {prisma} from '~/utils/data/db.server'
 
 const HubspotExtraAuthSchema = z
 	.object({

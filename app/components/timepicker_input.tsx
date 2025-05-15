@@ -1,13 +1,13 @@
-import React from 'react'
-import {Input} from '~/components/ui/input'
+import {Input} from '@/components/ui/input'
 import {
 	type Period,
 	type TimePickerType,
 	getArrowByType,
 	getDateByType,
 	setDateByType,
-} from '~/utils/date-time/timepicker'
-import {cn} from '~/utils/misc/misc'
+} from '@/utils/date-time/timepicker'
+import {cn} from '@/utils/misc/misc'
+import React from 'react'
 
 export interface TimePickerInputProps
 	extends React.InputHTMLAttributes<HTMLInputElement> {

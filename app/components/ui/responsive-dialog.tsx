@@ -1,5 +1,5 @@
+import {useIsMobile} from '@/hooks/use-mobile'
 import {type Drawer as DrawerPrimitive} from 'vaul'
-import {useIsMobile} from '~/hooks/use-mobile'
 import {
 	Dialog,
 	DialogClose,

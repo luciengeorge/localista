@@ -1,3 +1,4 @@
+import {EMAIL_PROVIDER_NAME} from '@/components/provider-connection-form'
 import {google} from 'googleapis'
 import {type StrategyVerifyCallback} from 'remix-auth'
 import {
@@ -5,7 +6,6 @@ import {
 	OAuth2Strategy,
 	type OAuth2StrategyVerifyParams,
 } from 'remix-auth-oauth2'
-import {EMAIL_PROVIDER_NAME} from '~/components/provider-connection-form'
 
 export const GOOGLE_REDIRECT_URI =
 	process.env.NODE_ENV === 'production'

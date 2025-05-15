@@ -1,3 +1,52 @@
+import {ContactCompanyFieldset} from '@/components/contacts/company-fieldset'
+import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
+import {EnrichmentProgress} from '@/components/enrichment-progress'
+import {ErrorList, Field, TextAreaField} from '@/components/forms'
+import {GuestPlusOneForm} from '@/components/guests/guests-list/guest-plus-one-form'
+import {InputErrorWrapper} from '@/components/input_error_wrapper'
+import {ContactAutofillScanner} from '@/components/ocr/contact_autofill_scanner'
+import RatingInput from '@/components/rating_input'
+import {Button, buttonVariants} from '@/components/ui/button'
+import {INPUT_CLASSNAMES} from '@/components/ui/input'
+import {Label} from '@/components/ui/label'
+import {ResponsiveSheetFooter} from '@/components/ui/responsive-sheet'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {Separator} from '@/components/ui/separator'
+import {Switch} from '@/components/ui/switch'
+import {useHydrated} from '@/hooks/use-hydrated'
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '@/routes/events+/$id+/guests+/$guestId+'
+import {type enrichTask} from '@/tasks/enrich-task'
+import {requireUser} from '@/utils/auth/auth.server'
+import {
+	findExistingContact,
+	upsertContact,
+} from '@/utils/contacts/contacts.server'
+import {
+	ContactFormSchema,
+	type EditableContact,
+	type ExtractFieldsMatch,
+} from '@/utils/contacts/schemas'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {
+	mapCustomFieldData,
+	parseCustomFieldData,
+} from '@/utils/custom-field/custom_field'
+import {prisma} from '@/utils/data/db.server'
+import {formatDateString} from '@/utils/date-time/date-time'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {upsertGuest} from '@/utils/guests/guests.server'
+import {
+	cn,
+	getParsedPhoneNumber,
+	isFieldHidden,
+	isObjectEmpty,
+} from '@/utils/misc/misc'
+import {uploadFromUrlToCloudflare} from '@/utils/providers/cloudflare.server'
+import {getData} from '@/utils/web-http/response.server'
+import {getReferrerRoute} from '@/utils/web-http/web'
 import {
 	getFormProps,
 	getInputProps,
@@ -7,13 +56,6 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {AtIcon} from '@hugeicons/react'
-import {
-	Channel,
-	CustomFieldDataType,
-	Prisma,
-	type CustomField,
-	type Guest,
-} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import IntlTelInput from 'intl-tel-input/react'
@@ -34,55 +76,13 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {ContactCompanyFieldset} from '~/components/contacts/company-fieldset'
-import {ContactCustomFieldFieldset} from '~/components/contacts/contact_custom_field_fieldset'
-import {EnrichmentProgress} from '~/components/enrichment-progress'
-import {ErrorList, Field, TextAreaField} from '~/components/forms'
-import {GuestPlusOneForm} from '~/components/guests/guests-list/guest-plus-one-form'
-import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {ContactAutofillScanner} from '~/components/ocr/contact_autofill_scanner'
-import RatingInput from '~/components/rating_input'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {INPUT_CLASSNAMES} from '~/components/ui/input'
-import {Label} from '~/components/ui/label'
-import {ResponsiveSheetFooter} from '~/components/ui/responsive-sheet'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {Separator} from '~/components/ui/separator'
-import {Switch} from '~/components/ui/switch'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
-import {type enrichTask} from '~/tasks/enrich-task'
-import {requireUser} from '~/utils/auth/auth.server'
 import {
-	findExistingContact,
-	upsertContact,
-} from '~/utils/contacts/contacts.server'
-import {
-	ContactFormSchema,
-	type EditableContact,
-	type ExtractFieldsMatch,
-} from '~/utils/contacts/schemas'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {
-	mapCustomFieldData,
-	parseCustomFieldData,
-} from '~/utils/custom-field/custom_field'
-import {prisma} from '~/utils/data/db.server'
-import {formatDateString} from '~/utils/date-time/date-time'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {upsertGuest} from '~/utils/guests/guests.server'
-import {
-	cn,
-	getParsedPhoneNumber,
-	isFieldHidden,
-	isObjectEmpty,
-} from '~/utils/misc/misc'
-import {uploadFromUrlToCloudflare} from '~/utils/providers/cloudflare.server'
-import {getData} from '~/utils/web-http/response.server'
-import {getReferrerRoute} from '~/utils/web-http/web'
+	Channel,
+	CustomFieldDataType,
+	Prisma,
+	type CustomField,
+	type Guest,
+} from '~/prisma/client'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 import type {Route} from './+types/new'

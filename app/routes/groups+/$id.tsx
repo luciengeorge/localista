@@ -1,23 +1,23 @@
+import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
+import {GroupMemberCard} from '@/components/group_member_card'
+import {Button, buttonVariants} from '@/components/ui/button'
+import {Card, CardContent, CardFooter, CardHeader} from '@/components/ui/card'
+import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {cn} from '@/utils/misc/misc'
 import {invariantResponse} from '@epic-web/invariant'
 import {Delete02Icon, PencilEdit01Icon, UserGroupIcon} from '@hugeicons/react'
+import {capitalCase} from 'change-case'
+import {useState} from 'react'
+import {Link, Outlet} from 'react-router'
 import {
 	type Contact,
 	type ContactImage,
 	type ContactImageVariant,
 	type GroupMember,
-} from '@prisma/client'
-import {capitalCase} from 'change-case'
-import {useState} from 'react'
-import {Link, Outlet} from 'react-router'
-import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {GroupMemberCard} from '~/components/group_member_card'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {Card, CardContent, CardFooter, CardHeader} from '~/components/ui/card'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn} from '~/utils/misc/misc'
+} from '~/prisma/client'
 import {type Route} from './+types/$id'
 
 export type Member = Pick<GroupMember, 'id'> & {

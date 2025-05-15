@@ -1,5 +1,5 @@
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {type CSSProperties} from 'react'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
 
 interface RelativeFontSizeValue {
 	toTailwindCn: string

@@ -1,9 +1,9 @@
+import {cn} from '@/utils/misc/misc'
 import {Slot} from '@radix-ui/react-slot'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {LoaderCircle} from 'lucide-react'
 import {AnimatePresence, motion} from 'motion/react'
 import * as React from 'react'
-import {cn} from '~/utils/misc/misc'
 
 const buttonVariants = cva(
 	"inline-grid place-items-center [grid-template-areas:'stack'] whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",

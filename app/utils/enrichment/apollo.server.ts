@@ -1,5 +1,5 @@
+import {APOLLO_PROVIDER_NAME} from '@/components/provider-connection-form'
 import {captureException} from '@sentry/react-router'
-import {APOLLO_PROVIDER_NAME} from '~/components/provider-connection-form'
 import {ApolloResponseSchema} from './schemas'
 
 export class ApolloClient {

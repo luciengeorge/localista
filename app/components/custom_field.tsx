@@ -1,18 +1,18 @@
+import {parseCustomFieldData} from '@/utils/custom-field/custom_field'
+import {formatDateTime} from '@/utils/date-time/date-time'
+import {getSymbol} from '@/utils/misc/currencies'
+import {cn, isObjectEmpty} from '@/utils/misc/misc'
 import {MinusSignIcon} from '@hugeicons/react'
-import {
-	type ContactCustomField,
-	type CustomField,
-	CustomFieldDataType,
-} from '@prisma/client'
 import currency from 'currency.js'
 import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {Link} from 'react-router'
 import {match} from 'ts-pattern'
-import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
-import {formatDateTime} from '~/utils/date-time/date-time'
-import {getSymbol} from '~/utils/misc/currencies'
-import {cn, isObjectEmpty} from '~/utils/misc/misc'
+import {
+	type ContactCustomField,
+	type CustomField,
+	CustomFieldDataType,
+} from '~/prisma/client'
 import {buttonVariants} from './ui/button'
 
 export function CustomField({

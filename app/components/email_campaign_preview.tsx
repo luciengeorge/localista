@@ -1,5 +1,5 @@
+import {type LoaderReturnType} from '@/routes/events+/$id+/communication+/summary.$guestId'
 import {AlertCircleIcon, MailRemove02Icon} from '@hugeicons/react'
-import {type LoaderReturnType} from '~/routes/events+/$id+/communication+/summary.$guestId'
 import {Communication} from './communication'
 import {EmptyState} from './empty-state'
 import {Alert, AlertDescription, AlertTitle} from './ui/alert'

@@ -1,3 +1,28 @@
+import SalesLeaderboard, {
+	type SalespersonLeaderboardData,
+} from '@/components/analytics/sales-leaderboard'
+import BarChartCard from '@/components/bar_chart_card'
+import NumericalMetricCard from '@/components/numerical_metric_card'
+import PieChartCard from '@/components/pie_chart_card'
+import SearchableListDialog from '@/components/ui/searchable_list_dialog'
+import {requireUser} from '@/utils/auth/auth.server'
+import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '@/utils/client/client.server'
+import {parseCustomFieldData} from '@/utils/custom-field/custom_field'
+import {
+	IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
+	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
+	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
+	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
+} from '@/utils/custom-field/custom_field.server'
+import {prisma} from '@/utils/data/db.server'
+import {
+	calculateMedianTimeSpent,
+	secondsToDhm,
+} from '@/utils/date-time/date-time'
+import {calculateMedianTimeSpentAtEvent} from '@/utils/events/events.server'
+import {darkenHexColor, lightenHexColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
+import {handleNaN} from '@/utils/misc/numbers'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ChartLineData01Icon,
@@ -6,35 +31,10 @@ import {
 	UserMultiple02Icon,
 	type HugeiconsProps,
 } from '@hugeicons/react'
-import {EventType, ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
 import {differenceInSeconds} from 'date-fns'
 import pluralize from 'pluralize'
 import React, {useState, type ReactNode} from 'react'
-import SalesLeaderboard, {
-	type SalespersonLeaderboardData,
-} from '~/components/analytics/sales-leaderboard'
-import BarChartCard from '~/components/bar_chart_card'
-import NumericalMetricCard from '~/components/numerical_metric_card'
-import PieChartCard from '~/components/pie_chart_card'
-import SearchableListDialog from '~/components/ui/searchable_list_dialog'
-import {requireUser} from '~/utils/auth/auth.server'
-import {IPAG_BUSINESS_SCHOOL_CLIENT_SLUG} from '~/utils/client/client.server'
-import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
-import {
-	IPAG_DEPARTEMENT_CUSTOM_FIELD_ID,
-	IPAG_FORMATION_SOUHAITEE_CUSTOM_FIELD_ID,
-	IPAG_NIVEAU_DETUDE_CUSTOM_FIELD_ID,
-	IPAG_ORIGINE_TYPE_CUSTOM_FIELD_ID,
-} from '~/utils/custom-field/custom_field.server'
-import {prisma} from '~/utils/data/db.server'
-import {
-	calculateMedianTimeSpent,
-	secondsToDhm,
-} from '~/utils/date-time/date-time'
-import {calculateMedianTimeSpentAtEvent} from '~/utils/events/events.server'
-import {darkenHexColor, lightenHexColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
-import {handleNaN} from '~/utils/misc/numbers'
+import {EventType, ReviewStatus, Rsvp, WorkshopType} from '~/prisma/client'
 import {type Route} from './+types/event'
 
 export const handle = {

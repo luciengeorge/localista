@@ -2,8 +2,8 @@ import {ChevronRightIcon, DotsHorizontalIcon} from '@radix-ui/react-icons'
 import * as React from 'react'
 import {Link} from 'react-router'
 
-import {useIsMobile} from '~/hooks/use-mobile'
-import {cn} from '~/utils/misc/misc'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {cn} from '@/utils/misc/misc'
 import {
 	HybridTooltip,
 	HybridTooltipContent,

@@ -1,9 +1,9 @@
+import {type ProviderUser} from '@/utils/providers/provider.ts'
 import {task} from '@trigger.dev/sdk/v3'
-import {type ProviderUser} from '~/utils/providers/provider.ts'
 // import {
 // 	handleSalesforceCallback,
 // 	type SalesforcePartialConnection,
-// } from '~/utils/salesforce/utils.server.ts'
+// } from '@/utils/salesforce/utils.server.ts'
 
 export const postSalesforceConnectionTask = task({
 	id: 'post-salesforce-connection',

@@ -1,5 +1,5 @@
+import {deleteFromCloudflare} from '@/utils/providers/cloudflare.server'
 import {logger, task} from '@trigger.dev/sdk/v3'
-import {deleteFromCloudflare} from '~/utils/providers/cloudflare.server'
 
 export const deleteCloudflareImageTask = task({
 	id: 'delete-cloudflare-image',

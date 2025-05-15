@@ -6,10 +6,10 @@ import {
 	SALESFORCE_PROVIDER_NAME,
 	STRIPE_PROVIDER_NAME,
 	providerLabels,
-} from '~/components/provider-connection-form'
-import {requireUser} from '~/utils/auth/auth.server'
-import {handleConnectionsCallback} from '~/utils/providers/callbacks.server'
-import {handleEmailCallback} from '~/utils/providers/callbacks/email.server'
+} from '@/components/provider-connection-form'
+import {requireUser} from '@/utils/auth/auth.server'
+import {handleConnectionsCallback} from '@/utils/providers/callbacks.server'
+import {handleEmailCallback} from '@/utils/providers/callbacks/email.server'
 import type {Route} from './+types/auth.$provider.callback'
 
 export async function loader({request, params}: Route.LoaderArgs) {

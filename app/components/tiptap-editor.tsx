@@ -1,3 +1,6 @@
+import {useHydrated} from '@/hooks/use-hydrated'
+import {useNonce} from '@/providers/nonce_provider'
+import {cn} from '@/utils/misc/misc'
 import {
 	ArrowTurnBackwardIcon,
 	ArrowTurnForwardIcon,
@@ -22,9 +25,6 @@ import StarterKitExtension from '@tiptap/starter-kit'
 import * as linkify from 'linkifyjs'
 import React, {useCallback, useState} from 'react'
 import {toast} from 'sonner'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {useNonce} from '~/providers/nonce_provider'
-import {cn} from '~/utils/misc/misc'
 import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,
