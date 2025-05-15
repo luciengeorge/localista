@@ -17,10 +17,10 @@ import {
 // import {parseFormData} from '@mjackson/form-data-parser'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
-	Client,
 	EventType,
 	Prisma,
 	type Address,
+	type Client,
 	type Event,
 	type EventImage,
 	type EventImageVariant,
@@ -453,9 +453,11 @@ export function EventForm({
 	const defaultEndDate = initializeDate(
 		event?.endDate || newEventFormData?.get('endDate')
 			? new Date(newEventFormData?.get('endDate') as string)
-			: undefined,
+			: defaultStartDate
+				? new Date(defaultStartDate.getTime() + 60 * 60 * 1000)
+				: undefined,
 		initialTimezone,
-		false,
+		true,
 	)
 
 	const [form, fields] = useForm({
