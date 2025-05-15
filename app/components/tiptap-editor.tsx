@@ -160,7 +160,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 							<Button
 								type="button"
 								variant="link"
-								className="px-0 text-secondary-700 hover:text-primary"
+								className="px-0 text-accent-foreground hover:text-primary"
 								onClick={handleRemoveLink}
 							>
 								Remove link
@@ -423,7 +423,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 			injectCSS: false,
 			injectNonce: nonce,
 			parseOptions: {
-				preserveWhitespace: 'full',
+				preserveWhitespace: true,
 			},
 			onUpdate({editor}) {
 				field?.change(editor.getHTML())

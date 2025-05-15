@@ -256,7 +256,7 @@ export function ContactRow({
 					<Link
 						className={cn(
 							buttonVariants({variant: 'link'}),
-							'size-5 !p-0 text-secondary-700 hover:text-primary justify-center',
+							'size-5 !p-0 text-accent-foreground hover:text-primary justify-center',
 						)}
 						prefetch="intent"
 						to={`/contacts/${contact.id}${serialize({page, q: query})}`}

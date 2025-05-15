@@ -318,7 +318,7 @@ export default function EventPDP({loaderData}: Route.ComponentProps) {
 								}}
 							/>
 						) : (
-							<article className="italic text-secondary-700">
+							<article className="italic text-accent-foreground">
 								No description provided
 							</article>
 						)}

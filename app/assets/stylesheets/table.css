@@ -75,7 +75,7 @@
 		@apply whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-secondary-950 sm:pl-6 lg:pl-8;
 	}
 	&:not(:first-child) {
-		@apply whitespace-nowrap px-3 py-4 text-center text-sm text-secondary-700;
+		@apply whitespace-nowrap px-3 py-4 text-center text-sm text-accent-foreground;
 	}
 
 	&:last-child {

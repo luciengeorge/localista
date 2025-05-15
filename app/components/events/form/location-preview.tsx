@@ -1,3 +1,4 @@
+import {MapsIcon} from '@hugeicons/react'
 import {AspectRatio} from '~/components/ui/aspect-ratio'
 
 type useInputControlType = {
@@ -52,8 +53,6 @@ export function LocationPreview({
 	const mapZoom = 15
 	const hasCoords = latitude.value && longitude.value
 	mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${latitude.value},${longitude.value}` : ''}&zoom=${mapZoom}`
-	console.log({mapLink})
-
 	return (
 		<AspectRatio
 			ratio={16 / 9}
@@ -70,11 +69,10 @@ export function LocationPreview({
 					aria-label={`Map showing address: ${street.value}, ${city.value}, ${state.value}, ${postalCode.value}, ${country.value}`}
 				/>
 			) : (
-				<div className="size-full flex items-center justify-center">
-					<p className="text-xl text-muted-foreground">
-						Set event address above to see preview
-					</p>
-				</div>
+				<p className="size-full flex items-center gap-x-3 justify-center text-muted-foreground text-xl uppercase font-medium">
+					<MapsIcon className="size-8" />
+					<span className="text-inherit">No address set</span>
+				</p>
 			)}
 		</AspectRatio>
 	)

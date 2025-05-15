@@ -153,7 +153,7 @@ export default function Group({loaderData}: Route.ComponentProps) {
 							to="./edit"
 							className={cn(
 								buttonVariants({variant: 'link', size: 'icon'}),
-								'px-0 bg-accent text-secondary-700 hover:text-primary',
+								'px-0 bg-accent text-accent-foreground hover:text-primary',
 							)}
 						>
 							<PencilEdit01Icon className="size-6" />

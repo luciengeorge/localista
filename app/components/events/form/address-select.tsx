@@ -313,7 +313,7 @@ export function EventAddressSelect({
 							labelProps={{
 								htmlFor: addressFieldset.street2.id,
 								children: 'Address 2',
-								className: 'text-secondary-700',
+								className: 'text-accent-foreground',
 							}}
 							errors={addressFieldset.street2.errors}
 						/>
@@ -328,7 +328,7 @@ export function EventAddressSelect({
 								labelProps={{
 									htmlFor: addressFieldset.city.id,
 									children: 'City',
-									className: 'text-secondary-700',
+									className: 'text-accent-foreground',
 								}}
 								errors={addressFieldset.city.errors}
 							/>
@@ -342,7 +342,7 @@ export function EventAddressSelect({
 								labelProps={{
 									htmlFor: addressFieldset.state.id,
 									children: 'State',
-									className: 'text-secondary-700',
+									className: 'text-accent-foreground',
 								}}
 								errors={addressFieldset.state.errors}
 							/>
@@ -358,7 +358,7 @@ export function EventAddressSelect({
 								labelProps={{
 									htmlFor: addressFieldset.postalCode.id,
 									children: 'Postal Code',
-									className: 'text-secondary-700',
+									className: 'text-accent-foreground',
 								}}
 								errors={addressFieldset.postalCode.errors}
 							/>

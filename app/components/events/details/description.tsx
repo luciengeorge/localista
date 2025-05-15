@@ -51,7 +51,7 @@ export default function EventDescription({
 				<article
 					className={cn(
 						textEventConfigProps.className,
-						'italic text-secondary-700',
+						'italic text-accent-foreground',
 					)}
 				>
 					No description provided

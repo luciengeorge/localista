@@ -56,7 +56,7 @@
 		--secondary-950: 0 0% 16.1%;
 
 		--accent: 0 0% 98.4%;
-		--accent-foreground: 13 81.1% 14.5%;
+		--accent-foreground: 13 81.1% 18.5%;
 
 		--success: 160deg 84.1% 39.4%;
 		--success-50: 152deg 81% 95.9%;
@@ -174,7 +174,7 @@
 
 	a,
 	button {
-		@apply font-medium text-secondary-700 hover:text-primary;
+		@apply font-medium text-accent-foreground hover:text-primary;
 	}
 
 	input:-webkit-autofill,

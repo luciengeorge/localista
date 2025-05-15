@@ -704,32 +704,32 @@ export function EventForm({
 
 								<EventAddressSelect
 									event={event}
-                  addressField={fields.address}
+									addressField={fields.address}
 									addressState={addressState}
 									countries={countries}
 								/>
 							</div>
 
+							<InputErrorWrapper />
+
+							<Label
+								htmlFor={fields.description.id}
+								className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+							>
+								About the event
+							</Label>
 							<TipTapEditorField
 								textareaProps={{
 									...getTextareaProps(fields.description),
 									defaultValue: description.value,
 									placeholder: 'Add details about your event here...',
 								}}
-								labelProps={{
-									htmlFor: fields.description.id,
-									children: (
-										<span className="flex items-center justify-between text-lg font-heading normal-case font-semibold">
-											About the event
-										</span>
-									),
-									className: 'text-secondary-700',
-								}}
+								labelProps={{}}
 								prefill={DEFAULT_DESCRIPTION}
 								errors={fields.description.errors}
 								field={description}
 							/>
-							<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold">
+							<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
 								Location
 							</Label>
 							<LocationPreview
