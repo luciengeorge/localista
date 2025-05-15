@@ -21,12 +21,7 @@ export function MainLayout({children}: {children: React.ReactNode}) {
 
 				<SidebarInset className="w-full">
 					{!sidebarHeaderHidden ? <Header /> : null}
-					<div
-						className="flex flex-1 flex-col gap-4 p-6"
-						style={{paddingTop: 'calc(var(--header-height) + 1.5rem)'}}
-					>
-						{children}
-					</div>
+					<div className="flex flex-1 flex-col gap-4 p-6">{children}</div>
 				</SidebarInset>
 			</SidebarProvider>
 		</HeaderStyle>
