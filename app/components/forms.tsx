@@ -150,7 +150,6 @@ export const EmbeddedField = React.forwardRef<
 
 		const handleClick = useCallback(
 			function (e: MouseEvent) {
-				e.preventDefault()
 				if (
 					isTargetInSelection(e.target as HTMLElement, {selectionIds: [id]})
 				) {
@@ -204,7 +203,7 @@ export const EmbeddedField = React.forwardRef<
 							inputClassName,
 							'outline-none ring-0 focus:outline-none focus:ring-0 focus:border-transparent p-0 border-transparent text-foreground',
 							{
-								'border border-red-400': editing,
+								'border border-red-400 bg-muted': editing,
 								'text-muted-foreground/75': !valueControl,
 							},
 						)}

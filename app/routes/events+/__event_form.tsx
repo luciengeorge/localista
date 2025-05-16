@@ -668,7 +668,6 @@ export function EventForm({
 						loading={isLoading}
 						className="rounded-xl"
 						onClick={e => {
-							console.log('submit button clicked')
 							if (!authenticated) {
 								e.preventDefault()
 								saveFormDataAndRedirect()
