@@ -7,12 +7,12 @@ import {
 	type TemplateFormSchema,
 } from '@/utils/events/campaigns/templates/schemas'
 import {type FieldMetadata, type FormMetadata} from '@conform-to/react'
+import {Rsvp} from '@prisma/client'
 import {type ColumnDef, type RowSelectionState} from '@tanstack/react-table'
 import {useEffect, useMemo, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {useDebouncedCallback} from 'use-debounce'
 import {type z} from 'zod'
-import {Rsvp} from '~/prisma/client'
 import {DataTable} from '../data_table'
 import {AnimatedTooltip} from '../ui/animated-tooltip'
 import {Badge} from '../ui/badge'

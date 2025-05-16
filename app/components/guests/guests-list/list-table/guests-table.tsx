@@ -20,6 +20,12 @@ import {
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {
+	type Guest,
+	type Payment,
+	type Prisma,
+	ReviewStatus,
+} from '@prisma/client'
+import {
 	type ColumnDef,
 	type ColumnOrderState,
 	type ColumnPinningState,
@@ -38,12 +44,6 @@ import {
 	useParams,
 	useSearchParams,
 } from 'react-router'
-import {
-	type Guest,
-	type Payment,
-	type Prisma,
-	ReviewStatus,
-} from '~/prisma/client'
 
 type Row = Guest & {
 	contact: Prisma.ContactGetPayload<{include: {contactCustomFields: true}}>

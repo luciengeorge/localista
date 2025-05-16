@@ -9,9 +9,9 @@ import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getData} from '@/utils/web-http/response.server'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {CustomFieldDataType} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {z} from 'zod'
-import {CustomFieldDataType} from '~/prisma/client'
 import type {Route} from './+types/$id.submit_field'
 
 const MiniGuestFormSubmitSchema = z.object({

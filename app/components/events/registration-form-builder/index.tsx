@@ -45,6 +45,7 @@ import {
 	QuestionIcon,
 	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
+import {FieldType, type CustomField} from '@prisma/client'
 import {Fragment, useEffect, useRef, useState} from 'react'
 import {
 	AuthenticityTokenInput,
@@ -52,7 +53,6 @@ import {
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {FieldType, type CustomField} from '~/prisma/client'
 import {type loader} from '../../../routes/events+/$id+/pages+/form'
 import {RegistrationFormField} from './field'
 import {FieldForm} from './field-form'

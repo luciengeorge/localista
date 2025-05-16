@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output = "./client"
   previewFeatures = ["fullTextSearchPostgres", "relationJoins", "driverAdapters", "typedSql", "postgresqlExtensions"]
 }
 

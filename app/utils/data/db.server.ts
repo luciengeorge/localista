@@ -1,9 +1,9 @@
 import {remember} from '@epic-web/remember'
 import {neonConfig} from '@neondatabase/serverless'
 import {PrismaNeon} from '@prisma/adapter-neon'
+import {PrismaClient} from '@prisma/client'
 import chalk from 'chalk'
 import ws from 'ws'
-import {PrismaClient} from '~/prisma/client'
 
 const prisma = remember('prisma', () => {
 	const logThreshold = 20

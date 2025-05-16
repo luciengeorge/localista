@@ -1,14 +1,14 @@
 import {TabsSchema} from '@/routes/events+/$id+/guests'
 import {upsertCommunicationTask} from '@/tasks/upsert-communication-task'
-import {type z} from 'zod'
 import {
 	Channel,
 	type Prisma,
 	type PrismaClient,
 	ReviewStatus,
 	Rsvp,
-} from '~/prisma/client'
-import {type DefaultArgs} from '~/prisma/client/runtime/library'
+} from '@prisma/client'
+import {type DefaultArgs} from '@prisma/client/runtime/library'
+import {type z} from 'zod'
 import {CAMPAIGN_TEMPLATES} from '../communication/emails/schemas'
 import {ContactSchema} from '../contacts/schemas'
 import {prisma} from '../data/db.server'

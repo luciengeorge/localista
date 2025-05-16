@@ -11,9 +11,9 @@ import {useIsMobile} from '@/hooks/use-mobile'
 import {CommTypeSchema} from '@/routes/events+/$id+/communication+/$slug'
 import {cn} from '@/utils/misc/misc'
 import {ModernTvIcon, ZapIcon} from '@hugeicons/react'
+import {EventType} from '@prisma/client'
 import {useRef} from 'react'
 import {Link, NavLink} from 'react-router'
-import {EventType} from '~/prisma/client'
 import {
 	Menubar,
 	MenubarContent,

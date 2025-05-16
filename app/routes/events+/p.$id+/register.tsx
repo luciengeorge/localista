@@ -43,7 +43,7 @@ import {
 } from '@/utils/events/registrations/helpers.server'
 import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getContrastingColor, shiftHexColor} from '@/utils/misc/colors'
-import {cn, isObjectEmpty} from '@/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 import {StripePaymentIntentStatusSchema} from '@/utils/stripe/schemas'
 import {getLocaleFromRequest} from '@/utils/web-http/request.server'
 import {
@@ -54,6 +54,16 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {
+	Channel,
+	CustomFieldDataType,
+	ReviewStatus,
+	Rsvp,
+	TemplateType,
+	type CustomField,
+	type EventConfig,
+} from '@prisma/client'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {captureException} from '@sentry/react-router'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
@@ -66,16 +76,7 @@ import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
 import {z, type ZodTypeAny} from 'zod'
-import {
-	Channel,
-	CustomFieldDataType,
-	ReviewStatus,
-	Rsvp,
-	TemplateType,
-	type CustomField,
-	type EventConfig,
-} from '~/prisma/client'
-import {PrismaClientKnownRequestError} from '~/prisma/client/runtime/library'
+import {isObjectEmpty} from '~/app/utils/misc/misc.server'
 import {type Route} from './+types/register'
 
 export const links: Route.LinksFunction = () => {

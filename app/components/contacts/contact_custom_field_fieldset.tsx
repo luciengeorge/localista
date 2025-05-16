@@ -13,6 +13,7 @@ import {
 	type FieldMetadata,
 } from '@conform-to/react'
 import {EuroIcon} from '@hugeicons/react'
+import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {currencies} from 'currencies.json'
 import IntlTelInput from 'intl-tel-input/react'
@@ -20,7 +21,6 @@ import {useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {CustomFieldDataType, type CustomField} from '~/prisma/client'
 import {
 	ComboboxField,
 	ErrorList,

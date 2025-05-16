@@ -1,6 +1,6 @@
+import {Usage} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {z} from 'zod'
-import {Usage} from '~/prisma/client'
 
 export const CODE_QUERY_PARAM = 'code'
 export const TARGET_QUERY_PARAM = 'target'

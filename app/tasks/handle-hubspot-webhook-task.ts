@@ -8,9 +8,9 @@ import {
 	type HubspotWebhookEvent,
 	HubspotWebhookEventSchema,
 } from '@/utils/hubspot/schemas'
+import {type Prisma} from '@prisma/client'
 import {logger, schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {type Prisma} from '~/prisma/client'
 
 export const handleHubspotWebhookTask = schemaTask({
 	id: 'handle-hubspot-webhook',

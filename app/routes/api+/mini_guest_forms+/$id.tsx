@@ -1,9 +1,9 @@
 import {requireUser} from '@/utils/auth/auth.server'
 import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
+import {CustomFieldDataType, ViewFieldType} from '@prisma/client'
 import {camelCase} from 'change-case'
 import {data} from 'react-router'
-import {CustomFieldDataType, ViewFieldType} from '~/prisma/client'
 
 import {
 	createToastHeaders,

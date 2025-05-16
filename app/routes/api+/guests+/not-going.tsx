@@ -2,9 +2,9 @@ import {createToastHeaders} from '@/utils/cookies/toast.server'
 import {prisma} from '@/utils/data/db.server'
 import {validatePostRequest} from '@/utils/forms/forms.server'
 import {parseWithZod} from '@conform-to/zod'
+import {Rsvp} from '@prisma/client'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {Rsvp} from '~/prisma/client'
 import type {Route} from './+types/not-going'
 
 export const CheckInRequestSchema = z.object({

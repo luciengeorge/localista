@@ -50,13 +50,13 @@ import {
 	UserGroupIcon,
 	Video02Icon,
 } from '@hugeicons/react'
+import {ContactLeadType, EventType, ReviewStatus} from '@prisma/client'
 import {ExternalLinkIcon} from 'lucide-react'
 import {motion} from 'motion/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Suspense, useState} from 'react'
 import {Await, useNavigate, useNavigation} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {ContactLeadType, EventType, ReviewStatus} from '~/prisma/client'
 
 interface GuestSheetInnerProps {
 	loaderData: Pick<

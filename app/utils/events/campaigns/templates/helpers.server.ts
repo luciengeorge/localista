@@ -1,8 +1,5 @@
 import {parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
-import {add, isBefore, sub} from 'date-fns'
-import DomPurify from 'isomorphic-dompurify'
-import {z} from 'zod'
 import {
 	type Event,
 	Reference,
@@ -10,7 +7,10 @@ import {
 	type Template,
 	TemplateType,
 	TimeRelation,
-} from '~/prisma/client'
+} from '@prisma/client'
+import {add, isBefore, sub} from 'date-fns'
+import DomPurify from 'isomorphic-dompurify'
+import {z} from 'zod'
 import {prisma} from '../../../data/db.server'
 import {TemplateFormSchema} from './schemas'
 

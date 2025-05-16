@@ -45,6 +45,13 @@ import {
 	CloudUploadIcon,
 	File01Icon,
 } from '@hugeicons/react'
+import {
+	Channel,
+	ReviewStatus,
+	Rsvp,
+	type CustomField,
+	type CustomFieldDataType,
+} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {LoaderCircle} from 'lucide-react'
 import {useCallback, useMemo, useRef, useState} from 'react'
@@ -56,13 +63,6 @@ import {safeRedirect} from 'remix-utils/safe-redirect'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {
-	Channel,
-	ReviewStatus,
-	Rsvp,
-	type CustomField,
-	type CustomFieldDataType,
-} from '~/prisma/client'
 import {type Route} from './+types/import'
 
 const convertRowKeys = serverOnly$(

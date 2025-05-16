@@ -9,15 +9,15 @@ import {validatePostRequest} from '@/utils/forms/forms.server'
 import {cn} from '@/utils/misc/misc'
 import {invariantResponse} from '@epic-web/invariant'
 import {Delete02Icon, PencilEdit01Icon, UserGroupIcon} from '@hugeicons/react'
-import {capitalCase} from 'change-case'
-import {useState} from 'react'
-import {Link, Outlet} from 'react-router'
 import {
 	type Contact,
 	type ContactImage,
 	type ContactImageVariant,
 	type GroupMember,
-} from '~/prisma/client'
+} from '@prisma/client'
+import {capitalCase} from 'change-case'
+import {useState} from 'react'
+import {Link, Outlet} from 'react-router'
 import {type Route} from './+types/$id'
 
 export type Member = Pick<GroupMember, 'id'> & {

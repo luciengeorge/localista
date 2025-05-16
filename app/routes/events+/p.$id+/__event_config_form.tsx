@@ -35,8 +35,8 @@ import {
 } from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
 import {Alert01Icon} from '@hugeicons/react'
+import {type FontInfo} from '@prisma/client'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {type FontInfo} from '~/prisma/client'
 import {RelativeFontSizeValuesByType, type PreviewEventConfig} from '.'
 
 const presetColors = [

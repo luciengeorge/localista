@@ -4,8 +4,8 @@ import {validatePostRequest} from '@/utils/forms/forms.server'
 import {extractJSONFromBase64Image} from '@/utils/media/ocr/mistral.server'
 import {getData} from '@/utils/web-http/response.server'
 import {parseWithZod} from '@conform-to/zod'
+import {type CustomField} from '@prisma/client'
 import {z} from 'zod'
-import {type CustomField} from '~/prisma/client'
 import {type Route} from './+types/extract-fields'
 
 function prompt(customFields: Pick<CustomField, 'id' | 'name' | 'datatype'>[]) {

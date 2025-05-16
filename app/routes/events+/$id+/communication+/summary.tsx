@@ -18,10 +18,10 @@ import {
 	TextFirstlineLeftIcon,
 	UserGroupIcon,
 } from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {TriggerAuthContext} from '@trigger.dev/react-hooks'
 import {auth} from '@trigger.dev/sdk/v3'
 import {Outlet, data, useParams} from 'react-router'
-import {ReviewStatus} from '~/prisma/client'
 import type {Route} from './+types/summary'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

@@ -2,6 +2,7 @@ import {requireUser} from '@/utils/auth/auth.server'
 import {prisma} from '@/utils/data/db.server'
 import {oauthConnectionState} from '@/utils/oauth_connection.server'
 import {unified} from '@/utils/providers/unified.server'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {captureException} from '@sentry/react-router'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
 import type {
@@ -12,7 +13,6 @@ import type {
 	MarketingMember,
 } from '@unified-api/typescript-sdk/sdk/models/shared'
 import {data} from 'react-router'
-import {PrismaClientKnownRequestError} from '~/prisma/client/runtime/library'
 import type {Route} from './+types/list.($module)'
 export async function loader({request, params}: Route.LoaderArgs) {
 	let connection

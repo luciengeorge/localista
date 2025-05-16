@@ -33,6 +33,13 @@ import {
 	ImageUploadExtension,
 	VariableExtension,
 } from '@maily-to/core/extensions'
+import {
+	Reference,
+	Relativeness,
+	Segmentation,
+	TemplateType,
+	TimeRelation,
+} from '@prisma/client'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {camelCase, capitalCase} from 'change-case'
 import {format} from 'date-fns'
@@ -51,13 +58,6 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {
-	Reference,
-	Relativeness,
-	Segmentation,
-	TemplateType,
-	TimeRelation,
-} from '~/prisma/client'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {EmailPreviewDialog} from './email_preview'
 import {QrCode} from './emails/qr_code'

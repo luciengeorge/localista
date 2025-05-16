@@ -4,9 +4,9 @@ import {
 } from '@/components/provider-connection-form'
 import {prisma} from '@/utils/data/db.server'
 import {unified} from '@/utils/providers/unified.server'
+import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {captureException} from '@sentry/react-router'
 import {SDKError} from '@unified-api/typescript-sdk/sdk/models/errors/sdkerror'
-import {PrismaClientKnownRequestError} from '~/prisma/client/runtime/library'
 
 export const oauthConnectionState = async (clientId: string) => {
 	let connection

@@ -1,7 +1,7 @@
+import {EventType} from '@prisma/client'
 import {currencies} from 'currencies.json'
 import {isAfter} from 'date-fns'
 import {z} from 'zod'
-import {EventType} from '~/prisma/client'
 import {MAX_FILE_SIZE} from './events'
 
 export const ImageFieldsetSchema = z.object({

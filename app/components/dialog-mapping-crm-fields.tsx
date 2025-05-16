@@ -17,6 +17,7 @@ import {
 import {type loader as LoaderConnection} from '@/routes/api+/oauth+/connection.tsx'
 import {type loader as LoaderMetadata} from '@/routes/api+/oauth+/metadata.tsx'
 import {ConnectIcon, PlusSignIcon} from '@hugeicons/react'
+import type {MappedCrmField} from '@prisma/client'
 import {Trash2} from 'lucide-react'
 import pluralize from 'pluralize'
 import {
@@ -31,7 +32,6 @@ import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
-import type {MappedCrmField} from '~/prisma/client'
 import {EmptyState} from './empty-state.tsx'
 import {
 	type HUBSPOT_PROVIDER_NAME,

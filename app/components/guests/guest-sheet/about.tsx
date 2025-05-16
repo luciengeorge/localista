@@ -21,13 +21,13 @@ import {
 	Tick02Icon,
 	UserCheck02Icon,
 } from '@hugeicons/react'
+import {EventType} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {Link} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {EventType} from '~/prisma/client'
 import {ResponsiveSheetFooter} from '../../ui/responsive-sheet'
 
 interface GuestAboutProps {

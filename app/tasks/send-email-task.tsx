@@ -6,6 +6,7 @@ import {prisma} from '@/utils/data/db.server'
 import {formatAddress, getEventPublicUrl} from '@/utils/events/events'
 import {EMAILS_QUEUE} from '@/utils/providers/trigger.server'
 import {Maily, type JSONContent} from '@maily-to/render'
+import {type JsonValue} from '@prisma/client/runtime/library'
 import {captureException} from '@sentry/react-router'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {camelCase} from 'change-case'
@@ -15,7 +16,6 @@ import {convert} from 'html-to-text'
 import DomPurify from 'isomorphic-dompurify'
 import * as QrCode from 'qrcode'
 import {type ReactElement} from 'react'
-import {type JsonValue} from '~/prisma/client/runtime/library'
 
 type SendEmailTaskPayload = {
 	guestId: string

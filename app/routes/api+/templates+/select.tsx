@@ -12,10 +12,10 @@ import {prisma} from '@/utils/data/db.server'
 import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getReferrerRoute} from '@/utils/web-http/web'
 import {parseWithZod} from '@conform-to/zod'
+import {Channel, TemplateType} from '@prisma/client'
 import {data, redirect} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {Channel, TemplateType} from '~/prisma/client'
 import type {Route} from './+types/select'
 
 export const TemplateSelectionFormSchema = z.object({

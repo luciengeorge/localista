@@ -19,5 +19,5 @@
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
   "typescript.tsdk": "node_modules/typescript/lib",
-  "postman.settings.dotenv-detection-notification-visibility": false
+  "eslint.execArgv": ["--max-old-space-size=8192"]
 }

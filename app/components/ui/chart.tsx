@@ -41,7 +41,8 @@ const ChartContainer = React.forwardRef<
 		>['children']
 	}
 >(({id, className, children, config, ...props}, ref) => {
-	const chartId = useCssSafeId()
+	const fallbackId = useCssSafeId()
+	const chartId = id || fallbackId
 
 	return (
 		<ChartContext.Provider value={{config}}>

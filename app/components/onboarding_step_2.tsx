@@ -1,8 +1,8 @@
 import {type OnboardingFormSchema} from '@/utils/auth/auth-schemas'
 import {type FormMetadata, getInputProps} from '@conform-to/react'
+import {type Client} from '@prisma/client'
 import {Link} from 'react-router'
 import {type z} from 'zod'
-import {type Client} from '~/prisma/client'
 import {CheckboxField, ErrorList, Field} from './forms'
 import {CarouselItem} from './ui/carousel'
 

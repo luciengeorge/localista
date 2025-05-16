@@ -7,10 +7,10 @@ import {
 	uploadFromUrlToCloudflare,
 } from '@/utils/providers/cloudflare.server'
 import {ENRICHMENT_QUEUE} from '@/utils/providers/trigger.server'
+import {EnrichmentStatus, Prisma} from '@prisma/client'
+import {type Return} from '@prisma/client/runtime/library'
 import {logger, schemaTask} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {EnrichmentStatus, Prisma} from '~/prisma/client'
-import {type Return} from '~/prisma/client/runtime/library'
 
 export type EnrichTaskResult = Extract<
 	Awaited<Return<typeof enrichTask.triggerAndWait>>,

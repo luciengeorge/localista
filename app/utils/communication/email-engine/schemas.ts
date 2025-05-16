@@ -1,5 +1,5 @@
+import {EmailAccountType} from '@prisma/client'
 import {z} from 'zod'
-import {EmailAccountType} from '~/prisma/client'
 
 export const AuthenticationFormLinkSchema = z.object({
 	url: z.string().url(),

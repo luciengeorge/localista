@@ -1,5 +1,4 @@
 import {type ResponseDataSchema} from '@/routes/api+/contacts+/extract-fields'
-import {z} from 'zod'
 import {
 	Channel,
 	type Company,
@@ -10,7 +9,8 @@ import {
 	type ContactTag,
 	type Tag,
 	type User,
-} from '~/prisma/client'
+} from '@prisma/client'
+import {z} from 'zod'
 import {EmailSchema, NameSchema} from '../auth/auth-schemas'
 import {CustomFieldFormFieldSchema} from '../custom-field/schema'
 

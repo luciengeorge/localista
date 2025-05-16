@@ -30,13 +30,13 @@ import {
 	MoreVerticalCircle01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
+import {ContactLeadType, EventType, ReviewStatus, Rsvp} from '@prisma/client'
 import pluralize from 'pluralize'
 import {useState} from 'react'
 import {Link, useFetcher, useSearchParams} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {ContactLeadType, EventType, ReviewStatus, Rsvp} from '~/prisma/client'
 
 export function GuestCard({
 	guest,

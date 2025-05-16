@@ -30,18 +30,18 @@ import {TRIGGER_BATCH_SIZE_LIMIT} from '@/utils/providers/trigger.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {CheckmarkBadge01Icon, Clock01Icon, SentIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
-import {captureException} from '@sentry/react-router'
-import diff from 'arr-diff'
-import {format} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
-import {data, Link, Outlet} from 'react-router'
 import {
 	Relativeness,
 	ReviewStatus,
 	Rsvp,
 	Segmentation,
 	TemplateType,
-} from '~/prisma/client'
+} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
+import diff from 'arr-diff'
+import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
+import {data, Link, Outlet} from 'react-router'
 import type {Route} from './+types/route'
 
 export const links: Route.LinksFunction = () => {

@@ -37,6 +37,15 @@ import {deleteCloudflareImageTask} from '@/tasks/delete_cloudflare_image_task'
 import {requireUser} from '@/utils/auth/auth.server'
 import {validateCSRF} from '@/utils/cookies/csrf.server.ts'
 import {parseFormData} from '@mjackson/form-data-parser'
+import {
+	EventType,
+	Prisma,
+	type Address,
+	type Client,
+	type Event,
+	type EventImage,
+	type EventImageVariant,
+} from '@prisma/client'
 import {currencies} from 'currencies.json'
 import currency from 'currency.js'
 import {format, isAfter} from 'date-fns'
@@ -48,15 +57,6 @@ import {data, Link, useActionData, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {
-	EventType,
-	Prisma,
-	type Address,
-	type Client,
-	type Event,
-	type EventImage,
-	type EventImageVariant,
-} from '~/prisma/client'
 
 import {EventAddressSelect} from '@/components/events/form/address-select'
 import EventDateSelect from '@/components/events/form/date-select'
@@ -81,6 +81,44 @@ import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
 import {type Route} from './+types/new'
+
+import placeholder1 from '@/assets/images/event-images/e1.png'
+import placeholder10 from '@/assets/images/event-images/e10.png'
+import placeholder2 from '@/assets/images/event-images/e2.png'
+import placeholder3 from '@/assets/images/event-images/e3.png'
+import placeholder4 from '@/assets/images/event-images/e4.png'
+import placeholder5 from '@/assets/images/event-images/e5.png'
+import placeholder6 from '@/assets/images/event-images/e6.png'
+import placeholder7 from '@/assets/images/event-images/e7.png'
+import placeholder8 from '@/assets/images/event-images/e8.png'
+import placeholder9 from '@/assets/images/event-images/e9.png'
+
+function getEventPlaceholderImageUrl(number: number) {
+	switch (number) {
+		case 1:
+			return placeholder1
+		case 2:
+			return placeholder2
+		case 3:
+			return placeholder3
+		case 4:
+			return placeholder4
+		case 5:
+			return placeholder5
+		case 6:
+			return placeholder6
+		case 7:
+			return placeholder7
+		case 8:
+			return placeholder8
+		case 9:
+			return placeholder9
+		case 10:
+			return placeholder10
+		default:
+			return placeholder1
+	}
+}
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 const DEFAULT_DESCRIPTION =
@@ -486,6 +524,11 @@ export function EventForm({
 				? fromZonedTime(defaultEndDate, initialTimezone).toISOString()
 				: null,
 			timezone: initialTimezone,
+			placeholderImageNumber:
+				event?.placeholderImageNumber ||
+				newEventFormData?.get('externalLandingPageUrl')
+					? parseInt(newEventFormData?.get('externalLandingPageUrl') as string)
+					: Math.ceil(Math.random() * 10),
 			description:
 				event?.description ??
 				(newEventFormData?.get('description') as string) ??
@@ -533,6 +576,8 @@ export function EventForm({
 	const currencyValue = useInputControl(fields.ticketCurrency)
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
+	const placeholderImageNumber = useInputControl(fields.placeholderImageNumber)
+	console.log('placeholderImageNumber', placeholderImageNumber.value)
 	const [previewImage, setPreviewImage] = useState<string | null>(
 		event?.image?.variants?.[0]?.url || null,
 	)
@@ -663,6 +708,11 @@ export function EventForm({
 						submit
 					</button>
 					<input
+						{...getInputProps(fields.placeholderImageNumber, {
+							type: 'hidden',
+						})}
+					/>
+					<input
 						{...getInputProps(fields.description, {
 							type: 'hidden',
 							defaultValue: description.value,
@@ -759,10 +809,15 @@ export function EventForm({
 											>
 												<span className="sr-only">Image</span>
 											</label>
-											{previewImage ? (
+											{previewImage || placeholderImageNumber.value ? (
 												<div className="relative w-full h-full focus:ring-primary">
 													<img
-														src={previewImage}
+														src={
+															previewImage ||
+															getEventPlaceholderImageUrl(
+																parseInt(placeholderImageNumber.value!),
+															)
+														}
 														alt={event?.title ?? 'Event Image'}
 														loading="lazy"
 														className="w-full h-auto aspect-square md:mx-auto rounded-lg object-contain object-center border"
@@ -777,6 +832,18 @@ export function EventForm({
 															new
 														</div>
 													)}
+
+													{!existingImage && placeholderImageNumber.value ? (
+														<Button
+															type="button"
+															onClick={() =>
+																placeholderImageNumber.change(undefined)
+															}
+															className="absolute top-0 right-0 z-10 rounded-full bg-secondary-100 p-1 text-sm text-secondary-foreground shadow-md"
+														>
+															X
+														</Button>
+													) : null}
 												</div>
 											) : (
 												<div className="w-full h-full focus:ring-primary">
@@ -792,7 +859,7 @@ export function EventForm({
 															<LocalistaEnvelope className="size-1/4" />
 															<span className="font-heading uppercase text-xl">
 																<Upload04Icon className="size-8 inline-block" />{' '}
-																Upload your image
+																Click anywhere to upload your image
 															</span>
 														</div>
 													</AspectRatio>

@@ -1,14 +1,14 @@
-import bcrypt from 'bcryptjs'
-import {kebabCase} from 'change-case'
-import {Authenticator} from 'remix-auth'
-import {safeRedirect} from 'remix-utils/safe-redirect'
-import {type z} from 'zod'
 import {
 	type Client,
 	type Password,
 	type User,
 	type Verification,
-} from '~/prisma/client'
+} from '@prisma/client'
+import bcrypt from 'bcryptjs'
+import {kebabCase} from 'change-case'
+import {Authenticator} from 'remix-auth'
+import {safeRedirect} from 'remix-utils/safe-redirect'
+import {type z} from 'zod'
 import {CLIENT_STORAGE_KEY, clientStorage} from '../cookies/client.server.ts'
 import {connectionSessionStorage} from '../cookies/connections.server.ts'
 import {sessionStorage} from '../cookies/session.server.ts'

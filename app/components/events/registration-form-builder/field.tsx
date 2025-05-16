@@ -36,6 +36,7 @@ import {
 	PencilEdit01Icon,
 	UserMultipleIcon,
 } from '@hugeicons/react'
+import {FieldType, type Rsvp} from '@prisma/client'
 import IntlTelInput from 'intl-tel-input/react'
 import {
 	useState,
@@ -45,7 +46,6 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
-import {FieldType, type Rsvp} from '~/prisma/client'
 import {type loader} from '../../../routes/events+/$id+/pages+/form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<

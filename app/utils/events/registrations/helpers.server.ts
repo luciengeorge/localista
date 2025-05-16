@@ -3,14 +3,9 @@ import {createToastHeaders} from '@/utils/cookies/toast.server'
 import {prisma} from '@/utils/data/db.server'
 import {stripe, stripeWithAccount} from '@/utils/stripe/stripe.server'
 import {type Submission} from '@conform-to/react'
+import {type Client, CustomerIoRegion, ReviewStatus, Rsvp} from '@prisma/client'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import {data, redirect, type Session} from 'react-router'
-import {
-	type Client,
-	CustomerIoRegion,
-	ReviewStatus,
-	Rsvp,
-} from '~/prisma/client'
 import {getEventPublicUrl} from '../events'
 
 export type FlexibleSubmission = Submission<Record<string, unknown>>

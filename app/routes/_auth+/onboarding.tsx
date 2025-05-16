@@ -39,9 +39,9 @@ import {
 	NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY,
 	NewEventDataStorage,
 } from '@/utils/storage/new-event-data.ts'
+import {Usage} from '@prisma/client'
 import {kebabCase} from 'change-case'
 import {useSpinDelay} from 'spin-delay'
-import {Usage} from '~/prisma/client'
 import type {Route} from './+types/onboarding'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [

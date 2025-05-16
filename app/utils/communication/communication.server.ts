@@ -2,10 +2,10 @@ import {
 	SCHEDULE_EMAIL_TASK_ID,
 	scheduleEmailTask,
 } from '@/tasks/schedule-email-task'
+import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {idempotencyKeys, runs} from '@trigger.dev/sdk/v3'
 import {add, isEqual, sub} from 'date-fns'
-import {Reference, Relativeness, TimeRelation} from '~/prisma/client'
 import {prisma} from '../data/db.server'
 import {computeSendAt} from '../events/campaigns/campaigns.server'
 import {CAMPAIGN_TEMPLATES} from './emails/schemas'

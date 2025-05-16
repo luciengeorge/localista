@@ -1,6 +1,6 @@
+import {CustomFieldDataType} from '@prisma/client'
 import {isValidPhoneNumber} from 'react-phone-number-input'
 import {z} from 'zod'
-import {CustomFieldDataType} from '~/prisma/client'
 
 export const CustomFieldPossibleValueSchema = z.object({
 	value: z

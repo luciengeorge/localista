@@ -1,5 +1,5 @@
 import {invariantResponse} from '@epic-web/invariant'
-// import {ReviewStatus} from '~/prisma/client'
+// import {ReviewStatus} from '@prisma/client'
 import {Error} from '@/components/error'
 import {GuestSheetInner} from '@/components/guests/guest-sheet/inner'
 import {HUBSPOT_PROVIDER_NAME} from '@/components/provider-connection-form'

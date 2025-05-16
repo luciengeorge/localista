@@ -1,12 +1,6 @@
 import {QrCode as QrCodeComponent} from '@/components/emails/qr_code'
 import {formatAddress, getEventPublicUrl} from '@/utils/events/events'
 import {Maily, type JSONContent} from '@maily-to/render'
-import {camelCase} from 'change-case'
-import {format} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
-import {convert} from 'html-to-text'
-import * as QrCode from 'qrcode'
-import {type ReactElement} from 'react'
 import {
 	Channel,
 	ReviewStatus,
@@ -26,8 +20,14 @@ import {
 	type StripeAccount,
 	type Template,
 	type User,
-} from '~/prisma/client'
-import {type JsonValue} from '~/prisma/client/runtime/library'
+} from '@prisma/client'
+import {type JsonValue} from '@prisma/client/runtime/library'
+import {camelCase} from 'change-case'
+import {format} from 'date-fns'
+import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
+import * as QrCode from 'qrcode'
+import {type ReactElement} from 'react'
 import {parseCustomFieldData} from '../../custom-field/custom_field'
 import {prisma} from '../../data/db.server'
 import {createCalendarEvent, getIsPaidEvent} from '../../events/events.server'

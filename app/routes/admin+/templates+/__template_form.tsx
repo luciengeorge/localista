@@ -40,13 +40,13 @@ import {
 	VariableExtension,
 } from '@maily-to/core/extensions'
 import {Maily} from '@maily-to/render'
+import {Channel, type Template} from '@prisma/client'
 import {type Editor as TiptapEditor} from '@tiptap/core'
 import {useEffect, useState} from 'react'
 import {data, useActionData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {Channel, type Template} from '~/prisma/client'
 import type {Route} from './+types/new'
 
 const TemplateSchema = z.object({

@@ -25,22 +25,26 @@ import {
 import {type action as placeDetailsAction} from '@/routes/api+/address+/place'
 import {type action as addressAction} from '@/routes/api+/address+/search'
 import {formatAddress} from '@/utils/events/events'
-import {AddressSchema} from '@/utils/events/schemas'
+import {type AddressSchema} from '@/utils/events/schemas'
 import {cn} from '@/utils/misc/misc'
-import {FieldMetadata, getFieldsetProps, getInputProps} from '@conform-to/react'
+import {
+	type FieldMetadata,
+	getFieldsetProps,
+	getInputProps,
+} from '@conform-to/react'
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
-import {LoaderCircle} from 'lucide-react'
-import {useCallback, useEffect, useState} from 'react'
-import {useFetcher} from 'react-router'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {useDebouncedCallback} from 'use-debounce'
-import {z} from 'zod'
 import {
 	type Address,
 	type Event,
 	type EventImage,
 	type EventImageVariant,
-} from '~/prisma/client'
+} from '@prisma/client'
+import {LoaderCircle} from 'lucide-react'
+import {useCallback, useEffect, useState} from 'react'
+import {useFetcher} from 'react-router'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {useDebouncedCallback} from 'use-debounce'
+import {type z} from 'zod'
 import EventAddressWidget from '../event-address-widget'
 
 type useInputControlType = {

@@ -31,10 +31,10 @@ import {
 	UserMultiple02Icon,
 	type HugeiconsProps,
 } from '@hugeicons/react'
+import {EventType, ReviewStatus, Rsvp, WorkshopType} from '@prisma/client'
 import {differenceInSeconds} from 'date-fns'
 import pluralize from 'pluralize'
 import React, {useState, type ReactNode} from 'react'
-import {EventType, ReviewStatus, Rsvp, WorkshopType} from '~/prisma/client'
 import {type Route} from './+types/event'
 
 export const handle = {

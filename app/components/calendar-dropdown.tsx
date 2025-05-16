@@ -1,11 +1,10 @@
 import {formatAddress} from '@/utils/events/events'
 import {cn} from '@/utils/misc/misc'
+import {type Address, type Event} from '@prisma/client'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
-import {format, formatISO, isEqual, startOfDay} from 'date-fns'
-import {toZonedTime} from 'date-fns-tz'
+import {formatISO} from 'date-fns'
 import {convert} from 'html-to-text'
 import {Link} from 'react-router'
-import {type Address, type Event} from '~/prisma/client'
 import EventDateWidget from './events/event-date-widget'
 import {AppleIcon} from './icons/apple_icon'
 import {GoogleCalendarIcon} from './icons/google_calendar_icon'
@@ -36,15 +35,6 @@ export function CalendarDropdown({
 	bgColor,
 	showLocation,
 }: CalendarDropdownProps) {
-	const startDate = toZonedTime(event.startDate, event.timezone)
-	const endDate = toZonedTime(event.endDate, event.timezone)
-	const beginningStartDate = startOfDay(startDate)
-	const beginningEndDate = startOfDay(endDate)
-	const sameDay = isEqual(beginningStartDate, beginningEndDate)
-	const formattedStartDate = format(startDate, 'iiii, MMM do')
-	const formattedEndDate = format(endDate, 'MMM do')
-	const formattedStartTime = format(startDate, 'h:mm a')
-	const formattedEndTime = format(endDate, 'h:mm a')
 	const description = convert(event.description || '')
 	const address = event.address
 		? formatAddress(event.address, {street: true})

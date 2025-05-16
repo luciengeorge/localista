@@ -24,7 +24,7 @@ import {
 	FieldType,
 	type CustomField,
 	type CustomFieldDataType,
-} from '~/prisma/client'
+} from '@prisma/client'
 import {type loader} from '../../../routes/events+/$id+/pages+/form'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>

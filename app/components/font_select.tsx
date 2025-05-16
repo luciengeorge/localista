@@ -11,10 +11,10 @@ import {type action as fontAction} from '@/routes/api+/fonts+/searchMany'
 import {updateTemporaryFontStyleTags} from '@/utils/misc/fonts'
 import {cn} from '@/utils/misc/misc'
 import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
+import {type FontInfo} from '@prisma/client'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {type FontInfo} from '~/prisma/client'
 
 export default function FontSelect({
 	fontSelection,

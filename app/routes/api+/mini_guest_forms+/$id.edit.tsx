@@ -7,9 +7,9 @@ import {getReferrerUrl} from '@/utils/web-http/request.server'
 import {getData} from '@/utils/web-http/response.server'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {ContactCoreField} from '@prisma/client'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {ContactCoreField} from '~/prisma/client'
 import type {Route} from './+types/$id.edit'
 
 export const CoreFieldSchema = z.nativeEnum(ContactCoreField)

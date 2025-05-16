@@ -27,10 +27,10 @@ import {
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {type action as workshopDeleteAction} from '@/routes/api+/workshops+/$id'
 import {cn} from '@/utils/misc/misc'
+import {ReviewStatus, type WorkshopType} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {ReviewStatus, type WorkshopType} from '~/prisma/client'
 import type {Route} from './+types/index'
 import {WorkshopTypeSchema} from './route'
 

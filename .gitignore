@@ -27,3 +27,5 @@ server.key
 # to ignore folder for personal md notes
 /notes
 .react-router/
+
+/prisma/client

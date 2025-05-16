@@ -12,6 +12,7 @@ import {
 import {cn} from '@/utils/misc/misc'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {type ContactCoreField, ViewFieldType} from '@prisma/client'
 import {LoaderCircle} from 'lucide-react'
 import {motion} from 'motion/react'
 import {useQueryState} from 'nuqs'
@@ -20,7 +21,6 @@ import {useParams} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {type ContactCoreField, ViewFieldType} from '~/prisma/client'
 import {MiniguestFormFieldFieldset} from './mini-guest-form-field-fieldset'
 
 type CoreField = {

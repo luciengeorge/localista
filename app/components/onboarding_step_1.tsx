@@ -9,8 +9,8 @@ import {
 	useInputControl,
 	type FormMetadata,
 } from '@conform-to/react'
+import {Usage} from '@prisma/client'
 import {type z} from 'zod'
-import {Usage} from '~/prisma/client'
 import {ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {CarouselItem} from './ui/carousel'

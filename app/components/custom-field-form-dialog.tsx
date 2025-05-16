@@ -11,6 +11,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {ColumnInsertIcon, PlusSignCircleIcon} from '@hugeicons/react'
+import {CustomFieldDataType} from '@prisma/client'
 import {currencies} from 'currencies.json'
 import IntlTelInput from 'intl-tel-input/react'
 import {useCallback, useEffect} from 'react'
@@ -19,7 +20,6 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
-import {CustomFieldDataType} from '~/prisma/client'
 import {
 	getCustomFieldInputType,
 	getCustomFieldTypeDecoratorProps,

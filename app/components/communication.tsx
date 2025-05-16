@@ -22,6 +22,7 @@ import {
 	UserIcon,
 } from '@hugeicons/react'
 import {type JSONContent, Maily} from '@maily-to/render'
+import {type JsonValue} from '@prisma/client/runtime/library'
 import {camelCase, capitalCase} from 'change-case'
 import {isAfter, isBefore} from 'date-fns'
 import {format, toZonedTime} from 'date-fns-tz'
@@ -36,7 +37,6 @@ import {
 } from 'react'
 import {useFetcher, useLoaderData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
-import {type JsonValue} from '~/prisma/client/runtime/library'
 import {EditGuestCommunicationForm} from './edit-guest-communication-form'
 import {QrCode} from './emails/qr_code'
 import {Badge} from './ui/badge'

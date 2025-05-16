@@ -1,4 +1,5 @@
 import {getEventPublicUrl} from '@/utils/events/events'
+import {type Client, type Event, Rsvp} from '@prisma/client'
 import {
 	Body,
 	Container,
@@ -14,7 +15,6 @@ import {
 import {format, isSameDay} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {fr} from 'date-fns/locale'
-import {type Client, type Event, Rsvp} from '~/prisma/client'
 import {LocalistaEnvelope} from '../icons/localista-envelope'
 import {EmailFooter} from './email_footer'
 

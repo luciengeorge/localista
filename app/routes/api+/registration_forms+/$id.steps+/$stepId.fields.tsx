@@ -5,9 +5,9 @@ import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getData} from '@/utils/web-http/response.server'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {CustomFieldDataType, FieldType} from '@prisma/client'
 import {data} from 'react-router'
 import {string, z} from 'zod'
-import {CustomFieldDataType, FieldType} from '~/prisma/client'
 import type {Route} from './+types/$stepId.fields'
 
 export const FieldSchema = z.object({

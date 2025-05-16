@@ -17,10 +17,10 @@ import {cn} from '@/utils/misc/misc'
 import {getLocaleFromRequest} from '@/utils/web-http/request.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {Cancel01Icon, EyeIcon, Share08Icon} from '@hugeicons/react'
+import {EventType, ReviewStatus} from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
-import {EventType, ReviewStatus} from '~/prisma/client'
 import {type Route} from './+types/index'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>

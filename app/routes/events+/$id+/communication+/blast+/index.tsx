@@ -4,7 +4,7 @@ import {MailOpenIcon, UserGroupIcon, ZapIcon} from '@hugeicons/react'
 import {requireUser} from '@/utils/auth/auth.server'
 import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
-import {TemplateType} from '~/prisma/client'
+import {TemplateType} from '@prisma/client'
 import type {Route} from './+types/index'
 
 export async function loader({request, params}: Route.LoaderArgs) {

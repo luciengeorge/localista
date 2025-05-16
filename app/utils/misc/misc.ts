@@ -1,11 +1,9 @@
 import {type LoaderReturnType} from '@/routes/events+/$id+/guests+/$guestId+'
 import {captureException} from '@sentry/react-router'
 import diff from 'arr-diff'
-import * as chrono from 'chrono-node'
 import clsx, {type ClassValue} from 'clsx'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {twMerge} from 'tailwind-merge'
-import {Channel, CustomFieldDataType, type Prisma} from '~/prisma/client'
 
 export const LOCALISTA = 'localista'
 export const HEALTHCHECK_PATH = '/api/healthcheck'
@@ -72,62 +70,6 @@ export function isEmpty(array: Array<unknown>) {
 
 export function isNotEmpty(array: Array<unknown>) {
 	return array.length > 0
-}
-
-export function castValue(value: string, type: string | null) {
-	if (
-		type === CustomFieldDataType.TEXT ||
-		type === CustomFieldDataType.EMAIL ||
-		type === CustomFieldDataType.URL ||
-		type === CustomFieldDataType.SELECT
-	) {
-		return value
-	}
-
-	if (
-		value.match(/^null$/i) ||
-		value.match(/^undefined$/i) ||
-		value.match(/^nil$/i) ||
-		value.match(/^\s*$/i) ||
-		value === ''
-	) {
-		return ''
-	}
-
-	if (type === CustomFieldDataType.PHONE) {
-		return parsePhoneNumber(value)?.formatInternational() ?? value
-	}
-
-	const lowerCaseValue = value.toLowerCase()
-	if (
-		lowerCaseValue === 'true' ||
-		lowerCaseValue === 'false' ||
-		type === CustomFieldDataType.BOOLEAN
-	) {
-		return lowerCaseValue === 'true'
-	}
-
-	if (
-		type === CustomFieldDataType.NUMBER &&
-		!isNaN(Number(value)) &&
-		value.trim() !== '' &&
-		!value.startsWith('+')
-	) {
-		return Number(value)
-	}
-
-	if (type === CustomFieldDataType.DATETIME) {
-		return chrono.parseDate(value)
-	}
-
-	return value
-}
-
-export function isObjectEmpty(
-	obj?: Record<string, unknown> | Prisma.JsonValue,
-): boolean {
-	if (!obj) return true
-	return Object.keys(obj).length === 0
 }
 
 export function getPages(totalPages: number, currentPage: number) {
@@ -217,10 +159,6 @@ export function computeNewIds({
 	} else {
 		return [...filteredIds, ...ids]
 	}
-}
-
-export function isChannel(value: string): value is Channel {
-	return Object.values(Channel).includes(value as Channel)
 }
 
 export function isFieldHidden(

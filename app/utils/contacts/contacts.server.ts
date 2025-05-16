@@ -1,6 +1,6 @@
+import {type Contact, type Prisma, type PrismaClient} from '@prisma/client'
+import {type DefaultArgs} from '@prisma/client/runtime/library'
 import {type Params} from 'react-router'
-import {type Contact, type Prisma, type PrismaClient} from '~/prisma/client'
-import {type DefaultArgs} from '~/prisma/client/runtime/library'
 import {prisma} from '../data/db.server'
 import {PAGE_SIZE} from './contacts'
 import {ContactFormSchema} from './schemas'

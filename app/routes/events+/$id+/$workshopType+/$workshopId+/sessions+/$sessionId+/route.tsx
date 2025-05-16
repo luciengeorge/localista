@@ -44,6 +44,7 @@ import {
 	Tick01Icon,
 	UserIcon,
 } from '@hugeicons/react'
+import {EventType, ReviewStatus} from '@prisma/client'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {UsersIcon} from 'lucide-react'
 import {useQueryState} from 'nuqs'
@@ -52,7 +53,6 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link, Outlet, data, useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {z} from 'zod'
-import {EventType, ReviewStatus} from '~/prisma/client'
 import {WorkshopTypeSchema} from '../../../route'
 import type {Route} from './+types/route'
 

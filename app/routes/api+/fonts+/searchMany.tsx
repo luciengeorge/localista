@@ -2,9 +2,9 @@ import {requireUser} from '@/utils/auth/auth.server'
 import {validateCSRF} from '@/utils/cookies/csrf.server'
 import {prisma} from '@/utils/data/db.server'
 import {parseWithZod} from '@conform-to/zod'
+import {type FontInfo} from '@prisma/client'
 import {data, redirect} from 'react-router'
 import {z} from 'zod'
-import {type FontInfo} from '~/prisma/client'
 import type {Route} from './+types/searchMany'
 
 const QuerySchema = z.object({

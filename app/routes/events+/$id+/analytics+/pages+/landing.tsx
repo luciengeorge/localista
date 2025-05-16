@@ -16,8 +16,8 @@ import {
 	ModernTvIcon,
 	MouseLeftClick04Icon,
 } from '@hugeicons/react'
+import {ReviewStatus} from '@prisma/client'
 import {type LoaderFunctionArgs} from 'react-router'
-import {ReviewStatus} from '~/prisma/client'
 import {MetricsGroup} from '../event'
 import {type Route} from './+types/landing'
 

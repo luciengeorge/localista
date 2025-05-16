@@ -83,6 +83,12 @@ import {
 	ViewOffIcon,
 	type HugeiconsProps,
 } from '@hugeicons/react'
+import {
+	Channel,
+	EnrichmentStatus,
+	EventType,
+	ReviewStatus,
+} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
@@ -102,12 +108,6 @@ import {
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {
-	Channel,
-	EnrichmentStatus,
-	EventType,
-	ReviewStatus,
-} from '~/prisma/client'
 import {type Route} from './+types/guests'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'

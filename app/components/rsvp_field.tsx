@@ -2,8 +2,8 @@ import {Button} from '@/components/ui/button'
 import {Label} from '@/components/ui/label'
 import {cn} from '@/utils/misc/misc'
 import {Cancel01Icon, Tick02Icon, UserQuestion02Icon} from '@hugeicons/react'
+import {Rsvp} from '@prisma/client'
 import {type LabelHTMLAttributes, useState} from 'react'
-import {Rsvp} from '~/prisma/client'
 import {ErrorList} from './forms'
 
 export default function RsvpField({

@@ -15,6 +15,7 @@ import {
 	UserEdit01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
+import {EventType, type Connection, type Event, type User} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {LoaderCircle} from 'lucide-react'
 import {useQueryState} from 'nuqs'
@@ -25,12 +26,6 @@ import {
 	useAuthenticityToken,
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {
-	EventType,
-	type Connection,
-	type Event,
-	type User,
-} from '~/prisma/client'
 import {
 	Menubar,
 	MenubarContent,

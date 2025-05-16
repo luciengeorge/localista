@@ -1,4 +1,4 @@
-import {type FontInfo} from '~/prisma/client'
+import {type FontInfo} from '@prisma/client'
 
 function getFontCDNLink(font: FontInfo) {
 	const {id, version, weights} = font

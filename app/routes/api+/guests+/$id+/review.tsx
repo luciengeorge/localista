@@ -8,8 +8,8 @@ import {validatePostRequest} from '@/utils/forms/forms.server'
 import {ReviewGuestSchema} from '@/utils/guests/schemas'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
+import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
 import {data} from 'react-router'
-import {Channel, ReviewStatus, TemplateType} from '~/prisma/client'
 import type {Route} from './+types/review'
 
 export async function action({request, params}: Route.ActionArgs) {

@@ -25,6 +25,11 @@ import {
 	UserGroupIcon,
 	UserRemove02Icon,
 } from '@hugeicons/react'
+import {Rsvp} from '@prisma/client'
+import {
+	getCheckinsByCheckedInAtMonth,
+	getRsvpsByResponse,
+} from '@prisma/client/sql'
 import {format} from 'date-fns'
 import {Link} from 'react-router'
 import {
@@ -39,11 +44,6 @@ import {
 	XAxis,
 	YAxis,
 } from 'recharts'
-import {Rsvp} from '~/prisma/client'
-import {
-	getCheckinsByCheckedInAtMonth,
-	getRsvpsByResponse,
-} from '~/prisma/client/sql'
 import {type Route} from './+types/dashboard'
 
 export const handle = {

@@ -2,9 +2,9 @@ import {
 	InstagramApi,
 	type InstagramConversationsSchema,
 } from '@/utils/instagram/api.server'
+import {type Connection, type User} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
-import {type Connection, type User} from '~/prisma/client'
 import {fetchInstagramMessagesTask} from './fetch_instagram_messages_task'
 
 export const fetchInstagramConversationsTask = task({

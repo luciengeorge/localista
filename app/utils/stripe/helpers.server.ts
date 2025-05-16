@@ -1,4 +1,4 @@
-import {type Client, type User} from '~/prisma/client'
+import {type Client, type User} from '@prisma/client'
 import {redirectWithToast} from '../cookies/toast.server'
 import {prisma} from '../data/db.server'
 import {stripe} from '../stripe/stripe.server'

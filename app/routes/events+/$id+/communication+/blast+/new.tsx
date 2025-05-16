@@ -8,14 +8,14 @@ import {TemplateFormSchema} from '@/utils/events/campaigns/templates/schemas'
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
-import {useActionData} from 'react-router'
 import {
 	Channel,
 	Reference,
 	Relativeness,
 	TemplateType,
 	TimeRelation,
-} from '~/prisma/client'
+} from '@prisma/client'
+import {useActionData} from 'react-router'
 import type {Route} from './+types/new'
 import {action} from './route'
 

@@ -4,10 +4,10 @@ import {prisma} from '@/utils/data/db.server'
 import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getData} from '@/utils/web-http/response.server'
 import {parseWithZod} from '@conform-to/zod'
+import {ReviewStatus, Rsvp} from '@prisma/client'
 import pluralize from 'pluralize'
 import {data} from 'react-router'
 import {z} from 'zod'
-import {ReviewStatus, Rsvp} from '~/prisma/client'
 import type {Route} from './+types/route'
 
 export const BulkDeleteGuestsSchema = z.object({

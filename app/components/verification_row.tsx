@@ -1,6 +1,6 @@
+import {type Verification} from '@prisma/client'
 import {isAfter} from 'date-fns'
 import {useState} from 'react'
-import {type Verification} from '~/prisma/client'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
 import {Badge} from './ui/badge'
 import {Button} from './ui/button'

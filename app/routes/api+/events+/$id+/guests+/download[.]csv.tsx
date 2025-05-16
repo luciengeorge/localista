@@ -11,11 +11,6 @@ import {getGuestlistFieldInfos} from '@/utils/guests/guests.server'
 import {toSentence} from '@/utils/misc/array'
 import {getSymbol} from '@/utils/misc/currencies'
 import {invariantResponse} from '@epic-web/invariant'
-import {capitalCase, snakeCase} from 'change-case'
-import currency from 'currency.js'
-import {differenceInSeconds, format} from 'date-fns'
-import pluralize from 'pluralize'
-import {parsePhoneNumber} from 'react-phone-number-input'
 import {
 	CustomFieldDataType,
 	EventType,
@@ -23,7 +18,12 @@ import {
 	Rsvp,
 	WorkshopType,
 	type Prisma,
-} from '~/prisma/client'
+} from '@prisma/client'
+import {capitalCase, snakeCase} from 'change-case'
+import currency from 'currency.js'
+import {differenceInSeconds, format} from 'date-fns'
+import pluralize from 'pluralize'
+import {parsePhoneNumber} from 'react-phone-number-input'
 import type {Route} from './+types/download[.]csv'
 
 interface FieldInfo {

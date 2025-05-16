@@ -19,10 +19,10 @@ import {
 	useInputControl,
 } from '@conform-to/react'
 import {Cancel01Icon} from '@hugeicons/react'
+import {ContactCoreField, ViewFieldType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import converter from 'number-to-words'
 import {type z} from 'zod'
-import {ContactCoreField, ViewFieldType} from '~/prisma/client'
 
 interface MiniguestFormFieldFieldsetProps {
 	config: FieldMetadata<z.infer<typeof MiniGuestFormFieldSchema>>

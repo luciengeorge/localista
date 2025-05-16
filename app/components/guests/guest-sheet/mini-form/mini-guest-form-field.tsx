@@ -10,13 +10,13 @@ import {CustomFieldFormFieldSchema} from '@/utils/custom-field/schema'
 import {cn} from '@/utils/misc/misc'
 import {useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
+import {type CustomFieldDataType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import IntlTelInput from 'intl-tel-input/react'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {z} from 'zod'
-import {type CustomFieldDataType} from '~/prisma/client'
 
 interface MiniGuestFormFieldProps {
 	guestId: string

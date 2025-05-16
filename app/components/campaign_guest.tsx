@@ -1,10 +1,10 @@
 import {type LoaderReturnType} from '@/routes/events+/$id+/communication+/summary'
 import {cn} from '@/utils/misc/misc'
 import {Alert01Icon} from '@hugeicons/react'
+import {Rsvp} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
 import {Link, useParams} from 'react-router'
-import {Rsvp} from '~/prisma/client'
 import {Badge} from './ui/badge'
 import {
 	HybridTooltip,

@@ -7,9 +7,9 @@ import {
 } from '@/utils/emails/schemas'
 import {invariantResponse} from '@epic-web/invariant'
 import {createId} from '@paralleldrive/cuid2'
+import {Rsvp} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import * as QrCode from 'qrcode'
-import {Rsvp} from '~/prisma/client'
 import {type Route} from './+types/$slug.preview'
 
 export async function loader({request, params}: Route.LoaderArgs) {
