@@ -211,6 +211,7 @@ export function initializeDate(
 	timezone: string,
 	isNewEvent: boolean = false,
 ) {
+	console.log('initializeDate', date, timezone, isNewEvent)
 	if (date) {
 		// For existing events, convert stored UTC date to zoned time
 		return toZonedTime(date, timezone)

@@ -444,21 +444,26 @@ export function EventForm({
 		event?.timezone ||
 		(newEventFormData?.get('timezone') as string) ||
 		localTimezone
+
+	console.log('startDate', event?.startDate)
 	const defaultStartDate = initializeDate(
-		event?.startDate || newEventFormData?.get('startDate')
-			? new Date(newEventFormData?.get('startDate') as string)
-			: undefined,
+		event?.startDate ||
+			(newEventFormData?.get('startDate')
+				? new Date(newEventFormData?.get('startDate') as string)
+				: undefined),
 		initialTimezone,
-		true,
+		!event,
 	)
+	console.log('defaultStartDate', defaultStartDate)
 	const defaultEndDate = initializeDate(
-		event?.endDate || newEventFormData?.get('endDate')
-			? new Date(newEventFormData?.get('endDate') as string)
-			: defaultStartDate
-				? new Date(defaultStartDate.getTime() + 60 * 60 * 1000)
-				: undefined,
+		event?.endDate ||
+			(newEventFormData?.get('endDate')
+				? new Date(newEventFormData?.get('endDate') as string)
+				: defaultStartDate
+					? new Date(defaultStartDate.getTime() + 60 * 60 * 1000)
+					: undefined),
 		initialTimezone,
-		true,
+		!event,
 	)
 
 	const [form, fields] = useForm({
