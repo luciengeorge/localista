@@ -5,6 +5,7 @@ import {useState} from 'react'
 
 import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
 import {AspectRatio} from '@/components/ui/aspect-ratio'
+import {getEventPlaceholderImageUrl} from '~/app/utils/events/events'
 import {type EventProps} from './details'
 
 interface EventImageProps {
@@ -20,9 +21,12 @@ export default function EventImage({
 }: EventImageProps) {
 	const [loaded, setLoaded] = useState(false)
 
-	return event.image?.variants[0]?.url ? (
+	return event.image?.variants[0]?.url || event.placeholderImageNumber ? (
 		<img
-			src={event.image.variants[0].url}
+			src={
+				event.image?.variants[0]?.url ||
+				getEventPlaceholderImageUrl(event.placeholderImageNumber)
+			}
 			alt={event.title}
 			onLoad={() => setLoaded(true)}
 			loading="lazy"

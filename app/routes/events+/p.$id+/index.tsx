@@ -194,6 +194,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			timezone: true,
 			description: true,
 			externalLandingPageUrl: true,
+			placeholderImageNumber: true,
 			externalRsvpUrl: true,
 			draft: true,
 			type: true,

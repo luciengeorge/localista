@@ -12,7 +12,7 @@ import {
 	Cancel01Icon,
 	InformationCircleIcon,
 	PencilEdit01Icon,
-	RefreshIcon,
+	ShuffleSquareIcon,
 	Upload04Icon,
 } from '@hugeicons/react'
 // import {parseFormData} from '@mjackson/form-data-parser'
@@ -80,45 +80,8 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
+import {getEventPlaceholderImageUrl} from '~/app/utils/events/events'
 import {type Route} from './+types/new'
-
-import placeholder1 from '@/assets/images/event-images/e1.png'
-import placeholder10 from '@/assets/images/event-images/e10.png'
-import placeholder2 from '@/assets/images/event-images/e2.png'
-import placeholder3 from '@/assets/images/event-images/e3.png'
-import placeholder4 from '@/assets/images/event-images/e4.png'
-import placeholder5 from '@/assets/images/event-images/e5.png'
-import placeholder6 from '@/assets/images/event-images/e6.png'
-import placeholder7 from '@/assets/images/event-images/e7.png'
-import placeholder8 from '@/assets/images/event-images/e8.png'
-import placeholder9 from '@/assets/images/event-images/e9.png'
-
-function getEventPlaceholderImageUrl(number: number) {
-	switch (number) {
-		case 1:
-			return placeholder1
-		case 2:
-			return placeholder2
-		case 3:
-			return placeholder3
-		case 4:
-			return placeholder4
-		case 5:
-			return placeholder5
-		case 6:
-			return placeholder6
-		case 7:
-			return placeholder7
-		case 8:
-			return placeholder8
-		case 9:
-			return placeholder9
-		case 10:
-			return placeholder10
-		default:
-			return placeholder1
-	}
-}
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 const DEFAULT_DESCRIPTION =
@@ -526,9 +489,9 @@ export function EventForm({
 			timezone: initialTimezone,
 			placeholderImageNumber:
 				event?.placeholderImageNumber ||
-				newEventFormData?.get('externalLandingPageUrl')
-					? parseInt(newEventFormData?.get('externalLandingPageUrl') as string)
-					: Math.ceil(Math.random() * 10),
+				newEventFormData?.get('placeholderImageNumber')
+					? parseInt(newEventFormData?.get('placeholderImageNumber') as string)
+					: getRandomPlaceholderImageNumber(),
 			description:
 				event?.description ??
 				(newEventFormData?.get('description') as string) ??
@@ -588,6 +551,16 @@ export function EventForm({
 	)
 
 	const addressFieldset = fields.address.getFieldset()
+
+	function getRandomPlaceholderImageNumber(existing?: string): string {
+		const choices = Array.from({length: 10}, (_, i) => `${i + 1}`)
+		if (existing !== undefined) {
+			const filtered = choices.filter(n => n !== existing)
+			return filtered[Math.floor(Math.random() * filtered.length)] as string
+		}
+		return choices[Math.floor(Math.random() * 10)] as string
+	}
+
 	const addressState = {
 		street: useInputControl(addressFieldset.street),
 		street2: useInputControl(addressFieldset.street2),
@@ -651,9 +624,9 @@ export function EventForm({
 	return (
 		<>
 			<Form
+				{...getFormProps(form)}
 				ref={formRef}
 				method="POST"
-				{...getFormProps(form)}
 				encType="multipart/form-data"
 				className="flex flex-col border rounded-xl"
 			>
@@ -816,7 +789,11 @@ export function EventForm({
 												/>
 											) : null}
 											<input
+												{...getInputProps(imageField.file, {type: 'file'})}
+												ref={imageInputRef}
+												accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
 												aria-label="Image"
+												className="sr-only"
 												onChange={event => {
 													const file = event.target.files?.[0]
 
@@ -846,14 +823,17 @@ export function EventForm({
 														setPreviewImage(null)
 													}
 												}}
-												accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
-												{...getInputProps(imageField.file, {type: 'hidden'})}
-												ref={imageInputRef}
 											/>
 											<div className="w-full h-fit bg-muted/25 p-4 rounded-xl">
 												<div className="relative mx-auto w-auto h-auto aspect-[2/3] max-h-[600px] focus:ring-primary bg-accent">
 													{previewImage || placeholderImageUrl ? (
 														<div className="relative w-full h-full focus:ring-primary">
+															{previewImage ? (
+																<div className="pointer-events-none absolute -left-1 top-0 -translate-y-1/3 -rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
+																	new
+																</div>
+															) : null}
+
 															<img
 																src={previewImage || placeholderImageUrl}
 																alt={event?.title ?? 'Event Image'}
@@ -861,39 +841,41 @@ export function EventForm({
 																className="size-full object-contain md:mx-auto rounded-lg object-center border"
 															/>
 
-															{existingImage ? (
-																<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
-																	<PencilEdit01Icon />
-																</div>
-															) : previewImage ? (
-																<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
-																	new
-																</div>
-															) : null}
-
-															{!previewImage && placeholderImageUrl ? (
-																<>
-																	<button
-																		type="button"
-																		className={cn(
-																			'absolute top-0 bg-black/50 left-0 flex flex-col gap-10 h-full w-full md:w-full items-center justify-center rounded-lg border text-4xl text-muted-foreground',
-																			fields.image.errors?.length
-																				? 'border-destructive-600'
-																				: 'border-foreground-muted',
-																		)}
-																		onClick={() => {
-																			console.log('opening image input ')
-																			imageInputRef.current?.click()
-																		}}
-																	>
-																		<LocalistaEnvelope className="size-1/4 saturate-0" />
-																		<span className="flex flex-col items-center font-heading uppercase text-lg text-accent">
-																			<Upload04Icon className="size-8 inline-block" />{' '}
-																			Click anywhere to change your image
-																		</span>
-																	</button>
-
-																	<div className="absolute top-0 -right-3 -translate-y-1/2 z-10 flex items-center gap-x-2">
+															<div className="absolute top-0 -right-3 -translate-y-1/3 z-10 flex items-center gap-x-2">
+																{existingImage || previewImage ? (
+																	<>
+																		<Button
+																			type="button"
+																			variant="default"
+																			size="icon"
+																			onClick={() =>
+																				imageInputRef.current?.click()
+																			}
+																		>
+																			<PencilEdit01Icon className="size-4" />
+																		</Button>
+																		<Button
+																			type="button"
+																			variant="default"
+																			size="icon"
+																			onClick={() => {
+																				if (imageInputRef.current) {
+																					imageInputRef.current.value = ''
+																					const changeEvent = new Event(
+																						'change',
+																						{bubbles: true},
+																					)
+																					imageInputRef.current.dispatchEvent(
+																						changeEvent,
+																					)
+																				}
+																			}}
+																		>
+																			<Cancel01Icon className="size-4" />
+																		</Button>
+																	</>
+																) : (
+																	<>
 																		<Tooltip>
 																			<TooltipTrigger asChild>
 																				<Button
@@ -902,11 +884,13 @@ export function EventForm({
 																					variant="default"
 																					onClick={() =>
 																						placeholderImageNumber.change(
-																							`${Math.ceil(Math.random() * 10)}`,
+																							getRandomPlaceholderImageNumber(
+																								placeholderImageNumber.value,
+																							),
 																						)
 																					}
 																				>
-																					<RefreshIcon className="size-4" />
+																					<ShuffleSquareIcon className="size-5" />
 																				</Button>
 																			</TooltipTrigger>
 																			<TooltipContent>
@@ -932,7 +916,30 @@ export function EventForm({
 																				Remove placeholder image
 																			</TooltipContent>
 																		</Tooltip>
-																	</div>
+																	</>
+																)}
+															</div>
+
+															{!previewImage && placeholderImageUrl ? (
+																<>
+																	<button
+																		type="button"
+																		className={cn(
+																			'absolute top-0 bg-black/50 left-0 flex flex-col gap-10 h-full w-full md:w-full items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																			fields.image.errors?.length
+																				? 'border-destructive-600'
+																				: 'border-foreground-muted',
+																		)}
+																		onClick={() =>
+																			imageInputRef.current?.click()
+																		}
+																	>
+																		<LocalistaEnvelope className="size-1/4 saturate-0" />
+																		<span className="flex flex-col items-center font-heading uppercase text-lg text-accent">
+																			<Upload04Icon className="size-8 inline-block" />{' '}
+																			Click anywhere to change your image
+																		</span>
+																	</button>
 																</>
 															) : null}
 														</div>
@@ -947,11 +954,13 @@ export function EventForm({
 																			variant="default"
 																			onClick={() =>
 																				placeholderImageNumber.change(
-																					`${Math.ceil(Math.random() * 10)}`,
+																					getRandomPlaceholderImageNumber(
+																						placeholderImageNumber.value,
+																					),
 																				)
 																			}
 																		>
-																			<RefreshIcon className="size-4" />
+																			<ShuffleSquareIcon className="size-5" />
 																		</Button>
 																	</TooltipTrigger>
 																	<TooltipContent>

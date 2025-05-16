@@ -41,6 +41,7 @@ export async function loader({
 			timezone: true,
 			description: true,
 			externalLandingPageUrl: true,
+			placeholderImageNumber: true,
 			externalRsvpUrl: true,
 			draft: true,
 			cancelledAt: true,

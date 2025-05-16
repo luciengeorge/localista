@@ -31,6 +31,7 @@ export type EventProps = Pick<
 	| 'cancelledAt'
 	| 'draft'
 	| 'description'
+	| 'placeholderImageNumber'
 	| 'type'
 > & {
 	address: Pick<
