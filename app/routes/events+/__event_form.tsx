@@ -12,6 +12,7 @@ import {
 	Cancel01Icon,
 	InformationCircleIcon,
 	PencilEdit01Icon,
+	RefreshIcon,
 	Upload04Icon,
 } from '@hugeicons/react'
 // import {parseFormData} from '@mjackson/form-data-parser'
@@ -27,7 +28,6 @@ import {
 } from '@/components/forms.tsx'
 import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
 import {InputErrorWrapper} from '@/components/input_error_wrapper'
-import {AspectRatio} from '@/components/ui/aspect-ratio'
 import {Button, buttonVariants} from '@/components/ui/button.tsx'
 import {Label} from '@/components/ui/label'
 import {Switch} from '@/components/ui/switch'
@@ -577,7 +577,9 @@ export function EventForm({
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
 	const placeholderImageNumber = useInputControl(fields.placeholderImageNumber)
-	console.log('placeholderImageNumber', placeholderImageNumber.value)
+	const placeholderImageUrl = placeholderImageNumber.value
+		? getEventPlaceholderImageUrl(parseInt(placeholderImageNumber.value))
+		: undefined
 	const [previewImage, setPreviewImage] = useState<string | null>(
 		event?.image?.variants?.[0]?.url || null,
 	)
@@ -666,6 +668,7 @@ export function EventForm({
 						loading={isLoading}
 						className="rounded-xl"
 						onClick={e => {
+							console.log('submit button clicked')
 							if (!authenticated) {
 								e.preventDefault()
 								saveFormDataAndRedirect()
@@ -676,7 +679,7 @@ export function EventForm({
 					</Button>
 					{authenticated ? (
 						<>
-							<Button
+							{/* <Button
 								variant="default"
 								type="submit"
 								value="draft"
@@ -685,7 +688,7 @@ export function EventForm({
 								loading={isLoading}
 							>
 								Save as draft
-							</Button>
+							</Button> */}
 							<Link
 								to={referrerRoute}
 								className={cn(
@@ -802,78 +805,19 @@ export function EventForm({
 													{
 														'bg-secondary-100 hover:bg-secondary-200 opacity-80 focus-within:opacity-100 hover:opacity-100':
 															!previewImage,
-														'cursor-pointer focus-within:ring-4':
-															!existingImage,
+														'focus-within:ring-4': !existingImage,
 													},
 												)}
 											>
 												<span className="sr-only">Image</span>
 											</label>
-											{previewImage || placeholderImageNumber.value ? (
-												<div className="relative w-full h-full focus:ring-primary">
-													<img
-														src={
-															previewImage ||
-															getEventPlaceholderImageUrl(
-																parseInt(placeholderImageNumber.value!),
-															)
-														}
-														alt={event?.title ?? 'Event Image'}
-														loading="lazy"
-														className="w-full h-auto aspect-square md:mx-auto rounded-lg object-contain object-center border"
-													/>
-
-													{existingImage ? (
-														<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
-															<PencilEdit01Icon />
-														</div>
-													) : (
-														<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
-															new
-														</div>
-													)}
-
-													{!existingImage && placeholderImageNumber.value ? (
-														<Button
-															type="button"
-															onClick={() =>
-																placeholderImageNumber.change(undefined)
-															}
-															className="absolute top-0 right-0 z-10 rounded-full bg-secondary-100 p-1 text-sm text-secondary-foreground shadow-md"
-														>
-															X
-														</Button>
-													) : null}
-												</div>
-											) : (
-												<div className="w-full h-full focus:ring-primary">
-													<AspectRatio ratio={16 / 9} className="w-full h-full">
-														<div
-															className={cn(
-																'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
-																fields.image.errors?.length
-																	? 'border-destructive-600'
-																	: 'border-foreground-muted',
-															)}
-														>
-															<LocalistaEnvelope className="size-1/4" />
-															<span className="font-heading uppercase text-xl">
-																<Upload04Icon className="size-8 inline-block" />{' '}
-																Click anywhere to upload your image
-															</span>
-														</div>
-													</AspectRatio>
-												</div>
-											)}
 											{existingImage ? (
 												<input
 													{...getInputProps(imageField.id, {type: 'hidden'})}
 												/>
 											) : null}
 											<input
-												ref={imageInputRef}
 												aria-label="Image"
-												className="absolute inset-0 z-0 cursor-pointer opacity-0 w-full"
 												onChange={event => {
 													const file = event.target.files?.[0]
 
@@ -904,8 +848,138 @@ export function EventForm({
 													}
 												}}
 												accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
-												{...getInputProps(imageField.file, {type: 'file'})}
+												{...getInputProps(imageField.file, {type: 'hidden'})}
+												ref={imageInputRef}
 											/>
+											<div className="w-full h-fit bg-muted/25 p-4 rounded-xl">
+												<div className="relative mx-auto w-auto h-auto aspect-[2/3] max-h-[600px] focus:ring-primary bg-accent">
+													{previewImage || placeholderImageUrl ? (
+														<div className="relative w-full h-full focus:ring-primary">
+															<img
+																src={previewImage || placeholderImageUrl}
+																alt={event?.title ?? 'Event Image'}
+																loading="lazy"
+																className="size-full object-contain md:mx-auto rounded-lg object-center border"
+															/>
+
+															{existingImage ? (
+																<div className="pointer-events-none absolute right-3 top-3 rounded-sm bg-background px-2 py-1 text-sm text-secondary-foreground shadow-md">
+																	<PencilEdit01Icon />
+																</div>
+															) : previewImage ? (
+																<div className="pointer-events-none absolute -right-0.5 -top-0.5 rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
+																	new
+																</div>
+															) : null}
+
+															{!previewImage && placeholderImageUrl ? (
+																<>
+																	<button
+																		type="button"
+																		className={cn(
+																			'absolute top-0 bg-black/50 left-0 flex flex-col gap-10 h-full w-full md:w-full items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																			fields.image.errors?.length
+																				? 'border-destructive-600'
+																				: 'border-foreground-muted',
+																		)}
+																		onClick={() => {
+																			console.log('opening image input ')
+																			imageInputRef.current?.click()
+																		}}
+																	>
+																		<LocalistaEnvelope className="size-1/4 saturate-0" />
+																		<span className="flex flex-col items-center font-heading uppercase text-lg text-accent">
+																			<Upload04Icon className="size-8 inline-block" />{' '}
+																			Click anywhere to change your image
+																		</span>
+																	</button>
+
+																	<div className="absolute top-0 -right-3 -translate-y-1/2 z-10 flex items-center gap-x-2">
+																		<Tooltip>
+																			<TooltipTrigger asChild>
+																				<Button
+																					type="button"
+																					size="icon"
+																					variant="default"
+																					onClick={() =>
+																						placeholderImageNumber.change(
+																							`${Math.ceil(Math.random() * 10)}`,
+																						)
+																					}
+																				>
+																					<RefreshIcon className="size-4" />
+																				</Button>
+																			</TooltipTrigger>
+																			<TooltipContent>
+																				Random placeholder image
+																			</TooltipContent>
+																		</Tooltip>
+																		<Tooltip>
+																			<TooltipTrigger asChild>
+																				<Button
+																					type="button"
+																					size="icon"
+																					variant="default"
+																					onClick={() =>
+																						placeholderImageNumber.change(
+																							undefined,
+																						)
+																					}
+																				>
+																					<Cancel01Icon className="size-4" />
+																				</Button>
+																			</TooltipTrigger>
+																			<TooltipContent>
+																				Remove placeholder image
+																			</TooltipContent>
+																		</Tooltip>
+																	</div>
+																</>
+															) : null}
+														</div>
+													) : (
+														<>
+															<div className="absolute top-0 -right-3 -translate-y-1/2 z-10 flex items-center gap-x-2">
+																<Tooltip>
+																	<TooltipTrigger asChild>
+																		<Button
+																			type="button"
+																			size="icon"
+																			variant="default"
+																			onClick={() =>
+																				placeholderImageNumber.change(
+																					`${Math.ceil(Math.random() * 10)}`,
+																				)
+																			}
+																		>
+																			<RefreshIcon className="size-4" />
+																		</Button>
+																	</TooltipTrigger>
+																	<TooltipContent>
+																		Random placeholder image
+																	</TooltipContent>
+																</Tooltip>
+															</div>
+															<button
+																type="button"
+																className={cn(
+																	'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																	fields.image.errors?.length
+																		? 'border-destructive-600'
+																		: 'border-foreground-muted',
+																)}
+																onClick={() => imageInputRef.current?.click()}
+															>
+																<LocalistaEnvelope className="size-1/4 saturate-0" />
+																<span className="flex flex-col items-center font-heading uppercase text-lg">
+																	<Upload04Icon className="size-8 inline-block" />{' '}
+																	Click anywhere to upload your image
+																</span>
+															</button>
+														</>
+													)}
+												</div>
+											</div>
 										</div>
 										<InputErrorWrapper>
 											<ErrorList
