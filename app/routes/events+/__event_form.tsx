@@ -444,8 +444,6 @@ export function EventForm({
 		event?.timezone ||
 		(newEventFormData?.get('timezone') as string) ||
 		localTimezone
-
-	console.log('startDate', event?.startDate)
 	const defaultStartDate = initializeDate(
 		event?.startDate ||
 			(newEventFormData?.get('startDate')
@@ -454,7 +452,6 @@ export function EventForm({
 		initialTimezone,
 		!event,
 	)
-	console.log('defaultStartDate', defaultStartDate)
 	const defaultEndDate = initializeDate(
 		event?.endDate ||
 			(newEventFormData?.get('endDate')
@@ -578,8 +575,6 @@ export function EventForm({
 		longitude: useInputControl(addressFieldset.longitude),
 		placeId: useInputControl(addressFieldset.placeId),
 	}
-
-	console.log('addressState', addressState.street.value)
 
 	async function saveFormDataAndRedirect() {
 		if (!formRef.current) return
