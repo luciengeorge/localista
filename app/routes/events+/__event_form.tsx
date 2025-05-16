@@ -494,16 +494,17 @@ export function EventForm({
 			timezone: initialTimezone,
 			placeholderImageNumber:
 				event?.placeholderImageNumber ||
-				newEventFormData?.get('placeholderImageNumber')
+				(newEventFormData?.get('placeholderImageNumber')
 					? parseInt(newEventFormData?.get('placeholderImageNumber') as string)
-					: getRandomPlaceholderImageNumber(),
+					: getRandomPlaceholderImageNumber()),
 			description:
 				event?.description ??
 				(newEventFormData?.get('description') as string) ??
 				'',
 			image: event?.image,
 			address:
-				event?.address || newEventFormData
+				event?.address ||
+				(newEventFormData
 					? {
 							street: newEventFormData?.get('address.street') as string,
 							street2: newEventFormData?.get('address.street2') as string,
@@ -515,7 +516,7 @@ export function EventForm({
 							longitude: newEventFormData?.get('address.longitude') as string,
 							placeId: newEventFormData?.get('address.placeId') as string,
 						}
-					: undefined,
+					: undefined),
 			waitlistEnabled:
 				(newEventFormData?.get('waitlistEnabled') as string) ||
 				(!!event?.waitlistEnabledAt).toString(),
@@ -577,6 +578,8 @@ export function EventForm({
 		longitude: useInputControl(addressFieldset.longitude),
 		placeId: useInputControl(addressFieldset.placeId),
 	}
+
+	console.log('addressState', addressState.street.value)
 
 	async function saveFormDataAndRedirect() {
 		if (!formRef.current) return
@@ -652,30 +655,18 @@ export function EventForm({
 							}
 						}}
 					>
-						Create Event
+						{event ? 'Save' : 'Create Event'}
 					</Button>
 					{authenticated ? (
-						<>
-							{/* <Button
-								variant="default"
-								type="submit"
-								value="draft"
-								name="submit"
-								disabled={isPending}
-								loading={isLoading}
-							>
-								Save as draft
-							</Button> */}
-							<Link
-								to={referrerRoute}
-								className={cn(
-									buttonVariants({variant: 'link'}),
-									'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
-								)}
-							>
-								Cancel <Cancel01Icon className="size-4" />
-							</Link>
-						</>
+						<Link
+							to={referrerRoute}
+							className={cn(
+								buttonVariants({variant: 'link'}),
+								'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
+							)}
+						>
+							Cancel <Cancel01Icon className="size-4" />
+						</Link>
 					) : null}
 				</div>
 				<div className="w-full p-4">

@@ -136,6 +136,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		timezones,
 		countries,
 		referrerRoute,
+		googleMapsAPIKey: process.env.GOOGLE_MAPS_API_KEY,
 		clientHasStripeAccount:
 			!!client.stripeAccount?.stripeId &&
 			client.stripeAccount?.detailsSubmitted &&
@@ -151,6 +152,7 @@ export default function EditEvent({loaderData}: Route.ComponentProps) {
 		countries,
 		referrerRoute,
 		clientHasStripeAccount,
+		googleMapsAPIKey,
 	} = loaderData
 
 	return (
@@ -163,6 +165,7 @@ export default function EditEvent({loaderData}: Route.ComponentProps) {
 				countries={countries}
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
+				googleMapsAPIKey={googleMapsAPIKey}
 			/>
 		</div>
 	)
