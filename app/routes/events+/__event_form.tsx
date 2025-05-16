@@ -491,7 +491,8 @@ export function EventForm({
 				'',
 			image: event?.image,
 			address:
-				event?.address || newEventFormData
+				event?.address ||
+				(newEventFormData
 					? {
 							street: newEventFormData?.get('address.street') as string,
 							street2: newEventFormData?.get('address.street2') as string,
@@ -503,7 +504,7 @@ export function EventForm({
 							longitude: newEventFormData?.get('address.longitude') as string,
 							placeId: newEventFormData?.get('address.placeId') as string,
 						}
-					: undefined,
+					: undefined),
 			waitlistEnabled:
 				(newEventFormData?.get('waitlistEnabled') as string) ||
 				(!!event?.waitlistEnabledAt).toString(),
