@@ -443,16 +443,18 @@ export function EventForm({
 		(newEventFormData?.get('timezone') as string) ||
 		localTimezone
 	const defaultStartDate = initializeDate(
-		event?.startDate || newEventFormData?.get('startDate')
-			? new Date(newEventFormData?.get('startDate') as string)
-			: undefined,
+		event?.startDate ||
+			(newEventFormData?.get('startDate')
+				? new Date(newEventFormData?.get('startDate') as string)
+				: undefined),
 		initialTimezone,
 		true,
 	)
 	const defaultEndDate = initializeDate(
-		event?.endDate || newEventFormData?.get('endDate')
-			? new Date(newEventFormData?.get('endDate') as string)
-			: undefined,
+		event?.endDate ||
+			(newEventFormData?.get('endDate')
+				? new Date(newEventFormData?.get('endDate') as string)
+				: undefined),
 		initialTimezone,
 		false,
 	)
