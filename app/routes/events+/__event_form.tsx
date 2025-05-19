@@ -789,7 +789,7 @@ export function EventForm({
 						value={addressControl.longitude.value}
 					/>
 					<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
-						<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
+						<div className="lg:col-span-3 xl:col-span-1">
 							<div className="mb-2">
 								<EmbeddedField
 									inputProps={{
@@ -842,16 +842,18 @@ export function EventForm({
 								errors={fields.description.errors}
 								field={description}
 							/>
-							<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
-								Location
-							</Label>
-							<LocationPreview
-								addressControl={addressControl}
-								googleMapsAPIKey={googleMapsAPIKey}
-							/>
+							<div className="hidden lg:block">
+								<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
+									Location
+								</Label>
+								<LocationPreview
+									addressControl={addressControl}
+									googleMapsAPIKey={googleMapsAPIKey}
+								/>
+							</div>
 							{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
 						</div>
-						<div className="order-1 lg:order-2 lg:col-span-2 xl:col-span-1">
+						<div className="lg:col-span-2 xl:col-span-1">
 							<fieldset {...getFieldsetProps(fields.image)}>
 								<div className="flex flex-col h-full">
 									<div className="w-full h-full">
@@ -1253,6 +1255,15 @@ export function EventForm({
 								labelProps={{htmlFor: fields.capacity.id, children: 'Capacity'}}
 								errors={fields.capacity.errors}
 							/>
+							<div className="lg:hidden">
+								<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
+									Location
+								</Label>
+								<LocationPreview
+									addressControl={addressControl}
+									googleMapsAPIKey={googleMapsAPIKey}
+								/>
+							</div>
 						</div>
 					</div>
 				</div>
