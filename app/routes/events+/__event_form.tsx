@@ -674,9 +674,9 @@ export function EventForm({
 				ref={formRef}
 				method="POST"
 				encType="multipart/form-data"
-				className="flex flex-col border rounded-xl"
+				className="flex flex-col lg:border lg:rounded-xl lg:overflow-hidden pb-20 lg:pb-0"
 			>
-				<div className="w-full flex flex-row-reverse justify-start items-center gap-x-3 border-b p-4">
+				<div className="fixed bottom-0 left-0 lg:relative w-full flex flex-row-reverse justify-start items-center gap-x-3 border-t lg:border-t-0 lg:border-b p-4 bg-accent z-50">
 					<Button
 						ref={submitRef}
 						type="submit"
