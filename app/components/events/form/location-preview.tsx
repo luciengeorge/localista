@@ -9,7 +9,7 @@ type useInputControlType = {
 }
 
 interface LocationPreviewProps {
-	addressState: {
+	addressControl: {
 		street: useInputControlType
 		street2: useInputControlType
 		city: useInputControlType
@@ -23,7 +23,7 @@ interface LocationPreviewProps {
 }
 
 export function LocationPreview({
-	addressState,
+	addressControl,
 	googleMapsAPIKey,
 }: LocationPreviewProps) {
 	const {
@@ -35,7 +35,7 @@ export function LocationPreview({
 		country,
 		latitude,
 		longitude,
-	} = addressState
+	} = addressControl
 
 	const addressPresent = !!street.value || !!street2.value
 
@@ -56,7 +56,7 @@ export function LocationPreview({
 	return (
 		<AspectRatio
 			ratio={16 / 9}
-			className="w-full h-full rounded-lg overflow-hidden border bg-accent"
+			className="w-full h-full rounded-lg overflow-hidden border bg-accent mt-2"
 		>
 			{addressPresent ? (
 				<iframe

@@ -179,7 +179,7 @@ export function EventDetails({
 								bgColor={eventConfig?.bgColor}
 								showLocation={eventConfig?.showLocation ?? true}
 							/>
-							{(eventConfig?.showLocation ?? true) ? (
+							{eventConfig?.showLocation !== false ? (
 								<EventAddress
 									address={event.address}
 									color={eventConfig?.accentColor}
@@ -225,7 +225,9 @@ export function EventDetails({
 						/>
 					</div>
 					<EventDescription event={event} eventConfig={eventConfig} />
-					{eventConfig?.showLocation && event.address && googleMapsAPIKey ? (
+					{eventConfig?.showLocation !== false &&
+					event.address &&
+					googleMapsAPIKey ? (
 						<AspectRatio
 							ratio={16 / 9}
 							className="w-full h-full rounded-lg overflow-hidden border"

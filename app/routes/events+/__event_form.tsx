@@ -1,21 +1,3 @@
-import {
-	getFieldsetProps,
-	getFormProps,
-	getInputProps,
-	getTextareaProps,
-	useForm,
-	useInputControl,
-} from '@conform-to/react'
-import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {TZDate} from '@date-fns/tz'
-import {
-	Cancel01Icon,
-	InformationCircleIcon,
-	PencilEdit01Icon,
-	ShuffleSquareIcon,
-	Upload04Icon,
-} from '@hugeicons/react'
-// import {parseFormData} from '@mjackson/form-data-parser'
 import {ConnectStripeAccountForm} from '@/components/billing/connect-stripe-account-form'
 import {
 	ComboboxField,
@@ -36,6 +18,23 @@ import {useIsPending} from '@/hooks/use-is-pending'
 import {deleteCloudflareImageTask} from '@/tasks/delete_cloudflare_image_task'
 import {requireUser} from '@/utils/auth/auth.server'
 import {validateCSRF} from '@/utils/cookies/csrf.server.ts'
+import {
+	getFieldsetProps,
+	getFormProps,
+	getInputProps,
+	getTextareaProps,
+	useForm,
+	useInputControl,
+} from '@conform-to/react'
+import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import {TZDate} from '@date-fns/tz'
+import {
+	Cancel01Icon,
+	InformationCircleIcon,
+	PencilEdit01Icon,
+	ShuffleSquareIcon,
+	Upload04Icon,
+} from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
 	EventType,
@@ -80,7 +79,7 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
-import {getEventPlaceholderImageUrl} from '~/app/utils/events/events'
+import {getEventPlaceholderImageUrl} from '~/app/utils/events/events.client'
 import {type Route} from './+types/new'
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -141,7 +140,6 @@ export const action = serverOnly$(async function ({
 					code: z.ZodIssueCode.custom,
 					message: 'Invalid timezone',
 				})
-				return z.NEVER
 			}
 			if (!eventId && isAfter(new Date(), data.startDate)) {
 				ctx.addIssue({
@@ -149,7 +147,6 @@ export const action = serverOnly$(async function ({
 					code: z.ZodIssueCode.custom,
 					message: 'Start date must be in the future',
 				})
-				return z.NEVER
 			}
 
 			if (!eventId && isAfter(new Date(), data.endDate)) {
@@ -158,56 +155,11 @@ export const action = serverOnly$(async function ({
 					code: z.ZodIssueCode.custom,
 					message: 'End date must be in the future',
 				})
-				return z.NEVER
 			}
 			const startDateTz = new TZDate(data.startDate, data.timezone)
 			const endDateTz = new TZDate(data.endDate, data.timezone)
 			const startDateUtc = new Date(startDateTz.toUTCString())
 			const endDateUtc = new Date(endDateTz.toUTCString())
-
-			const file = data.image.file
-			let imageData
-			if (file && file.size > 0) {
-				try {
-					const formData = new FormData()
-					formData.append('file', file)
-					const result = await uploadToCloudflare(formData)
-					if (!result.success) {
-						ctx.addIssue({
-							path: ['image', 'file'],
-							code: z.ZodIssueCode.custom,
-							message: 'Failed to upload image',
-						})
-						return z.NEVER
-					}
-					if (!result.data.success && result.data.errors) {
-						ctx.addIssue({
-							path: ['image', 'file'],
-							code: z.ZodIssueCode.custom,
-							message:
-								result.data.errors[0]?.message ?? 'Failed to upload image',
-						})
-						return z.NEVER
-					}
-					imageData = result.data.result
-					if (data.image.id) {
-						const imageToDelete = await prisma.eventImage.findUnique({
-							where: {id: data.image.id},
-							select: {cloudflareId: true},
-						})
-						await deleteCloudflareImageTask.trigger({
-							cloudflareImageId: imageToDelete?.cloudflareId,
-						})
-					}
-				} catch (error) {
-					ctx.addIssue({
-						path: ['image', 'file'],
-						code: z.ZodIssueCode.custom,
-						message: 'Failed to upload image',
-					})
-					return z.NEVER
-				}
-			}
 
 			const {
 				waitlistEnabled,
@@ -219,6 +171,10 @@ export const action = serverOnly$(async function ({
 			return {
 				...rest,
 				id: eventId || '__new_event__',
+				placeholderImageNumber:
+					data.placeholderImageNumber !== undefined
+						? data.placeholderImageNumber
+						: null,
 				title: data.title.trim(),
 				startDate: startDateUtc,
 				endDate: endDateUtc,
@@ -237,20 +193,8 @@ export const action = serverOnly$(async function ({
 					...data.address,
 				},
 				userId: user.id,
-				image: imageData
-					? {
-							...imageData,
-							id: data.image.id,
-							cloudflareId: imageData.id,
-							uploadedAt: imageData?.uploaded
-								? new Date(imageData?.uploaded)
-								: new Date(),
-							variants:
-								imageData?.variants.map(variant => ({
-									url: variant,
-								})) ?? [],
-						}
-					: undefined,
+				existingImageId: data.image.id,
+				imageFile: data.image.file,
 			}
 		}),
 		async: true,
@@ -267,13 +211,68 @@ export const action = serverOnly$(async function ({
 		id,
 		submit: _submit,
 		address,
-		image,
+		existingImageId,
+		imageFile,
 		userId,
 		clientId,
+		removeImage,
 		...eventData
 	} = submission.value
 
 	const createMode = id == '__new_event__'
+
+	let cloudflareImageData
+	if (imageFile && imageFile.size > 0) {
+		try {
+			const formData = new FormData()
+			formData.append('file', imageFile)
+			const result = await uploadToCloudflare(formData)
+			if (!result.success) {
+				throw new Error('Failed to upload image')
+			}
+			if (!result.data.success && result.data.errors) {
+				throw new Error(
+					`Failed to upload image: ${result.data.errors[0]!.message}`,
+				)
+			}
+			cloudflareImageData = result.data.result
+		} catch (error) {
+			return data({
+				status: 'error',
+				result: submission.reply(),
+			})
+		}
+	}
+
+	if ((cloudflareImageData || removeImage) && existingImageId) {
+		try {
+			const imageToDelete = await prisma.eventImage.findUnique({
+				where: {id: existingImageId},
+				select: {cloudflareId: true},
+			})
+			await deleteCloudflareImageTask.trigger({
+				cloudflareImageId: imageToDelete?.cloudflareId,
+			})
+		} catch (error) {
+			return data({
+				status: 'error',
+				result: submission.reply(),
+			})
+		}
+	}
+	const image = cloudflareImageData
+		? {
+				...cloudflareImageData,
+				cloudflareId: cloudflareImageData.id,
+				uploadedAt: cloudflareImageData?.uploaded
+					? new Date(cloudflareImageData?.uploaded)
+					: new Date(),
+				variants:
+					cloudflareImageData?.variants.map(variant => ({
+						url: variant,
+					})) ?? [],
+			}
+		: undefined
 
 	const imageData = image
 		? {
@@ -305,7 +304,9 @@ export const action = serverOnly$(async function ({
 				update: {
 					...eventData,
 					image: {
-						...(image?.id ? {delete: {id: image.id}} : {}),
+						...(existingImageId && (imageData || removeImage)
+							? {delete: {id: existingImageId}}
+							: {}),
 						create: imageData,
 					},
 					address: {
@@ -382,6 +383,13 @@ export const action = serverOnly$(async function ({
 		}
 	}
 })
+
+export type useInputControlType = {
+	value: string | undefined
+	change: React.Dispatch<React.SetStateAction<string | undefined>>
+	focus: () => void
+	blur: () => void
+}
 
 export function EventForm({
 	event,
@@ -489,11 +497,11 @@ export function EventForm({
 				? fromZonedTime(defaultEndDate, initialTimezone).toISOString()
 				: null,
 			timezone: initialTimezone,
-			placeholderImageNumber:
-				event?.placeholderImageNumber ||
-				(newEventFormData?.get('placeholderImageNumber')
+			placeholderImageNumber: event
+				? event.placeholderImageNumber
+				: newEventFormData?.get('placeholderImageNumber')
 					? parseInt(newEventFormData?.get('placeholderImageNumber') as string)
-					: getRandomPlaceholderImageNumber()),
+					: getRandomPlaceholderImageNumber(),
 			description:
 				event?.description ??
 				(newEventFormData?.get('description') as string) ??
@@ -543,17 +551,24 @@ export function EventForm({
 	const imageField = fields.image.getFieldset()
 	const existingImage = Boolean(imageField.id.initialValue)
 	const placeholderImageNumber = useInputControl(fields.placeholderImageNumber)
-	const placeholderImageUrl = placeholderImageNumber.value
-		? getEventPlaceholderImageUrl(parseInt(placeholderImageNumber.value))
-		: undefined
+	const [placeholderImageUrl, setPlaceholderImageUrl] = useState<string | null>(
+		null,
+	)
+
+	useEffect(() => {
+		setPlaceholderImageUrl(
+			placeholderImageNumber.value
+				? getEventPlaceholderImageUrl(parseInt(placeholderImageNumber.value))
+				: null,
+		)
+	}, [placeholderImageNumber.value])
+
 	const [previewImage, setPreviewImage] = useState<string | null>(
 		event?.image?.variants?.[0]?.url || null,
 	)
 	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
 		Boolean(event?.externalLandingPageUrl),
 	)
-
-	const addressFieldset = fields.address.getFieldset()
 
 	function getRandomPlaceholderImageNumber(existing?: string): string {
 		const choices = Array.from({length: 10}, (_, i) => `${i + 1}`)
@@ -564,7 +579,11 @@ export function EventForm({
 		return choices[Math.floor(Math.random() * 10)] as string
 	}
 
-	const addressState = {
+	const addressFieldset = fields.address.getFieldset()
+
+	const removeImageControl = useInputControl(fields.removeImage)
+
+	const addressControl = {
 		street: useInputControl(addressFieldset.street),
 		street2: useInputControl(addressFieldset.street2),
 		city: useInputControl(addressFieldset.city),
@@ -574,6 +593,30 @@ export function EventForm({
 		latitude: useInputControl(addressFieldset.latitude),
 		longitude: useInputControl(addressFieldset.longitude),
 		placeId: useInputControl(addressFieldset.placeId),
+	}
+
+	const addressErrors = {
+		street: addressFieldset.street.errors,
+		street2: addressFieldset.street2.errors,
+		city: addressFieldset.city.errors,
+		state: addressFieldset.state.errors,
+		postalCode: addressFieldset.postalCode.errors,
+		country: addressFieldset.country.errors,
+		latitude: addressFieldset.latitude.errors,
+		longitude: addressFieldset.longitude.errors,
+		placeId: addressFieldset.placeId.errors,
+	}
+
+	const dateState = {
+		startDate: useInputControl(fields.startDate),
+		endDate: useInputControl(fields.endDate),
+		timezone: useInputControl(fields.timezone),
+	}
+
+	const dateErrors = {
+		startDate: fields.startDate.errors,
+		endDate: fields.endDate.errors,
+		timezone: fields.timezone.errors,
 	}
 
 	async function saveFormDataAndRedirect() {
@@ -674,9 +717,15 @@ export function EventForm({
 						submit
 					</button>
 					<input
-						{...getInputProps(fields.placeholderImageNumber, {
+						{...getInputProps(fields.removeImage, {
 							type: 'hidden',
 						})}
+						value={removeImageControl.value}
+					/>
+					<input
+						type="hidden"
+						name={fields.placeholderImageNumber.name}
+						value={placeholderImageNumber.value || ''}
 					/>
 					<input
 						{...getInputProps(fields.description, {
@@ -689,6 +738,55 @@ export function EventForm({
 							type: 'hidden',
 							defaultValue: type.value,
 						})}
+					/>
+					<input
+						{...getInputProps(fields.startDate, {type: 'hidden'})}
+						value={dateState.startDate.value}
+					/>
+					<input
+						{...getInputProps(fields.endDate, {type: 'hidden'})}
+						value={dateState.endDate.value}
+					/>
+					<input
+						{...getInputProps(fields.timezone, {type: 'hidden'})}
+						value={dateState.timezone.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.street, {type: 'hidden'})}
+						value={addressControl.street.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.street2, {type: 'hidden'})}
+						value={addressControl.street2.value}
+					/>
+
+					<input
+						{...getInputProps(addressFieldset.city, {type: 'hidden'})}
+						value={addressControl.city.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.state, {type: 'hidden'})}
+						value={addressControl.state.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.postalCode, {type: 'hidden'})}
+						value={addressControl.postalCode.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.country, {type: 'hidden'})}
+						value={addressControl.country.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.placeId, {type: 'hidden'})}
+						value={addressControl.placeId.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.latitude, {type: 'hidden'})}
+						value={addressControl.latitude.value}
+					/>
+					<input
+						{...getInputProps(addressFieldset.longitude, {type: 'hidden'})}
+						value={addressControl.longitude.value}
 					/>
 					<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
 						<div className="order-2 lg:order-1 lg:col-span-3 xl:col-span-1">
@@ -710,11 +808,8 @@ export function EventForm({
 
 							<div className="flex flex-col gap-2">
 								<EventDateSelect
-									fields={{
-										startDate: fields.startDate,
-										endDate: fields.endDate,
-										timezone: fields.timezone,
-									}}
+									dateState={dateState}
+									dateErrors={dateErrors}
 									localTimezone={localTimezone}
 									initialTimezone={initialTimezone}
 									timezones={timezones}
@@ -722,8 +817,8 @@ export function EventForm({
 
 								<EventAddressSelect
 									event={event}
-									addressField={fields.address}
-									addressState={addressState}
+									addressControl={addressControl}
+									addressErrors={addressErrors}
 									countries={countries}
 								/>
 							</div>
@@ -751,7 +846,7 @@ export function EventForm({
 								Location
 							</Label>
 							<LocationPreview
-								addressState={addressState}
+								addressControl={addressControl}
 								googleMapsAPIKey={googleMapsAPIKey}
 							/>
 							{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
@@ -826,7 +921,7 @@ export function EventForm({
 															) : null}
 
 															<img
-																src={previewImage || placeholderImageUrl}
+																src={previewImage || placeholderImageUrl!}
 																alt={event?.title ?? 'Event Image'}
 																loading="lazy"
 																className="size-full object-contain md:mx-auto rounded-lg object-center border"
@@ -850,6 +945,8 @@ export function EventForm({
 																			variant="default"
 																			size="icon"
 																			onClick={() => {
+																				removeImageControl.change('true')
+																				placeholderImageNumber.change(undefined)
 																				if (imageInputRef.current) {
 																					imageInputRef.current.value = ''
 																					const changeEvent = new Event(
@@ -928,7 +1025,7 @@ export function EventForm({
 																		<LocalistaEnvelope className="size-1/4 saturate-0" />
 																		<span className="flex flex-col items-center font-heading uppercase text-lg text-accent">
 																			<Upload04Icon className="size-8 inline-block" />{' '}
-																			Click anywhere to change your image
+																			Click anywhere to upload your image
 																		</span>
 																	</button>
 																</>

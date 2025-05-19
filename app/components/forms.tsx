@@ -148,6 +148,8 @@ export const EmbeddedField = React.forwardRef<
 		const [editing, setEditing] = useState(false)
 		const {required} = inputProps
 
+		const hasErrors = errors && errors.length > 0
+
 		const handleClick = useCallback(
 			function (e: MouseEvent) {
 				if (
@@ -203,7 +205,8 @@ export const EmbeddedField = React.forwardRef<
 							inputClassName,
 							'outline-none ring-0 focus:outline-none focus:ring-0 focus:border-transparent p-0 border-transparent text-foreground',
 							{
-								'border border-red-400 bg-muted': editing,
+								'bg-accent': editing,
+								'!bg-destructive/10': hasErrors,
 								'text-muted-foreground/75': !valueControl,
 							},
 						)}
@@ -218,7 +221,7 @@ export const EmbeddedField = React.forwardRef<
 						</div>
 					) : null}
 				</div>
-				{errors && errors.length > 0 ? (
+				{hasErrors ? (
 					<InputErrorWrapper>
 						{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 					</InputErrorWrapper>

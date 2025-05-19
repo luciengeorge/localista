@@ -54,6 +54,12 @@ export const EventFormSchema = z
 			.pipe(z.enum(['true', 'false']))
 			.default('false')
 			.transform(value => value === 'true'),
+		removeImage: z
+			.string()
+			.pipe(z.enum(['true', 'false']))
+			.default('false')
+			.transform(value => value === 'true')
+			.optional(),
 		ticketPrice: z
 			.number()
 			.gt(0, {message: 'Ticket price must be greater than 0'})

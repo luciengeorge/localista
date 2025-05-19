@@ -119,7 +119,7 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 	} = loaderData
 
 	return (
-		<div className="max-w-screen-2xl mx-auto">
+		<div className="max-w-screen-xl mx-auto">
 			<EventForm
 				localTimezone={localTimezone}
 				timezones={timezones}

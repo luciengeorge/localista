@@ -1,11 +1,11 @@
 import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {shiftHexColor} from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 
 import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
 import {AspectRatio} from '@/components/ui/aspect-ratio'
-import {getEventPlaceholderImageUrl} from '~/app/utils/events/events'
+import {getEventPlaceholderImageUrl} from '~/app/utils/events/events.client'
 import {type EventProps} from './details'
 
 interface EventImageProps {
@@ -20,13 +20,21 @@ export default function EventImage({
 	showPlaceholder,
 }: EventImageProps) {
 	const [loaded, setLoaded] = useState(false)
+	const [placeholderImageUrl, setPlaceholderImageUrl] = useState<string | null>(
+		null,
+	)
 
-	return event.image?.variants[0]?.url || event.placeholderImageNumber ? (
+	useEffect(() => {
+		setPlaceholderImageUrl(
+			event.placeholderImageNumber
+				? getEventPlaceholderImageUrl(event.placeholderImageNumber)
+				: null,
+		)
+	}, [event.placeholderImageNumber])
+
+	return event.image?.variants[0]?.url || placeholderImageUrl ? (
 		<img
-			src={
-				event.image?.variants[0]?.url ||
-				getEventPlaceholderImageUrl(event.placeholderImageNumber)
-			}
+			src={event.image?.variants[0]?.url || placeholderImageUrl!}
 			alt={event.title}
 			onLoad={() => setLoaded(true)}
 			loading="lazy"
