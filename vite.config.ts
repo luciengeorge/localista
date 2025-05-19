@@ -44,6 +44,12 @@ export default defineConfig(config => ({
 			? sentryReactRouter(sentryConfig, config)
 			: null,
 	],
+	resolve: {
+		alias: {
+			'.prisma/client/index-browser':
+				'./node_modules/.prisma/client/index-browser.js',
+		},
+	},
 }))
 
 const sentryConfig: SentryReactRouterBuildOptions = {
