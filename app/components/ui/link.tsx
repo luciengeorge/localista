@@ -1,6 +1,6 @@
+import {cn} from '@/utils/misc/misc'
 import {forwardRef, type ComponentProps} from 'react'
 import {Link as RemixLink} from 'react-router'
-import {cn} from '~/utils/misc/misc'
 import {buttonVariants, type Button} from './button'
 
 type ButtonProps = Pick<

@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import {cn} from '~/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 
 export interface TextareaProps
 	extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}

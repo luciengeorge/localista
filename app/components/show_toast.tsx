@@ -1,6 +1,6 @@
+import {type Toast} from '@/utils/cookies/toast.server.ts'
 import {useEffect} from 'react'
 import {toast as showToast} from 'sonner'
-import {type Toast} from '~/utils/cookies/toast.server.ts'
 
 export function ShowToast({toast}: {toast: Toast}) {
 	const {id, status, title, description} = toast

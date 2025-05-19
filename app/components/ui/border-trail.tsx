@@ -1,5 +1,5 @@
+import {cn} from '@/utils/misc/misc'
 import {motion, type Transition} from 'motion/react'
-import {cn} from '~/utils/misc/misc'
 
 type BorderTrailProps = {
 	className?: string

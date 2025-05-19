@@ -1,52 +1,20 @@
-import {Channel, CustomFieldDataType, type Prisma} from '@prisma/client'
+import {type LoaderReturnType} from '@/routes/events+/$id+/guests+/$guestId+'
 import {captureException} from '@sentry/react-router'
 import diff from 'arr-diff'
-import * as chrono from 'chrono-node'
 import clsx, {type ClassValue} from 'clsx'
 import {ParseError, parsePhoneNumber} from 'libphonenumber-js/min'
 import {twMerge} from 'tailwind-merge'
-import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
 
 export const LOCALISTA = 'localista'
 export const HEALTHCHECK_PATH = '/api/healthcheck'
 export const QR_CODE_URL =
 	'https://res.cloudinary.com/dkslekzyh/image/upload/v1736874152/Screenshot_2025-01-14_at_5.01.38_pm_dgealw.png'
 
-export function normalizeString(value: string) {
-	return value.replace(/\s/, '').toLowerCase()
-}
+import {Channel, CustomFieldDataType, type Prisma} from '@prisma/client'
+import * as chrono from 'chrono-node'
 
-export async function delayPromise<T>(
-	promise: Promise<T>,
-	ms: number,
-): Promise<T> {
-	await new Promise(resolve => setTimeout(resolve, ms))
-	return await promise
-}
-export function cn(...inputs: ClassValue[]) {
-	return twMerge(clsx(inputs))
-}
-
-export function getErrorMessage(error: unknown) {
-	if (typeof error === 'string') return error
-	if (
-		error &&
-		typeof error === 'object' &&
-		'message' in error &&
-		typeof error.message === 'string'
-	) {
-		return error.message
-	}
-	console.error('Unable to get error message for error', error)
-	return 'Unknown Error'
-}
-
-export function isEmpty(array: Array<unknown>) {
-	return array.length === 0
-}
-
-export function isNotEmpty(array: Array<unknown>) {
-	return array.length > 0
+export function isChannel(value: string): value is Channel {
+	return Object.values(Channel).includes(value as Channel)
 }
 
 export function castValue(value: string, type: string | null) {
@@ -103,6 +71,68 @@ export function isObjectEmpty(
 ): boolean {
 	if (!obj) return true
 	return Object.keys(obj).length === 0
+}
+
+export function isTargetInSelection(
+	target: HTMLElement,
+	{
+		selectionIds,
+		selectionClassNames,
+	}: {selectionIds?: string[]; selectionClassNames?: string[]},
+) {
+	if (
+		(!selectionIds || selectionIds.length === 0) &&
+		(!selectionClassNames || selectionClassNames.length === 0)
+	)
+		throw new Error('No ids or classNames provided')
+
+	for (const id of selectionIds || []) {
+		if (target.id === id || target.closest(`#${id}`)) return true
+	}
+
+	for (const className of selectionClassNames || []) {
+		if (target.classList.contains(className) || target.closest(`.${className}`))
+			return true
+	}
+
+	return false
+}
+
+export function normalizeString(value: string) {
+	return value.replace(/\s/, '').toLowerCase()
+}
+
+export async function delayPromise<T>(
+	promise: Promise<T>,
+	ms: number,
+): Promise<T> {
+	await new Promise(resolve => setTimeout(resolve, ms))
+	return await promise
+}
+export function cn(...inputs: ClassValue[]) {
+	return twMerge(clsx(inputs))
+}
+
+export function getErrorMessage(error: unknown) {
+	if (typeof error === 'string') return error
+	if (
+		error &&
+		typeof error === 'object' &&
+		'message' in error &&
+		typeof error.message === 'string'
+	) {
+		return error.message
+	}
+	console.error('Unable to get error message for error', error)
+	return 'Unknown Error'
+}
+
+export function isEmpty(array: Array<unknown>) {
+	return array.length === 0
+}
+
+export function isNotEmpty(array: Array<unknown>) {
+	return array.length > 0
 }
 
 export function getPages(totalPages: number, currentPage: number) {
@@ -192,10 +222,6 @@ export function computeNewIds({
 	} else {
 		return [...filteredIds, ...ids]
 	}
-}
-
-export function isChannel(value: string): value is Channel {
-	return Object.values(Channel).includes(value as Channel)
 }
 
 export function isFieldHidden(

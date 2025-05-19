@@ -1,10 +1,10 @@
-import {useEffect, useRef} from 'react'
-import {useLocation} from 'react-router'
 import {
 	isNewToPath,
 	markPathVisit,
-} from '~/utils/analytics/openpanel/is-new-to-path.client'
-import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
+} from '@/utils/analytics/openpanel/is-new-to-path.client'
+import {trackOpClientEvent} from '@/utils/analytics/openpanel/openpanel.client'
+import {useEffect, useRef} from 'react'
+import {useLocation} from 'react-router'
 
 export function useLogPathView() {
 	const location = useLocation()

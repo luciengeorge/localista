@@ -1,3 +1,14 @@
+import {useIsPending} from '@/hooks/use-is-pending'
+import {
+	getCommunicationChannel,
+	type LoaderReturnType,
+	type action as templatesAction,
+} from '@/routes/events+/$id+/communication+/$slug'
+import {
+	type SlugSchema,
+	TemplateFormSchema,
+} from '@/utils/events/campaigns/templates/schemas'
+import {DATE_FORMAT} from '@/utils/events/events'
 import {getFormProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {type TemplateType} from '@prisma/client'
@@ -8,17 +19,6 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {type z} from 'zod'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {
-	getCommunicationChannel,
-	type LoaderReturnType,
-	type action as templatesAction,
-} from '~/routes/events+/$id+/communication+/$slug'
-import {
-	type SlugSchema,
-	TemplateFormSchema,
-} from '~/utils/events/campaigns/templates/schemas'
-import {DATE_FORMAT} from '~/utils/events/events'
 import {InstagramTemplateFieldset} from './instagram_template_fieldset'
 import {Button} from './ui/button'
 

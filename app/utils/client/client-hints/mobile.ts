@@ -1,5 +1,5 @@
+import {breakpoints} from '@/hooks/use-breakpoint'
 import {type ClientHint} from '@epic-web/client-hints'
-import {breakpoints} from '~/hooks/use-breakpoint'
 
 export const mobileHint = {
 	cookieName: 'CH-mobile',

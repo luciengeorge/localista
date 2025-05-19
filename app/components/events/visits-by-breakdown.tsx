@@ -1,15 +1,15 @@
-import {PieChartIcon} from '@hugeicons/react'
-import {useState} from 'react'
-import PieChartCard from '~/components/pie_chart_card'
-import {Button} from '~/components/ui/button'
+import PieChartCard from '@/components/pie_chart_card'
+import {Button} from '@/components/ui/button'
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from '~/components/ui/card'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/card'
+import {cn} from '@/utils/misc/misc'
+import {PieChartIcon} from '@hugeicons/react'
+import {useState} from 'react'
 
 type PieChartData = {
 	name: string

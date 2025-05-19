@@ -1,3 +1,28 @@
+import overrideDialogStylesheet from '@/assets/stylesheets/override-dialog.css?url'
+import {ContactAvatar} from '@/components/contacts/contact-avatar'
+import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
+import {EmailCampaignPreview} from '@/components/email_campaign_preview'
+import {Error} from '@/components/error'
+import {GeneralErrorBoundary} from '@/components/general-error-boundary'
+import RatingInput from '@/components/rating_input'
+import {Badge} from '@/components/ui/badge'
+import {buttonVariants} from '@/components/ui/button'
+import {
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+	ResponsiveSheetDescription,
+	ResponsiveSheetHeader,
+	ResponsiveSheetTitle,
+	ResponsiveSheetTrigger,
+} from '@/components/ui/responsive-sheet'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {Separator} from '@/components/ui/separator'
+import {useBreakpoint} from '@/hooks/use-breakpoint'
+import {requireUser} from '@/utils/auth/auth.server'
+import {upsertCommunication} from '@/utils/communication/communication.server'
+import {CAMPAIGN_TEMPLATES} from '@/utils/communication/emails/schemas'
+import {prisma} from '@/utils/data/db.server'
+import {formatDate} from '@/utils/date-time/date-time'
 import {invariantResponse} from '@epic-web/invariant'
 import {Alert01Icon, Cancel01Icon, MinusSignIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
@@ -8,31 +33,6 @@ import {useEffect, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {Link} from 'react-router'
 import {match} from 'ts-pattern'
-import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
-import {ContactAvatar} from '~/components/contacts/contact-avatar'
-import {CustomContactPanelData} from '~/components/custom_contact_panel_data'
-import {EmailCampaignPreview} from '~/components/email_campaign_preview'
-import {Error} from '~/components/error'
-import {GeneralErrorBoundary} from '~/components/general-error-boundary'
-import RatingInput from '~/components/rating_input'
-import {Badge} from '~/components/ui/badge'
-import {buttonVariants} from '~/components/ui/button'
-import {
-	ResponsiveSheet,
-	ResponsiveSheetContent,
-	ResponsiveSheetDescription,
-	ResponsiveSheetHeader,
-	ResponsiveSheetTitle,
-	ResponsiveSheetTrigger,
-} from '~/components/ui/responsive-sheet'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {Separator} from '~/components/ui/separator'
-import {useBreakpoint} from '~/hooks/use-breakpoint'
-import {requireUser} from '~/utils/auth/auth.server'
-import {upsertCommunication} from '~/utils/communication/communication.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
-import {prisma} from '~/utils/data/db.server'
-import {formatDate} from '~/utils/date-time/date-time'
 import {type Route} from './+types/summary.$guestId'
 
 export const links: Route.LinksFunction = () => {
@@ -321,7 +321,9 @@ export default function SummaryGuestCommunication({
 								<h3 className="text-lg font-semibold">
 									{contact.firstName} {contact.lastName}
 								</h3>
-								<p className="text-sm text-secondary-700">{contact.email}</p>
+								<p className="text-sm text-accent-foreground">
+									{contact.email}
+								</p>
 							</div>
 						</div>
 						<div className="flex justify-end w-full">
@@ -341,7 +343,7 @@ export default function SummaryGuestCommunication({
 						.otherwise(channel => (
 							<div className="flex flex-col items-center justify-center size-full py-6 gap-3">
 								<Alert01Icon variant="solid" className="text-warning size-14" />
-								<h4 className="text-secondary-700">
+								<h4 className="text-accent-foreground">
 									At the moment, we don't support {capitalCase(channel)}{' '}
 									communication.
 								</h4>

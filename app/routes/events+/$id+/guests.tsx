@@ -1,3 +1,75 @@
+import {AddContactsSchema} from '@/components/contacts/contacts_bulk_actions'
+import {CountAsync} from '@/components/count_async'
+import {CRMViewSelect} from '@/components/crm_view_select'
+import {EmptyState} from '@/components/empty-state'
+import {GuestCheckInScanner} from '@/components/guests/guests-list/guest-checkin-scanner'
+import {GuestsBulkActions} from '@/components/guests/guests-list/guests-bulk-actions'
+import {EnrichmentCard} from '@/components/guests/guests-list/list-table/enrichment-card'
+import {GuestCard} from '@/components/guests/guests-list/list-table/guest-card'
+import {GuestsTable} from '@/components/guests/guests-list/list-table/guests-table'
+import {PlusIcon} from '@/components/icons/plus_icon'
+import {ScanIcon} from '@/components/icons/scan_icon'
+import {Meeting} from '@/components/meeting'
+import {CreateEnrichedGuestScanner} from '@/components/ocr/create-enriched-guest-scanner'
+import {SearchForm} from '@/components/search-form'
+import {Button, buttonVariants} from '@/components/ui/button'
+import {
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {Label} from '@/components/ui/label'
+import {
+	ResponsiveSheet,
+	ResponsiveSheetContent,
+} from '@/components/ui/responsive-sheet'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import {Skeleton} from '@/components/ui/skeleton'
+import {Switch} from '@/components/ui/switch'
+import {TabsLink} from '@/components/ui/tabs'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {type action as columnsAction} from '@/routes/api+/events+/$id+/guests+/guestlistFields'
+import {type action as checkInAction} from '@/routes/api+/guests+/check-in'
+import {ContactForm} from '@/routes/contacts+/__contact_form'
+import {upsertCommunicationTask} from '@/tasks/upsert-communication-task'
+import {requireUser} from '@/utils/auth/auth.server'
+import {CAMPAIGN_TEMPLATES} from '@/utils/communication/emails/schemas'
+import {ViewSchema, getCrmViewCookieValue} from '@/utils/cookies/crmView'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {getIsPaidEvent} from '@/utils/events/events.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {
+	getGuestListColumnsOrder,
+	getGuestlistFieldInfos,
+	getGuests,
+} from '@/utils/guests/guests.server'
+import {chunk} from '@/utils/misc/array'
+import {cn} from '@/utils/misc/misc'
+import {oauthConnectionState} from '@/utils/oauth_connection.server'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '@/utils/providers/trigger.server'
+import {mergeSearchParams} from '@/utils/web-http/web'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
@@ -36,78 +108,6 @@ import {
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
-import {AddContactsSchema} from '~/components/contacts/contacts_bulk_actions'
-import {CountAsync} from '~/components/count_async'
-import {CRMViewSelect} from '~/components/crm_view_select'
-import {EmptyState} from '~/components/empty-state'
-import {GuestCheckInScanner} from '~/components/guests/guests-list/guest-checkin-scanner'
-import {GuestsBulkActions} from '~/components/guests/guests-list/guests-bulk-actions'
-import {EnrichmentCard} from '~/components/guests/guests-list/list-table/enrichment-card'
-import {GuestCard} from '~/components/guests/guests-list/list-table/guest-card'
-import {GuestsTable} from '~/components/guests/guests-list/list-table/guests-table'
-import {PlusIcon} from '~/components/icons/plus_icon'
-import {ScanIcon} from '~/components/icons/scan_icon'
-import {Meeting} from '~/components/meeting'
-import {CreateEnrichedGuestScanner} from '~/components/ocr/create-enriched-guest-scanner'
-import {SearchForm} from '~/components/search-form'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {
-	Card,
-	CardContent,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuLabel,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
-import {Label} from '~/components/ui/label'
-import {
-	ResponsiveSheet,
-	ResponsiveSheetContent,
-} from '~/components/ui/responsive-sheet'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
-import {Skeleton} from '~/components/ui/skeleton'
-import {Switch} from '~/components/ui/switch'
-import {TabsLink} from '~/components/ui/tabs'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {type action as columnsAction} from '~/routes/api+/events+/$id+/guests+/guestlistFields'
-import {type action as checkInAction} from '~/routes/api+/guests+/check-in'
-import {ContactForm} from '~/routes/contacts+/__contact_form'
-import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {requireUser} from '~/utils/auth/auth.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
-import {ViewSchema, getCrmViewCookieValue} from '~/utils/cookies/crmView'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {getIsPaidEvent} from '~/utils/events/events.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {
-	getGuestListColumnsOrder,
-	getGuestlistFieldInfos,
-	getGuests,
-} from '~/utils/guests/guests.server'
-import {chunk} from '~/utils/misc/array'
-import {cn} from '~/utils/misc/misc'
-import {oauthConnectionState} from '~/utils/oauth_connection.server'
-import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
-import {mergeSearchParams} from '~/utils/web-http/web'
 import {type Route} from './+types/guests'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'

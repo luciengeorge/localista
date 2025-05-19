@@ -1,11 +1,18 @@
+import {Field, SwitchField} from '@/components/forms'
+import {Button} from '@/components/ui/button'
+import {Dialog, DialogContent, DialogTitle} from '@/components/ui/dialog'
+import {type action as createStepAction} from '@/routes/api+/registration_forms+/$id.steps+/route.tsx'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {Field, SwitchField} from '~/components/forms'
-import {Button} from '~/components/ui/button'
-import {Dialog, DialogContent, DialogTitle} from '~/components/ui/dialog'
-import {type action as createStepAction} from '~/routes/api+/registration_forms+/$id.steps+/route.tsx'
 
+import ComboBoxInput from '@/components/ui/combobox-input'
+import HintTooltip from '@/components/ui/hint-tooltip'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {FieldSchema} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {getCoreFieldDecoratorProps} from '@/utils/contacts/contacts'
+import {getCustomFieldTypeDecoratorProps} from '@/utils/custom-field/custom_field'
+import {cn} from '@/utils/misc/misc'
 import {
 	getFormProps,
 	getInputProps,
@@ -18,13 +25,6 @@ import {
 	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
-import ComboBoxInput from '~/components/ui/combobox-input'
-import HintTooltip from '~/components/ui/hint-tooltip'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {FieldSchema} from '~/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
-import {getCoreFieldDecoratorProps} from '~/utils/contacts/contacts'
-import {getCustomFieldTypeDecoratorProps} from '~/utils/custom-field/custom_field'
-import {cn} from '~/utils/misc/misc'
 import {type loader} from '../../../routes/events+/$id+/pages+/form'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>

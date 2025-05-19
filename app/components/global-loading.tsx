@@ -1,8 +1,8 @@
+import {cn} from '@/utils/misc/misc'
 import {LoaderCircle} from 'lucide-react'
 import {useEffect, useRef, useState} from 'react'
 import {useNavigation} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
-import {cn} from '~/utils/misc/misc'
 
 export function GlobalLoading() {
 	const transition = useNavigation()

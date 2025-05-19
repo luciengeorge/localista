@@ -1,5 +1,5 @@
+import {type loader as rootLoader} from '@/root'
 import {useLoaderData} from 'react-router'
-import {type loader as rootLoader} from '~/root'
 import {Header, HeaderStyle} from './header'
 import {Navbar} from './navbar'
 import {SidebarInset, SidebarProvider} from './ui/sidebar'

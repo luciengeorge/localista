@@ -1,9 +1,9 @@
-import {add} from 'date-fns'
-import {type z} from 'zod'
 import {
 	INSTAGRAM_PROVIDER_NAME,
 	type ProviderNameSchema,
-} from '~/components/provider-connection-form'
+} from '@/components/provider-connection-form'
+import {add} from 'date-fns'
+import {type z} from 'zod'
 import {authenticator, type CurrentUser} from '../auth/auth.server'
 import {
 	connectionSessionStorage,

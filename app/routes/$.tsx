@@ -1,5 +1,5 @@
-import {Error} from '~/components/error'
-import {GeneralErrorBoundary} from '~/components/general-error-boundary'
+import {Error} from '@/components/error'
+import {GeneralErrorBoundary} from '@/components/general-error-boundary'
 
 export async function loader() {
 	throw new Response('Not found', {status: 404})

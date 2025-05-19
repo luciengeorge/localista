@@ -1,3 +1,24 @@
+import {CheckboxField, ErrorList, Field, Form} from '@/components/forms.tsx'
+import {
+	NumberOfEventsSchema,
+	OnboardingFormSchema,
+	TeamSizeSchema,
+} from '@/utils/auth/auth-schemas.ts'
+import {
+	getSessionExpirationDate,
+	requireAnonymous,
+	sessionIdKey,
+	signup,
+} from '@/utils/auth/auth.server.ts'
+import {sessionStorage} from '@/utils/cookies/session.server.ts'
+import {redirectWithToast} from '@/utils/cookies/toast.server.ts'
+import {
+	ONBOARDING_CLIENT_ID_SESSION_KEY,
+	ONBOARDING_EMAIL_SESSION_KEY,
+	ONBOARDING_VERIFICATION_ID_SESSION_KEY,
+	verifySessionStorage,
+} from '@/utils/cookies/verify.server.ts'
+import {prisma} from '@/utils/data/db.server.ts'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
@@ -5,43 +26,22 @@ import {data, Link, redirect, useSearchParams} from 'react-router'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {CheckboxField, ErrorList, Field, Form} from '~/components/forms.tsx'
-import {
-	NumberOfEventsSchema,
-	OnboardingFormSchema,
-	TeamSizeSchema,
-} from '~/utils/auth/auth-schemas.ts'
-import {
-	getSessionExpirationDate,
-	requireAnonymous,
-	sessionIdKey,
-	signup,
-} from '~/utils/auth/auth.server.ts'
-import {sessionStorage} from '~/utils/cookies/session.server.ts'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {
-	ONBOARDING_CLIENT_ID_SESSION_KEY,
-	ONBOARDING_EMAIL_SESSION_KEY,
-	ONBOARDING_VERIFICATION_ID_SESSION_KEY,
-	verifySessionStorage,
-} from '~/utils/cookies/verify.server.ts'
-import {prisma} from '~/utils/data/db.server.ts'
 import {type VerifyFunctionArgs} from './verify.tsx'
 
-import {Usage} from '@prisma/client'
-import {kebabCase} from 'change-case'
-import {useSpinDelay} from 'spin-delay'
-import PendingEventNotice from '~/components/events/pending-event-notice.tsx'
-import {Logo} from '~/components/icons/logo.tsx'
-import {OnboardingCarouselContent} from '~/components/onboarding_carousel_content.tsx'
-import {Button} from '~/components/ui/button.tsx'
-import {Carousel} from '~/components/ui/carousel.tsx'
-import {useIsPending} from '~/hooks/use-is-pending.ts'
-import {validatePostRequest} from '~/utils/forms/forms.server.ts'
+import PendingEventNotice from '@/components/events/pending-event-notice.tsx'
+import {Logo} from '@/components/icons/logo.tsx'
+import {OnboardingCarouselContent} from '@/components/onboarding_carousel_content.tsx'
+import {Button} from '@/components/ui/button.tsx'
+import {Carousel} from '@/components/ui/carousel.tsx'
+import {useIsPending} from '@/hooks/use-is-pending.ts'
+import {validatePostRequest} from '@/utils/forms/forms.server.ts'
 import {
 	NEW_EVENT_DATA_STORAGE_PRESENCE_COOKIE_KEY,
 	NewEventDataStorage,
-} from '~/utils/storage/new-event-data.ts'
+} from '@/utils/storage/new-event-data.ts'
+import {Usage} from '@prisma/client'
+import {kebabCase} from 'change-case'
+import {useSpinDelay} from 'spin-delay'
 import type {Route} from './+types/onboarding'
 
 export const NOT_ALLOWED_COMPANY_NAMES = [

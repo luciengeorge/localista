@@ -1,3 +1,30 @@
+import campaignFormStylesheetUrl from '@/assets/stylesheets/campaigns/form.css?url'
+import overrideDialogStylesheet from '@/assets/stylesheets/override-dialog.css?url'
+import {EmailTemplate} from '@/components/email_template'
+import {TemplateNav} from '@/components/template-nav'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {upsertCommunicationTask} from '@/tasks/upsert-communication-task'
+import {requireUser} from '@/utils/auth/auth.server'
+import {isAccountValid} from '@/utils/communication/email-engine/helpers.server'
+import {CAMPAIGN_TEMPLATES} from '@/utils/communication/emails/schemas'
+import {
+	channelKey,
+	eventIdKey,
+	skippedKey,
+	templateSessionStorage,
+	typeKey,
+} from '@/utils/cookies/template.server'
+import {createToastHeaders} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {parseEmailTemplateData} from '@/utils/events/campaigns/templates/helpers.server'
+import {
+	SlugSchema,
+	TemplateTypeSchema,
+} from '@/utils/events/campaigns/templates/schemas'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {chunk} from '@/utils/misc/array'
+import {cn} from '@/utils/misc/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '@/utils/providers/trigger.server'
 import {invariantResponse} from '@epic-web/invariant'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, ReviewStatus, TemplateType} from '@prisma/client'
@@ -7,33 +34,6 @@ import {useQueryState} from 'nuqs'
 import {data, redirect} from 'react-router'
 import {match} from 'ts-pattern'
 import {z} from 'zod'
-import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
-import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
-import {EmailTemplate} from '~/components/email_template'
-import {TemplateNav} from '~/components/template-nav'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {requireUser} from '~/utils/auth/auth.server'
-import {isAccountValid} from '~/utils/communication/email-engine/helpers.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
-import {
-	channelKey,
-	eventIdKey,
-	skippedKey,
-	templateSessionStorage,
-	typeKey,
-} from '~/utils/cookies/template.server'
-import {createToastHeaders} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {parseEmailTemplateData} from '~/utils/events/campaigns/templates/helpers.server'
-import {
-	SlugSchema,
-	TemplateTypeSchema,
-} from '~/utils/events/campaigns/templates/schemas'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {chunk} from '~/utils/misc/array'
-import {cn} from '~/utils/misc/misc'
-import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 import {type Route} from './+types/$slug'
 
 export const CommTypeSchema = z.enum(['automated', 'campaign'])

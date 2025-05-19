@@ -1,6 +1,6 @@
+import {type MessageUpdatedWebhookSchema} from '@/utils/communication/email-engine/schemas'
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
-import {type MessageUpdatedWebhookSchema} from '~/utils/communication/email-engine/schemas'
 
 export const handleMessageUpdatedEmailWebhookTask = task({
 	id: 'handle-updated-message-email-webhook',

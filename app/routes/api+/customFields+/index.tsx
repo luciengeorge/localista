@@ -1,7 +1,7 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
 import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {data} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
 import type {Route} from './+types/index'
 
 export async function loader({request}: Route.LoaderArgs) {

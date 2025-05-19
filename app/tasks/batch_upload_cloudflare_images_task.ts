@@ -1,7 +1,7 @@
+import {chunk} from '@/utils/misc/array'
+import {getBatchToken} from '@/utils/providers/cloudflare.server'
 import {task} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {chunk} from '~/utils/misc/array'
-import {getBatchToken} from '~/utils/providers/cloudflare.server'
 import {uploadCloudflareImageTask} from './upload_cloudflare_image_task'
 
 export const ImageToUploadSchema = z.object({

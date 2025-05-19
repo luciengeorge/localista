@@ -1,4 +1,9 @@
 import {
+	ChannelFormSchema,
+	type action as channelAction,
+} from '@/routes/api+/contacts+/$id.channel'
+import {cn} from '@/utils/misc/misc'
+import {
 	getFormProps,
 	getInputProps,
 	useForm,
@@ -10,11 +15,6 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {
-	ChannelFormSchema,
-	type action as channelAction,
-} from '~/routes/api+/contacts+/$id.channel'
-import {cn} from '~/utils/misc/misc'
 import {
 	Select,
 	SelectContent,

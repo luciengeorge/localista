@@ -1,14 +1,14 @@
-import {captureException} from '@sentry/react-router'
-import {redirect} from 'react-router'
-import {z} from 'zod'
 import {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider-connection-form'
-import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server.ts'
-import {prisma} from '~/utils/data/db.server'
+} from '@/components/provider-connection-form'
+import {EmailSchema, NameSchema} from '@/utils/auth/auth-schemas'
+import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server.ts'
+import {prisma} from '@/utils/data/db.server'
+import {captureException} from '@sentry/react-router'
+import {redirect} from 'react-router'
+import {z} from 'zod'
 import type {Route} from './+types/contact'
 
 export const ContactZodSchema = z.array(

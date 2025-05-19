@@ -1,3 +1,32 @@
+import campaignFormStylesheetUrl from '@/assets/stylesheets/campaigns/form.css?url'
+import overrideDialogStylesheet from '@/assets/stylesheets/override-dialog.css?url'
+import {Badge} from '@/components/ui/badge'
+import {buttonVariants} from '@/components/ui/button'
+import {
+	Card,
+	CardContent,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {scheduleBlastEmailTask} from '@/tasks/schedule-blast-email-task'
+import {upsertCommunicationTask} from '@/tasks/upsert-communication-task'
+import {requireUser} from '@/utils/auth/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {
+	calculateTemplateSendAt,
+	parseEmailTemplateData,
+} from '@/utils/events/campaigns/templates/helpers.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {chunk} from '@/utils/misc/array'
+import {cn} from '@/utils/misc/misc'
+import {TRIGGER_BATCH_SIZE_LIMIT} from '@/utils/providers/trigger.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {CheckmarkBadge01Icon, Clock01Icon, SentIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
@@ -13,35 +42,6 @@ import diff from 'arr-diff'
 import {format} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {data, Link, Outlet} from 'react-router'
-import campaignFormStylesheetUrl from '~/assets/stylesheets/campaigns/form.css?url'
-import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
-import {Badge} from '~/components/ui/badge'
-import {buttonVariants} from '~/components/ui/button'
-import {
-	Card,
-	CardContent,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {scheduleBlastEmailTask} from '~/tasks/schedule-blast-email-task'
-import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {requireUser} from '~/utils/auth/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {
-	calculateTemplateSendAt,
-	parseEmailTemplateData,
-} from '~/utils/events/campaigns/templates/helpers.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {chunk} from '~/utils/misc/array'
-import {cn} from '~/utils/misc/misc'
-import {TRIGGER_BATCH_SIZE_LIMIT} from '~/utils/providers/trigger.server'
 import type {Route} from './+types/route'
 
 export const links: Route.LinksFunction = () => {

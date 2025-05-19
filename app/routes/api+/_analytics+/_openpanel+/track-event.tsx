@@ -1,5 +1,5 @@
+import {trackOpEvent} from '@/utils/analytics/openpanel/openpanel.server'
 import {z} from 'zod'
-import {trackOpEvent} from '~/utils/analytics/openpanel/openpanel.server'
 import type {Route} from './+types/track-event'
 
 const EventSchema = z.object({

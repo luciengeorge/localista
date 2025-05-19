@@ -1,3 +1,6 @@
+import {useCssSafeId} from '@/hooks/use-css-safe-id.ts'
+import {booleanToString} from '@/utils/forms/forms.ts'
+import {cn, isTargetInSelection} from '@/utils/misc/misc.ts'
 import {useInputControl} from '@conform-to/react'
 import {
 	Calendar02Icon,
@@ -12,7 +15,6 @@ import React, {
 	forwardRef,
 	useCallback,
 	useEffect,
-	useId,
 	useMemo,
 	useRef,
 	useState,
@@ -21,8 +23,6 @@ import React, {
 import {Form as RemixForm} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
-import {booleanToString} from '~/utils/forms/forms.ts'
-import {cn} from '~/utils/misc/misc.ts'
 import {InputErrorWrapper} from './input_error_wrapper.tsx'
 import {TimePicker} from './timepicker.tsx'
 import {TipTapEditor} from './tiptap-editor.tsx'
@@ -113,6 +113,125 @@ export interface ComboboxRecord {
 	name: string
 }
 
+export const EmbeddedField = React.forwardRef<
+	HTMLInputElement,
+	Pick<
+		FieldProps,
+		| 'inputProps'
+		| 'errors'
+		| 'suffix'
+		| 'prefix'
+		| 'loading'
+		| 'inputWrapperClassName'
+	> & {
+		inputClassName?: string
+		optional?: boolean
+	}
+>(
+	(
+		{
+			inputProps,
+			errors,
+			suffix,
+			prefix,
+			inputClassName,
+			inputWrapperClassName,
+			loading,
+			optional,
+		},
+		ref,
+	) => {
+		const fallbackId = useCssSafeId()
+		const id = inputProps.id ?? fallbackId
+		const errorId = errors?.length ? `${id}-error` : undefined
+		const [valueControl, setValueControl] = useState(inputProps.defaultValue)
+		const [editing, setEditing] = useState(false)
+		const {required} = inputProps
+
+		const hasErrors = errors && errors.length > 0
+
+		const handleClick = useCallback(
+			function (e: MouseEvent) {
+				if (
+					isTargetInSelection(e.target as HTMLElement, {selectionIds: [id]})
+				) {
+					setEditing(true)
+				} else {
+					setEditing(false)
+				}
+			},
+			[id],
+		)
+
+		useEffect(() => {
+			document.addEventListener('click', handleClick)
+
+			return () => document.removeEventListener('click', handleClick)
+		}, [handleClick])
+
+		return (
+			<>
+				<div className={cn('relative w-full mt-2', inputWrapperClassName)}>
+					<abbr
+						title="required"
+						className={cn('no-underline mr-1', {
+							'text-2xl text-primary': required,
+							'text-sm text-muted-foreground': !required && optional,
+						})}
+					>
+						{required ? '*' : optional ? '(optional)' : ''}
+					</abbr>
+					{prefix ? (
+						<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+							{prefix}
+						</div>
+					) : null}
+					<input
+						id={id}
+						ref={ref}
+						key={inputProps.key || id}
+						aria-invalid={errorId ? true : undefined}
+						aria-describedby={errorId}
+						{...{
+							...inputProps,
+							value: inputProps?.value ?? valueControl,
+							onChange: e => {
+								inputProps?.onChange
+									? inputProps.onChange(e)
+									: setValueControl(e.target.value)
+							},
+						}}
+						className={cn(
+							inputClassName,
+							'outline-none ring-0 focus:outline-none focus:ring-0 focus:border-transparent p-0 border-transparent text-foreground',
+							{
+								'bg-accent': editing,
+								'!bg-destructive/10': hasErrors,
+								'text-muted-foreground/75': !valueControl,
+							},
+						)}
+					/>
+					{loading ? (
+						<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
+							<LoaderCircle className="size-4 text-primary animate-spin" />
+						</div>
+					) : suffix ? (
+						<div className="flex items-center pr-3 ml-2 z-10">
+							<span className="text-gray-500 sm:text-sm">{suffix}</span>
+						</div>
+					) : null}
+				</div>
+				{hasErrors ? (
+					<InputErrorWrapper>
+						{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
+					</InputErrorWrapper>
+				) : null}
+			</>
+		)
+	},
+)
+EmbeddedField.displayName = 'EmbeddedField'
+
 export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 	(
 		{
@@ -132,7 +251,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		},
 		ref,
 	) => {
-		const fallbackId = useId()
+		const fallbackId = useCssSafeId()
 		const [valueControl, setValueControl] = useState(inputProps.defaultValue)
 		const id = inputProps.id ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
@@ -248,7 +367,7 @@ export const TextAreaField = React.forwardRef<
 		{labelProps, textareaProps, errors, className, loading, wrapperClassName},
 		ref,
 	) => {
-		const fallbackId = useId()
+		const fallbackId = useCssSafeId()
 		const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
 		const required = textareaProps.required
@@ -300,13 +419,22 @@ export const TipTapEditorField = React.forwardRef<
 	HTMLDivElement,
 	TextAreaFieldProps & {
 		field: InputControlFieldProps<string>
+		prefill?: string
 	}
 >(
 	(
-		{labelProps, textareaProps, errors, className, wrapperClassName, field},
+		{
+			labelProps,
+			textareaProps,
+			errors,
+			className,
+			wrapperClassName,
+			field,
+			prefill,
+		},
 		ref,
 	) => {
-		const fallbackId = useId()
+		const fallbackId = useCssSafeId()
 		const id = textareaProps.id ?? textareaProps.name ?? fallbackId
 		const errorId = errors?.length ? `${id}-error` : undefined
 		const required = textareaProps.required
@@ -331,6 +459,7 @@ export const TipTapEditorField = React.forwardRef<
 						textareaProps={{...textareaProps, id}}
 						ref={ref}
 						field={field}
+						prefill={prefill}
 					/>
 				</div>
 				<InputErrorWrapper>
@@ -363,7 +492,7 @@ export function CheckboxField({
 	}
 	errorsClassName?: string
 }) {
-	const fallbackId = useId()
+	const fallbackId = useCssSafeId()
 	const {key, defaultChecked, required, ...checkboxProps} = buttonProps
 	const checkedValue = buttonProps.value ?? 'on'
 	const input = useInputControl({
@@ -444,7 +573,7 @@ export function ComboboxField({
 		onChange?: (value: ComboboxRecord | null) => void
 	}
 }) {
-	const fallbackId = useId()
+	const fallbackId = useCssSafeId()
 	const container = useRef<HTMLDivElement>(null)
 	const id = inputProps.id ?? fallbackId
 	const required = inputProps.required

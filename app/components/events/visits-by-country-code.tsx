@@ -1,18 +1,13 @@
-import {countries} from 'countries-list'
-import {Globe} from 'lucide-react'
-import {useState} from 'react'
-import ReactCountryFlag from 'react-country-flag'
-import {Bar, BarChart, Rectangle, XAxis} from 'recharts'
-import {Button} from '~/components/ui/button'
+import {Button} from '@/components/ui/button'
 import {
 	Card,
 	CardContent,
 	CardDescription,
 	CardHeader,
 	CardTitle,
-} from '~/components/ui/card'
-import {ChartContainer, ChartTooltip} from '~/components/ui/chart'
-import {Input} from '~/components/ui/input'
+} from '@/components/ui/card'
+import {ChartContainer, ChartTooltip} from '@/components/ui/chart'
+import {Input} from '@/components/ui/input'
 import {
 	Table,
 	TableBody,
@@ -20,8 +15,13 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from '~/components/ui/table'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/table'
+import {cn} from '@/utils/misc/misc'
+import {countries} from 'countries-list'
+import {Globe} from 'lucide-react'
+import {useState} from 'react'
+import ReactCountryFlag from 'react-country-flag'
+import {Bar, BarChart, Rectangle, XAxis} from 'recharts'
 
 interface CountryData {
 	code: string

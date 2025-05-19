@@ -1,6 +1,6 @@
+import {prisma} from '@/utils/data/db.server'
 import {Usage} from '@prisma/client'
 import bcrypt from 'bcryptjs'
-import {prisma} from '~/utils/data/db.server'
 
 async function seed() {
 	const email = 'lucien@localista.club'

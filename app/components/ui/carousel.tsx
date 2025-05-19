@@ -2,8 +2,8 @@ import {ArrowLeftIcon, ArrowRightIcon} from '@radix-ui/react-icons'
 import useEmblaCarousel, {type UseEmblaCarouselType} from 'embla-carousel-react'
 import * as React from 'react'
 
-import {Button} from '~/components/ui/button'
-import {cn} from '~/utils/misc/misc'
+import {Button} from '@/components/ui/button'
+import {cn} from '@/utils/misc/misc'
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>

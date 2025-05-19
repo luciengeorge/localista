@@ -1,11 +1,11 @@
+import {Badge} from '@/components/ui/badge'
+import {Card} from '@/components/ui/card'
+import {useIsMobile} from '@/hooks/use-mobile'
+import {cn} from '@/utils/misc/misc'
 import {CorporateIcon} from '@hugeicons/react'
 import {EnrichmentStatus, type Enrichment} from '@prisma/client'
 import {LoaderCircle} from 'lucide-react'
 import {Link} from 'react-router'
-import {Badge} from '~/components/ui/badge'
-import {Card} from '~/components/ui/card'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {cn} from '~/utils/misc/misc'
 
 export function EnrichmentCard({
 	enrichment,

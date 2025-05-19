@@ -1,4 +1,16 @@
 import {
+	type action as communicationAction,
+	type loader as communicationLoader,
+} from '@/routes/api+/communications+/$id'
+import {
+	type loader as campaignSummaryGuestLoader,
+	type LoaderReturnType,
+} from '@/routes/events+/$id+/communication+/summary.$guestId'
+import {CAMPAIGN_TEMPLATES} from '@/utils/communication/emails/schemas'
+import {parseCustomFieldData} from '@/utils/custom-field/custom_field'
+import {formatAddress, getEventPublicUrl} from '@/utils/events/events'
+import {cn} from '@/utils/misc/misc'
+import {
 	ArrowLeft01Icon,
 	ArrowRight01Icon,
 	CheckmarkBadge01Icon,
@@ -25,18 +37,6 @@ import {
 } from 'react'
 import {useFetcher, useLoaderData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
-import {
-	type action as communicationAction,
-	type loader as communicationLoader,
-} from '~/routes/api+/communications+/$id'
-import {
-	type loader as campaignSummaryGuestLoader,
-	type LoaderReturnType,
-} from '~/routes/events+/$id+/communication+/summary.$guestId'
-import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
-import {parseCustomFieldData} from '~/utils/custom-field/custom_field'
-import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
-import {cn} from '~/utils/misc/misc'
 import {EditGuestCommunicationForm} from './edit-guest-communication-form'
 import {QrCode} from './emails/qr_code'
 import {Badge} from './ui/badge'

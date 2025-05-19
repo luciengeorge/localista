@@ -1,6 +1,3 @@
-import pluralize from 'pluralize'
-import {useState} from 'react'
-import {Link} from 'react-router'
 import {
 	Command,
 	CommandEmpty,
@@ -8,9 +5,12 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from '~/components/ui/command'
-import {ScrollArea} from '~/components/ui/scroll-area'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/command'
+import {ScrollArea} from '@/components/ui/scroll-area'
+import {cn} from '@/utils/misc/misc'
+import pluralize from 'pluralize'
+import {useState} from 'react'
+import {Link} from 'react-router'
 import {Badge} from './badge'
 import {
 	ResponsiveDialog,

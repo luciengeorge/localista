@@ -1,3 +1,9 @@
+import {Label} from '@/components/ui/label'
+import {
+	NumberOfEventsSchema,
+	TeamSizeSchema,
+	type OnboardingFormSchema,
+} from '@/utils/auth/auth-schemas.ts'
 import {
 	getInputProps,
 	useInputControl,
@@ -5,12 +11,6 @@ import {
 } from '@conform-to/react'
 import {Usage} from '@prisma/client'
 import {type z} from 'zod'
-import {Label} from '~/components/ui/label'
-import {
-	NumberOfEventsSchema,
-	TeamSizeSchema,
-	type OnboardingFormSchema,
-} from '~/utils/auth/auth-schemas.ts'
 import {ErrorList, Field} from './forms'
 import {InputErrorWrapper} from './input_error_wrapper'
 import {CarouselItem} from './ui/carousel'

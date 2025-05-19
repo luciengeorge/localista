@@ -1,6 +1,6 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {data} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {uploadToCloudflare} from '~/utils/providers/cloudflare.server'
 import type {Route} from './+types/image.upload'
 
 export async function action({request}: Route.ActionArgs) {

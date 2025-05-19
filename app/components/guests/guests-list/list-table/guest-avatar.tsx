@@ -1,11 +1,11 @@
-import {useState} from 'react'
 import {
 	HybridTooltip,
 	HybridTooltipContent,
 	HybridTooltipTrigger,
-} from '~/components/ui/hybrid-tooltip'
-import {type EditableContact} from '~/utils/contacts/schemas'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/hybrid-tooltip'
+import {type EditableContact} from '@/utils/contacts/schemas'
+import {cn} from '@/utils/misc/misc'
+import {useState} from 'react'
 import {ContactAvatar} from '../../../contacts/contact-avatar'
 
 type GuestAvatarType = {

@@ -1,11 +1,11 @@
+import {useIsMobile} from '@/hooks/use-mobile'
+import {cn} from '@/utils/misc/misc'
 import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
 import type React from 'react'
 import {type ReactNode, useEffect, useState} from 'react'
 import {useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {cn} from '~/utils/misc/misc'
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -187,7 +187,7 @@ export function Header() {
 	const right = rightMatches.at(-1) ?? null
 
 	return (
-		<header className="w-full h-[--header-height] flex sticky bg-background top-0 shrink-0 items-center justify-between gap-2 border-b px-4 z-20">
+		<header className="w-full h-[--header-height] flex sticky bg-background top-0 shrink-0 items-center justify-between gap-2 border-b px-4 z-50">
 			<div className="flex items-center gap-2">
 				<SidebarTrigger id="sidebar-trigger" className="-ml-1" />
 				<Separator orientation="vertical" className="mr-2 h-4" />

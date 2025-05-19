@@ -1,11 +1,11 @@
+import {buttonVariants} from '@/components/ui/button'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {trackOpClientEvent} from '@/utils/analytics/openpanel/openpanel.client'
+import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {getContrastingColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {isAfter} from 'date-fns'
 import {Link} from 'react-router'
-import {buttonVariants} from '~/components/ui/button'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
-import {getEventConfigComponentProps} from '~/utils/events/event-config'
-import {getContrastingColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 import {type EventProps} from './details'
 
 interface RegisterRsvpLinkProps {

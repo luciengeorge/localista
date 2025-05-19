@@ -1,3 +1,51 @@
+import coverAssetUrl from '@/assets/images/cover.png?url'
+import BackLink from '@/components/backlink'
+import EventLogo from '@/components/events/logo'
+import {RegistrationFormField} from '@/components/events/registration-form-builder/field'
+import {ErrorList, Form} from '@/components/forms'
+import ArticleContainer from '@/components/ui/article-container'
+import {Button} from '@/components/ui/button'
+import {Checkbox} from '@/components/ui/checkbox'
+import {Label} from '@/components/ui/label'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useLogPathView} from '@/hooks/analytics/openpanel/use-log-path-view'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {upsertCommunicationTask} from '@/tasks/upsert-communication-task'
+import {trackOpClientEvent} from '@/utils/analytics/openpanel/openpanel.client'
+import {trackOpEvent} from '@/utils/analytics/openpanel/openpanel.server'
+import {EmailSchema, NameSchema} from '@/utils/auth/auth-schemas'
+import {getUser} from '@/utils/auth/auth.server'
+import {sendWaitlistAutomatedEmail} from '@/utils/communication/emails/helpers.server'
+import {CAMPAIGN_TEMPLATES} from '@/utils/communication/emails/schemas'
+import {
+	findExistingContact,
+	upsertContact,
+} from '@/utils/contacts/contacts.server'
+import {ContactFormSchema} from '@/utils/contacts/schemas'
+import {registrationStorage} from '@/utils/cookies/registration.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {
+	mapCustomFieldData,
+	parseCustomFieldData,
+} from '@/utils/custom-field/custom_field'
+import {CustomFieldFormFieldSchema} from '@/utils/custom-field/schema'
+import {prisma} from '@/utils/data/db.server'
+import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {getEventPublicUrl} from '@/utils/events/events'
+import {getIsPaidEvent} from '@/utils/events/events.server'
+import {
+	generateToastDescription,
+	redirectToCheckoutSession,
+	trackRegistrationWithCustomerIo,
+} from '@/utils/events/registrations/helpers.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {getContrastingColor, shiftHexColor} from '@/utils/misc/colors'
+import {cn, isObjectEmpty} from '@/utils/misc/misc'
+import {StripePaymentIntentStatusSchema} from '@/utils/stripe/schemas'
+import {getLocaleFromRequest} from '@/utils/web-http/request.server'
 import {
 	getFormProps,
 	getInputProps,
@@ -28,54 +76,6 @@ import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
 import {z, type ZodTypeAny} from 'zod'
-import coverAssetUrl from '~/assets/images/cover.png?url'
-import BackLink from '~/components/backlink'
-import EventLogo from '~/components/events/logo'
-import {RegistrationFormField} from '~/components/events/registration-form-builder/field'
-import {ErrorList, Form} from '~/components/forms'
-import ArticleContainer from '~/components/ui/article-container'
-import {Button} from '~/components/ui/button'
-import {Checkbox} from '~/components/ui/checkbox'
-import {Label} from '~/components/ui/label'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useLogPathView} from '~/hooks/analytics/openpanel/use-log-path-view'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {upsertCommunicationTask} from '~/tasks/upsert-communication-task'
-import {trackOpClientEvent} from '~/utils/analytics/openpanel/openpanel.client'
-import {trackOpEvent} from '~/utils/analytics/openpanel/openpanel.server'
-import {EmailSchema, NameSchema} from '~/utils/auth/auth-schemas'
-import {getUser} from '~/utils/auth/auth.server'
-import {sendWaitlistAutomatedEmail} from '~/utils/communication/emails/helpers.server'
-import {CAMPAIGN_TEMPLATES} from '~/utils/communication/emails/schemas'
-import {
-	findExistingContact,
-	upsertContact,
-} from '~/utils/contacts/contacts.server'
-import {ContactFormSchema} from '~/utils/contacts/schemas'
-import {registrationStorage} from '~/utils/cookies/registration.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {
-	mapCustomFieldData,
-	parseCustomFieldData,
-} from '~/utils/custom-field/custom_field'
-import {CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
-import {prisma} from '~/utils/data/db.server'
-import {getEventConfigComponentProps} from '~/utils/events/event-config'
-import {getEventPublicUrl} from '~/utils/events/events'
-import {getIsPaidEvent} from '~/utils/events/events.server'
-import {
-	generateToastDescription,
-	redirectToCheckoutSession,
-	trackRegistrationWithCustomerIo,
-} from '~/utils/events/registrations/helpers.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {getContrastingColor, shiftHexColor} from '~/utils/misc/colors'
-import {cn, isObjectEmpty} from '~/utils/misc/misc'
-import {StripePaymentIntentStatusSchema} from '~/utils/stripe/schemas'
-import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import {type Route} from './+types/register'
 
 export const links: Route.LinksFunction = () => {

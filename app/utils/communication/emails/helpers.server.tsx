@@ -1,3 +1,5 @@
+import {QrCode as QrCodeComponent} from '@/components/emails/qr_code'
+import {formatAddress, getEventPublicUrl} from '@/utils/events/events'
 import {Maily, type JSONContent} from '@maily-to/render'
 import {
 	Channel,
@@ -26,8 +28,6 @@ import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import * as QrCode from 'qrcode'
 import {type ReactElement} from 'react'
-import {QrCode as QrCodeComponent} from '~/components/emails/qr_code'
-import {formatAddress, getEventPublicUrl} from '~/utils/events/events'
 import {parseCustomFieldData} from '../../custom-field/custom_field'
 import {prisma} from '../../data/db.server'
 import {createCalendarEvent, getIsPaidEvent} from '../../events/events.server'

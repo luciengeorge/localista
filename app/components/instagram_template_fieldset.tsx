@@ -1,3 +1,10 @@
+import {useSupportedCss} from '@/hooks/use-supported-css'
+import {} from '@/routes/events+/$id+/communication+/$slug'
+import {
+	SAMPLE_DATA,
+	type TemplateFormSchema,
+} from '@/utils/events/campaigns/templates/schemas'
+import {Mustache} from '@/utils/misc/mustache'
 import {
 	getInputProps,
 	getTextareaProps,
@@ -9,13 +16,6 @@ import {capitalCase} from 'change-case'
 import * as linkify from 'linkifyjs'
 import {useEffect, useRef, useState} from 'react'
 import {type z} from 'zod'
-import {useSupportedCss} from '~/hooks/use-supported-css'
-import {} from '~/routes/events+/$id+/communication+/$slug'
-import {
-	SAMPLE_DATA,
-	type TemplateFormSchema,
-} from '~/utils/events/campaigns/templates/schemas'
-import {Mustache} from '~/utils/misc/mustache'
 import {TextAreaField} from './forms'
 import {InstagramScreen} from './instagram_screen'
 import {Phone} from './phone'

@@ -1,4 +1,4 @@
-import {requireUser} from '~/utils/auth/auth.server'
+import {requireUser} from '@/utils/auth/auth.server'
 import {type Route} from './+types/csv.download[.]csv'
 
 export async function loader({request}: Route.LoaderArgs) {

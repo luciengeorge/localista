@@ -1,3 +1,7 @@
+import {AspectRatio} from '@/components/ui/aspect-ratio'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {cn} from '@/utils/misc/misc'
 import {
 	type Address,
 	type Client,
@@ -7,10 +11,6 @@ import {
 } from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
-import {AspectRatio} from '~/components/ui/aspect-ratio'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {getEventConfigComponentProps} from '~/utils/events/event-config'
-import {cn} from '~/utils/misc/misc'
 import {CalendarDropdown} from '../../calendar-dropdown'
 import EventLogo from '../logo'
 import AdminWidget from './admin-widget'
@@ -31,6 +31,7 @@ export type EventProps = Pick<
 	| 'cancelledAt'
 	| 'draft'
 	| 'description'
+	| 'placeholderImageNumber'
 	| 'type'
 > & {
 	address: Pick<
@@ -178,7 +179,7 @@ export function EventDetails({
 								bgColor={eventConfig?.bgColor}
 								showLocation={eventConfig?.showLocation ?? true}
 							/>
-							{(eventConfig?.showLocation ?? true) ? (
+							{eventConfig?.showLocation !== false ? (
 								<EventAddress
 									address={event.address}
 									color={eventConfig?.accentColor}
@@ -224,7 +225,9 @@ export function EventDetails({
 						/>
 					</div>
 					<EventDescription event={event} eventConfig={eventConfig} />
-					{eventConfig?.showLocation && event.address && googleMapsAPIKey ? (
+					{eventConfig?.showLocation !== false &&
+					event.address &&
+					googleMapsAPIKey ? (
 						<AspectRatio
 							ratio={16 / 9}
 							className="w-full h-full rounded-lg overflow-hidden border"

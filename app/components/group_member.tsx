@@ -1,6 +1,6 @@
+import {type Member} from '@/routes/groups+/$id'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
-import {type Member} from '~/routes/groups+/$id'
 import {ContactAvatar} from './contacts/contact-avatar'
 import {
 	HybridTooltip,

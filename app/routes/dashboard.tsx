@@ -1,4 +1,24 @@
 import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card'
+import {
+	ChartContainer,
+	ChartTooltip,
+	ChartTooltipContent,
+} from '@/components/ui/chart'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '@/components/ui/hybrid-tooltip'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {
 	InboxDownloadIcon,
 	PercentIcon,
 	TeacherIcon,
@@ -24,26 +44,6 @@ import {
 	XAxis,
 	YAxis,
 } from 'recharts'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
-import {
-	ChartContainer,
-	ChartTooltip,
-	ChartTooltipContent,
-} from '~/components/ui/chart'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from '~/components/ui/hybrid-tooltip'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
 import {type Route} from './+types/dashboard'
 
 export const handle = {

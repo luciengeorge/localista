@@ -1,10 +1,11 @@
+import {Form} from '@/components/forms'
+import {useCssSafeId} from '@/hooks/use-css-safe-id'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {cn} from '@/utils/misc/misc'
 import {Alert01Icon} from '@hugeicons/react'
 import {capitalCase, sentenceCase} from 'change-case'
 import {AnimatePresence, motion, useAnimation} from 'motion/react'
-import {useId, useRef, useState} from 'react'
-import {Form} from '~/components/forms'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {cn} from '~/utils/misc/misc'
+import {useRef, useState} from 'react'
 import {CircularProgress} from './circular_progress'
 import {Button} from './ui/button'
 import {
@@ -59,7 +60,7 @@ export function ConfirmDeleteDialog({
 	const pressTimer = useRef<NodeJS.Timeout | null>(null)
 	const controls = useAnimation()
 	const formRef = useRef<HTMLFormElement>(null)
-	const formId = useId()
+	const formId = useCssSafeId()
 	const isPending = useIsPending()
 	const handlePressStart = () => {
 		setIsPressing(true)

@@ -33,6 +33,7 @@ export const EventFormSchema = z
 		title: z.string({message: 'Please enter a title'}),
 		type: z.nativeEnum(EventType),
 		description: z.string().optional(),
+		placeholderImageNumber: z.number().optional(),
 		startDate: z
 			.string({message: 'Start date must be a valid date'})
 			.datetime({offset: true}),
@@ -53,6 +54,12 @@ export const EventFormSchema = z
 			.pipe(z.enum(['true', 'false']))
 			.default('false')
 			.transform(value => value === 'true'),
+		removeImage: z
+			.string()
+			.pipe(z.enum(['true', 'false']))
+			.default('false')
+			.transform(value => value === 'true')
+			.optional(),
 		ticketPrice: z
 			.number()
 			.gt(0, {message: 'Ticket price must be greater than 0'})

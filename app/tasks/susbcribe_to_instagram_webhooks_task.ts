@@ -1,6 +1,6 @@
+import {InstagramApi} from '@/utils/instagram/api.server'
 import {type Connection} from '@prisma/client'
 import {logger, task} from '@trigger.dev/sdk/v3'
-import {InstagramApi} from '~/utils/instagram/api.server'
 
 export const subscribeToInstagramWebhooksTask = task({
 	id: 'subscribe-to-instagram-webhooks',

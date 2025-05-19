@@ -1,4 +1,4 @@
-import {fetchWithRetry} from '~/utils/web-http/fetch'
+import {fetchWithRetry} from '@/utils/web-http/fetch'
 import {ChartsResponseSchema, EventsResponseSchema} from './schemas'
 const projectId = process.env.OPENPANEL_PROJECT_ID
 

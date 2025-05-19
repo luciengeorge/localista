@@ -1,3 +1,6 @@
+import {useHydrated} from '@/hooks/use-hydrated'
+import {useNonce} from '@/providers/nonce_provider'
+import {cn} from '@/utils/misc/misc'
 import {
 	ArrowTurnBackwardIcon,
 	ArrowTurnForwardIcon,
@@ -22,9 +25,6 @@ import StarterKitExtension from '@tiptap/starter-kit'
 import * as linkify from 'linkifyjs'
 import React, {useCallback, useState} from 'react'
 import {toast} from 'sonner'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {useNonce} from '~/providers/nonce_provider'
-import {cn} from '~/utils/misc/misc'
 import {Button, buttonVariants} from './ui/button'
 import {
 	Dialog,
@@ -46,10 +46,8 @@ export interface EditorProps extends React.ComponentProps<'div'> {
 		focus: () => void
 		blur: () => void
 	}
+	prefill?: string
 }
-
-const DEFAULT_DESCRIPTION =
-	'<p>Secure your spot by <strong>[[RSVP deadline]]</strong> to ensure you receive personalized event details and further information about our agenda. Don’t miss out on this exclusive opportunity to be part of <strong>[[Event Name]].</strong></p><p></p><h4>Insightful Sessions</h4><p>Hear from leading experts on <strong>[[relevant topics]],</strong> offering fresh perspectives and actionable strategies tailored to <strong>[industry or focus area]</strong>. Participate in interactive sessions, from <strong>[[mention key activities, e.g., roundtable discussions, live demos, or team-building exercises]]</strong>, designed to deepen your connection with fellow attendees.</p><p></p><h4>Personalized Networking</h4><p>Connect with peers and influencers in a relaxed atmosphere. Our team ensures personalized introductions to make every interaction meaningful.</p><p></p><h4>Drinks and Bites</h4><p>Savor a curated selection of drinks and bites throughout the event, giving you the perfect opportunity to unwind and enjoy casual conversations with fellow attendees. From refreshing beverages to delicious appetizers, every moment is designed to elevate your experience.</p>'
 
 const extensions = [
 	TextStyleExtension,
@@ -162,7 +160,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 							<Button
 								type="button"
 								variant="link"
-								className="px-0 text-secondary-700 hover:text-primary"
+								className="px-0 text-accent-foreground hover:text-primary"
 								onClick={handleRemoveLink}
 							>
 								Remove link
@@ -415,7 +413,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 }
 
 export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
-	({className, textareaProps, field, ...props}, ref) => {
+	({className, textareaProps, field, prefill, ...props}, ref) => {
 		const hydrated = useHydrated()
 		const nonce = useNonce()
 		const editor = useEditor({
@@ -425,7 +423,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 			injectCSS: false,
 			injectNonce: nonce,
 			parseOptions: {
-				preserveWhitespace: 'full',
+				preserveWhitespace: true,
 			},
 			onUpdate({editor}) {
 				field?.change(editor.getHTML())
@@ -449,7 +447,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 					tabIndex={0}
 					aria-label="Focus editor"
 					className={cn(
-						'flex flex-col gap-4 min-h-[240px] rounded-md border border-border bg-accent text-sm shadow-sm placeholder:text-muted-foreground has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
+						'relative flex flex-col gap-4 min-h-[240px] rounded-md border border-border bg-accent text-sm shadow-sm placeholder:text-muted-foreground has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
 						className,
 					)}
 					onClick={() => editor?.chain().focus()}
@@ -468,24 +466,41 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 						required={textareaProps.required}
 						value={field.value}
 						defaultValue={field.value ?? textareaProps.defaultValue}
+						placeholder={textareaProps.placeholder}
 						form={textareaProps.form}
 						id={textareaProps.id}
 						name={textareaProps.name}
 						ref={ref}
 						className={cn('w-full')}
 					/>
+					{(!field.value || field.value === '<p></p>') && prefill ? (
+						<Button
+							type="button"
+							variant="link"
+							size="sm"
+							className="absolute bottom-1 right-1 outline-none ring-0 !text-xxs bg-accent border"
+							onClick={() => {
+								editor.commands.setContent(prefill)
+								field.change(prefill)
+							}}
+						>
+							Prefill with our template
+						</Button>
+					) : field.value ? (
+						<Button
+							type="button"
+							variant="link"
+							size="sm"
+							className="absolute bottom-1 right-1 outline-none ring-0 !text-xxs bg-accent border"
+							onClick={() => {
+								editor.commands.setContent('')
+								field.change('')
+							}}
+						>
+							Clear
+						</Button>
+					) : null}
 				</div>
-				<Button
-					type="button"
-					variant="link"
-					className="outline-none ring-0 text-xs px-0"
-					onClick={() => {
-						editor.commands.setContent(DEFAULT_DESCRIPTION)
-						field.change(DEFAULT_DESCRIPTION)
-					}}
-				>
-					Prefill with our template
-				</Button>
 			</>
 		)
 	},

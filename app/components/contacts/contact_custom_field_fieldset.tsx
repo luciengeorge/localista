@@ -1,3 +1,11 @@
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {useHydrated} from '@/hooks/use-hydrated'
+import {type action as addPossibleValueAction} from '@/routes/api+/customFields+/$id.addPossibleValue'
+import {type action as removePossibleValueAction} from '@/routes/api+/customFields+/$id.removePossibleValue'
+import {type LoaderReturnType} from '@/routes/events+/$id+/guests+/$guestId+'
+import {getCustomFieldInputType} from '@/utils/custom-field/custom_field'
+import {type CustomFieldFormFieldSchema} from '@/utils/custom-field/schema'
+import {cn, getParsedPhoneNumber, isFieldHidden} from '@/utils/misc/misc'
 import {
 	getFieldsetProps,
 	getInputProps,
@@ -13,14 +21,6 @@ import {useEffect, useState} from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {match} from 'ts-pattern'
 import {type z} from 'zod'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {type action as addPossibleValueAction} from '~/routes/api+/customFields+/$id.addPossibleValue'
-import {type action as removePossibleValueAction} from '~/routes/api+/customFields+/$id.removePossibleValue'
-import {type LoaderReturnType} from '~/routes/events+/$id+/guests+/$guestId+'
-import {getCustomFieldInputType} from '~/utils/custom-field/custom_field'
-import {type CustomFieldFormFieldSchema} from '~/utils/custom-field/schema'
-import {cn, getParsedPhoneNumber, isFieldHidden} from '~/utils/misc/misc'
 import {
 	ComboboxField,
 	ErrorList,

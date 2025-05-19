@@ -1,10 +1,10 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {getTranscript} from '@/utils/media/stt/helpers.server'
+import {TranscribeAudioActionSchema} from '@/utils/media/stt/schemas'
+import {getData} from '@/utils/web-http/response.server'
 import {parseWithZod} from '@conform-to/zod'
 import {captureException} from '@sentry/react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {getTranscript} from '~/utils/media/stt/helpers.server'
-import {TranscribeAudioActionSchema} from '~/utils/media/stt/schemas'
-import {getData} from '~/utils/web-http/response.server'
 import type {Route} from './+types/transcribe_audio'
 export async function action({request}: Route.ActionArgs) {
 	try {

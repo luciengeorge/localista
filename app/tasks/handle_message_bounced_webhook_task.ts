@@ -1,8 +1,8 @@
+import {type MessageBouncedWebhookSchema} from '@/utils/communication/email-engine/schemas'
+import {prisma} from '@/utils/data/db.server'
 import {EmailStatus} from '@prisma/client'
 import {task} from '@trigger.dev/sdk/v3'
 import {type z} from 'zod'
-import {type MessageBouncedWebhookSchema} from '~/utils/communication/email-engine/schemas'
-import {prisma} from '~/utils/data/db.server'
 
 export const handleMessageBouncedWebhookTask = task({
 	id: 'handle-message-bounced-webhook',

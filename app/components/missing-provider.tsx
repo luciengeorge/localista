@@ -1,5 +1,5 @@
+import {icons} from '@/routes/settings+/integrations'
 import {match} from 'ts-pattern'
-import {icons} from '~/routes/settings+/integrations'
 import {CustomerIoOnboarding} from './customer_io_onboarding'
 import {OauthSignin} from './oauth-signin'
 import {

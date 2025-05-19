@@ -1,6 +1,6 @@
+import {prisma} from '@/utils/data/db.server'
 import {Channel, type CustomField, CustomFieldDataType} from '@prisma/client'
 import {z} from 'zod'
-import {prisma} from '~/utils/data/db.server'
 import {requestAnthropic, requestTokenCountAnthropic} from '../anthropic.server'
 
 export const JsonSchema = z.object({

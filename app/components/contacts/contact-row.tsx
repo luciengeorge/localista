@@ -1,3 +1,10 @@
+import {type action as createCustomTagAction} from '@/routes/api+/contacts+/$id.contactTags'
+import {type LoaderReturnType, serialize} from '@/routes/contacts'
+import {
+	type ContactSchema,
+	type EditableContact,
+} from '@/utils/contacts/schemas'
+import {cn} from '@/utils/misc/misc'
 import {
 	ArrowExpandIcon,
 	CorporateIcon,
@@ -11,13 +18,6 @@ import {useCallback, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {Link, useFetcher} from 'react-router'
 import {match} from 'ts-pattern'
-import {type action as createCustomTagAction} from '~/routes/api+/contacts+/$id.contactTags'
-import {type LoaderReturnType, serialize} from '~/routes/contacts'
-import {
-	type ContactSchema,
-	type EditableContact,
-} from '~/utils/contacts/schemas'
-import {cn} from '~/utils/misc/misc'
 import {ChannelForm} from '../channel-form'
 import {ConfirmDeleteDialog} from '../confirm_delete_dialog'
 import {CustomField} from '../custom_field'
@@ -256,7 +256,7 @@ export function ContactRow({
 					<Link
 						className={cn(
 							buttonVariants({variant: 'link'}),
-							'size-5 !p-0 text-secondary-700 hover:text-primary justify-center',
+							'size-5 !p-0 text-accent-foreground hover:text-primary justify-center',
 						)}
 						prefetch="intent"
 						to={`/contacts/${contact.id}${serialize({page, q: query})}`}

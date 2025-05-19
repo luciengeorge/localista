@@ -1,3 +1,5 @@
+import {type loader as eventsLoader} from '@/routes/api+/events+/index'
+import {type loader as groupsLoader} from '@/routes/api+/groups+/index'
 import {
 	AddTeamIcon,
 	Calendar01Icon,
@@ -14,8 +16,6 @@ import {
 import {CommandLoading} from 'cmdk'
 import {useEffect} from 'react'
 import {useFetcher} from 'react-router'
-import {type loader as eventsLoader} from '~/routes/api+/events+/index'
-import {type loader as groupsLoader} from '~/routes/api+/groups+/index'
 import {CommandMenuGroup} from './command_menu_group'
 import {
 	CommandDialog,

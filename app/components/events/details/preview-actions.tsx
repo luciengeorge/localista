@@ -1,8 +1,8 @@
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {getContrastingColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {Link} from 'react-router'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {getEventConfigComponentProps} from '~/utils/events/event-config'
-import {getContrastingColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 import {buttonVariants} from '../../ui/button'
 import {type EventProps} from './details'
 

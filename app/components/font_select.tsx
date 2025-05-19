@@ -1,8 +1,3 @@
-import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
-import {type FontInfo} from '@prisma/client'
-import {useCallback, useEffect, useRef, useState} from 'react'
-import {useFetcher} from 'react-router'
-import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {
 	Command,
 	CommandEmpty,
@@ -10,11 +5,16 @@ import {
 	CommandInput,
 	CommandItem,
 	CommandList,
-} from '~/components/ui/command'
-import {Popover, PopoverContent, PopoverTrigger} from '~/components/ui/popover'
-import {type action as fontAction} from '~/routes/api+/fonts+/searchMany'
-import {updateTemporaryFontStyleTags} from '~/utils/misc/fonts'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/command'
+import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
+import {type action as fontAction} from '@/routes/api+/fonts+/searchMany'
+import {updateTemporaryFontStyleTags} from '@/utils/misc/fonts'
+import {cn} from '@/utils/misc/misc'
+import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
+import {type FontInfo} from '@prisma/client'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {useFetcher} from 'react-router'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
 
 export default function FontSelect({
 	fontSelection,

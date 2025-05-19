@@ -1,3 +1,20 @@
+import {Calendar} from '@/components/calendar'
+import {AppleIcon} from '@/components/icons/apple_icon'
+import {GoogleCalendarIcon} from '@/components/icons/google_calendar_icon'
+import {MicrosoftIcon} from '@/components/icons/microsoft_icon'
+import {OutlookIcon} from '@/components/icons/outlook_icon'
+import {YahooIcon} from '@/components/icons/yahoo_icon'
+import {buttonVariants} from '@/components/ui/button'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogTitle,
+} from '@/components/ui/responsive-dialog'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
+import {getAbbreviation} from '@/utils/date-time/date-time'
+import {formatAddress} from '@/utils/events/events'
+import {lightenHexColor} from '@/utils/misc/colors'
+import {cn} from '@/utils/misc/misc'
 import {google, ics, office365, outlook, yahoo} from 'calendar-link'
 import confetti from 'canvas-confetti'
 import {format, formatISO, isEqual, startOfDay} from 'date-fns'
@@ -6,23 +23,6 @@ import {convert} from 'html-to-text'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useEffect} from 'react'
 import {Link} from 'react-router'
-import {Calendar} from '~/components/calendar'
-import {AppleIcon} from '~/components/icons/apple_icon'
-import {GoogleCalendarIcon} from '~/components/icons/google_calendar_icon'
-import {MicrosoftIcon} from '~/components/icons/microsoft_icon'
-import {OutlookIcon} from '~/components/icons/outlook_icon'
-import {YahooIcon} from '~/components/icons/yahoo_icon'
-import {buttonVariants} from '~/components/ui/button'
-import {
-	ResponsiveDialog,
-	ResponsiveDialogContent,
-	ResponsiveDialogTitle,
-} from '~/components/ui/responsive-dialog'
-import {type PreviewEventConfig} from '~/routes/events+/p.$id+'
-import {getAbbreviation} from '~/utils/date-time/date-time'
-import {formatAddress} from '~/utils/events/events'
-import {lightenHexColor} from '~/utils/misc/colors'
-import {cn} from '~/utils/misc/misc'
 import {type EventProps} from './details'
 
 interface PostRegistrationDialogProps {

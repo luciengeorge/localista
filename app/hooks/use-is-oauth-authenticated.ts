@@ -1,10 +1,10 @@
-import {useEffect, useState} from 'react'
-import {useFetcher} from 'react-router'
 import type {
 	HUBSPOT_PROVIDER_NAME,
 	SALESFORCE_PROVIDER_NAME,
-} from '~/components/provider-connection-form'
-import {type loader} from '~/routes/api+/oauth+/$provider'
+} from '@/components/provider-connection-form'
+import {type loader} from '@/routes/api+/oauth+/$provider'
+import {useEffect, useState} from 'react'
+import {useFetcher} from 'react-router'
 
 export function useIsOauthAuthenticated(
 	provider: typeof SALESFORCE_PROVIDER_NAME | typeof HUBSPOT_PROVIDER_NAME,

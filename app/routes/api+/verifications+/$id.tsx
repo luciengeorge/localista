@@ -1,9 +1,9 @@
+import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {redirect} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
 import type {Route} from './+types/$id'
 
 export async function loader({request}: Route.LoaderArgs) {

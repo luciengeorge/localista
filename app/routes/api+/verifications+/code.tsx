@@ -1,22 +1,22 @@
-import {parseWithZod} from '@conform-to/zod'
-import {data, redirect} from 'react-router'
-import {z} from 'zod'
-import {VerificationEmail} from '~/components/emails/verification_email'
-import {prepareVerification} from '~/routes/_auth+/verify'
-import {THREE_DAYS} from '~/routes/settings+/members'
+import {VerificationEmail} from '@/components/emails/verification_email'
+import {prepareVerification} from '@/routes/_auth+/verify'
+import {THREE_DAYS} from '@/routes/settings+/members'
 import {
 	TARGET_QUERY_PARAM,
 	TYPE_QUERY_PARAM,
 	VerificationTypeSchema,
-} from '~/utils/auth/auth-schemas'
-import {requireAnonymous} from '~/utils/auth/auth.server'
+} from '@/utils/auth/auth-schemas'
+import {requireAnonymous} from '@/utils/auth/auth.server'
 import {
 	createToastHeaders,
 	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {sendEmail} from '~/utils/providers/resend.server'
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {sendEmail} from '@/utils/providers/resend.server'
+import {parseWithZod} from '@conform-to/zod'
+import {data, redirect} from 'react-router'
+import {z} from 'zod'
 import type {Route} from './+types/code'
 
 export const NewCodeSchema = z.object({

@@ -1,3 +1,28 @@
+import {CalendarField, ErrorList, Form, WarningList} from '@/components/forms'
+import {InputErrorWrapper} from '@/components/input_error_wrapper'
+import {Button} from '@/components/ui/button'
+import {Label} from '@/components/ui/label'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from '@/components/ui/responsive-dialog'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {requireUser} from '@/utils/auth/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {
 	getFormProps,
 	getInputProps,
@@ -13,31 +38,6 @@ import {useState} from 'react'
 import {data, useActionData, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {CalendarField, ErrorList, Form, WarningList} from '~/components/forms'
-import {InputErrorWrapper} from '~/components/input_error_wrapper'
-import {Button} from '~/components/ui/button'
-import {Label} from '~/components/ui/label'
-import {
-	ResponsiveDialog,
-	ResponsiveDialogContent,
-	ResponsiveDialogHeader,
-	ResponsiveDialogTitle,
-} from '~/components/ui/responsive-dialog'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {requireUser} from '~/utils/auth/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
 import {WorkshopTypeSchema} from '../../route'
 import type {Route} from './+types/new'
 

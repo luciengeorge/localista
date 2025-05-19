@@ -1,3 +1,6 @@
+import {EmailSchema} from '@/utils/auth/auth-schemas'
+import {prisma} from '@/utils/data/db.server'
+import {castDate} from '@/utils/date-time/date-time'
 import {
 	CustomerIoRegion,
 	type CustomField,
@@ -11,9 +14,6 @@ import {camelCase, capitalCase} from 'change-case'
 import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
 import stringSimilarity from 'string-similarity'
 import {z} from 'zod'
-import {EmailSchema} from '~/utils/auth/auth-schemas'
-import {prisma} from '~/utils/data/db.server'
-import {castDate} from '~/utils/date-time/date-time'
 
 const CONTACT_PREDEFINED_FIELDS = [
 	{

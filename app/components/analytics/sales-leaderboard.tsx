@@ -1,16 +1,16 @@
-import {ArrowDown, ArrowUp, Search} from 'lucide-react'
-import {useMemo, useState} from 'react'
-import {Button} from '~/components/ui/button'
-import {Card, CardContent, CardHeader, CardTitle} from '~/components/ui/card'
+import {Button} from '@/components/ui/button'
+import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
-import {Input} from '~/components/ui/input'
-import {useBreakpoint} from '~/hooks/use-breakpoint'
-import {cn} from '~/utils/misc/misc'
+} from '@/components/ui/dropdown-menu'
+import {Input} from '@/components/ui/input'
+import {useBreakpoint} from '@/hooks/use-breakpoint'
+import {cn} from '@/utils/misc/misc'
+import {ArrowDown, ArrowUp, Search} from 'lucide-react'
+import {useMemo, useState} from 'react'
 import {CoinIcon} from '../icons/coin-icon'
 import {MagnifyingGlassIcon} from '../icons/magnifying-glass-icon'
 import {RocketIcon} from '../icons/rocket_icon'

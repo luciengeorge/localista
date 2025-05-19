@@ -1,7 +1,8 @@
+import {useCssSafeId} from '@/hooks/use-css-safe-id'
 import * as React from 'react'
 import * as RechartsPrimitive from 'recharts'
 
-import {cn} from '~/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 
 const THEMES = {light: '', dark: '.dark'} as const
 
@@ -40,8 +41,8 @@ const ChartContainer = React.forwardRef<
 		>['children']
 	}
 >(({id, className, children, config, ...props}, ref) => {
-	const uniqueId = React.useId()
-	const chartId = `chart-${id || uniqueId.replace(/:/g, '')}`
+	const fallbackId = useCssSafeId()
+	const chartId = id || fallbackId
 
 	return (
 		<ChartContext.Provider value={{config}}>

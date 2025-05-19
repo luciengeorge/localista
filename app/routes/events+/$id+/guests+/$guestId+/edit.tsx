@@ -1,9 +1,9 @@
+import {ContactEdit} from '@/components/contacts/contact_edit'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {getGuestlistFieldInfos} from '@/utils/guests/guests.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {motion} from 'motion/react'
-import {ContactEdit} from '~/components/contacts/contact_edit'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
-import {getGuestlistFieldInfos} from '~/utils/guests/guests.server'
 import {type Route} from './+types/edit'
 
 export const handle = {

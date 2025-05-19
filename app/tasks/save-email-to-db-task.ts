@@ -1,12 +1,12 @@
+import {
+	getEmailInfo,
+	searchMessages,
+} from '@/utils/communication/email-engine/helpers.server'
+import {prisma} from '@/utils/data/db.server'
 import {EmailStatus} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {logger, task} from '@trigger.dev/sdk/v3'
 import {z} from 'zod'
-import {
-	getEmailInfo,
-	searchMessages,
-} from '~/utils/communication/email-engine/helpers.server'
-import {prisma} from '~/utils/data/db.server'
 
 export const saveEmailToDbTask = task({
 	id: 'save-email-to-db',

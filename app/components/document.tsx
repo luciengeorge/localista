@@ -1,10 +1,10 @@
+import {useIsMobile} from '@/hooks/use-mobile'
+import {useNonce} from '@/providers/nonce_provider'
 import {Analytics} from '@vercel/analytics/react'
 import {SpeedInsights} from '@vercel/speed-insights/react'
 import {Links, Meta, Scripts, ScrollRestoration} from 'react-router'
 import {Toaster} from 'sonner'
-import {useIsMobile} from '~/hooks/use-mobile'
-import {useNonce} from '~/providers/nonce_provider'
-import {ClientHintCheck} from '~/utils/client/client-hints'
+import {ClientHintCheck} from '../utils/client/client-hints'
 import {GlobalLoading} from './global-loading'
 
 interface DocumentProps {

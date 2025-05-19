@@ -5,24 +5,24 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
 import type {z} from 'zod'
 
-import {LanguageSelectDropdown} from '~/components/language-select-dropdown'
-import {Button} from '~/components/ui/button'
+import {LanguageSelectDropdown} from '@/components/language-select-dropdown'
+import {Button} from '@/components/ui/button'
 import {
 	ResponsiveDialog,
 	ResponsiveDialogContent,
 	ResponsiveDialogDescription,
 	ResponsiveDialogTitle,
-} from '~/components/ui/responsive-dialog'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {type action as transcribeAudioAction} from '~/routes/api+/notes+/transcribe_audio'
-import {formatSecondsToTimer} from '~/utils/date-time/date-time'
-import {getAudioWavRecorder} from '~/utils/media/media.client'
+} from '@/components/ui/responsive-dialog'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {type action as transcribeAudioAction} from '@/routes/api+/notes+/transcribe_audio'
+import {formatSecondsToTimer} from '@/utils/date-time/date-time'
+import {getAudioWavRecorder} from '@/utils/media/media.client'
 import {
 	DeepgramSupportedLanguageCodes,
 	TranscribeAudioServices,
-} from '~/utils/media/stt/schemas'
-import {cn} from '~/utils/misc/misc'
+} from '@/utils/media/stt/schemas'
+import {cn} from '@/utils/misc/misc'
 import {ServiceSelectDropdown} from './service-select'
 
 interface NoteTranscriberProps {

@@ -1,14 +1,14 @@
-import {ReviewStatus} from '@prisma/client'
-import {captureException} from '@sentry/react-router'
-import {logger, task} from '@trigger.dev/sdk/v3'
-import {prisma} from '~/utils/data/db.server'
-import {getIsPaidEvent} from '~/utils/events/events.server'
-import {chunk} from '~/utils/misc/array'
+import {prisma} from '@/utils/data/db.server'
+import {getIsPaidEvent} from '@/utils/events/events.server'
+import {chunk} from '@/utils/misc/array'
 import {
 	EMAILS_QUEUE,
 	TRIGGER_BATCH_SIZE_LIMIT,
-} from '~/utils/providers/trigger.server'
-import {StripePaymentIntentStatusSchema} from '~/utils/stripe/schemas'
+} from '@/utils/providers/trigger.server'
+import {StripePaymentIntentStatusSchema} from '@/utils/stripe/schemas'
+import {ReviewStatus} from '@prisma/client'
+import {captureException} from '@sentry/react-router'
+import {logger, task} from '@trigger.dev/sdk/v3'
 import {scheduleEmailTask} from './schedule-email-task'
 
 export const LAUNCH_CAMPAIGN_TASK_ID = 'launch-campaign'

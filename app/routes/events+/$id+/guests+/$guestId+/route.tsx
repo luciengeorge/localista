@@ -1,8 +1,8 @@
+import {Error} from '@/components/error'
+import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {useQueryState} from 'nuqs'
 import {Outlet, useParams} from 'react-router'
-import {Error} from '~/components/error'
-import {prisma} from '~/utils/data/db.server'
 import {serialize} from '../../guests'
 import {type Route} from './+types/route'
 

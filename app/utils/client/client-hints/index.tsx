@@ -1,7 +1,7 @@
+import {useRequestInfo} from '@/hooks/use-request-info.ts'
 import {getHintUtils} from '@epic-web/client-hints'
 import {useEffect} from 'react'
 import {useRevalidator} from 'react-router'
-import {useRequestInfo} from '~/hooks/use-request-info.ts'
 import {mobileHint, subscribeToScreenSizeChange} from './mobile'
 
 const hintsUtils = getHintUtils({

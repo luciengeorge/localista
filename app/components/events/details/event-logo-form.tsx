@@ -1,16 +1,16 @@
+import {Button} from '@/components/ui/button'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher.ts'
+import {
+	ALLOWED_FILE_TYPES,
+	type action as logoAction,
+} from '@/routes/api+/events+/$id+/logo.tsx'
+import {cn} from '@/utils/misc/misc'
 import {Cancel01Icon, Edit01Icon, ImageAdd01Icon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
-import {Button} from '~/components/ui/button'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher.ts'
-import {
-	ALLOWED_FILE_TYPES,
-	type action as logoAction,
-} from '~/routes/api+/events+/$id+/logo.tsx'
-import {cn} from '~/utils/misc/misc'
 
 export default function EventLogoForm({
 	eventId,

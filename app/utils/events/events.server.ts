@@ -1,3 +1,4 @@
+import {LOCALISTA} from '@/utils/misc/misc'
 import {
 	type Client,
 	ContactCoreField,
@@ -12,7 +13,6 @@ import {
 import {type DefaultArgs} from '@prisma/client/runtime/library'
 import {differenceInSeconds} from 'date-fns'
 import {createEvent, type EventAttributes, type GeoCoordinates} from 'ics'
-import {LOCALISTA} from '~/utils/misc/misc'
 import {prisma} from '../data/db.server'
 import {calculateMedianTimeSpent} from '../date-time/date-time'
 

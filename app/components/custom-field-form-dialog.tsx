@@ -1,3 +1,7 @@
+import {useHydrated} from '@/hooks/use-hydrated'
+import {type action as customFieldAction} from '@/routes/customFields+/index'
+import {NewCustomFieldSchema} from '@/utils/custom-field/schema'
+import {cn, getParsedPhoneNumber} from '@/utils/misc/misc'
 import {
 	getFieldsetProps,
 	getFormProps,
@@ -16,10 +20,6 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {match} from 'ts-pattern'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {type action as customFieldAction} from '~/routes/customFields+/index'
-import {NewCustomFieldSchema} from '~/utils/custom-field/schema'
-import {cn, getParsedPhoneNumber} from '~/utils/misc/misc'
 import {
 	getCustomFieldInputType,
 	getCustomFieldTypeDecoratorProps,

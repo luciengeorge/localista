@@ -1,10 +1,10 @@
+import {useHydrated} from '@/hooks/use-hydrated'
+import {CommTypeSchema} from '@/routes/events+/$id+/communication+/$slug'
+import {type loader as eventLoader} from '@/routes/events+/$id+/index'
+import {cn} from '@/utils/misc/misc'
 import {ModernTvIcon, ZapIcon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {Link, useLoaderData} from 'react-router'
-import {useHydrated} from '~/hooks/use-hydrated'
-import {CommTypeSchema} from '~/routes/events+/$id+/communication+/$slug'
-import {type loader as eventLoader} from '~/routes/events+/$id+/index'
-import {cn} from '~/utils/misc/misc'
 import {BroadcastIcon} from '../icons/broadcast_icon'
 import {DashboardIcon} from '../icons/dashboard_icon'
 import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
@@ -83,7 +83,7 @@ export function EventMenu() {
 											>
 												Manage Pages
 											</h6>
-											<span className="text-secondary-700">
+											<span className="text-accent-foreground">
 												Manage your event's pages & forms
 											</span>
 										</div>
@@ -123,7 +123,7 @@ export function EventMenu() {
 									>
 										Manage guest list
 									</h6>
-									<span className="text-secondary-700">
+									<span className="text-accent-foreground">
 										Optimize your guest list
 									</span>
 								</div>
@@ -171,7 +171,7 @@ export function EventMenu() {
 																	>
 																		Manage communication
 																	</h6>
-																	<span className="text-secondary-700 text-left">
+																	<span className="text-accent-foreground text-left">
 																		Manage communication with your guests
 																	</span>
 																</div>
@@ -255,7 +255,7 @@ export function EventMenu() {
 															>
 																Manage communication
 															</h6>
-															<span className="uppercase font-heading text-secondary-700 text-left">
+															<span className="uppercase font-heading text-accent-foreground text-left">
 																Manage communication with your guests
 															</span>
 														</div>
@@ -307,7 +307,7 @@ export function EventMenu() {
 													>
 														Manage Workshops
 													</h6>
-													<span className="text-secondary-700">
+													<span className="text-accent-foreground">
 														Create and manage workshops for your event
 													</span>
 												</div>
@@ -352,7 +352,7 @@ export function EventMenu() {
 													>
 														Event Analytics
 													</h6>
-													<span className="text-secondary-700">
+													<span className="text-accent-foreground">
 														View analytics for your event
 													</span>
 												</div>

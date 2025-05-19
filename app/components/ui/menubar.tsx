@@ -2,7 +2,7 @@ import {CheckIcon, ChevronRightIcon, DotFilledIcon} from '@radix-ui/react-icons'
 import * as MenubarPrimitive from '@radix-ui/react-menubar'
 import * as React from 'react'
 
-import {cn} from '~/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 
 const MenubarMenu = MenubarPrimitive.Menu
 

@@ -1,7 +1,7 @@
+import {cn} from '@/utils/misc/misc'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import {useEffect, useState} from 'react'
 import {Link} from 'react-router'
-import {cn} from '~/utils/misc/misc'
 
 export default function BackLink(
 	props: Omit<React.ComponentPropsWithoutRef<typeof Link>, 'to'> & {

@@ -1,26 +1,26 @@
+import calendarStylesheetUrl from '@/assets/stylesheets/calendar.css?url'
+import {CalendarDropdown} from '@/components/calendar-dropdown'
+import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
+import {EventAddress} from '@/components/events/details/event-address'
+import {EventCountdown} from '@/components/events/details/event-countdown'
+import {EventMenu} from '@/components/events/event-menu'
+import {ShareEventDialog} from '@/components/events/share-event-dialog'
+import {Button, buttonVariants} from '@/components/ui/button'
+import {Link} from '@/components/ui/link'
+import {Separator} from '@/components/ui/separator'
+import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
+import {cn} from '@/utils/misc/misc'
+import {getLocaleFromRequest} from '@/utils/web-http/request.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {Cancel01Icon, EyeIcon, Share08Icon} from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
-import calendarStylesheetUrl from '~/assets/stylesheets/calendar.css?url'
-import {CalendarDropdown} from '~/components/calendar-dropdown'
-import {ConfirmDeleteDialog} from '~/components/confirm_delete_dialog'
-import {EventAddress} from '~/components/events/details/event-address'
-import {EventCountdown} from '~/components/events/details/event-countdown'
-import {EventMenu} from '~/components/events/event-menu'
-import {ShareEventDialog} from '~/components/events/share-event-dialog'
-import {Button, buttonVariants} from '~/components/ui/button'
-import {Link} from '~/components/ui/link'
-import {Separator} from '~/components/ui/separator'
-import {Tooltip, TooltipContent, TooltipTrigger} from '~/components/ui/tooltip'
-import {requireUser} from '~/utils/auth/auth.server'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
-import {cn} from '~/utils/misc/misc'
-import {getLocaleFromRequest} from '~/utils/web-http/request.server'
 import {type Route} from './+types/index'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -318,7 +318,7 @@ export default function EventPDP({loaderData}: Route.ComponentProps) {
 								}}
 							/>
 						) : (
-							<article className="italic text-secondary-700">
+							<article className="italic text-accent-foreground">
 								No description provided
 							</article>
 						)}

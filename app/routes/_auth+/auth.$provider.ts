@@ -1,14 +1,14 @@
-import {redirect} from 'react-router'
 import {
 	EMAIL_PROVIDER_NAME,
 	ProviderNameSchema,
-} from '~/components/provider-connection-form'
-import {authenticator, requireUser} from '~/utils/auth/auth.server'
-import {generateAuthenticationLink} from '~/utils/communication/email-engine/helpers.server'
-import {getRedirectCookieHeader} from '~/utils/cookies/redirect-cookie.server.ts'
-import {redirectWithToast} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {getReferrerRoute} from '~/utils/web-http/web'
+} from '@/components/provider-connection-form'
+import {authenticator, requireUser} from '@/utils/auth/auth.server'
+import {generateAuthenticationLink} from '@/utils/communication/email-engine/helpers.server'
+import {getRedirectCookieHeader} from '@/utils/cookies/redirect-cookie.server.ts'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {getReferrerRoute} from '@/utils/web-http/web'
+import {redirect} from 'react-router'
 import type {Route} from './+types/auth.$provider'
 
 export async function loader({request}: Route.LoaderArgs) {

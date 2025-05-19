@@ -1,3 +1,7 @@
+import {EventCancelledEmail} from '@/components/emails/event_cancelled_email'
+import {ForgotPasswordEmail} from '@/components/emails/forgot_password_email'
+import {RsvpEmail} from '@/components/emails/rsvp_email'
+import {VerificationEmail} from '@/components/emails/verification_email'
 import {
 	type Client,
 	type Event,
@@ -7,10 +11,6 @@ import {
 } from '@prisma/client'
 import {render} from '@react-email/render'
 import type {z} from 'zod'
-import {EventCancelledEmail} from '~/components/emails/event_cancelled_email'
-import {ForgotPasswordEmail} from '~/components/emails/forgot_password_email'
-import {RsvpEmail} from '~/components/emails/rsvp_email'
-import {VerificationEmail} from '~/components/emails/verification_email'
 import {SlugSchema, type OnboardingTypeSchema} from './schemas'
 export async function getIframeHtml({
 	slug,

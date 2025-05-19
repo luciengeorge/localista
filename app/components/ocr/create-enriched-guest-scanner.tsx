@@ -1,9 +1,9 @@
+import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
+import {type action as extractEnrichmentFieldsAction} from '@/routes/api+/contacts+/extract-enrichment-fields'
 import {useCallback} from 'react'
 import {useNavigate} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {toast} from 'sonner'
-import {useAsyncFetcher} from '~/hooks/use-async-fetcher'
-import {type action as extractEnrichmentFieldsAction} from '~/routes/api+/contacts+/extract-enrichment-fields'
 import {DocumentScanner} from './document-scanner'
 
 interface CreateEnrichedGuestScannerProps {

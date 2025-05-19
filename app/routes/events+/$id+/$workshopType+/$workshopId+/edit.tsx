@@ -1,3 +1,19 @@
+import {Field, Form, TextAreaField} from '@/components/forms'
+import {Button} from '@/components/ui/button'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+	ResponsiveDialogHeader,
+	ResponsiveDialogTitle,
+} from '@/components/ui/responsive-dialog'
+import {useIsPending} from '@/hooks/use-is-pending'
+import {requireUser} from '@/utils/auth/auth.server'
+import {
+	createToastHeaders,
+	redirectWithToast,
+} from '@/utils/cookies/toast.server'
+import {prisma} from '@/utils/data/db.server'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
@@ -7,22 +23,6 @@ import {useEffect, useState} from 'react'
 import {data, useLocation, useNavigate} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {Field, Form, TextAreaField} from '~/components/forms'
-import {Button} from '~/components/ui/button'
-import {
-	ResponsiveDialog,
-	ResponsiveDialogContent,
-	ResponsiveDialogHeader,
-	ResponsiveDialogTitle,
-} from '~/components/ui/responsive-dialog'
-import {useIsPending} from '~/hooks/use-is-pending'
-import {requireUser} from '~/utils/auth/auth.server'
-import {
-	createToastHeaders,
-	redirectWithToast,
-} from '~/utils/cookies/toast.server'
-import {prisma} from '~/utils/data/db.server'
-import {validatePostRequest} from '~/utils/forms/forms.server'
 import {WorkshopTypeSchema} from '../route'
 import type {Route} from './+types/edit'
 

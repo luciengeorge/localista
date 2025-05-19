@@ -1,7 +1,7 @@
+import {cn} from '@/utils/misc/misc'
 import * as TabsPrimitive from '@radix-ui/react-tabs'
 import * as React from 'react'
 import {Link, type LinkProps} from 'react-router'
-import {cn} from '~/utils/misc/misc'
 import {ScrollArea} from './scroll-area'
 
 const Tabs = TabsPrimitive.Root

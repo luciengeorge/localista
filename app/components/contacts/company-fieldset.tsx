@@ -1,3 +1,7 @@
+import {type LoaderReturnType as LoaderReturnTypeGuest} from '@/routes/events+/$id+/guests+/$guestId+'
+import {type EnrichTaskResult} from '@/tasks/enrich-task'
+import {type ContactFormSchema} from '@/utils/contacts/schemas'
+import {isFieldHidden} from '@/utils/misc/misc'
 import {
 	getFieldsetProps,
 	getInputProps,
@@ -6,10 +10,6 @@ import {
 } from '@conform-to/react'
 import {useEffect} from 'react'
 import {type z} from 'zod'
-import {type LoaderReturnType as LoaderReturnTypeGuest} from '~/routes/events+/$id+/guests+/$guestId+'
-import {type EnrichTaskResult} from '~/tasks/enrich-task'
-import {type ContactFormSchema} from '~/utils/contacts/schemas'
-import {isFieldHidden} from '~/utils/misc/misc'
 import {Field} from '../forms'
 
 export function ContactCompanyFieldset({

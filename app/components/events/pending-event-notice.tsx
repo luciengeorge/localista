@@ -1,5 +1,5 @@
+import {Card} from '@/components/ui/card'
 import {Calendar03Icon} from '@hugeicons/react'
-import {Card} from '~/components/ui/card'
 
 export default function PendingEventNotice({visible}: {visible: boolean}) {
 	return visible ? (

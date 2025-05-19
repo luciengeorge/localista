@@ -1,15 +1,15 @@
+import eventFormStylesheetUrl from '@/assets/stylesheets/events/form.css?url'
+import {EventForm, action} from '@/routes/events+/__event_form'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
+import {saveStripeAccount} from '@/utils/stripe/helpers.server'
+import {getClientTimezone} from '@/utils/web-http/request.server'
+import {getReferrerRoute} from '@/utils/web-http/web'
 import {invariantResponse} from '@epic-web/invariant'
 import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import {convert} from 'html-to-text'
 import moment from 'moment-timezone'
-import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
-import {EventForm, action} from '~/routes/events+/__event_form'
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
-import {saveStripeAccount} from '~/utils/stripe/helpers.server'
-import {getClientTimezone} from '~/utils/web-http/request.server'
-import {getReferrerRoute} from '~/utils/web-http/web'
 import {type Route} from './+types/edit'
 
 export {action}
@@ -136,6 +136,8 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		timezones,
 		countries,
 		referrerRoute,
+		googleMapsAPIKey: process.env.GOOGLE_MAPS_API_KEY,
+		client,
 		clientHasStripeAccount:
 			!!client.stripeAccount?.stripeId &&
 			client.stripeAccount?.detailsSubmitted &&
@@ -151,11 +153,12 @@ export default function EditEvent({loaderData}: Route.ComponentProps) {
 		countries,
 		referrerRoute,
 		clientHasStripeAccount,
+		googleMapsAPIKey,
+		client,
 	} = loaderData
 
 	return (
-		<div className="max-w-screen-2xl mx-auto">
-			<h2>Edit your event details</h2>
+		<div className="max-w-screen-xl mx-auto">
 			<EventForm
 				event={event}
 				localTimezone={localTimezone}
@@ -163,6 +166,8 @@ export default function EditEvent({loaderData}: Route.ComponentProps) {
 				countries={countries}
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
+				googleMapsAPIKey={googleMapsAPIKey}
+				client={client}
 			/>
 		</div>
 	)

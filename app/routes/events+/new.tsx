@@ -1,11 +1,11 @@
+import eventFormStylesheetUrl from '@/assets/stylesheets/events/form.css?url'
+import {getUser} from '@/utils/auth/auth.server.ts'
+import {saveStripeAccount} from '@/utils/stripe/helpers.server.ts'
+import {getClientTimezone} from '@/utils/web-http/request.server.ts'
+import {getReferrerRoute} from '@/utils/web-http/web.ts'
 import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
-import eventFormStylesheetUrl from '~/assets/stylesheets/events/form.css?url'
-import {getUser} from '~/utils/auth/auth.server.ts'
-import {saveStripeAccount} from '~/utils/stripe/helpers.server.ts'
-import {getClientTimezone} from '~/utils/web-http/request.server.ts'
-import {getReferrerRoute} from '~/utils/web-http/web.ts'
 import {type Route} from './+types/new'
 import {action, EventForm} from './__event_form.tsx'
 
@@ -87,13 +87,17 @@ export async function loader({request}: Route.LoaderArgs) {
 		? '/events'
 		: getReferrerRoute(request)
 
+	const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
+
 	return {
 		user,
 		authenticated: !!user && !!client,
+		googleMapsAPIKey,
 		localTimezone,
 		countries,
 		timezones,
 		referrerRoute,
+		client,
 		clientHasStripeAccount:
 			client !== null &&
 			!!client.stripeAccount?.stripeId &&
@@ -110,11 +114,12 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 		referrerRoute,
 		authenticated,
 		clientHasStripeAccount,
+		googleMapsAPIKey,
+		client,
 	} = loaderData
 
 	return (
-		<div className="max-w-screen-2xl mx-auto">
-			<h1>Enter your event details</h1>
+		<div className="max-w-screen-xl mx-auto">
 			<EventForm
 				localTimezone={localTimezone}
 				timezones={timezones}
@@ -122,6 +127,8 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 				referrerRoute={referrerRoute}
 				clientHasStripeAccount={clientHasStripeAccount}
 				authenticated={authenticated}
+				googleMapsAPIKey={googleMapsAPIKey}
+				client={client}
 			/>
 		</div>
 	)

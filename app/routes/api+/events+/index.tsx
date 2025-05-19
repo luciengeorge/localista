@@ -1,5 +1,5 @@
-import {requireUser} from '~/utils/auth/auth.server'
-import {prisma} from '~/utils/data/db.server'
+import {requireUser} from '@/utils/auth/auth.server'
+import {prisma} from '@/utils/data/db.server'
 import type {Route} from './+types/index'
 
 export async function loader({request}: Route.LoaderArgs) {

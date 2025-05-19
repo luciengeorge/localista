@@ -1,3 +1,17 @@
+import {Label} from '@/components/ui/label'
+import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from '@/components/ui/select'
+import {
+	type MiniGuestFormFieldSchema,
+	type MiniGuestFormSchema,
+	type loader as guestViewLoader,
+} from '@/routes/api+/mini_guest_forms+/route'
 import {
 	type FieldMetadata,
 	type FormMetadata,
@@ -9,20 +23,6 @@ import {ContactCoreField, ViewFieldType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import converter from 'number-to-words'
 import {type z} from 'zod'
-import {Label} from '~/components/ui/label'
-import {RadioGroup, RadioGroupItem} from '~/components/ui/radio-group'
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from '~/components/ui/select'
-import {
-	type MiniGuestFormFieldSchema,
-	type MiniGuestFormSchema,
-	type loader as guestViewLoader,
-} from '~/routes/api+/mini_guest_forms+/route'
 
 interface MiniguestFormFieldFieldsetProps {
 	config: FieldMetadata<z.infer<typeof MiniGuestFormFieldSchema>>

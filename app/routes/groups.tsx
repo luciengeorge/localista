@@ -1,5 +1,5 @@
+import {requireUser} from '@/utils/auth/auth.server'
 import {Outlet, redirect} from 'react-router'
-import {requireUser} from '~/utils/auth/auth.server'
 import {type Route} from './+types/groups'
 
 export const handle = {

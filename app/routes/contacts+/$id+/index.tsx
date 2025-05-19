@@ -1,5 +1,5 @@
+import {Contact} from '@/components/contacts/contact'
 import {useRouteLoaderData} from 'react-router'
-import {Contact} from '~/components/contacts/contact'
 import {ROUTE_ID, type LoaderReturnType} from './route'
 export async function loader() {
 	return {}

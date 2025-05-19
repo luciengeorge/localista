@@ -1,7 +1,7 @@
+import overrideDialogStylesheet from '@/assets/stylesheets/override-dialog.css?url'
 import {ArrowLeft01Icon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Link} from 'react-router'
-import overrideDialogStylesheet from '~/assets/stylesheets/override-dialog.css?url'
 import type {Route} from './+types/new'
 import {TemplateForm, action} from './__template_form'
 

@@ -1,3 +1,16 @@
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '@/components/ui/card'
+import {
+	ChartContainer,
+	ChartTooltip,
+	ChartTooltipContent,
+} from '@/components/ui/chart'
+import {cn} from '@/utils/misc/misc'
 import pluralize from 'pluralize'
 import {
 	Customized,
@@ -8,19 +21,6 @@ import {
 	ResponsiveContainer,
 	Text,
 } from 'recharts'
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from '~/components/ui/card'
-import {
-	ChartContainer,
-	ChartTooltip,
-	ChartTooltipContent,
-} from '~/components/ui/chart'
-import {cn} from '~/utils/misc/misc'
 import {TruncatedText} from './truncated_text'
 import {ScrollArea} from './ui/scroll-area'
 interface PieChartDataItem {

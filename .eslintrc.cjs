@@ -2,6 +2,7 @@
 module.exports = {
 	root: true,
 	parserOptions: {
+		EXPERIMENTAL_useProjectService: true,
 		ecmaVersion: 'latest',
 		sourceType: 'module',
 		ecmaFeatures: {
@@ -13,7 +14,7 @@ module.exports = {
 		commonjs: true,
 		es6: true,
 	},
-	ignorePatterns: ['!**/.server', '!**/.client'],
+	ignorePatterns: ['!**/.server', '!**/.client', 'prisma/client/**'],
 	plugins: ['react-hooks'],
 	extends: ['eslint:recommended', 'prettier', 'plugin:react-hooks/recommended'],
 	rules: {

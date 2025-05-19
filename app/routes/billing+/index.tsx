@@ -1,8 +1,8 @@
+import {Plan} from '@/components/billing/plan'
+import {action} from '@/routes/billing'
+import {requireUser} from '@/utils/auth/auth.server'
+import {stripe} from '@/utils/stripe/stripe.server'
 import type Stripe from 'stripe'
-import {Plan} from '~/components/billing/plan'
-import {action} from '~/routes/billing'
-import {requireUser} from '~/utils/auth/auth.server'
-import {stripe} from '~/utils/stripe/stripe.server'
 import type {Route} from './+types/index'
 
 export {action}

@@ -1,7 +1,8 @@
+import {useCssSafeId} from '@/hooks/use-css-safe-id'
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area'
 import * as React from 'react'
 
-import {cn} from '~/utils/misc/misc'
+import {cn} from '@/utils/misc/misc'
 
 const ScrollArea = React.forwardRef<
 	React.ElementRef<typeof ScrollAreaPrimitive.Root>,
@@ -24,7 +25,7 @@ const ScrollArea = React.forwardRef<
 		},
 		ref,
 	) => {
-		const uid = React.useId().replaceAll(':', '')
+		const uid = useCssSafeId()
 		const isHorizontal = props.dir === 'ltr' || props.dir === 'rtl'
 		const viewportRef = React.useRef<HTMLDivElement>(null)
 		const [scrollState, setScrollState] = React.useState({

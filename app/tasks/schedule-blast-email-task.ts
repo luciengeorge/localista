@@ -1,10 +1,10 @@
+import {upsertCommunication} from '@/utils/communication/communication.server'
+import {prisma} from '@/utils/data/db.server'
+import {computeSendAt} from '@/utils/events/campaigns/campaigns.server'
+import {EMAILS_QUEUE} from '@/utils/providers/trigger.server'
 import {TemplateType} from '@prisma/client'
 import {idempotencyKeys, logger, task} from '@trigger.dev/sdk/v3'
 import {differenceInSeconds} from 'date-fns'
-import {upsertCommunication} from '~/utils/communication/communication.server'
-import {prisma} from '~/utils/data/db.server'
-import {computeSendAt} from '~/utils/events/campaigns/campaigns.server'
-import {EMAILS_QUEUE} from '~/utils/providers/trigger.server'
 import {
 	SEND_BLAST_EMAIL_TASK_ID,
 	sendBlastEmailTask,

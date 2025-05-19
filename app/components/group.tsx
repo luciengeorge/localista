@@ -1,8 +1,8 @@
+import {type Member} from '@/routes/groups+/$id'
+import {formatDateTime} from '@/utils/date-time/date-time'
+import {cn} from '@/utils/misc/misc'
 import {type Group, type User} from '@prisma/client'
 import {Link} from 'react-router'
-import {type Member} from '~/routes/groups+/$id'
-import {formatDateTime} from '~/utils/date-time/date-time'
-import {cn} from '~/utils/misc/misc'
 import {GroupMember} from './group_member'
 
 export function Group({
