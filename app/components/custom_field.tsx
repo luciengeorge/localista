@@ -1,7 +1,7 @@
 import {parseCustomFieldData} from '@/utils/custom-field/custom_field'
 import {formatDateTime} from '@/utils/date-time/date-time'
 import {getSymbol} from '@/utils/misc/currencies'
-import {cn} from '@/utils/misc/misc'
+import {cn, isObjectEmpty} from '@/utils/misc/misc'
 import {MinusSignIcon} from '@hugeicons/react'
 import {
 	type ContactCustomField,
@@ -13,7 +13,6 @@ import {FormattedNumber} from 'react-intl'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {Link} from 'react-router'
 import {match} from 'ts-pattern'
-import {isObjectEmpty} from '../utils/misc/misc.server'
 import {buttonVariants} from './ui/button'
 
 export function CustomField({

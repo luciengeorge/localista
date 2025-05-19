@@ -38,7 +38,12 @@ import {prisma} from '@/utils/data/db.server'
 import {formatDateString} from '@/utils/date-time/date-time'
 import {validatePostRequest} from '@/utils/forms/forms.server'
 import {upsertGuest} from '@/utils/guests/guests.server'
-import {cn, getParsedPhoneNumber, isFieldHidden} from '@/utils/misc/misc'
+import {
+	cn,
+	getParsedPhoneNumber,
+	isFieldHidden,
+	isObjectEmpty,
+} from '@/utils/misc/misc'
 import {uploadFromUrlToCloudflare} from '@/utils/providers/cloudflare.server'
 import {getData} from '@/utils/web-http/response.server'
 import {getReferrerRoute} from '@/utils/web-http/web'
@@ -78,7 +83,6 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {isObjectEmpty} from '~/app/utils/misc/misc.server'
 import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
 import type {Route} from './+types/new'
