@@ -12,12 +12,13 @@ import {EventDetails} from '~/app/components/events/details/details.tsx'
 import {RegistrationFormBuilder} from '~/app/components/events/registration-form-builder/index.tsx'
 import {ShareEventBanner} from '~/app/components/events/share-event-banner'
 import ArticleContainer from '~/app/components/ui/article-container.tsx'
+import {TabsLink} from '~/app/components/ui/tabs.tsx'
 import {requireUser} from '~/app/utils/auth/auth.server.ts'
 import {prisma} from '~/app/utils/data/db.server.ts'
 import {shiftHexColor} from '~/app/utils/misc/colors.ts'
-import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
-import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
-import {type Route} from './+types/route.ts'
+import EventConfigForm from '../p.$id+/__event_config_form'
+import {type PreviewEventConfig} from '../p.$id+/index'
+import {type Route} from './+types/pages.ts'
 
 export async function loader({
 	request,
@@ -208,7 +209,8 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
-	const [tab, setTab] = useQueryState('tab') ?? 'landing'
+	const [searchTab, setTab] = useQueryState('tab')
+	const tab = searchTab ?? 'landing'
 	const [currentStep, setCurrentStep] = useState(1)
 
 	useEffect(() => {
@@ -222,51 +224,24 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 	return (
 		<>
 			<div className="flex flex-col">
-				<h1 className="font-unbounded">Design your event page</h1>
+				<h1 className="font-unbounded mb-2">Design your event page</h1>
 				<ShareEventBanner
 					title="Share this form"
 					event={event}
 					client={client}
 					className="mb-2"
 				/>
-				<EventLogoForm
-					eventId={event.id}
-					eventLogoAdded={eventLogoAdded}
-					eventLogoUrl={eventLogoUrl}
-					className="absolute !top-3 left-3"
-					size={eventLogoSizePx}
-				/>
-				<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<div className="relative group">
-								<div className="absolute transition-all duration-750 opacity-20 -inset-px bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] rounded-xl blur-md group-hover:opacity-100 group-hover:-inset-1 group-hover:duration-200 animate-tilt"></div>
-								<Button
-									type="button"
-									variant="default"
-									size="icon"
-									onClick={() => setConfigFormOpen(true)}
-									className="relative z-10"
-								>
-									<span className="sr-only">Customise pages theme</span>
-									<BrushIcon className="size-4" />
-								</Button>
-							</div>
-						</TooltipTrigger>
-						<TooltipContent>Customise pages theme</TooltipContent>
-					</Tooltip>
-					<Link
-						to={`/events/p/${event.id}`}
-						className={cn(
-							buttonVariants({variant: 'default'}),
-							'flex items-center gap-2',
-						)}
-						target="_blank"
-						rel="noreferrer"
+				<div className="flex gap-x-8 grow items-center relative overflow-x-auto mb-2">
+					<TabsLink
+						to="?tab=landing"
+						prefetch="intent"
+						active={tab === 'landing'}
 					>
-						<span className="max-sm:sr-only">Preview event page</span>
-						<EyeIcon className="size-4" />
-					</Link>
+						Your event page
+					</TabsLink>
+					<TabsLink to="?tab=form" prefetch="intent" active={tab === 'form'}>
+						Your Questionnaire
+					</TabsLink>
 				</div>
 				<div
 					className="relative w-full rounded-xl p-4 sm:p-10 border"
@@ -278,6 +253,45 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 					}}
 					suppressHydrationWarning
 				>
+					<EventLogoForm
+						eventId={event.id}
+						eventLogoAdded={eventLogoAdded}
+						eventLogoUrl={eventLogoUrl}
+						className="absolute !top-3 left-3"
+						size={eventLogoSizePx}
+					/>
+					<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<div className="relative group">
+									<div className="absolute transition-all duration-750 opacity-20 -inset-px bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] rounded-xl blur-md group-hover:opacity-100 group-hover:-inset-1 group-hover:duration-200 animate-tilt"></div>
+									<Button
+										type="button"
+										variant="default"
+										size="icon"
+										onClick={() => setConfigFormOpen(true)}
+										className="relative z-10"
+									>
+										<span className="sr-only">Customise pages theme</span>
+										<BrushIcon className="size-4" />
+									</Button>
+								</div>
+							</TooltipTrigger>
+							<TooltipContent>Customise pages theme</TooltipContent>
+						</Tooltip>
+						<Link
+							to={`/events/p/${event.id}`}
+							className={cn(
+								buttonVariants({variant: 'default'}),
+								'flex items-center gap-2',
+							)}
+							target="_blank"
+							rel="noreferrer"
+						>
+							<span className="max-sm:sr-only">Preview event page</span>
+							<EyeIcon className="size-4" />
+						</Link>
+					</div>
 					<ArticleContainer className="max-sm:pt-20" size="lg">
 						{tab === 'landing' ? (
 							<EventDetails
@@ -288,7 +302,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 								eventLogoUrl={eventLogoUrl}
 								googleMapsAPIKey={googleMapsAPIKey}
 							/>
-						) : form ? (
+						) : form && tab === 'form' ? (
 							<RegistrationFormBuilder
 								form={form}
 								formStepNumber={currentStep}

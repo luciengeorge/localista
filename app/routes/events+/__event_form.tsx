@@ -916,7 +916,7 @@ export function EventForm({
 												<div className="relative mx-auto w-auto h-auto aspect-[2/3] max-h-[600px] focus:ring-primary bg-accent">
 													{previewImage || placeholderImageUrl ? (
 														<div className="relative w-full h-full focus:ring-primary">
-															{previewImage ? (
+															{!existingImage && previewImage ? (
 																<div className="pointer-events-none absolute -left-1 top-0 -translate-y-1/3 -rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
 																	new
 																</div>

@@ -23,8 +23,11 @@ const TabsList = React.forwardRef<
 ))
 TabsList.displayName = TabsPrimitive.List.displayName
 
-export const TabsTriggerBaseClassName =
-	'justify-center whitespace-nowrap border-b-2 pb-4 text-sm ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 !bg-transparent pb-3 border-transparent data-[state=active]:shadow-none data-[state=active]:border-primary-500 data-[state=active]:font-medium rounded-none outline-none font-thin gap-x-2 group inline-flex items-center  shrink-0 z-10 gap-3 border-transparent text-muted-foreground hover:text-primary data-[state=active]:border-primary data-[state=active]:text-primary'
+export const TabsTriggerBaseClassName = `justify-center whitespace-nowrap border-b-2 pb-1 text-base font-heading ring-offset-background transition-all focus-visible:ring-2 focus-visible:ring-ring
+  focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 !bg-transparent border-transparent
+  data-[state=active]:shadow-none data-[state=active]:border-primary-500 data-[state=active]:font-medium rounded-none
+  outline-none font-thin gap-x-2 group inline-flex items-center  shrink-0 z-10
+  gap-3 border-transparent !text-foreground hover:opacity-75 data-[state=active]:border-foreground`
 
 const TabsTrigger = React.forwardRef<
 	React.ElementRef<typeof TabsPrimitive.Trigger>,

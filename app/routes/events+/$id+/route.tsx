@@ -24,7 +24,7 @@ export const handle = {
 			variant: 'link',
 		},
 		{
-			to: `/events/${data.event.id}/pages/landing?confirmCancelOpen=true`,
+			to: `/events/${data.event.id}/pages?confirmCancelOpen=true`,
 			label: 'cancel event',
 			variant: 'link-destructive',
 		},
@@ -84,7 +84,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const isExactPath = url.pathname === `/events/${eventId}`
 
 	if (isExactPath) {
-		return redirect(`/events/${eventId}/pages/landing`)
+		return redirect(`/events/${eventId}/pages`)
 	}
 
 	const event = await prisma.event.findUnique({

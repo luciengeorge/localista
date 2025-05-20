@@ -224,7 +224,7 @@ export function Header() {
 								to={link.to}
 								prefetch="intent"
 								className={cn(
-									'text-sm md:text-base whitespace-nowrap !px-2 lg:!px-4 p-2 !rounded-2xl bg-accent border !leading-none',
+									'text-sm md:text-base whitespace-nowrap !px-2 lg:!px-4 p-2 !rounded-2xl bg-accent border !leading-none !text-foreground hover:opacity-75',
 									{
 										'bg-black !text-white':
 											link.active?.(pathname) || pathname.includes(link.to),
