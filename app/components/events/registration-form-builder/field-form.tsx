@@ -10,6 +10,7 @@ import ComboBoxInput from '@/components/ui/combobox-input'
 import HintTooltip from '@/components/ui/hint-tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {FieldSchema} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
+import {type loader} from '@/routes/events+/$id+/pages'
 import {getCoreFieldDecoratorProps} from '@/utils/contacts/contacts'
 import {getCustomFieldTypeDecoratorProps} from '@/utils/custom-field/custom_field'
 import {cn} from '@/utils/misc/misc'
@@ -25,7 +26,6 @@ import {
 	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
-import {type loader} from '../../../routes/events+/$id+/pages+/form'
 
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<

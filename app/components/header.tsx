@@ -164,10 +164,10 @@ export function Header() {
 			},
 			...breadcrumbs.slice(-2),
 		]
-	const actionsMatches = matchesData
-		.filter(match => match.actions.length > 0)
-		.map(match => match.actions)
-	const actions = actionsMatches.at(-1) ?? []
+	// const actionsMatches = matchesData
+	// 	.filter(match => match.actions.length > 0)
+	// 	.map(match => match.actions)
+	// const actions = actionsMatches.at(-1) ?? []
 
 	const menuLinksMatches = matchesData
 		.filter(match => match.menuLinks.length > 0)

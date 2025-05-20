@@ -209,7 +209,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
-	const [searchTab, setTab] = useQueryState('tab')
+	const [searchTab] = useQueryState('tab')
 	const tab = searchTab ?? 'landing'
 	const [currentStep, setCurrentStep] = useState(1)
 

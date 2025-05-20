@@ -21,6 +21,7 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {useHydrated} from '@/hooks/use-hydrated'
 import {type action as deleteFieldAction} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
+import {type loader} from '@/routes/events+/$id+/pages'
 import {getCoreFieldDecoratorProps} from '@/utils/contacts/contacts'
 import {getCustomFieldTypeDecoratorProps} from '@/utils/custom-field/custom_field'
 import {type CustomFieldFormFieldSchema} from '@/utils/custom-field/schema'
@@ -46,7 +47,6 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
-import {type loader} from '../../../routes/events+/$id+/pages+/form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']
