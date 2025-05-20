@@ -1,6 +1,6 @@
 import {useIsMobile} from '@/hooks/use-mobile'
 import {cn} from '@/utils/misc/misc'
-import {type HugeiconsProps, MoreVerticalCircle01Icon} from '@hugeicons/react'
+import {type HugeiconsProps} from '@hugeicons/react'
 import type React from 'react'
 import {type ReactNode, useEffect, useState} from 'react'
 import {useLocation, useMatches} from 'react-router'
@@ -14,12 +14,6 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from './ui/breadcrumb'
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from './ui/dropdown-menu'
 import {Link} from './ui/link'
 import {ScrollArea} from './ui/scroll-area'
 import {Separator} from './ui/separator'
@@ -230,9 +224,9 @@ export function Header() {
 								to={link.to}
 								prefetch="intent"
 								className={cn(
-									'text-sm md:!text-base whitespace-nowrap !px-2 lg:!px-4',
+									'text-sm md:text-base whitespace-nowrap !px-2 lg:!px-4 p-2 !rounded-2xl bg-accent border !leading-none',
 									{
-										'!text-foreground underline':
+										'bg-black !text-white':
 											link.active?.(pathname) || pathname.includes(link.to),
 									},
 								)}
@@ -247,10 +241,10 @@ export function Header() {
 				{!isMobile && right ? (
 					<>
 						{right}
-						<Separator orientation="vertical" className="mr-2 h-4" />
+						{/* <Separator orientation="vertical" className="mr-2 h-4" /> */}
 					</>
 				) : null}
-				{actions.length > 0 ? (
+				{/* {actions.length > 0 ? (
 					<DropdownMenu>
 						<DropdownMenuTrigger id="header-dropdown-menu-trigger">
 							<MoreVerticalCircle01Icon />
@@ -270,7 +264,7 @@ export function Header() {
 							</DropdownMenuContent>
 						</DropdownMenuTrigger>
 					</DropdownMenu>
-				) : null}
+				) : null} */}
 			</div>
 		</header>
 	)

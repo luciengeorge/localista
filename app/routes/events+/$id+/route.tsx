@@ -5,7 +5,6 @@ import {Link} from '@/components/ui/link'
 import {action} from '@/routes/events+/$id+/index'
 import {requireUser} from '@/utils/auth/auth.server'
 import {prisma} from '@/utils/data/db.server'
-import {getSemanticEventTypeName} from '@/utils/events/events'
 import {invariantResponse} from '@epic-web/invariant'
 import {LinkBackwardIcon} from '@hugeicons/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
@@ -33,24 +32,24 @@ export const handle = {
 	menuLinks: ({event}: LoaderReturnType) => {
 		return [
 			{
-				label: 'Events Page',
-				to: `/events/${event.id}/pages/landing`,
+				label: 'Edit',
+				to: `/events/${event.id}/edit`,
 			},
 			{
-				label: 'Forms',
-				to: `/events/${event.id}/pages/form`,
+				label: 'Design',
+				to: `/events/${event.id}/pages`,
 			},
 			{
-				label: 'Guests',
+				label: 'Manage',
 				to: `/events/${event.id}/guests`,
 			},
 			{
-				label: 'Communications',
+				label: 'Communicate',
 				to: `/events/${event.id}/communication/summary`,
 				active: (pathname: string) => pathname.includes('communication'),
 			},
 			{
-				label: 'Analytics',
+				label: 'Track',
 				to: `/events/${event.id}/analytics`,
 				active: (pathname: string) => pathname.includes('analytics'),
 			},
@@ -68,15 +67,10 @@ export const handle = {
 	),
 	right: ({event}: LoaderReturnType) => (
 		<div className="flex flex-row items-center gap-x-2">
-			<div className="flex flex-col">
-				<h2 className="!my-0 text-xs md:text-sm whitespace-nowrap">
-					<TruncatedText maxLength={15} text={event.title} />
-				</h2>
-				<span className="text-xxs text-muted-foreground whitespace-nowrap uppercase -mt-[4px]">
-					{getSemanticEventTypeName(event.type)} Event
-				</span>
-			</div>
 			<EventStatusBadge event={event} />
+			<h2 className="!my-0 text-xs md:text-sm whitespace-nowrap">
+				<TruncatedText maxLength={15} text={event.title} />
+			</h2>
 		</div>
 	),
 }

@@ -1,21 +1,23 @@
-import {EventDetails} from '@/components/events/details/details.tsx'
 import EventLogoForm from '@/components/events/details/event-logo-form.tsx'
 import {eventLogoSizePx} from '@/components/events/logo.tsx'
-import {ShareEventBanner} from '@/components/events/share-event-banner.tsx'
-import ArticleContainer from '@/components/ui/article-container.tsx'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
-import {requireUser} from '@/utils/auth/auth.server.ts'
-import {prisma} from '@/utils/data/db.server.ts'
-import {shiftHexColor} from '@/utils/misc/colors.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {invariantResponse} from '@epic-web/invariant'
 import {BrushIcon, EyeIcon} from '@hugeicons/react'
+import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
-import {Link} from 'react-router'
+import {Link, Outlet} from 'react-router'
+import {EventDetails} from '~/app/components/events/details/details.tsx'
+import {RegistrationFormBuilder} from '~/app/components/events/registration-form-builder/index.tsx'
+import {ShareEventBanner} from '~/app/components/events/share-event-banner'
+import ArticleContainer from '~/app/components/ui/article-container.tsx'
+import {requireUser} from '~/app/utils/auth/auth.server.ts'
+import {prisma} from '~/app/utils/data/db.server.ts'
+import {shiftHexColor} from '~/app/utils/misc/colors.ts'
 import EventConfigForm from '../../p.$id+/__event_config_form.tsx'
 import {type PreviewEventConfig} from '../../p.$id+/index.tsx'
-import {type Route} from './+types/landing.ts'
+import {type Route} from './+types/route.ts'
 
 export async function loader({
 	request,
@@ -55,7 +57,43 @@ export async function loader({
 				},
 			},
 			form: {
-				select: {id: true},
+				select: {
+					id: true,
+					submitButtonText: true,
+					redirectTo: true,
+					termsConsentUrl: true,
+					termsConsentText: true,
+					termsConsentRequired: true,
+					marketingConsentUrl: true,
+					marketingConsentText: true,
+					marketingConsentRequired: true,
+					steps: {
+						select: {
+							id: true,
+							number: true,
+							title: true,
+							subTitle: true,
+							fields: {
+								select: {
+									id: true,
+									order: true,
+									type: true,
+									name: true,
+									placeholder: true,
+									label: true,
+									base: true,
+									labelHidden: true,
+									required: true,
+									customFieldId: true,
+									customFieldType: true,
+								},
+							},
+						},
+						orderBy: {
+							number: 'asc',
+						},
+					},
+				},
 			},
 			address: {
 				select: {
@@ -138,11 +176,17 @@ export async function loader({
 		where: {family: {in: recommendedFontNames}},
 	})
 
+	const customFields = await prisma.customField.findMany({
+		where: {clientId},
+	})
+
 	const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
 
 	return {
 		event,
 		client: event.client,
+		form: event.form,
+		customFields,
 		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
@@ -150,18 +194,22 @@ export async function loader({
 	}
 }
 
-export default function LandingPage({loaderData}: Route.ComponentProps) {
+export default function EventPages({loaderData}: Route.ComponentProps) {
 	const {
 		event,
 		client,
 		recommendedFonts,
+		googleMapsAPIKey,
+		form,
+		customFields,
 		eventLogoAdded,
 		eventLogoUrl,
-		googleMapsAPIKey,
 	} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
+	const [tab, setTab] = useQueryState('tab') ?? 'landing'
+	const [currentStep, setCurrentStep] = useState(1)
 
 	useEffect(() => {
 		if (previewEventConfig) {
@@ -172,29 +220,15 @@ export default function LandingPage({loaderData}: Route.ComponentProps) {
 	const [configFormOpen, setConfigFormOpen] = useState(false)
 
 	return (
-		<div className="flex flex-col">
-			<div className="mb-2">
-				<h1 className="font-unbounded">Your Event Page</h1>
-				<h2 className="text-base font-heading uppercase">
-					Allow your guests to learn about your event
-				</h2>
-			</div>
-			<ShareEventBanner
-				title="Share this event page"
-				event={event}
-				client={client}
-				className="mb-2"
-			/>
-			<div
-				className="relative w-full rounded-xl p-4 sm:p-10 border"
-				style={{
-					backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
-					borderColor: eventConfig?.bgColor
-						? shiftHexColor(eventConfig.bgColor, 50)
-						: '',
-				}}
-				suppressHydrationWarning
-			>
+		<>
+			<div className="flex flex-col">
+				<h1 className="font-unbounded">Design your event page</h1>
+				<ShareEventBanner
+					title="Share this form"
+					event={event}
+					client={client}
+					className="mb-2"
+				/>
 				<EventLogoForm
 					eventId={event.id}
 					eventLogoAdded={eventLogoAdded}
@@ -234,18 +268,40 @@ export default function LandingPage({loaderData}: Route.ComponentProps) {
 						<EyeIcon className="size-4" />
 					</Link>
 				</div>
-				<ArticleContainer className="max-sm:pt-20" size="lg">
-					<EventDetails
-						event={event}
-						eventConfig={eventConfig}
-						mode="preview"
-						eventLogoAdded={eventLogoAdded}
-						eventLogoUrl={eventLogoUrl}
-						googleMapsAPIKey={googleMapsAPIKey}
-					/>
-				</ArticleContainer>
-			</div>
+				<div
+					className="relative w-full rounded-xl p-4 sm:p-10 border"
+					style={{
+						backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
+						borderColor: eventConfig?.bgColor
+							? shiftHexColor(eventConfig.bgColor, 50)
+							: '',
+					}}
+					suppressHydrationWarning
+				>
+					<ArticleContainer className="max-sm:pt-20" size="lg">
+						{tab === 'landing' ? (
+							<EventDetails
+								event={event}
+								eventConfig={eventConfig}
+								mode="preview"
+								eventLogoAdded={eventLogoAdded}
+								eventLogoUrl={eventLogoUrl}
+								googleMapsAPIKey={googleMapsAPIKey}
+							/>
+						) : form ? (
+							<RegistrationFormBuilder
+								form={form}
+								formStepNumber={currentStep}
+								setFormStepNumber={setCurrentStep}
+								eventConfig={eventConfig}
+								customFields={customFields}
+							/>
+						) : null}
+					</ArticleContainer>
+				</div>
 
+				<Outlet />
+			</div>
 			<EventConfigForm
 				event={event}
 				recommendedFonts={recommendedFonts}
@@ -253,6 +309,6 @@ export default function LandingPage({loaderData}: Route.ComponentProps) {
 				setOpen={setConfigFormOpen}
 				setPreviewEventConfig={setPreviewEventConfig}
 			/>
-		</div>
+		</>
 	)
 }
