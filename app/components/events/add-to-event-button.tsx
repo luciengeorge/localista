@@ -1,5 +1,5 @@
 import {type action as guestsAction} from '@/routes/events+/$id+/guests'
-import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/index'
+import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/route'
 import {cn} from '@/utils/misc/misc'
 import {Bookmark02Icon} from '@hugeicons/react'
 import {type Event} from '@prisma/client'

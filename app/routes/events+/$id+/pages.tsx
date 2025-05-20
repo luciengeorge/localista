@@ -1,21 +1,21 @@
+import {EventDetails} from '@/components/events/details/details.tsx'
 import EventLogoForm from '@/components/events/details/event-logo-form.tsx'
 import {eventLogoSizePx} from '@/components/events/logo.tsx'
-import {Button, buttonVariants} from '@/components/ui/button'
-import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
+import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'
+import {ShareEventBanner} from '@/components/events/share-event-banner'
+import PageIcon from '@/components/icons/page-icon.tsx'
+import ArticleContainer from '@/components/ui/article-container.tsx'
+import {Button} from '@/components/ui/button.tsx'
+import {TabsLink} from '@/components/ui/tabs.tsx'
+import {requireUser} from '@/utils/auth/auth.server.ts'
+import {prisma} from '@/utils/data/db.server.ts'
+import {shiftHexColor} from '@/utils/misc/colors.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {invariantResponse} from '@epic-web/invariant'
-import {BrushIcon, EyeIcon} from '@hugeicons/react'
+import {ArrowDownDoubleIcon} from '@hugeicons/react'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
-import {Link, Outlet} from 'react-router'
-import {EventDetails} from '~/app/components/events/details/details.tsx'
-import {RegistrationFormBuilder} from '~/app/components/events/registration-form-builder/index.tsx'
-import {ShareEventBanner} from '~/app/components/events/share-event-banner'
-import ArticleContainer from '~/app/components/ui/article-container.tsx'
-import {TabsLink} from '~/app/components/ui/tabs.tsx'
-import {requireUser} from '~/app/utils/auth/auth.server.ts'
-import {prisma} from '~/app/utils/data/db.server.ts'
-import {shiftHexColor} from '~/app/utils/misc/colors.ts'
+import {Outlet} from 'react-router'
 import EventConfigForm from '../p.$id+/__event_config_form'
 import {type PreviewEventConfig} from '../p.$id+/index'
 import {type Route} from './+types/pages.ts'
@@ -207,6 +207,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 		eventLogoUrl,
 	} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
+	const [toolboxOpen, setToolboxOpen] = useState(false)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
 	const [searchTab] = useQueryState('tab')
@@ -244,7 +245,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 					</TabsLink>
 				</div>
 				<div
-					className="relative w-full rounded-xl p-4 sm:p-10 border"
+					className="relative w-full rounded-xl border overflow-hidden"
 					style={{
 						backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
 						borderColor: eventConfig?.bgColor
@@ -260,7 +261,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 						className="absolute !top-3 left-3"
 						size={eventLogoSizePx}
 					/>
-					<div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
+					{/* <div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<div className="relative group">
@@ -291,27 +292,69 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 							<span className="max-sm:sr-only">Preview event page</span>
 							<EyeIcon className="size-4" />
 						</Link>
+					</div> */}
+					<div className="flex">
+						<ArticleContainer
+							className="max-sm:pt-20 flex-grow p-4 sm:p-10"
+							size="lg"
+						>
+							{tab === 'landing' ? (
+								<EventDetails
+									event={event}
+									eventConfig={eventConfig}
+									mode="preview"
+									eventLogoAdded={eventLogoAdded}
+									eventLogoUrl={eventLogoUrl}
+									googleMapsAPIKey={googleMapsAPIKey}
+								/>
+							) : form && tab === 'form' ? (
+								<RegistrationFormBuilder
+									form={form}
+									formStepNumber={currentStep}
+									setFormStepNumber={setCurrentStep}
+									eventConfig={eventConfig}
+									customFields={customFields}
+								/>
+							) : null}
+						</ArticleContainer>
+						<div
+							className={cn(
+								'absolute right-0 top-0 md:relative w-[45px] bg-accent transition-all border-l flex-shrink-0',
+								{
+									'w-[300px] xl:w-[375px]': toolboxOpen,
+								},
+							)}
+						>
+							<Button
+								type="button"
+								variant="default"
+								size="icon"
+								className={cn(
+									'absolute top-1',
+									toolboxOpen ? 'left-1' : 'left-1/2 -translate-x-1/2',
+								)}
+								onClick={() => setToolboxOpen(!toolboxOpen)}
+							>
+								<ArrowDownDoubleIcon
+									className={cn(
+										'size-4 transition-transform',
+										toolboxOpen ? '-rotate-90' : 'rotate-90',
+									)}
+								/>
+							</Button>
+							<div className={cn('mt-10 p-4', {hidden: !toolboxOpen})}>
+								<h3 className="font-unbounded normal-case text-2xl">
+									Your toolbox
+								</h3>
+								<div className="flex items-center justify-center gap-x-3">
+									<Button type="button">
+										<PageIcon className="fill-black size-4" />
+										<span className="hidden sm:inline">Event page</span>
+									</Button>
+								</div>
+							</div>
+						</div>
 					</div>
-					<ArticleContainer className="max-sm:pt-20" size="lg">
-						{tab === 'landing' ? (
-							<EventDetails
-								event={event}
-								eventConfig={eventConfig}
-								mode="preview"
-								eventLogoAdded={eventLogoAdded}
-								eventLogoUrl={eventLogoUrl}
-								googleMapsAPIKey={googleMapsAPIKey}
-							/>
-						) : form && tab === 'form' ? (
-							<RegistrationFormBuilder
-								form={form}
-								formStepNumber={currentStep}
-								setFormStepNumber={setCurrentStep}
-								eventConfig={eventConfig}
-								customFields={customFields}
-							/>
-						) : null}
-					</ArticleContainer>
 				</div>
 
 				<Outlet />

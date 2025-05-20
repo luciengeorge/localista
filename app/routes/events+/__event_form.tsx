@@ -66,6 +66,7 @@ import {
 } from '@/utils/cookies/toast.server.ts'
 import {prisma} from '@/utils/data/db.server'
 import {initializeDate} from '@/utils/date-time/timepicker'
+import {getEventPlaceholderImageUrl} from '@/utils/events/events.client'
 import {
 	createMiniGuestForm,
 	createRegistrationForm,
@@ -79,7 +80,6 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
-import {getEventPlaceholderImageUrl} from '~/app/utils/events/events.client'
 import {type Route} from './+types/new'
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"

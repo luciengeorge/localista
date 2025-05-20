@@ -1,4 +1,4 @@
-import {type loader as eventLoader} from '@/routes/events+/$id+/index'
+import {type loader as eventLoader} from '@/routes/events+/$id+/route'
 import {getEventPublicUrl} from '@/utils/events/events'
 import {SentIcon} from '@hugeicons/react'
 import {convert} from 'html-to-text'
