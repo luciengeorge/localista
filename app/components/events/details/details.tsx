@@ -118,7 +118,7 @@ export function EventDetails({
 			>
 				<div className="flex flex-col gap-6">
 					<div className="flex flex-col gap-3">
-						{mode === 'public' ? (
+						{mode === 'preview' ? (
 							<EventLogo
 								eventId={event.id}
 								eventLogoAdded={eventLogoAdded}

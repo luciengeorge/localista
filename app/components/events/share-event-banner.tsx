@@ -7,7 +7,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {Link} from 'react-router'
 import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
 import {SmsIcon} from '../icons/sms_icon'
-import {WhatsappIcon} from '../icons/whatsapp_icon'
+import WhatsAppIcon from '../icons/whatsapp-icon'
 import {Button} from '../ui/button'
 import {Card, CardContent} from '../ui/card'
 import {Input} from '../ui/input'
@@ -122,7 +122,7 @@ export function ShareEventBanner({
 							target="_blank"
 							rel="noreferrer"
 						>
-							<WhatsappIcon className="size-12" />
+							<WhatsAppIcon className="size-12" />
 							<span className="text-xs font-medium mt-1">Whatsapp</span>
 						</Link>
 

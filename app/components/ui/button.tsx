@@ -44,6 +44,7 @@ const buttonVariants = cva(
 				icon: 'h-9 w-9',
 				'icon-lg': 'h-12 w-12',
 				'icon-xl': 'h-14 w-14',
+				'icon-2xl': '!w-[4.25rem] !h-[4.25rem]',
 				unset: '',
 			},
 			shape: {
@@ -66,11 +67,21 @@ export interface ButtonProps
 		VariantProps<typeof buttonVariants> {
 	asChild?: boolean
 	loading?: boolean
+	spanClassName?: string
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	(
-		{className, loading, variant, size, shape, asChild = false, ...props},
+		{
+			className,
+			spanClassName,
+			loading,
+			variant,
+			size,
+			shape,
+			asChild = false,
+			...props
+		},
 		ref,
 	) => {
 		const Comp = asChild ? Slot : 'button'
@@ -86,8 +97,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 			>
 				<span
 					className={cn(
+						spanClassName,
 						loading && 'invisible',
-						'flex items-center gap-3 [grid-area:stack]',
+						'flex items-center gap-3 [grid-area:stack] text-inherit',
 					)}
 				>
 					{children}

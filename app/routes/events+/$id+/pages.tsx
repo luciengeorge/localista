@@ -1,6 +1,4 @@
 import {EventDetails} from '@/components/events/details/details.tsx'
-import EventLogoForm from '@/components/events/details/event-logo-form.tsx'
-import {eventLogoSizePx} from '@/components/events/logo.tsx'
 import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'
 import {ShareEventBanner} from '@/components/events/share-event-banner'
 import PageIcon from '@/components/icons/page-icon.tsx'
@@ -12,10 +10,19 @@ import {prisma} from '@/utils/data/db.server.ts'
 import {shiftHexColor} from '@/utils/misc/colors.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowDownDoubleIcon} from '@hugeicons/react'
+import {ArrowDownDoubleIcon, WhatsappIcon} from '@hugeicons/react'
+import {convert} from 'html-to-text'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
 import {Outlet} from 'react-router'
+import {toast} from 'sonner'
+import CopyIcon from '~/app/components/icons/copy-icon.tsx'
+import {EnvelopePlusIcon} from '~/app/components/icons/envelope_plus_icon.tsx'
+import PenIcon from '~/app/components/icons/pen-icon.tsx'
+import {SmsIcon} from '~/app/components/icons/sms_icon.tsx'
+import {Link} from '~/app/components/ui/link.tsx'
+import {ScrollArea} from '~/app/components/ui/scroll-area.tsx'
+import {getEventPublicUrl} from '~/app/utils/events/events.ts'
 import EventConfigForm from '../p.$id+/__event_config_form'
 import {type PreviewEventConfig} from '../p.$id+/index'
 import {type Route} from './+types/pages.ts'
@@ -207,12 +214,22 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 		eventLogoUrl,
 	} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
-	const [toolboxOpen, setToolboxOpen] = useState(false)
+	const [toolboxOpen, setToolboxOpen] = useState(true)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
 	const [searchTab] = useQueryState('tab')
 	const tab = searchTab ?? 'landing'
 	const [currentStep, setCurrentStep] = useState(1)
+
+	const prefilledShareText = encodeURIComponent(
+		`Join me at ${event.title}\n\n${convert(event.description || '')}${event.description ? '\n\n' : ''}${getEventPublicUrl(
+			{
+				eventId: event.id,
+				clientSlug: client.slug,
+				externalUrl: event.externalLandingPageUrl,
+			},
+		)}`,
+	)
 
 	useEffect(() => {
 		if (previewEventConfig) {
@@ -221,6 +238,14 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 	}, [previewEventConfig])
 
 	const [configFormOpen, setConfigFormOpen] = useState(false)
+
+	const [showCopied, setShowCopied] = useState(false)
+	function toggleShowCopied() {
+		setShowCopied(true)
+		setTimeout(() => {
+			setShowCopied(false)
+		}, 2000)
+	}
 
 	return (
 		<>
@@ -254,13 +279,6 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 					}}
 					suppressHydrationWarning
 				>
-					<EventLogoForm
-						eventId={event.id}
-						eventLogoAdded={eventLogoAdded}
-						eventLogoUrl={eventLogoUrl}
-						className="absolute !top-3 left-3"
-						size={eventLogoSizePx}
-					/>
 					{/* <div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
 						<Tooltip>
 							<TooltipTrigger asChild>
@@ -304,6 +322,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 									eventConfig={eventConfig}
 									mode="preview"
 									eventLogoAdded={eventLogoAdded}
+									isEventAdmin={true}
 									eventLogoUrl={eventLogoUrl}
 									googleMapsAPIKey={googleMapsAPIKey}
 								/>
@@ -342,17 +361,100 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 									)}
 								/>
 							</Button>
-							<div className={cn('mt-10 p-4', {hidden: !toolboxOpen})}>
-								<h3 className="font-unbounded normal-case text-2xl">
-									Your toolbox
-								</h3>
-								<div className="flex items-center justify-center gap-x-3">
-									<Button type="button">
-										<PageIcon className="fill-black size-4" />
-										<span className="hidden sm:inline">Event page</span>
-									</Button>
+							<ScrollArea>
+								<div className={cn('mt-10 p-4', {hidden: !toolboxOpen})}>
+									<h2 className="font-unbounded normal-case text-2xl">
+										Your toolbox
+									</h2>
+									<div className="flex flex-col xl:flex-row xl:items-center xl:justify-center gap-2 mt-2">
+										<Link
+											to={`/events/p/${event.id}`}
+											target="_blank"
+											rel="noreferrer"
+											type="button"
+											variant="default"
+											size="default"
+											className="!flex items-center gap-x-2 !py-5"
+										>
+											<PageIcon className="size-8 shrink-0" />
+											<span className="text-xs">See event page</span>
+										</Link>
+
+										<Link
+											to={`/events/${event.id}/edit`}
+											type="button"
+											variant="default"
+											size="default"
+											className="!flex items-center gap-x-2 !py-5"
+										>
+											<PenIcon className="size-6 shrink-0" />
+											<span className="text-xs">Edit event details</span>
+										</Link>
+									</div>
+									<h3 className="font-unbounded font-medium text-base mt-2">
+										Share
+									</h3>
+									<div className="grid grid-cols-4 gap-2 mt-2">
+										<Button
+											type="button"
+											variant="default"
+											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !p-0"
+											spanClassName="flex-col !gap-0 whitespace-break-spaces leading-none"
+											onClick={() => {
+												navigator.clipboard.writeText(
+													`${window.location.origin}/events/p/${event.id}`,
+												)
+												toast.success('Event link copied to clipboard')
+												toggleShowCopied()
+											}}
+										>
+											<CopyIcon className="size-8 shrink-0" />
+											{showCopied ? 'Copied' : 'Copy Link'}
+										</Button>
+										<Link
+											to={`/events/${event.id}/communication`}
+											variant="default"
+											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
+										>
+											<EnvelopePlusIcon className="fill-black size-6 shrink-0" />
+											Email
+										</Link>
+										<Link
+											to={`sms:?body=${prefilledShareText}`}
+											variant="default"
+											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
+											onClick={() => {
+												navigator.clipboard.writeText(
+													`${window.location.origin}/events/p/${event.id}`,
+												)
+												toast.success('Event link copied to clipboard')
+												toggleShowCopied()
+											}}
+										>
+											<SmsIcon className="size-6 shrink-0" />
+											SMS
+										</Link>
+										<Link
+											to={`https://wa.me/?text=${prefilledShareText}`}
+											variant="default"
+											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
+											onClick={() => {
+												navigator.clipboard.writeText(
+													`${window.location.origin}/events/p/${event.id}`,
+												)
+												toast.success('Event link copied to clipboard')
+												toggleShowCopied()
+											}}
+										>
+											<WhatsappIcon className="size-6 shrink-0" />
+											WhatsApp
+										</Link>
+									</div>
+									<h3 className="font-unbounded font-medium text-base mt-2">
+										Customize
+									</h3>
 								</div>
-							</div>
+							</ScrollArea>
 						</div>
 					</div>
 				</div>
