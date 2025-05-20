@@ -12,7 +12,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {AlertCircleIcon, Link01Icon, Mail01Icon} from '@hugeicons/react'
 import {ReviewStatus} from '@prisma/client'
 import {Outlet, redirect, useLocation} from 'react-router'
-import {WhatsappIcon} from '~/app/components/icons/whatsapp-icon'
 import {type Route} from './+types/route'
 
 import {Form} from '@/components/forms'
@@ -24,6 +23,7 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useIsPending} from '@/hooks/use-is-pending'
 import {isAccountValid} from '@/utils/communication/email-engine/helpers.server'
 import {useSpinDelay} from 'spin-delay'
+import WhatsAppIcon from '~/app/components/icons/whatsapp-icon'
 
 export const channels = [
 	{
@@ -39,7 +39,7 @@ export const channels = [
 	{
 		handle: 'whatsapp',
 		name: 'WhatsApp',
-		Icon: WhatsappIcon,
+		Icon: WhatsAppIcon,
 	},
 	{
 		handle: 'linkedin',

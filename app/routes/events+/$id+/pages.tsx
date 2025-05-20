@@ -1,6 +1,5 @@
 import {EventDetails} from '@/components/events/details/details.tsx'
 import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'
-import {ShareEventBanner} from '@/components/events/share-event-banner'
 import PageIcon from '@/components/icons/page-icon.tsx'
 import ArticleContainer from '@/components/ui/article-container.tsx'
 import {Button} from '@/components/ui/button.tsx'
@@ -10,7 +9,7 @@ import {prisma} from '@/utils/data/db.server.ts'
 import {shiftHexColor} from '@/utils/misc/colors.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowDownDoubleIcon, WhatsappIcon} from '@hugeicons/react'
+import {ArrowDownDoubleIcon} from '@hugeicons/react'
 import {convert} from 'html-to-text'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
@@ -19,11 +18,12 @@ import {toast} from 'sonner'
 import CopyIcon from '~/app/components/icons/copy-icon.tsx'
 import {EnvelopePlusIcon} from '~/app/components/icons/envelope_plus_icon.tsx'
 import PenIcon from '~/app/components/icons/pen-icon.tsx'
-import {SmsIcon} from '~/app/components/icons/sms_icon.tsx'
+import SpeechBubbleIcon from '~/app/components/icons/speech-bubble-icon.tsx'
+import WhatsAppIcon from '~/app/components/icons/whatsapp-icon.tsx'
 import {Link} from '~/app/components/ui/link.tsx'
 import {ScrollArea} from '~/app/components/ui/scroll-area.tsx'
 import {getEventPublicUrl} from '~/app/utils/events/events.ts'
-import EventConfigForm from '../p.$id+/__event_config_form'
+import {FormInner} from '../p.$id+/__event_config_form'
 import {type PreviewEventConfig} from '../p.$id+/index'
 import {type Route} from './+types/pages.ts'
 
@@ -251,12 +251,6 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 		<>
 			<div className="flex flex-col">
 				<h1 className="font-unbounded mb-2">Design your event page</h1>
-				<ShareEventBanner
-					title="Share this form"
-					event={event}
-					client={client}
-					className="mb-2"
-				/>
 				<div className="flex gap-x-8 grow items-center relative overflow-x-auto mb-2">
 					<TabsLink
 						to="?tab=landing"
@@ -338,18 +332,26 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 						</ArticleContainer>
 						<div
 							className={cn(
-								'absolute right-0 top-0 md:relative w-[45px] bg-accent transition-all border-l flex-shrink-0',
+								'absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent transition-all border-l flex-shrink-0',
 								{
 									'w-[300px] xl:w-[375px]': toolboxOpen,
 								},
 							)}
 						>
+							<p
+								className={cn(
+									'absolute top-20 left-1/2 -translate-x-1/2 [writing-mode:sideways-lr] font-heading text-2xl tracking-widest uppercase',
+									{hidden: toolboxOpen},
+								)}
+							>
+								Toolbox
+							</p>
 							<Button
 								type="button"
 								variant="default"
 								size="icon"
 								className={cn(
-									'absolute top-1',
+									'absolute top-1 z-20',
 									toolboxOpen ? 'left-1' : 'left-1/2 -translate-x-1/2',
 								)}
 								onClick={() => setToolboxOpen(!toolboxOpen)}
@@ -431,7 +433,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 												toggleShowCopied()
 											}}
 										>
-											<SmsIcon className="size-6 shrink-0" />
+											<SpeechBubbleIcon className="size-8 shrink-0" />
 											SMS
 										</Link>
 										<Link
@@ -446,13 +448,19 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 												toggleShowCopied()
 											}}
 										>
-											<WhatsappIcon className="size-6 shrink-0" />
+											<WhatsAppIcon className="size-8 shrink-0" />
 											WhatsApp
 										</Link>
 									</div>
 									<h3 className="font-unbounded font-medium text-base mt-2">
 										Customize
 									</h3>
+									<FormInner
+										event={event}
+										recommendedFonts={recommendedFonts}
+										setOpen={setConfigFormOpen}
+										setPreviewEventConfig={setPreviewEventConfig}
+									/>
 								</div>
 							</ScrollArea>
 						</div>
@@ -461,13 +469,13 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 
 				<Outlet />
 			</div>
-			<EventConfigForm
+			{/* <EventConfigForm
 				event={event}
 				recommendedFonts={recommendedFonts}
 				open={configFormOpen}
 				setOpen={setConfigFormOpen}
 				setPreviewEventConfig={setPreviewEventConfig}
-			/>
+			/> */}
 		</>
 	)
 }

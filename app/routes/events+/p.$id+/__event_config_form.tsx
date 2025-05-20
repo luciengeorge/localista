@@ -113,7 +113,7 @@ type EventConfig = {
 	showLocation: boolean
 } | null
 
-function FormInner({
+export function FormInner({
 	event,
 	custom,
 	recommendedFonts,
@@ -126,8 +126,8 @@ function FormInner({
 		eventConfig: EventConfig
 	}
 	custom?: boolean
-	setOpen: (open: boolean) => void
-	setBgPreviewColor: (hex: string | undefined) => void
+	setOpen?: (open: boolean) => void
+	setBgPreviewColor?: (hex: string | undefined) => void
 	setPreviewEventConfig: (config: PreviewEventConfig) => void
 	recommendedFonts: FontInfo[]
 }) {
@@ -158,7 +158,7 @@ function FormInner({
 	const btnColorControl = useInputControl(fields.btnColor)
 	const bgColorControl = useInputControl(fields.bgColor)
 	useEffect(() => {
-		setBgPreviewColor(bgColorControl.value)
+		setBgPreviewColor?.(bgColorControl.value)
 	}, [bgColorControl, setBgPreviewColor])
 
 	const showAttendanceControl = useInputControl(fields.showAttendance)
@@ -175,7 +175,7 @@ function FormInner({
 		if (createEditFormRef.current) {
 			const data = await createEditFetcher.submit(createEditFormRef.current)
 			if (data?.status === 'success') {
-				setOpen(false)
+				setOpen?.(false)
 			}
 		}
 	}
@@ -188,7 +188,7 @@ function FormInner({
 			method: 'POST',
 		})
 		if (data?.status === 'success') {
-			setOpen(false)
+			setOpen?.(false)
 			setConfirmResetOpen(false)
 		}
 	}
@@ -482,7 +482,7 @@ function FormInner({
 						<Button
 							type="button"
 							variant="default"
-							onClick={() => setOpen(false)}
+							onClick={() => setOpen?.(false)}
 						>
 							Cancel
 						</Button>
