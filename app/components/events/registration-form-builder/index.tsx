@@ -15,6 +15,7 @@ import {type action as updateStepAction} from '@/routes/api+/registration_forms+
 import {type action as swapFieldsAction} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.swap_fields'
 import {type action as deleteStepAction} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.tsx'
 import {type action as updateFormAction} from '@/routes/api+/registration_forms+/$id.tsx'
+import {type loader} from '@/routes/events+/$id+/pages'
 import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '@/utils/events/event-config'
 import {getContrastingColor, shiftHexColor} from '@/utils/misc/colors'
@@ -53,7 +54,6 @@ import {
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {type loader} from '../../../routes/events+/$id+/pages+/form'
 import {RegistrationFormField} from './field'
 import {FieldForm} from './field-form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>

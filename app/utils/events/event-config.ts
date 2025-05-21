@@ -6,57 +6,21 @@ interface RelativeFontSizeValue {
 	toPX: number
 }
 
-interface RelativeFontSizeValues {
-	smaller: RelativeFontSizeValue
-	normal: RelativeFontSizeValue
-	larger: RelativeFontSizeValue
-}
-
-const RelativeFontSizeValuesByType: Record<
+export const RelativeFontSizeValuesByType: Record<
 	'title' | 'accent' | 'text',
-	RelativeFontSizeValues
+	RelativeFontSizeValue
 > = {
 	title: {
-		smaller: {
-			toTailwindCn: '!text-lg',
-			toPX: 18,
-		},
-		normal: {
-			toTailwindCn: '!text-2xl',
-			toPX: 24,
-		},
-		larger: {
-			toTailwindCn: '!text-5xl',
-			toPX: 48,
-		},
+		toTailwindCn: '!text-5xl',
+		toPX: 48,
 	},
 	accent: {
-		smaller: {
-			toTailwindCn: '!text-sm',
-			toPX: 14,
-		},
-		normal: {
-			toTailwindCn: '!text-base',
-			toPX: 16,
-		},
-		larger: {
-			toTailwindCn: '!text-2xl',
-			toPX: 24,
-		},
+		toTailwindCn: '!text-2xl',
+		toPX: 24,
 	},
 	text: {
-		smaller: {
-			toTailwindCn: '!text-xs',
-			toPX: 12,
-		},
-		normal: {
-			toTailwindCn: '!text-base',
-			toPX: 16,
-		},
-		larger: {
-			toTailwindCn: '!text-xl',
-			toPX: 20,
-		},
+		toTailwindCn: '!text-base',
+		toPX: 16,
 	},
 }
 
@@ -79,25 +43,14 @@ export function getEventConfigComponentProps({
 		return {className: '', props: {style: {}}}
 	}
 
-	const fontFamily =
-		type === 'title'
-			? getFontFamilyFromString(eventConfig.titleFont)
-			: type === 'header'
-				? getFontFamilyFromString(eventConfig.accentFont)
-				: getFontFamilyFromString(eventConfig.textFont)
+	const fontFamily = getFontFamilyFromString(eventConfig.font)
 	const fontSizeTailwind =
 		type === 'title'
-			? RelativeFontSizeValuesByType['title'][
-					eventConfig.titleFontSize as keyof RelativeFontSizeValues
-				].toTailwindCn
+			? RelativeFontSizeValuesByType['title'].toTailwindCn
 			: type === 'header'
-				? RelativeFontSizeValuesByType['accent'][
-						eventConfig.accentFontSize as keyof RelativeFontSizeValues
-					].toTailwindCn
+				? RelativeFontSizeValuesByType['accent'].toTailwindCn
 				: type === 'text'
-					? RelativeFontSizeValuesByType['text'][
-							eventConfig.textFontSize as keyof RelativeFontSizeValues
-						].toTailwindCn
+					? RelativeFontSizeValuesByType['text'].toTailwindCn
 					: ''
 	const color =
 		type === 'title'

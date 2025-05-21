@@ -5,7 +5,7 @@ import {useEffect, useState} from 'react'
 
 import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
 import {AspectRatio} from '@/components/ui/aspect-ratio'
-import {getEventPlaceholderImageUrl} from '~/app/utils/events/events.client'
+import {getEventPlaceholderImageUrl} from '@/utils/events/events.client'
 import {type EventProps} from './details'
 
 interface EventImageProps {

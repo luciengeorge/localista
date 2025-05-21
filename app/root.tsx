@@ -28,7 +28,7 @@ import {MainLayout} from './components/main-layout'
 import {TooltipProvider} from './components/ui/tooltip'
 import {useCurrentBreakpoint} from './hooks/use-breakpoint'
 import {TouchProvider} from './providers/touch-provider'
-import {EVENT_PATH_REGEX} from './routes/events+/$id+'
+import {EVENT_PATH_REGEX} from './routes/events+/$id+/route'
 import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
 import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
 import {getHints} from './utils/client/client-hints'
@@ -234,11 +234,7 @@ export async function loader({request}: Route.LoaderArgs) {
 		if (eventId) {
 			const eventConfig = await prisma.eventConfig.findFirst({where: {eventId}})
 			if (eventConfig) {
-				const fontNames = [
-					eventConfig.titleFont,
-					eventConfig.accentFont,
-					eventConfig.textFont,
-				]
+				const fontNames = [eventConfig.font]
 					.map(fontName => fontName?.split('#')?.[0])
 					.filter((fontName): fontName is string => Boolean(fontName))
 

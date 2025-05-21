@@ -1,4 +1,4 @@
-import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/index'
+import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/route'
 import {requireUser} from '@/utils/auth/auth.server'
 import {redirectWithToast} from '@/utils/cookies/toast.server'
 import {prisma} from '@/utils/data/db.server'

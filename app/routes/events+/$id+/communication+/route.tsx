@@ -3,7 +3,6 @@ import {LinkedinIcon} from '@/components/icons/linkedin_icon'
 import {SmsIcon} from '@/components/icons/sms_icon'
 import {TelegramIcon} from '@/components/icons/telegram_icon'
 import {TwitterIcon} from '@/components/icons/twitter_icon'
-import {WhatsappIcon} from '@/components/icons/whatsapp_icon'
 import {Link} from '@/components/ui/link'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {requireUser} from '@/utils/auth/auth.server'
@@ -24,6 +23,7 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useIsPending} from '@/hooks/use-is-pending'
 import {isAccountValid} from '@/utils/communication/email-engine/helpers.server'
 import {useSpinDelay} from 'spin-delay'
+import WhatsAppIcon from '~/app/components/icons/whatsapp-icon'
 
 export const channels = [
 	{
@@ -39,7 +39,7 @@ export const channels = [
 	{
 		handle: 'whatsapp',
 		name: 'WhatsApp',
-		Icon: WhatsappIcon,
+		Icon: WhatsAppIcon,
 	},
 	{
 		handle: 'linkedin',

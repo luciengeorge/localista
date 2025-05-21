@@ -66,6 +66,7 @@ import {
 } from '@/utils/cookies/toast.server.ts'
 import {prisma} from '@/utils/data/db.server'
 import {initializeDate} from '@/utils/date-time/timepicker'
+import {getEventPlaceholderImageUrl} from '@/utils/events/events.client'
 import {
 	createMiniGuestForm,
 	createRegistrationForm,
@@ -79,7 +80,6 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
-import {getEventPlaceholderImageUrl} from '~/app/utils/events/events.client'
 import {type Route} from './+types/new'
 
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -916,7 +916,7 @@ export function EventForm({
 												<div className="relative mx-auto w-auto h-auto aspect-[2/3] max-h-[600px] focus:ring-primary bg-accent">
 													{previewImage || placeholderImageUrl ? (
 														<div className="relative w-full h-full focus:ring-primary">
-															{previewImage ? (
+															{!existingImage && previewImage ? (
 																<div className="pointer-events-none absolute -left-1 top-0 -translate-y-1/3 -rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
 																	new
 																</div>

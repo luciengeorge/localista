@@ -2,17 +2,42 @@ import EventCancel from '@/components/events/details/cancel'
 import EventStatusBadge from '@/components/events/details/status-badge'
 import {TruncatedText} from '@/components/truncated_text'
 import {Link} from '@/components/ui/link'
-import {action} from '@/routes/events+/$id+/index'
 import {requireUser} from '@/utils/auth/auth.server'
+import {redirectWithToast} from '@/utils/cookies/toast.server'
 import {prisma} from '@/utils/data/db.server'
-import {getSemanticEventTypeName} from '@/utils/events/events'
+import {validatePostRequest} from '@/utils/forms/forms.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {LinkBackwardIcon} from '@hugeicons/react'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {Outlet, redirect} from 'react-router'
 import {type Route} from './+types/route'
 
-export {action}
+export async function action({request, params}: Route.ActionArgs) {
+	const id = params.id
+	invariantResponse(id, 'Event ID is required', {status: 400})
+
+	const {client} = await requireUser(request)
+	await validatePostRequest(request)
+
+	await prisma.event
+		.update({
+			where: {id, clientId: client.id},
+			data: {cancelledAt: new Date()},
+		})
+		.catch(async () => {
+			throw await redirectWithToast('/events', {
+				status: 'error',
+				description: 'Failed to cancel the event',
+			})
+		})
+
+	return await redirectWithToast('/events', {
+		status: 'success',
+		description: 'The event has been successfully cancelled',
+	})
+}
+
+export const EVENT_PATH_REGEX = /\/events\/(?!p\/)(?<eventId>\w+)\/?.*/
 
 type LoaderReturnType = Exclude<Awaited<ReturnType<typeof loader>>, Response>
 
@@ -25,7 +50,7 @@ export const handle = {
 			variant: 'link',
 		},
 		{
-			to: `/events/${data.event.id}/pages/landing?confirmCancelOpen=true`,
+			to: `/events/${data.event.id}/pages?confirmCancelOpen=true`,
 			label: 'cancel event',
 			variant: 'link-destructive',
 		},
@@ -33,24 +58,24 @@ export const handle = {
 	menuLinks: ({event}: LoaderReturnType) => {
 		return [
 			{
-				label: 'Events Page',
-				to: `/events/${event.id}/pages/landing`,
+				label: 'Edit',
+				to: `/events/${event.id}/edit`,
 			},
 			{
-				label: 'Forms',
-				to: `/events/${event.id}/pages/form`,
+				label: 'Design',
+				to: `/events/${event.id}/pages`,
 			},
 			{
-				label: 'Guests',
+				label: 'Manage',
 				to: `/events/${event.id}/guests`,
 			},
 			{
-				label: 'Communications',
+				label: 'Communicate',
 				to: `/events/${event.id}/communication/summary`,
 				active: (pathname: string) => pathname.includes('communication'),
 			},
 			{
-				label: 'Analytics',
+				label: 'Track',
 				to: `/events/${event.id}/analytics`,
 				active: (pathname: string) => pathname.includes('analytics'),
 			},
@@ -68,21 +93,16 @@ export const handle = {
 	),
 	right: ({event}: LoaderReturnType) => (
 		<div className="flex flex-row items-center gap-x-2">
-			<div className="flex flex-col">
-				<h2 className="!my-0 text-xs md:text-sm whitespace-nowrap">
-					<TruncatedText maxLength={15} text={event.title} />
-				</h2>
-				<span className="text-xxs text-muted-foreground whitespace-nowrap uppercase -mt-[4px]">
-					{getSemanticEventTypeName(event.type)} Event
-				</span>
-			</div>
 			<EventStatusBadge event={event} />
+			<h2 className="!my-0 text-xs md:text-sm whitespace-nowrap">
+				<TruncatedText maxLength={15} text={event.title} />
+			</h2>
 		</div>
 	),
 }
 
 export async function loader({request, params}: Route.LoaderArgs) {
-	await requireUser(request)
+	const {client} = await requireUser(request)
 	const eventId = params.id
 	invariantResponse(eventId, 'eventId is required', {status: 400})
 
@@ -90,7 +110,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const isExactPath = url.pathname === `/events/${eventId}`
 
 	if (isExactPath) {
-		return redirect(`/events/${eventId}/pages/landing`)
+		return redirect(`/events/${eventId}/pages`)
 	}
 
 	const event = await prisma.event.findUnique({
@@ -100,12 +120,14 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			type: true,
 			id: true,
 			draft: true,
+			description: true,
+			externalLandingPageUrl: true,
 			cancelledAt: true,
 		},
 	})
 	invariantResponse(event, 'event not found', {status: 404})
 
-	return {event}
+	return {event, client}
 }
 
 export default function EventRoute({loaderData}: Route.ComponentProps) {

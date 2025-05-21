@@ -7,7 +7,6 @@ import {LinkedinIcon} from '@/components/icons/linkedin_icon'
 import {SalesforceIcon} from '@/components/icons/salesforce_icon'
 import {StripeIcon} from '@/components/icons/stripe-icon'
 import {TelegramIcon} from '@/components/icons/telegram_icon'
-import {WhatsappIcon} from '@/components/icons/whatsapp_icon'
 import {MissingProvider} from '@/components/missing-provider'
 import {
 	CUSTOMER_IO_PROVIDER_NAME,
@@ -27,12 +26,13 @@ import {oauthConnectionState} from '@/utils/oauth_connection.server'
 import {AlertCircleIcon} from '@hugeicons/react'
 import {tasks} from '@trigger.dev/sdk/v3'
 import {Link} from 'react-router'
+import WhatsAppIcon from '~/app/components/icons/whatsapp-icon'
 import {type Route} from './+types/integrations'
 
 export const icons = {
 	instagram: InstagramIcon,
 	email: EmailIcon,
-	whatsapp: WhatsappIcon,
+	whatsapp: WhatsAppIcon,
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,
 	customerio: CustomerIoIcon,

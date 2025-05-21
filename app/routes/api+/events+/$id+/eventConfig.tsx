@@ -9,20 +9,12 @@ import {z} from 'zod'
 import type {Route} from './+types/eventConfig'
 
 const hexColorRegexp = /^#([a-fA-F0-9]{6}|[a-fA-F0-9]{8})$/
-const fontSizeValues = ['smaller', 'normal', 'larger'] as const
 export const EventConfigSchema = z.object({
+	font: z.string(),
+
 	titleColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-	titleFont: z.string(),
-	titleFontSize: z.enum(fontSizeValues),
-
 	accentColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-	accentFont: z.string(),
-	accentFontSize: z.enum(fontSizeValues),
-
 	textColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
-	textFont: z.string(),
-	textFontSize: z.enum(fontSizeValues),
-
 	bgColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 	btnColor: z.string().regex(hexColorRegexp, 'Invalid color format'),
 

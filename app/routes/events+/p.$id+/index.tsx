@@ -23,7 +23,6 @@ import {useEffect, useState} from 'react'
 import {redirect, useSearchParams} from 'react-router'
 import type Stripe from 'stripe'
 import {type Route} from './+types/index'
-import EventConfigForm from './__event_config_form'
 
 const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
 interface RelativeFontSizeValue {
@@ -38,54 +37,6 @@ export interface RelativeFontSizeValues {
 }
 
 export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
-
-export const RelativeFontSizeValuesByType: Record<
-	'title' | 'accent' | 'text',
-	RelativeFontSizeValues
-> = {
-	title: {
-		smaller: {
-			toTailwindCn: '!text-lg',
-			toPX: 18,
-		},
-		normal: {
-			toTailwindCn: '!text-2xl',
-			toPX: 24,
-		},
-		larger: {
-			toTailwindCn: '!text-5xl',
-			toPX: 48,
-		},
-	},
-	accent: {
-		smaller: {
-			toTailwindCn: '!text-sm',
-			toPX: 14,
-		},
-		normal: {
-			toTailwindCn: '!text-base',
-			toPX: 16,
-		},
-		larger: {
-			toTailwindCn: '!text-2xl',
-			toPX: 24,
-		},
-	},
-	text: {
-		smaller: {
-			toTailwindCn: '!text-xs',
-			toPX: 12,
-		},
-		normal: {
-			toTailwindCn: '!text-base',
-			toPX: 16,
-		},
-		larger: {
-			toTailwindCn: '!text-xl',
-			toPX: 20,
-		},
-	},
-}
 
 export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
@@ -290,15 +241,10 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			},
 			eventConfig: {
 				select: {
+					font: true,
 					titleColor: true,
-					titleFont: true,
-					titleFontSize: true,
 					accentColor: true,
-					accentFont: true,
-					accentFontSize: true,
 					textColor: true,
-					textFont: true,
-					textFontSize: true,
 					btnColor: true,
 					bgColor: true,
 					showAttendance: true,
@@ -482,15 +428,10 @@ export async function loader({request, params}: Route.LoaderArgs) {
 }
 
 export type PreviewEventConfig = {
+	font: string
 	titleColor: string
-	titleFont: string
-	titleFontSize: string
 	accentColor: string
-	accentFont: string
-	accentFontSize: string
 	textColor: string
-	textFont: string
-	textFontSize: string
 	btnColor: string
 	bgColor: string
 	showAttendance: boolean
@@ -545,19 +486,10 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 			{paymentDone !== null ? (
 				<PaymentDialog isPaymentSuccessful={paymentSuccessful} />
 			) : null}
-			<EventConfigForm
-				event={event}
-				recommendedFonts={recommendedFonts}
-				setPreviewEventConfig={setPreviewEventConfig}
-				open={configFormOpen}
-				setOpen={setConfigFormOpen}
-				custom
-			/>
 			<ArticleContainer size="lg">
 				<EventDetails
 					event={event}
 					eventConfig={eventConfig}
-					setConfigFormOpen={setConfigFormOpen}
 					isEventAdmin={isEventAdmin}
 					registered={registered}
 					eventLogoAdded={eventLogoAdded}

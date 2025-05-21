@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/responsive-dialog'
 import {type action as placeDetailsAction} from '@/routes/api+/address+/place'
 import {type action as addressAction} from '@/routes/api+/address+/search'
+import {type useInputControlType} from '@/routes/events+/__event_form'
 import {formatAddress} from '@/utils/events/events'
 import {cn} from '@/utils/misc/misc'
 import {Alert01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
@@ -38,7 +39,6 @@ import {useCallback, useEffect, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
-import {type useInputControlType} from '~/app/routes/events+/__event_form'
 import EventAddressWidget from '../event-address-widget'
 
 type EventAddressSelectProps = {

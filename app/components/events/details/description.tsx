@@ -1,9 +1,8 @@
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {
-	type PreviewEventConfig,
-	type RelativeFontSizeValues,
-} from '@/routes/events+/p.$id+'
-import {RelativeFontSizeValuesByType} from '@/routes/events+/p.$id+/register'
-import {getEventConfigComponentProps} from '@/utils/events/event-config'
+	getEventConfigComponentProps,
+	RelativeFontSizeValuesByType,
+} from '@/utils/events/event-config'
 import {cn} from '@/utils/misc/misc'
 import {convert} from 'html-to-text'
 import {type EventProps} from './details'
@@ -28,12 +27,7 @@ export default function EventDescription({
 				{`
           .event-description p, strong {
             color: ${eventConfig?.textColor} !important;
-            font-size: ${
-							RelativeFontSizeValuesByType.text[
-								(eventConfig?.textFontSize ??
-									'normal') as keyof RelativeFontSizeValues
-							].toPX
-						}px !important;
+            font-size: ${RelativeFontSizeValuesByType['text'].toPX}px !important;
           }
         `}
 			</style>

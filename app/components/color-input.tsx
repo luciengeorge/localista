@@ -86,7 +86,7 @@ export default function ColorInput({
 	}
 
 	return (
-		<div className="relative w-fit h-fit min-w-[150px] flex-shrink flex-grow">
+		<div className="relative w-fit h-fit min-w-[100px] flex-shrink flex-grow">
 			<Input
 				{...inputProps}
 				id={id}
