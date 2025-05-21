@@ -99,54 +99,6 @@ export interface RelativeFontSizeValues {
 
 export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
-export const RelativeFontSizeValuesByType: Record<
-	'title' | 'accent' | 'text',
-	RelativeFontSizeValues
-> = {
-	title: {
-		smaller: {
-			toTailwindCn: '!text-lg',
-			toPX: 18,
-		},
-		normal: {
-			toTailwindCn: '!text-2xl',
-			toPX: 24,
-		},
-		larger: {
-			toTailwindCn: '!text-5xl',
-			toPX: 48,
-		},
-	},
-	accent: {
-		smaller: {
-			toTailwindCn: '!text-sm',
-			toPX: 14,
-		},
-		normal: {
-			toTailwindCn: '!text-base',
-			toPX: 16,
-		},
-		larger: {
-			toTailwindCn: '!text-2xl',
-			toPX: 24,
-		},
-	},
-	text: {
-		smaller: {
-			toTailwindCn: '!text-xs',
-			toPX: 12,
-		},
-		normal: {
-			toTailwindCn: '!text-base',
-			toPX: 16,
-		},
-		larger: {
-			toTailwindCn: '!text-xl',
-			toPX: 20,
-		},
-	},
-}
-
 export const meta: Route.MetaFunction = ({matches, data}) => {
 	const parentMeta = matches
 		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
@@ -401,15 +353,10 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			},
 			eventConfig: {
 				select: {
+					font: true,
 					titleColor: true,
-					titleFont: true,
-					titleFontSize: true,
 					accentColor: true,
-					accentFont: true,
-					accentFontSize: true,
 					textColor: true,
-					textFont: true,
-					textFontSize: true,
 					btnColor: true,
 					bgColor: true,
 					showAttendance: true,

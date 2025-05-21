@@ -550,15 +550,10 @@ model EventConfig {
   eventId String
   event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
+  font           String @default("default")
   titleColor     String
-  titleFont      String
-  titleFontSize  String
   accentColor    String
-  accentFont     String
-  accentFontSize String
   textColor      String
-  textFont       String
-  textFontSize   String
   btnColor       String
   bgColor        String
   showAttendance Boolean @default(true)

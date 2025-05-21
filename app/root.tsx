@@ -234,11 +234,7 @@ export async function loader({request}: Route.LoaderArgs) {
 		if (eventId) {
 			const eventConfig = await prisma.eventConfig.findFirst({where: {eventId}})
 			if (eventConfig) {
-				const fontNames = [
-					eventConfig.titleFont,
-					eventConfig.accentFont,
-					eventConfig.textFont,
-				]
+				const fontNames = [eventConfig.font]
 					.map(fontName => fontName?.split('#')?.[0])
 					.filter((fontName): fontName is string => Boolean(fontName))
 

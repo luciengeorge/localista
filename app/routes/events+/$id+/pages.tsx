@@ -149,15 +149,10 @@ export async function loader({
 			},
 			eventConfig: {
 				select: {
+					font: true,
 					titleColor: true,
-					titleFont: true,
-					titleFontSize: true,
 					accentColor: true,
-					accentFont: true,
-					accentFontSize: true,
 					textColor: true,
-					textFont: true,
-					textFontSize: true,
 					btnColor: true,
 					bgColor: true,
 					showAttendance: true,
@@ -237,8 +232,6 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 		}
 	}, [previewEventConfig])
 
-	const [configFormOpen, setConfigFormOpen] = useState(false)
-
 	const [showCopied, setShowCopied] = useState(false)
 	function toggleShowCopied() {
 		setShowCopied(true)
@@ -273,38 +266,6 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 					}}
 					suppressHydrationWarning
 				>
-					{/* <div className="flex items-center justify-end gap-x-3 w-fit absolute top-3 right-3">
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<div className="relative group">
-									<div className="absolute transition-all duration-750 opacity-20 -inset-px bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] rounded-xl blur-md group-hover:opacity-100 group-hover:-inset-1 group-hover:duration-200 animate-tilt"></div>
-									<Button
-										type="button"
-										variant="default"
-										size="icon"
-										onClick={() => setConfigFormOpen(true)}
-										className="relative z-10"
-									>
-										<span className="sr-only">Customise pages theme</span>
-										<BrushIcon className="size-4" />
-									</Button>
-								</div>
-							</TooltipTrigger>
-							<TooltipContent>Customise pages theme</TooltipContent>
-						</Tooltip>
-						<Link
-							to={`/events/p/${event.id}`}
-							className={cn(
-								buttonVariants({variant: 'default'}),
-								'flex items-center gap-2',
-							)}
-							target="_blank"
-							rel="noreferrer"
-						>
-							<span className="max-sm:sr-only">Preview event page</span>
-							<EyeIcon className="size-4" />
-						</Link>
-					</div> */}
 					<div className="flex">
 						<ArticleContainer
 							className="max-sm:pt-20 flex-grow p-4 sm:p-10"
@@ -363,8 +324,8 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 									)}
 								/>
 							</Button>
-							<ScrollArea>
-								<div className={cn('mt-10 p-4', {hidden: !toolboxOpen})}>
+							<ScrollArea className="h-full mt-10">
+								<div className={cn('p-4', {hidden: !toolboxOpen})}>
 									<h2 className="font-unbounded normal-case text-2xl">
 										Your toolbox
 									</h2>
@@ -458,7 +419,6 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 									<FormInner
 										event={event}
 										recommendedFonts={recommendedFonts}
-										setOpen={setConfigFormOpen}
 										setPreviewEventConfig={setPreviewEventConfig}
 									/>
 								</div>
