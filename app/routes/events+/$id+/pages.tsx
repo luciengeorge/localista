@@ -23,7 +23,7 @@ import WhatsAppIcon from '~/app/components/icons/whatsapp-icon.tsx'
 import {Link} from '~/app/components/ui/link.tsx'
 import {ScrollArea} from '~/app/components/ui/scroll-area.tsx'
 import {getEventPublicUrl} from '~/app/utils/events/events.ts'
-import {FormInner} from '../p.$id+/__event_config_form'
+import {EventConfigForm} from '../p.$id+/__event_config_form'
 import {type PreviewEventConfig} from '../p.$id+/index'
 import {type Route} from './+types/pages.ts'
 
@@ -295,7 +295,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 							className={cn(
 								'absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent transition-all border-l flex-shrink-0',
 								{
-									'w-[300px] xl:w-[375px]': toolboxOpen,
+									'w-[90%] md:w-[300px] xl:w-[375px]': toolboxOpen,
 								},
 							)}
 						>
@@ -384,6 +384,8 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 										</Link>
 										<Link
 											to={`sms:?body=${prefilledShareText}`}
+											target="_blank"
+											rel="noreferrer"
 											variant="default"
 											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
 											onClick={() => {
@@ -399,6 +401,8 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 										</Link>
 										<Link
 											to={`https://wa.me/?text=${prefilledShareText}`}
+											target="_blank"
+											rel="noreferrer"
 											variant="default"
 											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
 											onClick={() => {
@@ -416,7 +420,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 									<h3 className="font-unbounded font-medium text-base mt-2">
 										Customize
 									</h3>
-									<FormInner
+									<EventConfigForm
 										event={event}
 										recommendedFonts={recommendedFonts}
 										setPreviewEventConfig={setPreviewEventConfig}

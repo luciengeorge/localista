@@ -15,12 +15,6 @@ import {useEffect, useRef, useState} from 'react'
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
 import {Label} from '@/components/ui/label'
-import {
-	Sheet,
-	SheetContent,
-	SheetHeader,
-	SheetTitle,
-} from '@/components/ui/sheet'
 import {Switch} from '@/components/ui/switch'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {EventConfigSchema} from '@/routes/api+/events+/$id+/eventConfig'
@@ -101,7 +95,7 @@ type EventConfig = {
 	showLocation: boolean
 } | null
 
-export function FormInner({
+export function EventConfigForm({
 	event,
 	custom,
 	recommendedFonts,
@@ -121,9 +115,10 @@ export function FormInner({
 }) {
 	const eventConfig = event.eventConfig
 	const mergedDefaultValue = mergeDefaultConfig(event.eventConfig)
+	const [resetKey, setResetKey] = useState(0)
 
 	const [form, fields] = useForm({
-		id: 'event-config-form',
+		id: `event-config-form-${resetKey}`,
 		constraint: getZodConstraint(EventConfigSchema),
 		defaultValue: mergedDefaultValue,
 		onValidate({formData}) {
@@ -155,7 +150,7 @@ export function FormInner({
 		if (createEditFormRef.current) {
 			const data = await createEditFetcher.submit(createEditFormRef.current)
 			if (data?.status === 'success') {
-				setOpen?.(false)
+				setResetKey(prev => prev + 1)
 			}
 		}
 	}
@@ -168,7 +163,7 @@ export function FormInner({
 			method: 'POST',
 		})
 		if (data?.status === 'success') {
-			setOpen?.(false)
+			setResetKey(prev => prev + 1)
 			setConfirmResetOpen(false)
 		}
 	}
@@ -223,8 +218,8 @@ export function FormInner({
 			<ConfirmDialog
 				open={confirmResetOpen}
 				setOpen={setConfirmResetOpen}
-				title="Reset changes?"
-				description="Your event page will return to return to defaults, this action can not be reversed."
+				title="Reset customization?"
+				description="Your event pages will return to defaults, this action can not be reversed."
 				variant="warning"
 				onConfirm={resetSubmit}
 			/>
@@ -233,7 +228,7 @@ export function FormInner({
 				method="POST"
 				action={`/api/events/${event.id}/eventConfig`}
 				{...getFormProps(form)}
-				className="flex flex-col flex-grow"
+				className="flex flex-col flex-grow gap-2"
 			>
 				<div>
 					<h3 style={{color: contrastingTextColor ?? ''}} className="text-sm">
@@ -326,7 +321,7 @@ export function FormInner({
 					</div>
 				</div>
 
-				<div className="flex flex-col mb-4">
+				<div className="flex flex-col">
 					<Label
 						htmlFor={fields.showAttendance.id}
 						style={{color: contrastingTextColor ?? ''}}
@@ -340,7 +335,7 @@ export function FormInner({
 						}
 					/>
 				</div>
-				<div className="flex flex-col mb-4">
+				<div className="flex flex-col">
 					<Label
 						htmlFor={fields.showLocation.id}
 						style={{color: contrastingTextColor ?? ''}}
@@ -371,6 +366,7 @@ export function FormInner({
 						</AlertDescription>
 					</Alert>
 				) : null}
+
 				<div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2">
 					{eventConfig ? (
 						<Button
@@ -379,7 +375,8 @@ export function FormInner({
 							variant="ghost"
 							onClick={() => setConfirmResetOpen(true)}
 							className={cn({
-								'hover:bg-transparent hover:opacity-85': contrastingTextColor,
+								'hover:bg-transparent hover:opacity-85 text-destructive':
+									contrastingTextColor,
 							})}
 							style={{color: contrastingTextColor ?? ''}}
 						>
@@ -389,7 +386,7 @@ export function FormInner({
 					<Button
 						type="button"
 						variant="default"
-						onClick={() => setOpen?.(false)}
+						onClick={() => setResetKey(prev => prev + 1)}
 					>
 						Cancel
 					</Button>
@@ -403,69 +400,5 @@ export function FormInner({
 				</div>
 			</Form>
 		</>
-	)
-}
-
-export default function EventConfigForm({
-	event,
-	custom,
-	recommendedFonts,
-	open,
-	setOpen,
-	setPreviewEventConfig,
-}: {
-	event: {
-		id: string
-		eventConfig: EventConfig
-	}
-	custom?: boolean
-	open: boolean
-	setOpen: (open: boolean) => void
-	setPreviewEventConfig: (config: PreviewEventConfig) => void
-	recommendedFonts: FontInfo[]
-}) {
-	const [bgPreviewColor, setBgPreviewColor] = useState<string | undefined>(
-		undefined,
-	)
-	const contrastingTextColor =
-		bgPreviewColor && custom
-			? getContrastingColor(shiftHexColor(bgPreviewColor), 'high')
-			: undefined
-	return (
-		<Sheet open={open} onOpenChange={setOpen}>
-			<SheetContent
-				className="transition-none bg-white"
-				forceMount
-				style={{
-					backgroundColor:
-						bgPreviewColor && custom ? shiftHexColor(bgPreviewColor) : '',
-				}}
-				closeProps={{style: {color: contrastingTextColor ?? ''}}}
-			>
-				<SheetHeader>
-					<SheetTitle
-						style={{
-							color:
-								bgPreviewColor && custom
-									? getContrastingColor(
-											shiftHexColor(bgPreviewColor),
-											'very high',
-										)
-									: '',
-						}}
-					>
-						Customise Your Pages Theme
-					</SheetTitle>
-				</SheetHeader>
-				<FormInner
-					event={event}
-					recommendedFonts={recommendedFonts}
-					setPreviewEventConfig={setPreviewEventConfig}
-					setBgPreviewColor={setBgPreviewColor}
-					setOpen={setOpen}
-					custom={custom}
-				/>
-			</SheetContent>
-		</Sheet>
 	)
 }

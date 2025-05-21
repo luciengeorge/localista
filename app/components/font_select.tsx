@@ -70,15 +70,32 @@ export default function FontSelect({
 		}
 	}, [recommendedFonts, fontsInitiallyLoaded])
 
+	const selectedFont =
+		fontSelection !== 'default'
+			? {
+					family: fontSelection.split('#')[0]!,
+					category: fontSelection.split('#')[1]!,
+				}
+			: null
+
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
-				<Button variant="default" className="w-full bg-accent">
+				<Button variant="default" className="relative w-full bg-accent">
+					<TextFontIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-5" />
 					<span className="sr-only">Select Font</span>
-					<TextFontIcon className="size-5" />
-					{fontSelection !== 'default'
-						? fontSelection.split('#')[0]
-						: 'Default'}
+					{selectedFont ? (
+						<span
+							className="text-inherit"
+							style={{
+								fontFamily: `${selectedFont.family}, ${selectedFont.category}`,
+							}}
+						>
+							{selectedFont.family}
+						</span>
+					) : (
+						'Default'
+					)}
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent>

@@ -23,7 +23,6 @@ import {useEffect, useState} from 'react'
 import {redirect, useSearchParams} from 'react-router'
 import type Stripe from 'stripe'
 import {type Route} from './+types/index'
-import EventConfigForm from './__event_config_form'
 
 const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
 interface RelativeFontSizeValue {
@@ -487,19 +486,10 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 			{paymentDone !== null ? (
 				<PaymentDialog isPaymentSuccessful={paymentSuccessful} />
 			) : null}
-			<EventConfigForm
-				event={event}
-				recommendedFonts={recommendedFonts}
-				setPreviewEventConfig={setPreviewEventConfig}
-				open={configFormOpen}
-				setOpen={setConfigFormOpen}
-				custom
-			/>
 			<ArticleContainer size="lg">
 				<EventDetails
 					event={event}
 					eventConfig={eventConfig}
-					setConfigFormOpen={setConfigFormOpen}
 					isEventAdmin={isEventAdmin}
 					registered={registered}
 					eventLogoAdded={eventLogoAdded}
