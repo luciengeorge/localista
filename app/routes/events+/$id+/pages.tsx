@@ -22,6 +22,7 @@ import SpeechBubbleIcon from '~/app/components/icons/speech-bubble-icon.tsx'
 import WhatsAppIcon from '~/app/components/icons/whatsapp-icon.tsx'
 import {Link} from '~/app/components/ui/link.tsx'
 import {ScrollArea} from '~/app/components/ui/scroll-area.tsx'
+import {useIsMobile} from '~/app/hooks/use-mobile.ts'
 import {getEventPublicUrl} from '~/app/utils/events/events.ts'
 import {EventConfigForm} from '../p.$id+/__event_config_form'
 import {type PreviewEventConfig} from '../p.$id+/index'
@@ -208,8 +209,9 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 		eventLogoAdded,
 		eventLogoUrl,
 	} = loaderData
+	const isMobile = useIsMobile()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
-	const [toolboxOpen, setToolboxOpen] = useState(true)
+	const [toolboxOpen, setToolboxOpen] = useState(!isMobile)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
 	const [searchTab] = useQueryState('tab')
@@ -293,9 +295,9 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 						</ArticleContainer>
 						<div
 							className={cn(
-								'absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent transition-all border-l flex-shrink-0',
+								'absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent/50 backdrop-blur transition-all border-l flex-shrink-0',
 								{
-									'w-[90%] md:w-[300px] xl:w-[375px]': toolboxOpen,
+									'w-[90%] md:w-[300px] xl:w-[375px] bg-accent/85': toolboxOpen,
 								},
 							)}
 						>
@@ -433,13 +435,6 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 
 				<Outlet />
 			</div>
-			{/* <EventConfigForm
-				event={event}
-				recommendedFonts={recommendedFonts}
-				open={configFormOpen}
-				setOpen={setConfigFormOpen}
-				setPreviewEventConfig={setPreviewEventConfig}
-			/> */}
 		</>
 	)
 }

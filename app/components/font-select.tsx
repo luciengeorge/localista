@@ -12,7 +12,7 @@ import {updateTemporaryFontStyleTags} from '@/utils/misc/fonts'
 import {cn} from '@/utils/misc/misc'
 import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
 import {type FontInfo} from '@prisma/client'
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {Button} from './ui/button'
@@ -31,7 +31,6 @@ export default function FontSelect({
 
 	const [open, setOpen] = useState<boolean>(false)
 	const [currentQuery, setCurrentQuery] = useState<string>('')
-	const container = useRef<HTMLDivElement>(null)
 	const fontSelectionInfo = {
 		name: fontSelection.split('#')[0],
 		style: fontSelection.split('#')[1],
