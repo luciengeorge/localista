@@ -13,7 +13,6 @@ import {toZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
 import {CalendarDropdown} from '../../calendar-dropdown'
 import EventLogo from '../logo'
-import AdminWidget from './admin-widget'
 import EventDescription from './description'
 import {EventAddress} from './event-address'
 import {EventCountdown} from './event-countdown'
@@ -60,7 +59,6 @@ export interface EventDetailsProps {
 	event: EventProps
 	eventConfig?: PreviewEventConfig | null
 	registered?: boolean
-	setConfigFormOpen?: (open: boolean) => void
 	mode?: 'public' | 'preview'
 	isEventAdmin?: boolean
 	eventLogoUrl?: string
@@ -72,7 +70,6 @@ export function EventDetails({
 	event,
 	eventConfig,
 	registered,
-	setConfigFormOpen,
 	mode = 'public',
 	isEventAdmin,
 	eventLogoUrl,
@@ -147,15 +144,6 @@ export function EventDetails({
 								>
 									<span>Hosted by {event.client.name}</span>
 								</h2>
-							</div>
-							<div className="flex items-center gap-2 justify-end">
-								{mode === 'public' && isEventAdmin ? (
-									<AdminWidget
-										event={event}
-										eventConfig={eventConfig}
-										setConfigFormOpen={setConfigFormOpen}
-									/>
-								) : null}
 							</div>
 						</div>
 
