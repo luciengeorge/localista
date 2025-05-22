@@ -19,7 +19,7 @@ import {Channel, Rsvp, TemplateType, type EventConfig} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import confetti from 'canvas-confetti'
 import {convert} from 'html-to-text'
-import {useEffect, useState} from 'react'
+import {useEffect} from 'react'
 import {redirect, useSearchParams} from 'react-router'
 import type Stripe from 'stripe'
 import {type Route} from './+types/index'
@@ -387,17 +387,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			}),
 		)
 	}
-	const recommendedFontNames = [
-		'Poppins',
-		'DM Sans',
-		'Roboto',
-		'Raleway',
-		'Urbanist',
-	]
-
-	const recommendedFonts = await prisma.fontInfo.findMany({
-		where: {family: {in: recommendedFontNames}},
-	})
 
 	if (
 		process.env.NODE_ENV === 'production' &&
@@ -420,7 +409,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		event,
 		locale,
 		googleMapsAPIKey,
-		recommendedFonts,
 		eventLogoAdded,
 		eventLogoUrl,
 		paymentSuccessful: searchParams.get('success') === 'true',
@@ -441,28 +429,17 @@ export type PreviewEventConfig = {
 export default function PublicEvent({loaderData}: Route.ComponentProps) {
 	const {
 		event,
-		isEventAdmin,
-		recommendedFonts,
 		registered,
 		eventLogoAdded,
 		eventLogoUrl,
 		googleMapsAPIKey,
 		paymentSuccessful,
 	} = loaderData
-	const [eventConfig, setEventConfig] = useState(event.eventConfig)
-	const [previewEventConfig, setPreviewEventConfig] =
-		useState<PreviewEventConfig | null>(null)
+	const eventConfig = event.eventConfig
 	const bgColor = eventConfig?.bgColor
-	const [configFormOpen, setConfigFormOpen] = useState(false)
 	const [searchParams] = useSearchParams()
 	const paymentDone = searchParams.get('success')
 	useLogPathView()
-
-	useEffect(() => {
-		if (previewEventConfig) {
-			setEventConfig(previewEventConfig)
-		}
-	}, [previewEventConfig])
 
 	useEffect(() => {
 		if (bgColor) document.body.style.backgroundColor = bgColor
@@ -490,7 +467,6 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 				<EventDetails
 					event={event}
 					eventConfig={eventConfig}
-					isEventAdmin={isEventAdmin}
 					registered={registered}
 					eventLogoAdded={eventLogoAdded}
 					eventLogoUrl={eventLogoUrl}

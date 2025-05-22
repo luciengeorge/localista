@@ -115,15 +115,13 @@ export function EventDetails({
 			>
 				<div className="flex flex-col gap-6">
 					<div className="flex flex-col gap-3">
-						{mode === 'preview' ? (
-							<EventLogo
-								eventId={event.id}
-								eventLogoAdded={eventLogoAdded}
-								eventConfig={eventConfig}
-								eventLogoUrl={eventLogoUrl}
-								isEventAdmin={isEventAdmin}
-							/>
-						) : null}
+						<EventLogo
+							eventId={event.id}
+							eventLogoAdded={eventLogoAdded}
+							eventConfig={eventConfig}
+							eventLogoUrl={eventLogoUrl}
+							isEventAdmin={isEventAdmin}
+						/>
 						<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
 							<div>
 								<h1

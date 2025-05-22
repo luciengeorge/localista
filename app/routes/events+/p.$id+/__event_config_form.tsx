@@ -27,7 +27,7 @@ import {cn} from '@/utils/misc/misc'
 import {Alert01Icon} from '@hugeicons/react'
 import {type FontInfo} from '@prisma/client'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import FontSelect from '~/app/components/font_select'
+import FontSelect from '~/app/components/font-select'
 import {type PreviewEventConfig} from '.'
 
 const presetColors = [
@@ -99,7 +99,6 @@ export function EventConfigForm({
 	event,
 	custom,
 	recommendedFonts,
-	setOpen,
 	setBgPreviewColor,
 	setPreviewEventConfig,
 }: {
