@@ -203,7 +203,7 @@ export const EmbeddedField = React.forwardRef<
 						}}
 						className={cn(
 							inputClassName,
-							'outline-none ring-0 focus:outline-none focus:ring-0 focus:border-transparent p-0 border-transparent text-foreground',
+							'max-w-full outline-none ring-0 focus:outline-none focus:ring-0 focus:border-transparent p-0 border-transparent text-foreground',
 							{
 								'bg-accent': editing,
 								'!bg-destructive/10': hasErrors,

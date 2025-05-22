@@ -366,7 +366,7 @@ export function EventConfigForm({
 					</Alert>
 				) : null}
 
-				<div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2">
+				<div className="flex flex-col-reverse lg:flex-row lg:items-center justify-end gap-2">
 					{eventConfig ? (
 						<Button
 							type="button"
