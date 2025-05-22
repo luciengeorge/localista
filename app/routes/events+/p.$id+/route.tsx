@@ -9,7 +9,7 @@ import {type Route} from './+types/route'
 export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/
 
 export const meta: Route.MetaFunction = ({matches, data}) => {
-	const parentMeta = matches
+	const filteredParentMeta = matches
 		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
 		.filter(
 			meta =>
@@ -29,8 +29,15 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
 		: coverAssetUrl
 
+	const descriptionText = convert(
+		data?.event.description ||
+			'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+	)
+		.replace(/\n{2,}/g, '\n')
+		.trim()
+
 	return [
-		...parentMeta,
+		...filteredParentMeta,
 		{
 			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
 		},
@@ -42,22 +49,12 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 		{
 			name: 'description',
 			property: 'description',
-			content: convert(
-				data?.event.description ||
-					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			)
-				.replace(/\n{2,}/g, '\n')
-				.trim(),
+			content: descriptionText,
 		},
 		{
 			name: 'og:description',
 			property: 'og:description',
-			content: convert(
-				data?.event.description ||
-					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			)
-				.replace(/\n{2,}/g, '\n')
-				.trim(),
+			content: descriptionText,
 		},
 		{
 			name: 'og:url',
