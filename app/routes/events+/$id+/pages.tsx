@@ -219,7 +219,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 				setPreviewEventConfig={setPreviewEventConfig}
 			/>
 
-			<div className="flex flex-col">
+			<div className="flex flex-col pb-20 md:pb-0">
 				<h1 className="font-unbounded mb-2">Design your event page</h1>
 				<div className="flex gap-x-8 grow items-center relative overflow-x-auto mb-2">
 					<TabsLink

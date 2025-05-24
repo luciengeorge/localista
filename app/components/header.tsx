@@ -219,8 +219,10 @@ export function Header() {
 								key={link.to}
 								to={link.to}
 								prefetch="intent"
+								variant="unset"
+								size="unset"
 								className={cn(
-									'!text-xs md:!text-base whitespace-nowrap !px-2 lg:!px-4 !py-1 md:!py-2 !rounded-2xl bg-accent border !leading-px !text-foreground hover:opacity-75',
+									'!inline-block text-xs md:text-base whitespace-nowrap px-2 lg:px-4 py-1 md:py-2 !rounded-2xl bg-accent border !text-foreground hover:opacity-75',
 									{
 										'bg-black !text-white':
 											link.active?.(pathname) || pathname.includes(link.to),
