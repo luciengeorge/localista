@@ -1,22 +1,22 @@
+import CopyIcon from '@/components/icons/copy-icon.tsx'
+import {EnvelopePlusIcon} from '@/components/icons/envelope_plus_icon.tsx'
 import PageIcon from '@/components/icons/page-icon.tsx'
+import PenIcon from '@/components/icons/pen-icon.tsx'
+import SpeechBubbleIcon from '@/components/icons/speech-bubble-icon.tsx'
+import WhatsAppIcon from '@/components/icons/whatsapp-icon.tsx'
 import {Button} from '@/components/ui/button.tsx'
+import {Link} from '@/components/ui/link.tsx'
+import {ScrollArea} from '@/components/ui/scroll-area.tsx'
+import {useIsMobile} from '@/hooks/use-mobile.ts'
 import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'
+import {EventConfigForm} from '@/routes/events+/p.$id+/__event_config_form'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+/index.tsx'
+import {getEventPublicUrl} from '@/utils/events/events.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {ArrowDownDoubleIcon} from '@hugeicons/react'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
 import {toast} from 'sonner'
-import CopyIcon from '~/app/components/icons/copy-icon.tsx'
-import {EnvelopePlusIcon} from '~/app/components/icons/envelope_plus_icon.tsx'
-import PenIcon from '~/app/components/icons/pen-icon.tsx'
-import SpeechBubbleIcon from '~/app/components/icons/speech-bubble-icon.tsx'
-import WhatsAppIcon from '~/app/components/icons/whatsapp-icon.tsx'
-import {Link} from '~/app/components/ui/link.tsx'
-import {ScrollArea} from '~/app/components/ui/scroll-area.tsx'
-import {useIsMobile} from '~/app/hooks/use-mobile.ts'
-import {EventConfigForm} from '~/app/routes/events+/p.$id+/__event_config_form'
-import {type PreviewEventConfig} from '~/app/routes/events+/p.$id+/index.tsx'
-import {getEventPublicUrl} from '~/app/utils/events/events.ts'
 
 type PagesLoaderData = PagesRoute.ComponentProps['loaderData']
 
@@ -57,7 +57,7 @@ export default function EventToolbox({
 	return (
 		<div
 			className={cn(
-				'absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent/50 backdrop-blur transition-all border-l flex-shrink-0',
+				'hidden md:block absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent/50 backdrop-blur transition-all border-l flex-shrink-0',
 				{
 					'w-[90%] md:w-[300px] xl:w-[375px] bg-accent/85': open,
 				},

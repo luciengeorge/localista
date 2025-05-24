@@ -1,5 +1,7 @@
 import {EventDetails} from '@/components/events/details/details.tsx'
+import MobileEventToolbox from '@/components/events/mobile-toolbox.tsx'
 import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'
+import EventToolbox from '@/components/events/toolbox.tsx'
 import ArticleContainer from '@/components/ui/article-container.tsx'
 import {TabsLink} from '@/components/ui/tabs.tsx'
 import {requireUser} from '@/utils/auth/auth.server.ts'
@@ -9,7 +11,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
 import {Outlet} from 'react-router'
-import EventToolbox from '~/app/components/events/toolbox.tsx'
 import {type PreviewEventConfig} from '../p.$id+/index'
 import {type Route} from './+types/pages.ts'
 
@@ -211,6 +212,13 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 
 	return (
 		<>
+			<MobileEventToolbox
+				event={event}
+				client={client}
+				recommendedFonts={recommendedFonts}
+				setPreviewEventConfig={setPreviewEventConfig}
+			/>
+
 			<div className="flex flex-col">
 				<h1 className="font-unbounded mb-2">Design your event page</h1>
 				<div className="flex gap-x-8 grow items-center relative overflow-x-auto mb-2">
