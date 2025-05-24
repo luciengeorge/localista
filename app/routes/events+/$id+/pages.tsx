@@ -1,32 +1,19 @@
 import {EventDetails} from '@/components/events/details/details.tsx'
 import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'
-import PageIcon from '@/components/icons/page-icon.tsx'
 import ArticleContainer from '@/components/ui/article-container.tsx'
-import {Button} from '@/components/ui/button.tsx'
 import {TabsLink} from '@/components/ui/tabs.tsx'
 import {requireUser} from '@/utils/auth/auth.server.ts'
 import {prisma} from '@/utils/data/db.server.ts'
 import {shiftHexColor} from '@/utils/misc/colors.ts'
-import {cn} from '@/utils/misc/misc.ts'
 import {invariantResponse} from '@epic-web/invariant'
-import {ArrowDownDoubleIcon} from '@hugeicons/react'
-import {convert} from 'html-to-text'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
 import {Outlet} from 'react-router'
-import {toast} from 'sonner'
-import CopyIcon from '~/app/components/icons/copy-icon.tsx'
-import {EnvelopePlusIcon} from '~/app/components/icons/envelope_plus_icon.tsx'
-import PenIcon from '~/app/components/icons/pen-icon.tsx'
-import SpeechBubbleIcon from '~/app/components/icons/speech-bubble-icon.tsx'
-import WhatsAppIcon from '~/app/components/icons/whatsapp-icon.tsx'
-import {Link} from '~/app/components/ui/link.tsx'
-import {ScrollArea} from '~/app/components/ui/scroll-area.tsx'
-import {useIsMobile} from '~/app/hooks/use-mobile.ts'
-import {getEventPublicUrl} from '~/app/utils/events/events.ts'
-import {EventConfigForm} from '../p.$id+/__event_config_form'
+import EventToolbox from '~/app/components/events/toolbox.tsx'
 import {type PreviewEventConfig} from '../p.$id+/index'
 import {type Route} from './+types/pages.ts'
+
+export {Route}
 
 export async function loader({
 	request,
@@ -209,38 +196,18 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 		eventLogoAdded,
 		eventLogoUrl,
 	} = loaderData
-	const isMobile = useIsMobile()
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
-	const [toolboxOpen, setToolboxOpen] = useState(!isMobile)
 	const [previewEventConfig, setPreviewEventConfig] =
 		useState<PreviewEventConfig | null>(null)
 	const [searchTab] = useQueryState('tab')
 	const tab = searchTab ?? 'landing'
 	const [currentStep, setCurrentStep] = useState(1)
 
-	const prefilledShareText = encodeURIComponent(
-		`Join me at ${event.title}\n\n${convert(event.description || '')}${event.description ? '\n\n' : ''}${getEventPublicUrl(
-			{
-				eventId: event.id,
-				clientSlug: client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			},
-		)}`,
-	)
-
 	useEffect(() => {
 		if (previewEventConfig) {
 			setEventConfig(previewEventConfig)
 		}
 	}, [previewEventConfig])
-
-	const [showCopied, setShowCopied] = useState(false)
-	function toggleShowCopied() {
-		setShowCopied(true)
-		setTimeout(() => {
-			setShowCopied(false)
-		}, 2000)
-	}
 
 	return (
 		<>
@@ -293,143 +260,12 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 								/>
 							) : null}
 						</ArticleContainer>
-						<div
-							className={cn(
-								'absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent/50 backdrop-blur transition-all border-l flex-shrink-0',
-								{
-									'w-[90%] md:w-[300px] xl:w-[375px] bg-accent/85': toolboxOpen,
-								},
-							)}
-						>
-							<p
-								className={cn(
-									'absolute top-20 left-1/2 -translate-x-1/2 [writing-mode:sideways-lr] font-heading text-2xl tracking-widest uppercase',
-									{hidden: toolboxOpen},
-								)}
-							>
-								Toolbox
-							</p>
-							<Button
-								type="button"
-								variant="default"
-								size="icon"
-								className={cn(
-									'absolute top-1 z-20',
-									toolboxOpen ? 'left-1' : 'left-1/2 -translate-x-1/2',
-								)}
-								onClick={() => setToolboxOpen(!toolboxOpen)}
-							>
-								<ArrowDownDoubleIcon
-									className={cn(
-										'size-4 transition-transform',
-										toolboxOpen ? '-rotate-90' : 'rotate-90',
-									)}
-								/>
-							</Button>
-							<ScrollArea className="h-full mt-10">
-								<div className={cn('p-4', {hidden: !toolboxOpen})}>
-									<h2 className="font-unbounded normal-case text-2xl">
-										Your toolbox
-									</h2>
-									<div className="flex flex-col xl:flex-row xl:items-center xl:justify-center gap-2 mt-2">
-										<Link
-											to={`/events/p/${event.id}`}
-											target="_blank"
-											rel="noreferrer"
-											type="button"
-											variant="default"
-											size="default"
-											className="!flex items-center gap-x-2 !py-5"
-										>
-											<PageIcon className="size-8 shrink-0" />
-											<span className="text-xs">See event page</span>
-										</Link>
-
-										<Link
-											to={`/events/${event.id}/edit`}
-											type="button"
-											variant="default"
-											size="default"
-											className="!flex items-center gap-x-2 !py-5"
-										>
-											<PenIcon className="size-6 shrink-0" />
-											<span className="text-xs">Edit event details</span>
-										</Link>
-									</div>
-									<h3 className="font-unbounded font-medium text-base mt-2">
-										Share
-									</h3>
-									<div className="grid grid-cols-4 gap-2 mt-2">
-										<Button
-											type="button"
-											variant="default"
-											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !p-0"
-											spanClassName="flex-col !gap-0 whitespace-break-spaces leading-none"
-											onClick={() => {
-												navigator.clipboard.writeText(
-													`${window.location.origin}/events/p/${event.id}`,
-												)
-												toast.success('Event link copied to clipboard')
-												toggleShowCopied()
-											}}
-										>
-											<CopyIcon className="size-8 shrink-0" />
-											{showCopied ? 'Copied' : 'Copy Link'}
-										</Button>
-										<Link
-											to={`/events/${event.id}/communication`}
-											variant="default"
-											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
-										>
-											<EnvelopePlusIcon className="fill-black size-6 shrink-0" />
-											Email
-										</Link>
-										<Link
-											to={`sms:?body=${prefilledShareText}`}
-											target="_blank"
-											rel="noreferrer"
-											variant="default"
-											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
-											onClick={() => {
-												navigator.clipboard.writeText(
-													`${window.location.origin}/events/p/${event.id}`,
-												)
-												toast.success('Event link copied to clipboard')
-												toggleShowCopied()
-											}}
-										>
-											<SpeechBubbleIcon className="size-8 shrink-0" />
-											SMS
-										</Link>
-										<Link
-											to={`https://wa.me/?text=${prefilledShareText}`}
-											target="_blank"
-											rel="noreferrer"
-											variant="default"
-											className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
-											onClick={() => {
-												navigator.clipboard.writeText(
-													`${window.location.origin}/events/p/${event.id}`,
-												)
-												toast.success('Event link copied to clipboard')
-												toggleShowCopied()
-											}}
-										>
-											<WhatsAppIcon className="size-8 shrink-0" />
-											WhatsApp
-										</Link>
-									</div>
-									<h3 className="font-unbounded font-medium text-base mt-2">
-										Customize
-									</h3>
-									<EventConfigForm
-										event={event}
-										recommendedFonts={recommendedFonts}
-										setPreviewEventConfig={setPreviewEventConfig}
-									/>
-								</div>
-							</ScrollArea>
-						</div>
+						<EventToolbox
+							event={event}
+							client={client}
+							recommendedFonts={recommendedFonts}
+							setPreviewEventConfig={setPreviewEventConfig}
+						/>
 					</div>
 				</div>
 
