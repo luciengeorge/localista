@@ -1,3 +1,4 @@
+import {EventConfigForm} from '@/components/events/config-form'
 import CopyIcon from '@/components/icons/copy-icon.tsx'
 import {EnvelopePlusIcon} from '@/components/icons/envelope_plus_icon.tsx'
 import PageIcon from '@/components/icons/page-icon.tsx'
@@ -9,14 +10,13 @@ import {Link} from '@/components/ui/link.tsx'
 import {ScrollArea} from '@/components/ui/scroll-area.tsx'
 import {useIsMobile} from '@/hooks/use-mobile.ts'
 import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'
-import {EventConfigForm} from '@/routes/events+/p.$id+/__event_config_form'
-import {type PreviewEventConfig} from '@/routes/events+/p.$id+/index.tsx'
 import {getEventPublicUrl} from '@/utils/events/events.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {ArrowDownDoubleIcon} from '@hugeicons/react'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
 import {toast} from 'sonner'
+import {type PreviewEventConfig} from '~/app/routes/events+/p.$id+'
 
 type PagesLoaderData = PagesRoute.ComponentProps['loaderData']
 

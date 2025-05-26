@@ -15,6 +15,7 @@ import CopyIcon from '../icons/copy-icon'
 import {EnvelopePlusIcon} from '../icons/envelope_plus_icon'
 import SpeechBubbleIcon from '../icons/speech-bubble-icon'
 import WhatsAppIcon from '../icons/whatsapp-icon'
+import {EventConfigForm} from './config-form'
 
 type PagesLoaderData = PagesRoute.ComponentProps['loaderData']
 
@@ -55,7 +56,7 @@ export default function MobileEventToolbox({
 
 	function renderMainMenu() {
 		return (
-			<div className="w-full h-full grid grid-cols-4 grid-rows-1 gap-2 py-2">
+			<div className="w-full h-[100px] grid grid-cols-4 grid-rows-1 gap-2 py-2">
 				<div className="relative flex items-center h-full">
 					<Link
 						to={`/events/p/${event.id}`}
@@ -116,87 +117,104 @@ export default function MobileEventToolbox({
 
 	function renderShareMenu() {
 		return (
-			<div className="w-full h-full grid grid-cols-4 gap-2 py-2">
-				<div className="relative flex items-center h-full">
-					<Button
-						type="button"
-						variant="unset"
-						className="w-full h-full !text-xxs !p-0 !border-transparent"
-						spanClassName="!flex flex-col justify-center !gap-0 whitespace-break-spaces leading-none"
-						onClick={() => {
-							navigator.clipboard.writeText(
-								`${window.location.origin}/events/p/${event.id}`,
-							)
-							toast.success('Event link copied to clipboard')
-							toggleShowCopied()
-						}}
-					>
-						<CopyIcon className="size-8 shrink-0" />
-						{showCopied ? 'Copied' : 'Copy Link'}
-					</Button>
+			<>
+				<Button
+					variant="default"
+					size="icon"
+					onClick={() => setMenuState('main')}
+					className="absolute top-0 right-3 -translate-y-1/2 flex items-center justify-center rounded-full"
+				>
+					<Cancel01Icon className="size-4" />
+					<span className="sr-only">Back</span>
+				</Button>
+				<div className="w-full h-[100px] grid grid-cols-4 gap-2 py-2 ">
+					<div className="relative flex items-center h-full">
+						<Button
+							type="button"
+							variant="unset"
+							className="w-full h-full !text-xxs !p-0 !border-transparent"
+							spanClassName="!flex flex-col justify-center !gap-0 whitespace-break-spaces leading-none"
+							onClick={() => {
+								navigator.clipboard.writeText(
+									`${window.location.origin}/events/p/${event.id}`,
+								)
+								toast.success('Event link copied to clipboard')
+								toggleShowCopied()
+							}}
+						>
+							<CopyIcon className="size-8 shrink-0" />
+							{showCopied ? 'Copied' : 'Copy Link'}
+						</Button>
 
-					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
-				</div>
+						<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
+					</div>
 
-				<div className="relative flex items-center h-full">
-					<Link
-						to={`/events/${event.id}/communication`}
-						variant="unset"
-						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
-					>
-						<EnvelopePlusIcon className="fill-black size-6 shrink-0" />
-						Email
-					</Link>
-					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
-				</div>
+					<div className="relative flex items-center h-full">
+						<Link
+							to={`/events/${event.id}/communication`}
+							variant="unset"
+							className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+						>
+							<EnvelopePlusIcon className="fill-black size-6 shrink-0" />
+							Email
+						</Link>
+						<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
+					</div>
 
-				<div className="relative flex items-center h-full">
-					<Link
-						to={`sms:?body=${prefilledShareText}`}
-						target="_blank"
-						rel="noreferrer"
-						variant="unset"
-						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
-						onClick={() => {
-							navigator.clipboard.writeText(
-								`${window.location.origin}/events/p/${event.id}`,
-							)
-							toast.success('Event link copied to clipboard')
-							toggleShowCopied()
-						}}
-					>
-						<SpeechBubbleIcon className="size-8 shrink-0" />
-						SMS
-					</Link>
-					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
-				</div>
+					<div className="relative flex items-center h-full">
+						<Link
+							to={`sms:?body=${prefilledShareText}`}
+							target="_blank"
+							rel="noreferrer"
+							variant="unset"
+							className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+							onClick={() => {
+								navigator.clipboard.writeText(
+									`${window.location.origin}/events/p/${event.id}`,
+								)
+								toast.success('Event link copied to clipboard')
+								toggleShowCopied()
+							}}
+						>
+							<SpeechBubbleIcon className="size-8 shrink-0" />
+							SMS
+						</Link>
+						<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
+					</div>
 
-				<div className="relative flex items-center h-full">
-					<Link
-						to={`https://wa.me/?text=${prefilledShareText}`}
-						target="_blank"
-						rel="noreferrer"
-						variant="unset"
-						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
-						onClick={() => {
-							navigator.clipboard.writeText(
-								`${window.location.origin}/events/p/${event.id}`,
-							)
-							toast.success('Event link copied to clipboard')
-							toggleShowCopied()
-						}}
-					>
-						<WhatsAppIcon className="size-8 shrink-0" />
-						WhatsApp
-					</Link>
+					<div className="relative flex items-center h-full">
+						<Link
+							to={`https://wa.me/?text=${prefilledShareText}`}
+							target="_blank"
+							rel="noreferrer"
+							variant="unset"
+							className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+							onClick={() => {
+								navigator.clipboard.writeText(
+									`${window.location.origin}/events/p/${event.id}`,
+								)
+								toast.success('Event link copied to clipboard')
+								toggleShowCopied()
+							}}
+						>
+							<WhatsAppIcon className="size-8 shrink-0" />
+							WhatsApp
+						</Link>
+					</div>
 				</div>
-			</div>
+			</>
 		)
 	}
 	function renderCustomizeMenu() {
 		return (
-			<div className="w-full">
-				<p className="text-muted-foreground">Event customization form WIP</p>
+			<div className="w-full h-[100px]">
+				<EventConfigForm
+					event={event}
+					recommendedFonts={recommendedFonts}
+					setPreviewEventConfig={setPreviewEventConfig}
+					onClose={() => setMenuState('main')}
+					mobile
+				/>
 			</div>
 		)
 	}
@@ -214,18 +232,7 @@ export default function MobileEventToolbox({
 
 	return (
 		<div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur border-t z-50 md:hidden">
-			{menuState !== 'main' ? (
-				<Button
-					variant="default"
-					size="icon"
-					onClick={() => setMenuState('main')}
-					className="absolute top-0 right-3 -translate-y-1/2 flex items-center justify-center rounded-full"
-				>
-					<Cancel01Icon className="size-6" />
-					<span className="sr-only">Back</span>
-				</Button>
-			) : null}
-			<div className="w-full h-20 bg-transparent">{renderCurrentMenu()}</div>
+			<div className="w-full bg-transparent">{renderCurrentMenu()}</div>
 		</div>
 	)
 }
