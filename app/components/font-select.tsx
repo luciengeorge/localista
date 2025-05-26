@@ -19,10 +19,12 @@ import {Button} from './ui/button'
 
 export default function FontSelect({
 	fontSelection,
+	rounded = false,
 	onFontSelectionChange,
 	recommendedFonts,
 }: {
 	fontSelection: string
+	rounded?: boolean
 	onFontSelectionChange: (newValue: string) => void
 	recommendedFonts?: FontInfo[]
 }) {
@@ -80,22 +82,47 @@ export default function FontSelect({
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
-				<Button variant="default" className="relative w-full bg-accent">
-					<TextFontIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-5" />
-					<span className="sr-only">Select Font</span>
-					{selectedFont ? (
+				{rounded ? (
+					<Button
+						type="button"
+						variant="default"
+						size="icon-xl"
+						className="relative bg-accent rounded-full"
+					>
+						<span className="sr-only">Select Font</span>
+						<TextFontIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-3/4 z-10" />
+
 						<span
-							className="text-inherit"
-							style={{
-								fontFamily: `${selectedFont.family}, ${selectedFont.category}`,
-							}}
+							className="relative text-inherit !text-xxs z-20"
+							style={
+								selectedFont
+									? {
+											fontFamily: `${selectedFont.family}, ${selectedFont.category}`,
+										}
+									: {}
+							}
 						>
-							{selectedFont.family}
+							{selectedFont ? selectedFont.family : 'Default'}
 						</span>
-					) : (
-						'Default'
-					)}
-				</Button>
+					</Button>
+				) : (
+					<Button variant="default" className="relative w-full bg-accent">
+						<TextFontIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-5" />
+						<span className="sr-only">Select Font</span>
+						{selectedFont ? (
+							<span
+								className="text-inherit"
+								style={{
+									fontFamily: `${selectedFont.family}, ${selectedFont.category}`,
+								}}
+							>
+								{selectedFont.family}
+							</span>
+						) : (
+							'Default'
+						)}
+					</Button>
+				)}
 			</PopoverTrigger>
 			<PopoverContent>
 				<Command shouldFilter={false} value={fontSelection}>
