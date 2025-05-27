@@ -269,20 +269,21 @@ export function EventConfigForm({
 						<span className="sr-only">Cancel</span>
 						<Cancel01Icon className="size-4" />
 					</Button>
-					{eventConfig ? (
-						<Button
-							type="button"
-							disabled={resetFetcher.state !== 'idle'}
-							onClick={() => setConfirmResetOpen(true)}
-							size="icon"
-							variant="default"
-							className="hover:opacity-85 text-destructive rounded-full"
-						>
-							<span className="sr-only">Reset</span>
-							<RefreshIcon className="size-4" />
-						</Button>
-					) : null}
 				</div>
+
+				{eventConfig ? (
+					<Button
+						type="button"
+						disabled={resetFetcher.state !== 'idle'}
+						onClick={() => setConfirmResetOpen(true)}
+						size="icon"
+						variant="default"
+						className="absolute top-0 left-3 -translate-y-1/2 hover:opacity-85 text-destructive rounded-full z-50"
+					>
+						<span className="sr-only">Reset</span>
+						<RefreshIcon className="size-4" />
+					</Button>
+				) : null}
 
 				<ScrollArea dir="ltr">
 					<div className="flex items-center gap-x-4 p-4 pt-5 pb-3 w-fit">
