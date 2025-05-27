@@ -405,7 +405,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const isEventAdmin = event.clientId === user?.client.id
 	const isPaidEvent = getIsPaidEvent(event, event.client)
 
 	const eventLogoAdded = !!event?.logo
@@ -515,7 +514,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			eventLogoAdded,
 			eventLogoUrl,
 			eventConfig: event.eventConfig,
-			isEventAdmin,
 			isPaidEvent,
 		},
 		{
@@ -1243,7 +1241,6 @@ export default function Register({
 		guest,
 		eventLogoAdded,
 		eventLogoUrl,
-		isEventAdmin,
 		isPaidEvent,
 	} = loaderData
 	useLogPathView()
@@ -1394,7 +1391,6 @@ export default function Register({
 					eventLogoAdded={eventLogoAdded}
 					eventConfig={eventConfig}
 					eventLogoUrl={eventLogoUrl}
-					isEventAdmin={isEventAdmin}
 				/>
 				<Form {...getFormProps(conformForm)} method="POST">
 					{form.steps.length > 1 ? (

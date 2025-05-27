@@ -102,8 +102,8 @@ export default function EventLogoForm({
 						<img
 							src={eventLogoUrl}
 							alt="Custom event logo"
-							className="object-cover rounded-md border-1 bg-muted overflow-hidden"
-							style={{width: `${size}px`, height: `${size}px`}}
+							className="object-contain rounded-md border-1 bg-muted overflow-hidden h-full"
+							style={{maxHeight: `${size}px`}}
 						/>
 						<div className="flex flex-col gap-y-2 justify-between">
 							<Tooltip>

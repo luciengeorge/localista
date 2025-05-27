@@ -15,6 +15,7 @@ import {Outlet, redirect, useLocation} from 'react-router'
 import {type Route} from './+types/route'
 
 import {Form} from '@/components/forms'
+import WhatsAppIcon from '@/components/icons/whatsapp-icon'
 import {LaunchCampaignForm} from '@/components/launch_campaign_form'
 import {Spinner} from '@/components/spinner'
 import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
@@ -23,7 +24,6 @@ import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useIsPending} from '@/hooks/use-is-pending'
 import {isAccountValid} from '@/utils/communication/email-engine/helpers.server'
 import {useSpinDelay} from 'spin-delay'
-import WhatsAppIcon from '~/app/components/icons/whatsapp-icon'
 
 export const channels = [
 	{
@@ -218,7 +218,7 @@ export default function EventCommunicationRoute({
 					<AlertTitle>
 						{!emailAccount?.email ? 'Connect' : 'Reconnect'} your email account
 					</AlertTitle>
-					<AlertDescription className="flex items-center justify-between">
+					<AlertDescription className="flex flex-col md:flex-row md:items-center md:justify-between">
 						{!emailAccount?.email
 							? 'Connect an email account to launch the campaign'
 							: `Your email account (${emailAccount.email}) is no longer valid. Please

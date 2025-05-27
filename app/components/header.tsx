@@ -164,10 +164,6 @@ export function Header() {
 			},
 			...breadcrumbs.slice(-2),
 		]
-	// const actionsMatches = matchesData
-	// 	.filter(match => match.actions.length > 0)
-	// 	.map(match => match.actions)
-	// const actions = actionsMatches.at(-1) ?? []
 
 	const menuLinksMatches = matchesData
 		.filter(match => match.menuLinks.length > 0)
@@ -223,8 +219,10 @@ export function Header() {
 								key={link.to}
 								to={link.to}
 								prefetch="intent"
+								variant="unset"
+								size="unset"
 								className={cn(
-									'text-sm md:text-base whitespace-nowrap !px-2 lg:!px-4 p-2 !rounded-2xl bg-accent border !leading-none !text-foreground hover:opacity-75',
+									'!inline-block text-xs md:text-base whitespace-nowrap px-2 lg:px-4 py-1 md:py-2 !rounded-2xl bg-accent border !text-foreground hover:opacity-75',
 									{
 										'bg-black !text-white':
 											link.active?.(pathname) || pathname.includes(link.to),
@@ -238,33 +236,7 @@ export function Header() {
 				</ScrollArea>
 			) : null}
 			<div className="flex items-center gap-x-2">
-				{!isMobile && right ? (
-					<>
-						{right}
-						{/* <Separator orientation="vertical" className="mr-2 h-4" /> */}
-					</>
-				) : null}
-				{/* {actions.length > 0 ? (
-					<DropdownMenu>
-						<DropdownMenuTrigger id="header-dropdown-menu-trigger">
-							<MoreVerticalCircle01Icon />
-							<DropdownMenuContent>
-								{actions.map(action => (
-									<DropdownMenuItem key={action.to} asChild>
-										<Link
-											to={action.to}
-											variant={action.variant ?? 'unset'}
-											size="sm"
-											className="!block"
-										>
-											{action.label}
-										</Link>
-									</DropdownMenuItem>
-								))}
-							</DropdownMenuContent>
-						</DropdownMenuTrigger>
-					</DropdownMenu>
-				) : null} */}
+				{!isMobile && right ? <>{right}</> : null}
 			</div>
 		</header>
 	)

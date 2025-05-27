@@ -13,6 +13,7 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useEffect, useRef, useState} from 'react'
 
 import {ConfirmDialog} from '@/components/confirm_dialog'
+import FontSelect from '@/components/font-select'
 import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
 import {Label} from '@/components/ui/label'
 import {Switch} from '@/components/ui/switch'
@@ -24,11 +25,17 @@ import {
 	shiftHexColor,
 } from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
-import {Alert01Icon} from '@hugeicons/react'
+import {
+	Alert01Icon,
+	Cancel01Icon,
+	RefreshIcon,
+	Tick01Icon,
+} from '@hugeicons/react'
 import {type FontInfo} from '@prisma/client'
+import {EyeIcon} from 'lucide-react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import FontSelect from '~/app/components/font-select'
-import {type PreviewEventConfig} from '.'
+import {type PreviewEventConfig} from '../../routes/events+/p.$id+'
+import {ScrollArea} from '../ui/scroll-area'
 
 const presetColors = [
 	'#000000',
@@ -98,6 +105,8 @@ type EventConfig = {
 export function EventConfigForm({
 	event,
 	custom,
+	onClose,
+	mobile = false,
 	recommendedFonts,
 	setBgPreviewColor,
 	setPreviewEventConfig,
@@ -106,8 +115,10 @@ export function EventConfigForm({
 		id: string
 		eventConfig: EventConfig
 	}
+	mobile?: boolean
 	custom?: boolean
 	setOpen?: (open: boolean) => void
+	onClose?: () => void
 	setBgPreviewColor?: (hex: string | undefined) => void
 	setPreviewEventConfig: (config: PreviewEventConfig) => void
 	recommendedFonts: FontInfo[]
@@ -145,11 +156,16 @@ export function EventConfigForm({
 	const resetFetcher = useAsyncFetcher<typeof resetAction>()
 	const [confirmResetOpen, setConfirmResetOpen] = useState(false)
 
+	function resetForm() {
+		setResetKey(prevKey => prevKey + 1)
+		if (mobile && onClose) setTimeout(onClose, 200)
+	}
+
 	async function createEditSubmit() {
 		if (createEditFormRef.current) {
 			const data = await createEditFetcher.submit(createEditFormRef.current)
 			if (data?.status === 'success') {
-				setResetKey(prev => prev + 1)
+				resetForm()
 			}
 		}
 	}
@@ -162,7 +178,7 @@ export function EventConfigForm({
 			method: 'POST',
 		})
 		if (data?.status === 'success') {
-			setResetKey(prev => prev + 1)
+			resetForm()
 			setConfirmResetOpen(false)
 		}
 	}
@@ -212,7 +228,212 @@ export function EventConfigForm({
 		fontControl.value,
 	])
 
-	return (
+	return mobile ? (
+		<>
+			<ConfirmDialog
+				open={confirmResetOpen}
+				setOpen={setConfirmResetOpen}
+				title="Reset customization?"
+				description="Your event pages will return to defaults, this action can not be reversed."
+				variant="warning"
+				onConfirm={resetSubmit}
+			/>
+			<Form
+				ref={createEditFormRef}
+				method="POST"
+				action={`/api/events/${event.id}/eventConfig`}
+				{...getFormProps(form)}
+				className="flex flex-col flex-grow gap-2"
+			>
+				<div className="absolute top-0 right-3 -translate-y-1/2 flex items-center gap-x-2 bg-transparent z-50">
+					{eventConfig ? (
+						<Button
+							type="button"
+							disabled={resetFetcher.state !== 'idle'}
+							onClick={() => setConfirmResetOpen(true)}
+							size="icon"
+							variant="default"
+							className="hover:opacity-85 text-destructive rounded-full"
+						>
+							<span className="sr-only">Reset</span>
+							<RefreshIcon className="size-4" />
+						</Button>
+					) : null}
+					<Button
+						type="button"
+						disabled={createEditFetcher.state !== 'idle'}
+						onClick={createEditSubmit}
+						size="icon"
+						className="rounded-full"
+					>
+						<span className="sr-only">Save Changes</span>
+						<Tick01Icon className="size-4" />
+					</Button>
+
+					<Button
+						type="button"
+						variant="default"
+						size="icon"
+						onClick={() => {
+							resetForm()
+						}}
+						className="rounded-full"
+					>
+						<span className="sr-only">Cancel</span>
+						<Cancel01Icon className="size-4" />
+					</Button>
+				</div>
+
+				<ScrollArea dir="ltr">
+					<div className="flex items-center gap-x-4 p-4 pt-5 pb-3 w-fit">
+						<div className="flex flex-col items-center">
+							<FontSelect
+								fontSelection={fontControl.value ?? ''}
+								onFontSelectionChange={newFont => fontControl.change(newFont)}
+								recommendedFonts={recommendedFonts}
+								rounded
+							/>
+							<h3
+								style={{color: contrastingTextColor ?? ''}}
+								className="text-xxs leading-tight"
+							>
+								Font
+							</h3>
+						</div>
+
+						<div className="flex flex-col items-center gap-y-1">
+							<ColorInput
+								inputProps={getInputProps(fields.titleColor, {
+									type: 'text',
+								})}
+								value={titleColorControl.value ?? ''}
+								onValueChange={titleColorControl.change}
+								colorSuggestions={presetColors}
+								defaultColor={defaultEventConfig.titleColor}
+								context="Title"
+								rounded
+							/>
+							<h3
+								style={{color: contrastingTextColor ?? ''}}
+								className="text-xxs leading-tight"
+							>
+								Title
+							</h3>
+						</div>
+
+						<div className="flex flex-col items-center gap-y-1">
+							<ColorInput
+								inputProps={getInputProps(fields.textColor, {type: 'text'})}
+								value={textColorControl.value ?? ''}
+								onValueChange={textColorControl.change}
+								colorSuggestions={presetColors}
+								defaultColor={defaultEventConfig.textColor}
+								context="Text"
+								rounded
+							/>
+							<h3
+								style={{color: contrastingTextColor ?? ''}}
+								className="text-xxs leading-tight"
+							>
+								Text
+							</h3>
+						</div>
+
+						<div className="flex flex-col items-center gap-y-1">
+							<ColorInput
+								inputProps={getInputProps(fields.bgColor, {type: 'text'})}
+								value={bgColorControl.value ?? ''}
+								onValueChange={bgColorControl.change}
+								colorSuggestions={presetColors}
+								defaultColor={defaultEventConfig.bgColor}
+								context="Background"
+								rounded
+							/>
+							<h3
+								style={{color: contrastingTextColor ?? ''}}
+								className="text-xxs leading-tight"
+							>
+								Background
+							</h3>
+						</div>
+
+						<div className="flex flex-col items-center gap-y-1">
+							<ColorInput
+								inputProps={getInputProps(fields.btnColor, {type: 'text'})}
+								value={btnColorControl.value ?? ''}
+								onValueChange={btnColorControl.change}
+								colorSuggestions={presetColors}
+								defaultColor={defaultEventConfig.btnColor}
+								context="Button"
+								rounded
+							/>
+							<h3
+								style={{color: contrastingTextColor ?? ''}}
+								className="text-xxs leading-tight"
+							>
+								Button
+							</h3>
+						</div>
+
+						<div className="flex flex-col items-center gap-y-1">
+							<div className="relative flex items-center justify-center h-14 w-14 border-2 rounded-full">
+								<EyeIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-[95%] z-10" />
+								<Switch
+									checked={showAttendanceControl.value === 'on'}
+									onCheckedChange={(checked: boolean) =>
+										showAttendanceControl.change(checked ? 'on' : 'off')
+									}
+									className="relative z-20"
+								/>
+							</div>
+							<h3
+								style={{color: contrastingTextColor ?? ''}}
+								className="text-xxs leading-tight"
+							>
+								Attendance
+							</h3>
+						</div>
+
+						<div className="flex flex-col items-center gap-y-1">
+							<div className="relative flex items-center justify-center h-14 w-14 border-2 rounded-full">
+								<EyeIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-[95%] z-10" />
+								<Switch
+									checked={showLocationControl.value === 'on'}
+									onCheckedChange={(checked: boolean) =>
+										showLocationControl.change(checked ? 'on' : 'off')
+									}
+									className="relative z-20"
+								/>
+							</div>
+							<h3
+								style={{color: contrastingTextColor ?? ''}}
+								className="text-xxs leading-tight"
+							>
+								Location
+							</h3>
+						</div>
+
+						{/* {Object.values(lowContrastStatusByField).some(Boolean) ? (
+					<Alert variant="warning" className="mt-4">
+						<Alert01Icon className="size-4" />
+						<AlertTitle>Low contrast detected</AlertTitle>
+						<AlertDescription>
+							Low contrast has been detected in the following:{' '}
+							{Object.entries(lowContrastStatusByField)
+								.filter(([, status]) => status)
+								.map(
+									([fieldName]) =>
+										fieldName[0]?.toUpperCase() + fieldName.slice(1) + ' color',
+								)
+								.join(', ')}
+						</AlertDescription>
+					</Alert>
+				) : null} */}
+					</div>
+				</ScrollArea>
+			</Form>
+		</>
+	) : (
 		<>
 			<ConfirmDialog
 				open={confirmResetOpen}
@@ -382,11 +603,7 @@ export function EventConfigForm({
 							Reset
 						</Button>
 					) : null}
-					<Button
-						type="button"
-						variant="default"
-						onClick={() => setResetKey(prev => prev + 1)}
-					>
+					<Button type="button" variant="default" onClick={() => resetForm()}>
 						Cancel
 					</Button>
 					<Button

@@ -30,7 +30,7 @@ export function Document({
 				<meta
 					name="viewport"
 					property="viewport"
-					content={`width=device-width, initial-scale=1${isMobile ? ', maximum-scale=1, minimum-scale=1, height=device-height' : ''}`}
+					content={`width=device-width, initial-scale=1${isMobile ? ', maximum-scale=1, minimum-scale=1, viewport-fit=cover, height=device-height' : ''}`}
 				/>
 				<ClientHintCheck nonce={nonce} />
 				<Meta />
