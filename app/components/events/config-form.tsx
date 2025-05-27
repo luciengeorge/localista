@@ -158,6 +158,7 @@ export function EventConfigForm({
 
 	function resetForm() {
 		setResetKey(prevKey => prevKey + 1)
+		if (mobile && onClose) setTimeout(onClose, 200)
 	}
 
 	async function createEditSubmit() {
@@ -165,7 +166,6 @@ export function EventConfigForm({
 			const data = await createEditFetcher.submit(createEditFormRef.current)
 			if (data?.status === 'success') {
 				resetForm()
-				if (mobile) onClose?.()
 			}
 		}
 	}
@@ -258,11 +258,11 @@ export function EventConfigForm({
 					</Button>
 
 					<Button
+						type="button"
 						variant="default"
 						size="icon"
 						onClick={() => {
 							resetForm()
-							onClose?.()
 						}}
 						className="rounded-full"
 					>
@@ -285,7 +285,7 @@ export function EventConfigForm({
 				</div>
 
 				<ScrollArea dir="ltr">
-					<div className="flex items-center gap-x-4 p-4 w-fit">
+					<div className="flex items-center gap-x-4 p-4 pt-5 pb-3 w-fit">
 						<div className="flex flex-col items-center">
 							<FontSelect
 								fontSelection={fontControl.value ?? ''}
@@ -295,13 +295,13 @@ export function EventConfigForm({
 							/>
 							<h3
 								style={{color: contrastingTextColor ?? ''}}
-								className="text-xxs"
+								className="text-xxs leading-tight"
 							>
 								Font
 							</h3>
 						</div>
 
-						<div className="flex flex-col items-center">
+						<div className="flex flex-col items-center gap-y-1">
 							<ColorInput
 								inputProps={getInputProps(fields.titleColor, {
 									type: 'text',
@@ -310,68 +310,72 @@ export function EventConfigForm({
 								onValueChange={titleColorControl.change}
 								colorSuggestions={presetColors}
 								defaultColor={defaultEventConfig.titleColor}
+								context="Title"
 								rounded
 							/>
 							<h3
 								style={{color: contrastingTextColor ?? ''}}
-								className="text-xxs"
+								className="text-xxs leading-tight"
 							>
 								Title
 							</h3>
 						</div>
 
-						<div className="flex flex-col items-center">
+						<div className="flex flex-col items-center gap-y-1">
 							<ColorInput
 								inputProps={getInputProps(fields.textColor, {type: 'text'})}
 								value={textColorControl.value ?? ''}
 								onValueChange={textColorControl.change}
 								colorSuggestions={presetColors}
 								defaultColor={defaultEventConfig.textColor}
+								context="Text"
 								rounded
 							/>
 							<h3
 								style={{color: contrastingTextColor ?? ''}}
-								className="text-xxs"
+								className="text-xxs leading-tight"
 							>
 								Text
 							</h3>
 						</div>
 
-						<div className="flex flex-col items-center">
+						<div className="flex flex-col items-center gap-y-1">
 							<ColorInput
 								inputProps={getInputProps(fields.bgColor, {type: 'text'})}
 								value={bgColorControl.value ?? ''}
 								onValueChange={bgColorControl.change}
 								colorSuggestions={presetColors}
 								defaultColor={defaultEventConfig.bgColor}
+								context="Background"
 								rounded
 							/>
 							<h3
 								style={{color: contrastingTextColor ?? ''}}
-								className="text-xxs"
+								className="text-xxs leading-tight"
 							>
 								Background
 							</h3>
 						</div>
 
-						<div className="flex flex-col items-center">
+						<div className="flex flex-col items-center gap-y-1">
 							<ColorInput
 								inputProps={getInputProps(fields.btnColor, {type: 'text'})}
 								value={btnColorControl.value ?? ''}
 								onValueChange={btnColorControl.change}
 								colorSuggestions={presetColors}
 								defaultColor={defaultEventConfig.btnColor}
+								context="Button"
 								rounded
 							/>
 							<h3
 								style={{color: contrastingTextColor ?? ''}}
-								className="text-xxs"
+								className="text-xxs leading-tight"
 							>
 								Button
 							</h3>
 						</div>
 
-						<div className="flex flex-col items-center">
+						<div className="flex flex-col items-center gap-y-1">
 							<div className="relative flex items-center justify-center h-14 w-14 border-2 rounded-full">
 								<EyeIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-[95%] z-10" />
 								<Switch
@@ -384,13 +388,13 @@ export function EventConfigForm({
 							</div>
 							<h3
 								style={{color: contrastingTextColor ?? ''}}
-								className="text-xxs"
+								className="text-xxs leading-tight"
 							>
 								Attendance
 							</h3>
 						</div>
 
-						<div className="flex flex-col items-center">
+						<div className="flex flex-col items-center gap-y-1">
 							<div className="relative flex items-center justify-center h-14 w-14 border-2 rounded-full">
 								<EyeIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-[95%] z-10" />
 								<Switch
@@ -403,7 +407,7 @@ export function EventConfigForm({
 							</div>
 							<h3
 								style={{color: contrastingTextColor ?? ''}}
-								className="text-xxs"
+								className="text-xxs leading-tight"
 							>
 								Location
 							</h3>

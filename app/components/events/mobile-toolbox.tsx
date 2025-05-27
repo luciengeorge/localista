@@ -56,7 +56,7 @@ export default function MobileEventToolbox({
 
 	function renderMainMenu() {
 		return (
-			<div className="w-full h-[100px] grid grid-cols-4 grid-rows-1 gap-2 py-2">
+			<div className="w-full h-fit grid grid-cols-4 grid-rows-1 gap-2 py-2">
 				<div className="relative flex items-center h-full">
 					<Link
 						to={`/events/p/${event.id}`}
@@ -127,7 +127,7 @@ export default function MobileEventToolbox({
 					<Cancel01Icon className="size-4" />
 					<span className="sr-only">Back</span>
 				</Button>
-				<div className="w-full h-[100px] grid grid-cols-4 gap-2 py-2 ">
+				<div className="w-full h-fit grid grid-cols-4 gap-2 py-2 ">
 					<div className="relative flex items-center h-full">
 						<Button
 							type="button"
@@ -207,7 +207,7 @@ export default function MobileEventToolbox({
 	}
 	function renderCustomizeMenu() {
 		return (
-			<div className="w-full h-[100px]">
+			<div className="w-full h-fit">
 				<EventConfigForm
 					event={event}
 					recommendedFonts={recommendedFonts}

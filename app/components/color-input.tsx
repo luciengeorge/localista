@@ -19,6 +19,7 @@ import {
 
 interface Props {
 	value: string
+	context?: string
 	onValueChange: (newValue: string) => void
 	rounded?: boolean
 	colorSuggestions?: string[]
@@ -29,6 +30,7 @@ interface Props {
 export default function ColorInput({
 	value,
 	rounded = false,
+	context,
 	onValueChange,
 	colorSuggestions,
 	inputProps,
@@ -43,7 +45,7 @@ export default function ColorInput({
 
 	const closePalleteOnOutsideClick = useCallback(
 		(e: MouseEvent) => {
-			if (e.target) {
+			if (e.target && !rounded) {
 				const target = e.target as HTMLElement
 				if (
 					target.id !== `${id}-color-pallete` &&
@@ -54,12 +56,12 @@ export default function ColorInput({
 				}
 			}
 		},
-		[id],
+		[id, rounded],
 	)
 
 	const closePickerOnOutsideClick = useCallback(
 		(e: MouseEvent) => {
-			if (e.target) {
+			if (e.target && !rounded) {
 				const target = e.target as HTMLElement
 				if (
 					target.id !== `${id}-color-picker` &&
@@ -70,7 +72,7 @@ export default function ColorInput({
 				}
 			}
 		},
-		[id],
+		[id, rounded],
 	)
 
 	useEffect(() => {
@@ -119,7 +121,9 @@ export default function ColorInput({
 
 			<ResponsiveDialogContent className="sm:max-w-md">
 				<ResponsiveDialogHeader>
-					<ResponsiveDialogTitle>Choose Color</ResponsiveDialogTitle>
+					<ResponsiveDialogTitle>
+						Choose {context ? `${context} ` : ''}Color
+					</ResponsiveDialogTitle>
 				</ResponsiveDialogHeader>
 
 				<div className="flex flex-col items-center space-y-4">
@@ -133,7 +137,7 @@ export default function ColorInput({
 							{...inputProps}
 							id={id}
 							onChange={e => handleColorChange(e.target.value)}
-							className="w-full border-secondary-200"
+							className="w-full border-secondary-200 font-medium text-lg"
 							style={{
 								backgroundColor: value || '#000000',
 								color: isHighLuminance(value) ? '#000000' : '#FFFFFF',
@@ -144,51 +148,56 @@ export default function ColorInput({
 								<HintTooltip text="Invalid color value" variant="destructive" />
 							) : null}
 							{colorSuggestions ? (
-								<button
+								<Button
 									type="button"
+									variant="unset"
+									size="icon-sm"
 									id={`${id}-color-pallete-toggle`}
 									onClick={() => setColorPalleteOpen(!colorPalleteOpen)}
-									className="p-1 !bg-transparent !border-none !outline-none"
+									className="bg-transparent border-none"
+									style={{
+										color: isHighLuminance(value) ? '#000000' : '#FFFFFF',
+									}}
 								>
 									<span className="sr-only">Toggle Color Preset List</span>
-									<PaintBoardIcon
-										className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
-										color={isHighLuminance(value) ? '#000000' : '#FFFFFF'}
-									/>
-								</button>
+									<PaintBoardIcon className="size-6 pointer-events-none touch-none" />
+								</Button>
 							) : null}
 						</div>
-						{colorSuggestions ? (
-							<ScrollArea
-								id={`${id}-color-pallete`}
-								className={cn(
-									'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2] w-[125px] h-[200px] overflow-y-auto flex flex-col bg-white rounded-lg border border-secondary-200',
-									{
-										'opacity-0 pointer-events-none touch-none':
-											!colorPalleteOpen,
-									},
-								)}
-							>
-								{colorSuggestions.map(color => (
-									<button
-										key={`bg-color-option-${color}`}
-										type="button"
-										className={cn(
-											'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
-											value === color ? 'bg-primary-200' : 'hover:bg-gray-200',
-										)}
-										onClick={() => handleColorChange(color)}
-									>
-										<div
-											className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
-											style={{backgroundColor: color}}
-										/>
-										{color}
-									</button>
-								))}
-							</ScrollArea>
-						) : null}
 					</div>
+					{colorSuggestions ? (
+						<ScrollArea
+							id={`${id}-color-pallete`}
+							className={cn(
+								'w-full h-[200px] overflow-y-auto flex flex-col bg-white rounded-lg border border-secondary-200 mt-2 transition-all',
+								{
+									'!h-0 !mt-0 opacity-0 pointer-events-none touch-none':
+										!colorPalleteOpen,
+								},
+							)}
+						>
+							{colorSuggestions.map(color => (
+								<button
+									key={`bg-color-option-${color}`}
+									type="button"
+									className={cn(
+										'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
+										value === color ? 'bg-primary-200' : 'hover:bg-gray-200',
+									)}
+									onClick={() => {
+										handleColorChange(color)
+										setColorPalleteOpen(false)
+									}}
+								>
+									<div
+										className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
+										style={{backgroundColor: color}}
+									/>
+									{color}
+								</button>
+							))}
+						</ScrollArea>
+					) : null}
 				</div>
 			</ResponsiveDialogContent>
 		</ResponsiveDialog>
