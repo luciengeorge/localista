@@ -232,6 +232,9 @@ export default function MobileEventToolbox({
 
 	return (
 		<div className="fixed bottom-0 left-0 right-0 bg-background border-t z-50 md:hidden">
+			<p className="absolute left-3 top-0 -translate-y-full border tracking-wide bg-background rounded-t-md px-4 uppercase text-xs py-1 font-unbounded">
+				Toolbox
+			</p>
 			<div className="w-full bg-transparent">{renderCurrentMenu()}</div>
 		</div>
 	)
