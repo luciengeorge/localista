@@ -33,10 +33,9 @@ export default function EventLogo({
 				<img
 					src={eventLogoUrl}
 					alt="Custom event logo"
-					className="rounded-md object-cover"
+					className="rounded-md object-contain h-full"
 					style={{
-						width: `${eventLogoSizePx}px`,
-						height: `${eventLogoSizePx}px`,
+						maxHeight: `${eventLogoSizePx}px`,
 					}}
 				/>
 			) : null}
