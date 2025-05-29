@@ -1,4 +1,3 @@
-import coverAssetUrl from '@/assets/images/cover.png?url'
 import {EventDetails} from '@/components/events/details/details'
 import {PaymentDialog} from '@/components/events/payment-dialog'
 import ArticleContainer from '@/components/ui/article-container'
@@ -18,7 +17,6 @@ import {invariantResponse} from '@epic-web/invariant'
 import {Channel, Rsvp, TemplateType, type EventConfig} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import confetti from 'canvas-confetti'
-import {convert} from 'html-to-text'
 import {useEffect} from 'react'
 import {redirect, useSearchParams} from 'react-router'
 import type Stripe from 'stripe'
@@ -37,70 +35,6 @@ export interface RelativeFontSizeValues {
 }
 
 export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
-
-export const meta: Route.MetaFunction = ({matches, data}) => {
-	const parentMeta = matches
-		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
-		.filter(
-			meta =>
-				!('title' in meta) &&
-				'name' in meta &&
-				![
-					'og:title',
-					'og:description',
-					'description',
-					'og:image',
-					'og:url',
-				].includes(meta.name as string),
-		)
-
-	const eventImageUrl = data?.event.image?.variants[0]?.url
-	const resizedImageUrl = eventImageUrl
-		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
-		: coverAssetUrl
-
-	return [
-		...parentMeta,
-		{
-			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
-		},
-		{
-			name: 'og:title',
-			property: 'og:title',
-			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
-		},
-		{
-			name: 'description',
-			property: 'description',
-			content: convert(
-				data?.event.description ||
-					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			)
-				.replace(/\n{2,}/g, '\n')
-				.trim(),
-		},
-		{
-			name: 'og:description',
-			property: 'og:description',
-			content: convert(
-				data?.event.description ||
-					'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
-			)
-				.replace(/\n{2,}/g, '\n')
-				.trim(),
-		},
-		{
-			name: 'og:url',
-			property: 'og:url',
-			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
-		},
-		{
-			name: 'og:image',
-			property: 'og:image',
-			content: resizedImageUrl,
-		},
-	]
-}
 
 export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.id

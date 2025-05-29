@@ -19,7 +19,9 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 					'og:title',
 					'og:description',
 					'description',
+					'og:site_name',
 					'og:image',
+					'og:image:secure_url',
 					'og:url',
 				].includes(meta.name as string),
 		)
@@ -28,6 +30,11 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 	const resizedImageUrl = eventImageUrl
 		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
 		: coverAssetUrl
+
+	const eventLogoUrl = data?.event.logo?.variants[0]?.url
+	const logoUrl = eventLogoUrl
+		? eventLogoUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: 'https://framerusercontent.com/images/5bKHtW5FXcXAnTyK4t0xomsbNGs.png?scale-down-to=256'
 
 	const descriptionText = convert(
 		data?.event.description ||
@@ -47,6 +54,12 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
 		},
 		{
+			name: 'og:site_name',
+			property: 'og:site_name',
+			content: 'Localista',
+		},
+		{name: 'og:logo', property: 'og:logo', content: logoUrl},
+		{
 			name: 'description',
 			property: 'description',
 			content: descriptionText,
@@ -64,6 +77,12 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 		{
 			name: 'og:image',
 			property: 'og:image',
+			itemprop: 'image',
+			content: resizedImageUrl,
+		},
+		{
+			name: 'og:image:secure_url',
+			property: 'og:image:secure_url',
 			content: resizedImageUrl,
 		},
 	]
@@ -82,6 +101,15 @@ export async function loader({params}: Route.LoaderArgs) {
 			client: {
 				select: {
 					slug: true,
+				},
+			},
+			logo: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+					},
 				},
 			},
 			image: {

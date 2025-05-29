@@ -116,6 +116,11 @@ export const meta: Route.MetaFunction = ({data}) => {
 			content: coverAssetUrl,
 		},
 		{
+			name: 'og:image:secure_url',
+			property: 'og:image:secure_url',
+			content: coverAssetUrl,
+		},
+		{
 			name: 'og:url',
 			property: 'og:url',
 			content: data?.domain,
@@ -129,6 +134,12 @@ export const meta: Route.MetaFunction = ({data}) => {
 			name: 'twitter:image:alt',
 			property: 'twitter:image:alt',
 			content: 'Localista',
+		},
+		{
+			name: 'og:logo',
+			property: 'og:logo',
+			content:
+				'https://framerusercontent.com/images/5bKHtW5FXcXAnTyK4t0xomsbNGs.png?scale-down-to=256',
 		},
 		{
 			name: 'og:site_name',
