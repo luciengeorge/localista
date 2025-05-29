@@ -6,11 +6,12 @@ import {
 	type action as logoAction,
 } from '@/routes/api+/events+/$id+/logo.tsx'
 import {cn} from '@/utils/misc/misc'
-import {Cancel01Icon, Edit01Icon, ImageAdd01Icon} from '@hugeicons/react'
+import {Cancel01Icon, Edit01Icon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
+import AddImageIcon from '../../icons/add-image-icon'
 
 export default function EventLogoForm({
 	eventId,
@@ -93,7 +94,7 @@ export default function EventLogoForm({
 							style={{width: `${size}px`, height: `${size}px`}}
 						>
 							<span className="sr-only">Add Logo</span>
-							<ImageAdd01Icon className="size-6" />
+							<AddImageIcon className="size-6" />
 						</Button>
 						<p className=" text-xs !text-muted-foreground">Add your logo</p>
 					</>

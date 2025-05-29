@@ -29,10 +29,8 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
 import {
 	Cancel01Icon,
-	ImageAdd01Icon,
 	InformationCircleIcon,
 	PencilEdit01Icon,
-	ShuffleSquareIcon,
 } from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
@@ -78,6 +76,9 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
+import AddImageIcon from '../../icons/add-image-icon'
+import ShuffleIcon from '../../icons/shuffle-icon'
+import XCrossIcon from '../../icons/xcross-icon'
 import {EventAddressSelect} from './address-select'
 import EventDateSelect from './date-select'
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
@@ -993,7 +994,7 @@ export function EventForm({
 																						)
 																					}
 																				>
-																					<ShuffleSquareIcon className="size-5" />
+																					<ShuffleIcon className="size-5" />
 																				</Button>
 																			</TooltipTrigger>
 																			<TooltipContent>
@@ -1012,7 +1013,7 @@ export function EventForm({
 																						)
 																					}
 																				>
-																					<Cancel01Icon className="size-4" />
+																					<XCrossIcon className="size-6" />
 																				</Button>
 																			</TooltipTrigger>
 																			<TooltipContent>
@@ -1046,7 +1047,7 @@ export function EventForm({
 																			imageInputRef.current?.click()
 																		}
 																	>
-																		<ImageAdd01Icon className="size-6" />
+																		<AddImageIcon className="size-6" />
 																		Click anywhere to upload your own image
 																	</Button>
 																</>
@@ -1069,7 +1070,7 @@ export function EventForm({
 																				)
 																			}
 																		>
-																			<ShuffleSquareIcon className="size-5" />
+																			<ShuffleIcon className="size-5" />
 																		</Button>
 																	</TooltipTrigger>
 																	<TooltipContent>
@@ -1087,7 +1088,7 @@ export function EventForm({
 																)}
 																onClick={() => imageInputRef.current?.click()}
 															>
-																<ImageAdd01Icon className="size-1/4 saturate-0" />
+																<AddImageIcon className="size-1/4 saturate-0" />
 																<span className="flex flex-col items-center font-heading uppercase text-lg">
 																	Click anywhere to upload your image
 																</span>
