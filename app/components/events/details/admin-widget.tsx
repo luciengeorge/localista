@@ -3,6 +3,7 @@ import {getContrastingColor} from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
 import {BrushIcon, File01Icon, Settings02Icon} from '@hugeicons/react'
 import {Link} from 'react-router'
+import {type EventProps} from '.'
 import {Badge} from '../../ui/badge'
 import {Button, buttonVariants} from '../../ui/button'
 import {
@@ -12,7 +13,6 @@ import {
 	DropdownMenuTrigger,
 } from '../../ui/dropdown-menu'
 import {Tooltip, TooltipContent, TooltipTrigger} from '../../ui/tooltip'
-import {type EventProps} from './details'
 
 interface AdminWidgetProps {
 	event: EventProps

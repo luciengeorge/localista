@@ -1,4 +1,3 @@
-import {EventDetails} from '@/components/events/details/details.tsx'
 import MobileEventToolbox from '@/components/events/mobile-toolbox.tsx'
 import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'
 import EventToolbox from '@/components/events/toolbox.tsx'
@@ -11,6 +10,7 @@ import {invariantResponse} from '@epic-web/invariant'
 import {useQueryState} from 'nuqs'
 import {useEffect, useState} from 'react'
 import {Outlet} from 'react-router'
+import {EventDetails} from '~/app/components/events/details/index.tsx'
 import {type PreviewEventConfig} from '../p.$id+/index'
 import {type Route} from './+types/pages.ts'
 

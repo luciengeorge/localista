@@ -1,5 +1,4 @@
 import coverAssetUrl from '@/assets/images/cover.png?url'
-import {EventDetails} from '@/components/events/details/details'
 import {PaymentDialog} from '@/components/events/payment-dialog'
 import ArticleContainer from '@/components/ui/article-container'
 import {useLogPathView} from '@/hooks/analytics/openpanel/use-log-path-view'
@@ -22,6 +21,7 @@ import {convert} from 'html-to-text'
 import {useEffect} from 'react'
 import {redirect, useSearchParams} from 'react-router'
 import type Stripe from 'stripe'
+import {EventDetails} from '~/app/components/events/details'
 import {type Route} from './+types/index'
 
 const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY

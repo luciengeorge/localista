@@ -23,7 +23,7 @@ import {convert} from 'html-to-text'
 import {parseAsBoolean, useQueryState} from 'nuqs'
 import {useEffect} from 'react'
 import {Link} from 'react-router'
-import {type EventProps} from './details'
+import {type EventProps} from '.'
 
 interface PostRegistrationDialogProps {
 	event: EventProps

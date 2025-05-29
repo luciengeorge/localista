@@ -5,7 +5,7 @@ import {
 } from '@/utils/events/event-config'
 import {cn} from '@/utils/misc/misc'
 import {convert} from 'html-to-text'
-import {type EventProps} from './details'
+import {type EventProps} from '.'
 
 interface EventDescriptionProps {
 	event: EventProps

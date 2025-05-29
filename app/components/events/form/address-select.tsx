@@ -38,8 +38,8 @@ import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {formatAddress} from '~/app/utils/events/events'
+import {type useInputControlType} from '.'
 import EventAddressWidget from '../event-address-widget'
-import {type useInputControlType} from './form'
 
 type EventAddressSelectProps = {
 	event?: Omit<Event, 'createdAt' | 'updatedAt' | 'clientId'> & {

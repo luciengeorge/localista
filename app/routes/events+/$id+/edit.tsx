@@ -1,5 +1,4 @@
 import eventFormStylesheetUrl from '@/assets/stylesheets/events/form.css?url'
-import {requireUser} from '@/util~/app/components/events/form
 import {prisma} from '@/utils/data/db.server'
 import {saveStripeAccount} from '@/utils/stripe/helpers.server'
 import {getClientTimezone} from '@/utils/web-http/request.server'
@@ -9,7 +8,8 @@ import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import {convert} from 'html-to-text'
 import moment from 'moment-timezone'
-import {EventForm, action} from '~/app/components/events/__event_form'
+import {EventForm, action} from '~/app/components/events/form'
+import {requireUser} from '~/app/utils/auth/auth.server'
 import {type Route} from './+types/edit'
 
 export {action}
