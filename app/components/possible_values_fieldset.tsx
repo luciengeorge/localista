@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {
 	type CustomFieldPossibleValueSchema,
 	type NewCustomFieldSchema,
@@ -8,7 +9,6 @@ import {
 	type FieldMetadata,
 	type FormMetadata,
 } from '@conform-to/react'
-import {Cancel01Icon} from '@hugeicons/react'
 import converter from 'number-to-words'
 import {type z} from 'zod'
 import {Field} from './forms'
@@ -48,7 +48,7 @@ export function PossibleValuesFieldset({
 								className="group"
 							>
 								<div className="sr-only">Delete question number {index}</div>
-								<Cancel01Icon className="text-secondary-950 group-hover:text-primary size-4" />
+								<XCrossIcon className="text-secondary-950 group-hover:text-primary size-4" />
 							</button>
 						</div>
 					),

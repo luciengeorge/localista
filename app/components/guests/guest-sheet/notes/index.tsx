@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {Form} from '@/components/forms'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {TextArea} from '@/components/ui/textarea'
@@ -5,7 +6,7 @@ import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {type action as EditNotesAction} from '@/routes/api+/guests+/$id+/notes'
 import {type LoaderReturnType} from '@/routes/api+/guests+/$id+/route'
 import {cn} from '@/utils/misc/misc'
-import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
+import {Tick01Icon} from '@hugeicons/react'
 import {LoaderCircle} from 'lucide-react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
@@ -93,7 +94,7 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 						) : lastSubmissionStatus === 'success' ? (
 							<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 						) : lastSubmissionStatus === 'error' ? (
-							<Cancel01Icon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
+							<XCrossIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 						) : null}
 						<NoteTranscriber
 							onResult={onTranscriptionResult}

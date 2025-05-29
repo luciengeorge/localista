@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {Label} from '@/components/ui/label'
 import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
 import {
@@ -18,7 +19,6 @@ import {
 	getFieldsetProps,
 	useInputControl,
 } from '@conform-to/react'
-import {Cancel01Icon} from '@hugeicons/react'
 import {ContactCoreField, ViewFieldType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import converter from 'number-to-words'
@@ -70,7 +70,7 @@ export function MiniguestFormFieldFieldset({
 					className="group"
 				>
 					<div className="sr-only">Delete field number {index}</div>
-					<Cancel01Icon className="text-secondary-950 group-hover:text-primary size-4" />
+					<XCrossIcon className="text-secondary-950 group-hover:text-primary size-4" />
 				</button>
 			</div>
 

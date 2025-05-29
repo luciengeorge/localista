@@ -1,7 +1,8 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {Button} from '@/components/ui/button'
 import {Label} from '@/components/ui/label'
 import {cn} from '@/utils/misc/misc'
-import {Cancel01Icon, Tick02Icon, UserQuestion02Icon} from '@hugeicons/react'
+import {Tick02Icon, UserQuestion02Icon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LabelHTMLAttributes, useState} from 'react'
 import {ErrorList} from './forms'
@@ -76,7 +77,7 @@ export default function RsvpField({
 					)}
 					style={buttonStyle}
 				>
-					Not going <Cancel01Icon className="size-4" />
+					Not going <XCrossIcon className="size-4" />
 				</Button>
 			</div>
 			<ErrorList errors={errors} />

@@ -1,5 +1,5 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {type action as deleteContactTagAction} from '@/routes/contactTags+/$id'
-import {Cancel01Icon} from '@hugeicons/react'
 import {type ContactTag, type Tag} from '@prisma/client'
 import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -21,7 +21,7 @@ export function ContactTagForm({
 				<HoneypotInputs />
 				<button type="submit" className="flex items-center">
 					<span className="sr-only">delete tag</span>
-					<Cancel01Icon className="size-3" />
+					<XCrossIcon className="size-3" />
 				</button>
 			</fetcher.Form>
 			{contactTag.tag.name}

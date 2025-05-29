@@ -1,6 +1,6 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
 import {Button} from '@/components/ui/button'
-import {Cancel01Icon} from '@hugeicons/react'
 import {useState} from 'react'
 
 interface EventCancelProps {
@@ -30,7 +30,7 @@ export default function EventCancel({
 					onClick={() => setOpen(true)}
 				>
 					<span className="sr-only">Cancel event</span>
-					<Cancel01Icon className="size-6" />
+					<XCrossIcon className="size-6" />
 				</Button>
 			) : null}
 			<ConfirmDeleteDialog

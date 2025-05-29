@@ -1,7 +1,8 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {Button} from '@/components/ui/button'
 import {Label} from '@/components/ui/label'
 import {cn} from '@/utils/misc/misc'
-import {Cancel01Icon, PlusSignIcon} from '@hugeicons/react'
+import {PlusSignIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import {useRef, useState} from 'react'
 import {ErrorList} from '../forms'
@@ -149,7 +150,7 @@ export default function MultiChoiceInput({
 							}}
 						>
 							<span className="sr-only">Cancel</span>
-							<Cancel01Icon className="size-4" />
+							<XCrossIcon className="size-4" />
 						</button>
 					</div>
 				) : onNewOption ? (
@@ -209,7 +210,7 @@ export default function MultiChoiceInput({
 								className="text-muted hover:text-destructive"
 							>
 								<span className="sr-only">Remove</span>
-								<Cancel01Icon className="size-4" />
+								<XCrossIcon className="size-4" />
 							</button>
 						) : null}
 					</div>

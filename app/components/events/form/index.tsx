@@ -27,11 +27,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
-import {
-	Cancel01Icon,
-	InformationCircleIcon,
-	PencilEdit01Icon,
-} from '@hugeicons/react'
+import {InformationCircleIcon, PencilEdit01Icon} from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
 	EventType,
@@ -580,9 +576,6 @@ export function EventForm({
 	const [previewImage, setPreviewImage] = useState<string | null>(
 		event?.image?.variants?.[0]?.url || null,
 	)
-	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
-		Boolean(event?.externalLandingPageUrl),
-	)
 
 	function getRandomPlaceholderImageNumber(existing?: string): string {
 		const choices = Array.from({length: 10}, (_, i) => `${i + 1}`)
@@ -717,7 +710,7 @@ export function EventForm({
 								'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
 							)}
 						>
-							Cancel <Cancel01Icon className="size-4" />
+							Cancel <XCrossIcon className="size-4" />
 						</Link>
 					) : null}
 				</div>
@@ -975,7 +968,7 @@ export function EventForm({
 																				}
 																			}}
 																		>
-																			<Cancel01Icon className="size-4" />
+																			<XCrossIcon className="size-4" />
 																		</Button>
 																	</>
 																) : (

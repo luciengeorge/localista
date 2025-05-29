@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import ColorInput from '@/components/color-input'
 import {ErrorList, Form} from '@/components/forms'
 import {Button} from '@/components/ui/button'
@@ -26,12 +27,7 @@ import {
 	shiftHexColor,
 } from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
-import {
-	Alert01Icon,
-	Cancel01Icon,
-	RefreshIcon,
-	Tick01Icon,
-} from '@hugeicons/react'
+import {Alert01Icon, RefreshIcon, Tick01Icon} from '@hugeicons/react'
 import {type FontInfo} from '@prisma/client'
 import {EyeIcon} from 'lucide-react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -284,7 +280,7 @@ export function EventConfigForm({
 						className="rounded-full"
 					>
 						<span className="sr-only">Cancel</span>
-						<Cancel01Icon className="size-4" />
+						<XCrossIcon className="size-4" />
 					</Button>
 				</div>
 

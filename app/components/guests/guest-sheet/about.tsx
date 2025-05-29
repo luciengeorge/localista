@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
 import {Badge} from '@/components/ui/badge'
@@ -15,7 +16,6 @@ import {type getGuestlistFieldInfos} from '@/utils/guests/guests.server'
 import {cn} from '@/utils/misc/misc'
 import {removeProtocolFromLink} from '@/utils/web-http/web'
 import {
-	Cancel01Icon,
 	Logout01Icon,
 	MinusSignIcon,
 	Tick02Icon,
@@ -109,7 +109,7 @@ export function GuestSheetAbout({
 											{guest?.consentedToTermsAt ? (
 												<Tick02Icon className="size-5 text-green-600" />
 											) : (
-												<Cancel01Icon className="size-5 text-destructive" />
+												<XCrossIcon className="size-5 text-destructive" />
 											)}
 											<span className="sr-only">
 												{guest?.consentedToTermsAt ? 'Yes' : 'No'}
@@ -127,7 +127,7 @@ export function GuestSheetAbout({
 											{guest?.consentedToMarketingAt ? (
 												<Tick02Icon className="size-5 text-green-600" />
 											) : (
-												<Cancel01Icon className="size-5 text-destructive" />
+												<XCrossIcon className="size-5 text-destructive" />
 											)}
 											<span className="sr-only">
 												{guest?.consentedToMarketingAt ? 'Yes' : 'No'}

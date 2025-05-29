@@ -97,16 +97,6 @@ export function EventDetails({
 	mapLink = event.address
 		? `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${event.address.latitude},${event.address.longitude}` : ''}&zoom=${mapZoom}`
 		: `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&center=48.861885,2.358960&zoom=${mapZoom}`
-	const mapAccesssibilityProps =
-		event.address && eventConfig?.showLocation !== false
-			? {
-					title: `Map of event address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`,
-					ariaLabel: `Map showing address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`,
-				}
-			: {
-					title: 'Map of default location (no event address set)',
-					ariaLabel: 'Map showing default location (no event address set)',
-				}
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
 		eventConfig,
@@ -235,7 +225,16 @@ export function EventDetails({
 								style={{border: 0}}
 								src={mapLink}
 								allowFullScreen
-								{...mapAccesssibilityProps}
+								title={
+									event.address
+										? `Map of event address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`
+										: 'Map of default location (no event address set)'
+								}
+								aria-description={
+									event.address
+										? `Map showing address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`
+										: 'Map showing default location (no event address set)'
+								}
 							/>
 						</AspectRatio>
 					) : null}
