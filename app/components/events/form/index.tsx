@@ -8,7 +8,6 @@ import {
 	TipTapEditorField,
 	type ComboboxRecord,
 } from '@/components/forms.tsx'
-import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
 import {InputErrorWrapper} from '@/components/input_error_wrapper'
 import {Button, buttonVariants} from '@/components/ui/button.tsx'
 import {Label} from '@/components/ui/label'
@@ -30,10 +29,10 @@ import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
 import {
 	Cancel01Icon,
+	ImageAdd01Icon,
 	InformationCircleIcon,
 	PencilEdit01Icon,
 	ShuffleSquareIcon,
-	Upload04Icon,
 } from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
@@ -112,6 +111,12 @@ export const action = serverOnly$(async function ({
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
 
+	const event = await prisma.event.findUnique({
+		where: {id: eventId},
+		select: {address: {select: {id: true}}},
+	})
+	const existingAddressPresent = !!event?.address?.id
+
 	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(async (data, ctx) => {
 			// TODO: Uncomment this when we have a way to check if the client has a Stripe account
@@ -188,9 +193,7 @@ export const action = serverOnly$(async function ({
 							ADD_ATTR: ['target'],
 						})
 					: undefined,
-				address: {
-					...data.address,
-				},
+				address: data.address?.street ? data.address : null,
 				userId: user.id,
 				existingImageId: data.image.id,
 				imageFile: data.image.file,
@@ -296,9 +299,11 @@ export const action = serverOnly$(async function ({
 					image: {
 						create: imageData,
 					},
-					address: {
-						create: address,
-					},
+					address: address
+						? {
+								create: address,
+							}
+						: undefined,
 				},
 				update: {
 					...eventData,
@@ -308,9 +313,17 @@ export const action = serverOnly$(async function ({
 							: {}),
 						create: imageData,
 					},
-					address: {
-						update: address,
-					},
+					address: address
+						? existingAddressPresent
+							? {
+									update: address,
+								}
+							: {
+									create: address,
+								}
+						: existingAddressPresent
+							? {delete: true}
+							: undefined,
 				},
 				select: {
 					id: true,
@@ -342,6 +355,7 @@ export const action = serverOnly$(async function ({
 			description: `${event.title} will happen on ${startDate}`,
 		})
 	} catch (error) {
+		console.log('update error', error)
 		if (
 			error instanceof Error ||
 			error instanceof Prisma.PrismaClientKnownRequestError
@@ -1013,8 +1027,17 @@ export function EventForm({
 																<>
 																	<button
 																		type="button"
+																		className="absolute top-0 left-0 w-full h-full opacity-0"
+																		onClick={() =>
+																			imageInputRef.current?.click()
+																		}
+																	></button>
+																	<Button
+																		type="button"
+																		variant="default"
+																		size="lg"
 																		className={cn(
-																			'absolute top-0 bg-black/50 left-0 flex flex-col gap-10 h-full w-full md:w-full items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																			'absolute left-1/2 bottom-10 -translate-x-1/2 text-xs bg-accent max-w-[90%] shadow',
 																			fields.image.errors?.length
 																				? 'border-destructive-600'
 																				: 'border-foreground-muted',
@@ -1023,12 +1046,9 @@ export function EventForm({
 																			imageInputRef.current?.click()
 																		}
 																	>
-																		<LocalistaEnvelope className="size-1/4 saturate-0" />
-																		<span className="flex flex-col items-center font-heading uppercase text-lg text-accent">
-																			<Upload04Icon className="size-8 inline-block" />{' '}
-																			Click anywhere to upload your image
-																		</span>
-																	</button>
+																		<ImageAdd01Icon className="size-6" />
+																		Click anywhere to upload your own image
+																	</Button>
 																</>
 															) : null}
 														</div>
@@ -1067,9 +1087,8 @@ export function EventForm({
 																)}
 																onClick={() => imageInputRef.current?.click()}
 															>
-																<LocalistaEnvelope className="size-1/4 saturate-0" />
+																<ImageAdd01Icon className="size-1/4 saturate-0" />
 																<span className="flex flex-col items-center font-heading uppercase text-lg">
-																	<Upload04Icon className="size-8 inline-block" />{' '}
 																	Click anywhere to upload your image
 																</span>
 															</button>
@@ -1087,173 +1106,161 @@ export function EventForm({
 									</div>
 								</div>
 							</fieldset>
-							<Field
-								inputProps={{
-									...getInputProps(fields.externalLandingPageUrl, {
-										type: 'url',
-									}),
-									placeholder: 'https://landing.com',
-								}}
-								inputWrapperClassName={cn({
-									hidden: !showExternalLandingPageUrl,
-								})}
-								labelProps={{
-									htmlFor: fields.externalLandingPageUrl.id,
-									children: (
-										<div className="flex flex-col">
-											<div className="flex items-center justify-between">
-												Already got an RSVP page?
-												<Switch
-													checked={showExternalLandingPageUrl}
-													onCheckedChange={setShowExternalLandingPageUrl}
-												/>
-											</div>
-											<span className="text-xs text-muted-foreground font-body !normal-case">
-												We'll whip up a snazzy, custom-branded landing page for
-												your RSVPs. Got one already? Slide it in here!
-											</span>
-										</div>
-									),
-								}}
-								errors={fields.externalLandingPageUrl.errors}
-							/>
-							<div
-								className={cn('flex flex-col', {
-									'opacity-50': type.value === EventType.THIRD_PARTY,
-								})}
-							>
-								<div className="flex items-center justify-between">
-									<Label className="flex items-center gap-1">
-										Want to add a waitlist?{' '}
-										<Tooltip>
-											<TooltipTrigger>
-												<InformationCircleIcon className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent type="warning">
-												Third party events do not support waitlists
-											</TooltipContent>
-										</Tooltip>
-									</Label>
-									<Switch
-										checked={waitlistEnabled.value === 'true'}
-										onCheckedChange={value =>
-											waitlistEnabled.change(value.toString())
-										}
-										className="!opacity-100"
-										disabled={type.value === EventType.THIRD_PARTY}
-									/>
-								</div>
-								<span className="text-xs text-muted-foreground font-body !normal-case">
-									Add a waitlist to your event.
-								</span>
-							</div>
-
-							<input
-								{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}
-								defaultValue={waitlistEnabled.value}
-							/>
-							<InputErrorWrapper>
-								<ErrorList
-									id={fields.waitlistEnabled.errorId}
-									errors={fields.waitlistEnabled.errors}
-								/>
-							</InputErrorWrapper>
 
 							<div className="flex flex-col">
-								<div className="flex items-center justify-between">
-									<Label className="flex items-center gap-1">
-										Tickets
-										<Tooltip>
-											<TooltipTrigger>
-												<InformationCircleIcon className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent type="warning">
-												Is this a free or paid event?
-											</TooltipContent>
-										</Tooltip>
-									</Label>
-									<Switch
-										checked={paidTicketsEnabled}
-										onCheckedChange={setPaidTicketsEnabled}
-										className="!opacity-100"
+								<Label
+									htmlFor={fields.description.id}
+									className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+								>
+									Event Settings
+								</Label>
+								<div className="p-4 bg-accent rounded-lg mt-4 border">
+									<div
+										className={cn('flex flex-col', {
+											'opacity-50': type.value === EventType.THIRD_PARTY,
+										})}
+									>
+										<div className="flex items-center justify-between">
+											<Label className="flex items-center gap-1">
+												Want to add a waitlist?{' '}
+												<Tooltip>
+													<TooltipTrigger>
+														<InformationCircleIcon className="size-4" />
+													</TooltipTrigger>
+													<TooltipContent type="warning">
+														Third party events do not support waitlists
+													</TooltipContent>
+												</Tooltip>
+											</Label>
+											<Switch
+												checked={waitlistEnabled.value === 'true'}
+												onCheckedChange={value =>
+													waitlistEnabled.change(value.toString())
+												}
+												className="!opacity-100"
+												disabled={type.value === EventType.THIRD_PARTY}
+											/>
+										</div>
+										<span className="text-xs text-muted-foreground font-body !normal-case">
+											Add a waitlist to your event.
+										</span>
+									</div>
+
+									<input
+										{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}
+										defaultValue={waitlistEnabled.value}
+									/>
+									<InputErrorWrapper>
+										<ErrorList
+											id={fields.waitlistEnabled.errorId}
+											errors={fields.waitlistEnabled.errors}
+										/>
+									</InputErrorWrapper>
+
+									<div className="flex flex-col">
+										<div className="flex items-center justify-between">
+											<Label className="flex items-center gap-1">
+												Tickets
+												<Tooltip>
+													<TooltipTrigger>
+														<InformationCircleIcon className="size-4" />
+													</TooltipTrigger>
+													<TooltipContent type="warning">
+														Is this a free or paid event?
+													</TooltipContent>
+												</Tooltip>
+											</Label>
+											<Switch
+												checked={paidTicketsEnabled}
+												onCheckedChange={setPaidTicketsEnabled}
+												className="!opacity-100"
+											/>
+										</div>
+										<span className="text-xs text-muted-foreground font-body !normal-case">
+											Add tickets to your event.
+										</span>
+									</div>
+
+									{paidTicketsEnabled ? (
+										<>
+											<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10 mb-3">
+												<Field
+													inputProps={{
+														...getInputProps(fields.ticketPrice, {
+															type: 'number',
+															placeholder: 'Ticket price',
+														}),
+													}}
+													labelProps={{
+														htmlFor: fields.ticketPrice.id,
+														children: 'Ticket price',
+													}}
+													prefix={
+														<span className="text-muted-foreground">
+															{getSymbolNative(currencyValue.value ?? 'EUR')}
+														</span>
+													}
+													errorWrapperClassName="!min-h-0 !p-0"
+												/>
+												<div className="flex items-center gap-x-1 mt-2 md:mt-0">
+													<ComboboxField
+														records={currencies.map(curr => ({
+															id: curr.code,
+															name: `${curr.name} - ${curr.code}`,
+															value: curr.code,
+														}))}
+														inputProps={{
+															...getInputProps(fields.ticketCurrency, {
+																type: 'text',
+															}),
+														}}
+														labelProps={{
+															htmlFor: fields.ticketCurrency.id,
+															children: 'Currency',
+														}}
+														errors={fields.ticketCurrency.errors}
+														errorsClassNameWrapper="!min-h-0 !p-0"
+														comboBoxProps={{
+															onChange(value) {
+																currencyValue.change(value?.value)
+															},
+														}}
+														className="!mb-0 w-full"
+													/>
+													<InputErrorWrapper>
+														<ErrorList errors={fields.ticketPrice.errors} />
+													</InputErrorWrapper>
+												</div>
+											</div>
+										</>
+									) : (
+										<>
+											<input
+												{...getInputProps(fields.ticketPrice, {type: 'hidden'})}
+											/>
+											<input
+												{...getInputProps(fields.ticketCurrency, {
+													type: 'hidden',
+												})}
+											/>
+										</>
+									)}
+
+									<Field
+										className="mt-4"
+										inputWrapperClassName="mt-0"
+										inputProps={{
+											...getInputProps(fields.capacity, {type: 'number'}),
+											placeholder: 'Is there a limit to the number of guests?',
+										}}
+										labelProps={{
+											htmlFor: fields.capacity.id,
+											children: 'Capacity',
+										}}
+										errors={fields.capacity.errors}
 									/>
 								</div>
-								<span className="text-xs text-muted-foreground font-body !normal-case">
-									Add tickets to your event.
-								</span>
 							</div>
-
-							{paidTicketsEnabled ? (
-								<>
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10 mb-3">
-										<Field
-											inputProps={{
-												...getInputProps(fields.ticketPrice, {
-													type: 'number',
-													placeholder: 'Ticket price',
-												}),
-											}}
-											labelProps={{
-												htmlFor: fields.ticketPrice.id,
-												children: 'Ticket price',
-											}}
-											prefix={
-												<span className="text-muted-foreground">
-													{getSymbolNative(currencyValue.value ?? 'EUR')}
-												</span>
-											}
-											errorWrapperClassName="!min-h-0 !p-0"
-										/>
-										<div className="flex items-center gap-x-1 mt-2 md:mt-0">
-											<ComboboxField
-												records={currencies.map(curr => ({
-													id: curr.code,
-													name: `${curr.name} - ${curr.code}`,
-													value: curr.code,
-												}))}
-												inputProps={{
-													...getInputProps(fields.ticketCurrency, {
-														type: 'text',
-													}),
-												}}
-												labelProps={{
-													htmlFor: fields.ticketCurrency.id,
-													children: 'Currency',
-												}}
-												errors={fields.ticketCurrency.errors}
-												errorsClassNameWrapper="!min-h-0 !p-0"
-												comboBoxProps={{
-													onChange(value) {
-														currencyValue.change(value?.value)
-													},
-												}}
-												className="!mb-0 w-full"
-											/>
-											<InputErrorWrapper>
-												<ErrorList errors={fields.ticketPrice.errors} />
-											</InputErrorWrapper>
-										</div>
-									</div>
-								</>
-							) : (
-								<>
-									<input
-										{...getInputProps(fields.ticketPrice, {type: 'hidden'})}
-									/>
-									<input
-										{...getInputProps(fields.ticketCurrency, {type: 'hidden'})}
-									/>
-								</>
-							)}
-
-							<Field
-								inputProps={{
-									...getInputProps(fields.capacity, {type: 'number'}),
-									placeholder: 'Is there a limit to the number of guests?',
-								}}
-								labelProps={{htmlFor: fields.capacity.id, children: 'Capacity'}}
-								errors={fields.capacity.errors}
-							/>
 							<div className="lg:hidden">
 								<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
 									Location

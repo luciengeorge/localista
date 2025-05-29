@@ -97,11 +97,11 @@ export function EventConfigForm({
 	const defaultEventConfig = {
 		font: 'default',
 
-		titleColor: foregroundHex,
-		accentColor: foregroundHex,
-		textColor: foregroundHex,
-		btnColor: backgroundHex,
-		bgColor: backgroundHex,
+		titleColor: foregroundHex ?? '#292929',
+		accentColor: foregroundHex ?? '#292929',
+		textColor: foregroundHex ?? '#292929',
+		btnColor: backgroundHex ?? '#ffffff',
+		bgColor: backgroundHex ?? '#ffffff',
 
 		showAttendance: 'on',
 		showLocation: 'on',

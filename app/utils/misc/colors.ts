@@ -5,11 +5,12 @@ const tailwindConfig = resolveConfig(tailwindConfigFile)
 export const HEX_COLOR_REGEXP = /^#?[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/
 const TAILWIND_COLOR_REGEXP = /^[a-zA-Z]+(-[0-9]{2,3})?(\/[0-9]{1,3})?$/
 
-export function getTailwindColorHex(tailwindColor: string): string {
-	return hslToHex(getTailwindColorHSL(tailwindColor))
+export function getTailwindColorHex(tailwindColor: string): string | undefined {
+	const hsl = getTailwindColorHSL(tailwindColor)
+	return hsl ? hslToHex(hsl) : undefined
 }
 
-export function getTailwindColorHSL(tailwindColor: string): string {
+export function getTailwindColorHSL(tailwindColor: string): string | undefined {
 	function invalidFormatError(): never {
 		throw new Error(`Invalid Tailwind color format: ${tailwindColor}`)
 	}
@@ -26,37 +27,43 @@ export function getTailwindColorHSL(tailwindColor: string): string {
 			.getPropertyValue(cssVar)
 			.trim()
 	}
-	if (!TAILWIND_COLOR_REGEXP.test(tailwindColor)) invalidFormatError()
 
-	const [colorSpec, alpha] = tailwindColor.split('/')
-	if (colorSpec === undefined) invalidFormatError()
+	try {
+		if (!TAILWIND_COLOR_REGEXP.test(tailwindColor)) invalidFormatError()
 
-	const [colorName, shade] = colorSpec.split('-')
-	if (!colorName) invalidFormatError()
+		const [colorSpec, alpha] = tailwindColor.split('/')
+		if (colorSpec === undefined) invalidFormatError()
 
-	const tailwindConfigColors = tailwindConfig.theme.colors
-	const tailwindConfigColorGroup =
-		tailwindConfigColors[colorName as keyof typeof tailwindConfigColors]
-	if (!tailwindConfigColorGroup)
-		throw new Error(`Color ${colorName} not found in config`)
+		const [colorName, shade] = colorSpec.split('-')
+		if (!colorName) invalidFormatError()
 
-	if (typeof tailwindConfigColorGroup !== 'object' && shade) {
-		throw new Error(`Color ${colorName} in tailwind config is not an object`)
-	}
+		const tailwindConfigColors = tailwindConfig.theme.colors
+		const tailwindConfigColorGroup =
+			tailwindConfigColors[colorName as keyof typeof tailwindConfigColors]
+		if (!tailwindConfigColorGroup)
+			throw new Error(`Color ${colorName} not found in config`)
 
-	if (typeof tailwindConfigColorGroup === 'string') {
-		const hslValue = extractHSLFromValue(tailwindConfigColorGroup)
+		if (typeof tailwindConfigColorGroup !== 'object' && shade) {
+			throw new Error(`Color ${colorName} in tailwind config is not an object`)
+		}
+
+		if (typeof tailwindConfigColorGroup === 'string') {
+			const hslValue = extractHSLFromValue(tailwindConfigColorGroup)
+			return `hsl(${hslValue}${alpha ? ` / ${parseInt(alpha)}%` : ''})`
+		}
+
+		const colorValue = tailwindConfigColorGroup[
+			(shade ?? 'DEFAULT') as keyof typeof tailwindConfigColorGroup
+		] as string
+		if (!colorValue)
+			throw new Error(`Shade ${shade || 'DEFAULT'} not found for ${colorName}`)
+
+		const hslValue = extractHSLFromValue(colorValue)
 		return `hsl(${hslValue}${alpha ? ` / ${parseInt(alpha)}%` : ''})`
+	} catch (err) {
+		console.error('Error in getTailwindColorHSL:', err)
+		return undefined
 	}
-
-	const colorValue = tailwindConfigColorGroup[
-		(shade ?? 'DEFAULT') as keyof typeof tailwindConfigColorGroup
-	] as string
-	if (!colorValue)
-		throw new Error(`Shade ${shade || 'DEFAULT'} not found for ${colorName}`)
-
-	const hslValue = extractHSLFromValue(colorValue)
-	return `hsl(${hslValue}${alpha ? ` / ${parseInt(alpha)}%` : ''})`
 }
 
 function normalizeHex(hex: string): [r: number, g: number, b: number] {

@@ -39,6 +39,7 @@ import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
 import {formatAddress} from '~/app/utils/events/events'
 import {type useInputControlType} from '.'
+import {Button} from '../../ui/button'
 import EventAddressWidget from '../event-address-widget'
 
 type EventAddressSelectProps = {
@@ -134,6 +135,18 @@ export function EventAddressSelect({
 	const cityAndCountry =
 		city.value && country ? `${city.value}, ${country.value}` : null
 
+	function clearAddress() {
+		street.change('')
+		street2.change('')
+		city.change('')
+		state.change('')
+		postalCode.change('')
+		country.change('')
+		latitude.change('')
+		longitude.change('')
+		placeId.change('')
+	}
+
 	const onAddressChange = useCallback(
 		(query: string) => {
 			if (query === event?.address?.street) return
@@ -226,12 +239,6 @@ export function EventAddressSelect({
 				>
 					<div>
 						<Label>Address</Label>
-						<abbr
-							title="required"
-							className="no-underline text-lg text-primary ml-1"
-						>
-							*
-						</abbr>
 					</div>
 					<PopoverTrigger
 						className={cn(
@@ -327,7 +334,6 @@ export function EventAddressSelect({
 								street2.change(event.target.value)
 							},
 							placeholder: 'Apt 123',
-							defaultValue: street2.value,
 						}}
 						labelProps={{
 							htmlFor: 'street2',
@@ -346,7 +352,6 @@ export function EventAddressSelect({
 									city.change(event.target.value)
 								},
 								placeholder: 'City',
-								defaultValue: city.value,
 							}}
 							labelProps={{
 								htmlFor: 'city',
@@ -364,7 +369,6 @@ export function EventAddressSelect({
 									state.change(event.target.value)
 								},
 								placeholder: 'State',
-								defaultValue: state.value,
 							}}
 							labelProps={{
 								htmlFor: 'state',
@@ -384,7 +388,6 @@ export function EventAddressSelect({
 									postalCode.change(event.target.value)
 								},
 								placeholder: 'Postal Code',
-								defaultValue: postalCode.value,
 							}}
 							labelProps={{
 								htmlFor: 'postalCode',
@@ -402,7 +405,6 @@ export function EventAddressSelect({
 									country.change(event.target.value)
 								},
 								placeholder: 'Country',
-								defaultValue: country.value,
 							}}
 							labelProps={{
 								htmlFor: 'country',
@@ -418,6 +420,17 @@ export function EventAddressSelect({
 								},
 							}}
 						/>
+					</div>
+
+					<div className="flex justify-end">
+						<Button
+							type="button"
+							variant="ghost"
+							onClick={clearAddress}
+							className="mt-2 text-destructive-400 hover:opacity-85"
+						>
+							Clear Address
+						</Button>
 					</div>
 				</div>
 			</ResponsiveDialogContent>
