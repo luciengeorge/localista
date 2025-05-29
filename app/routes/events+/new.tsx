@@ -6,8 +6,10 @@ import {getReferrerRoute} from '@/utils/web-http/web.ts'
 import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
-import {type Route} from './+types/new'
-import {action, EventForm} from './__event_form.tsx'
+import {action, EventForm} from '~/app/components/events/form/form.tsx'
+import {type Route} from './+types/new.ts'
+
+export {Route}
 
 export {action}
 
