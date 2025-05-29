@@ -7,7 +7,6 @@ import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
 import {action, EventForm} from '~/app/components/events/form/index.tsx'
-import {getTailwindColorHex} from '~/app/utils/misc/colors.ts'
 import {type Route} from './+types/new.ts'
 
 export {Route}
@@ -120,9 +119,6 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 		googleMapsAPIKey,
 		client,
 	} = loaderData
-
-	const test = getTailwindColorHex('muted')
-	console.log('test hsl func', test)
 
 	return (
 		<div className="max-w-screen-xl mx-auto">

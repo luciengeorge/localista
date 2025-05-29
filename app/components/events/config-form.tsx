@@ -21,6 +21,7 @@ import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {EventConfigSchema} from '@/routes/api+/events+/$id+/eventConfig'
 import {
 	getContrastingColor,
+	getTailwindColorHex,
 	isLowContrast,
 	shiftHexColor,
 } from '@/utils/misc/colors'
@@ -56,39 +57,6 @@ const presetColors = [
 	'#646464',
 ]
 
-const defaultEventConfig = {
-	font: 'default',
-
-	titleColor: '#000000',
-	accentColor: '#ea560c',
-	textColor: '#000000',
-	btnColor: '#ea560c',
-	bgColor: '#ffffff',
-
-	showAttendance: 'on',
-	showLocation: 'on',
-}
-
-function mergeDefaultConfig(
-	eventConfig: EventConfig,
-	defaultConfig = defaultEventConfig,
-) {
-	return {
-		...defaultConfig,
-		...eventConfig,
-		showAttendance: eventConfig
-			? eventConfig.showAttendance
-				? 'on'
-				: 'off'
-			: 'on',
-		showLocation: eventConfig
-			? eventConfig.showLocation
-				? 'on'
-				: 'off'
-			: 'on',
-	}
-}
-
 type EventConfig = {
 	font: string
 
@@ -123,6 +91,42 @@ export function EventConfigForm({
 	setPreviewEventConfig: (config: PreviewEventConfig) => void
 	recommendedFonts: FontInfo[]
 }) {
+	const foregroundHex = getTailwindColorHex('foreground')
+	const backgroundHex = getTailwindColorHex('background')
+
+	const defaultEventConfig = {
+		font: 'default',
+
+		titleColor: foregroundHex,
+		accentColor: foregroundHex,
+		textColor: foregroundHex,
+		btnColor: backgroundHex,
+		bgColor: backgroundHex,
+
+		showAttendance: 'on',
+		showLocation: 'on',
+	}
+
+	function mergeDefaultConfig(
+		eventConfig: EventConfig,
+		defaultConfig = defaultEventConfig,
+	) {
+		return {
+			...defaultConfig,
+			...eventConfig,
+			showAttendance: eventConfig
+				? eventConfig.showAttendance
+					? 'on'
+					: 'off'
+				: 'on',
+			showLocation: eventConfig
+				? eventConfig.showLocation
+					? 'on'
+					: 'off'
+				: 'on',
+		}
+	}
+
 	const eventConfig = event.eventConfig
 	const mergedDefaultValue = mergeDefaultConfig(event.eventConfig)
 	const [resetKey, setResetKey] = useState(0)
