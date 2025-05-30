@@ -1,6 +1,6 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
 import ColorInput from '@/components/color-input'
 import {ErrorList, Form} from '@/components/forms'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button'
 import {type action as createEditAction} from '@/routes/api+/events+/$id+/eventConfig'
 import {type action as resetAction} from '@/routes/api+/events+/$id+/eventConfig.reset'
@@ -28,11 +28,12 @@ import {
 } from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
 import {Alert01Icon, RefreshIcon, Tick01Icon} from '@hugeicons/react'
-import {type FontInfo} from '@prisma/client'
+import {Address, type FontInfo} from '@prisma/client'
 import {EyeIcon} from 'lucide-react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type PreviewEventConfig} from '../../routes/events+/p.$id+'
 import {ScrollArea} from '../ui/scroll-area'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 const presetColors = [
 	'#000000',
@@ -78,6 +79,7 @@ export function EventConfigForm({
 	event: {
 		id: string
 		eventConfig: EventConfig
+		address: Pick<Address, 'id'> | null
 	}
 	mobile?: boolean
 	custom?: boolean
@@ -100,7 +102,7 @@ export function EventConfigForm({
 		bgColor: backgroundHex ?? '#ffffff',
 
 		showAttendance: 'on',
-		showLocation: 'on',
+		showLocation: event.address ? 'on' : 'off',
 	}
 
 	function mergeDefaultConfig(
@@ -115,11 +117,13 @@ export function EventConfigForm({
 					? 'on'
 					: 'off'
 				: 'on',
-			showLocation: eventConfig
-				? eventConfig.showLocation
-					? 'on'
-					: 'off'
-				: 'on',
+			showLocation: !event.address
+				? 'off'
+				: eventConfig
+					? eventConfig.showLocation
+						? 'on'
+						: 'off'
+					: 'on',
 		}
 	}
 
@@ -562,12 +566,20 @@ export function EventConfigForm({
 					>
 						Show Location
 					</Label>
-					<Switch
-						checked={showLocationControl.value === 'on'}
-						onCheckedChange={(checked: boolean) =>
-							showLocationControl.change(checked ? 'on' : 'off')
-						}
-					/>
+					<Tooltip>
+						<TooltipTrigger className="w-fit" type="button">
+							<Switch
+								checked={showLocationControl.value === 'on'}
+								disabled={!event.address}
+								onCheckedChange={(checked: boolean) =>
+									showLocationControl.change(checked ? 'on' : 'off')
+								}
+							/>
+						</TooltipTrigger>
+						<TooltipContent hidden={!!event.address}>
+							No address provided for this event.
+						</TooltipContent>
+					</Tooltip>
 				</div>
 
 				{Object.values(lowContrastStatusByField).some(Boolean) ? (

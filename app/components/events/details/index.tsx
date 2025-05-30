@@ -213,28 +213,19 @@ export function EventDetails({
 						/>
 					</div>
 					<EventDescription event={event} eventConfig={eventConfig} />
-					{googleMapsAPIKey ? (
+					{event.address && eventConfig?.showLocation && googleMapsAPIKey ? (
 						<AspectRatio
 							ratio={16 / 9}
 							className="relative w-full h-full rounded-lg overflow-hidden border"
 						>
-							{}
 							<iframe
 								width="100%"
 								height="100%"
 								style={{border: 0}}
 								src={mapLink}
 								allowFullScreen
-								title={
-									event.address
-										? `Map of event address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`
-										: 'Map of default location (no event address set)'
-								}
-								aria-description={
-									event.address
-										? `Map showing address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`
-										: 'Map showing default location (no event address set)'
-								}
+								title={`Map of event address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`}
+								aria-description={`Map showing address: ${event.address.street}, ${event.address.city}, ${event.address.state}, ${event.address.postalCode}, ${event.address.country}`}
 							/>
 						</AspectRatio>
 					) : null}

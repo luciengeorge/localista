@@ -158,17 +158,15 @@ export default function EditEvent({loaderData}: Route.ComponentProps) {
 	} = loaderData
 
 	return (
-		<div className="max-w-screen-xl mx-auto">
-			<EventForm
-				event={event}
-				localTimezone={localTimezone}
-				timezones={timezones}
-				countries={countries}
-				referrerRoute={referrerRoute}
-				clientHasStripeAccount={clientHasStripeAccount}
-				googleMapsAPIKey={googleMapsAPIKey}
-				client={client}
-			/>
-		</div>
+		<EventForm
+			event={event}
+			localTimezone={localTimezone}
+			timezones={timezones}
+			countries={countries}
+			referrerRoute={referrerRoute}
+			clientHasStripeAccount={clientHasStripeAccount}
+			googleMapsAPIKey={googleMapsAPIKey}
+			client={client}
+		/>
 	)
 }

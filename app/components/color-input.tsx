@@ -244,7 +244,38 @@ export default function ColorInput({
 					/>
 				</button>
 			</div>
-
+			{colorSuggestions ? (
+				<ScrollArea
+					id={`${id}-color-pallete`}
+					className={cn(
+						'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2] w-[125px] h-[200px] overflow-y-auto flex flex-col bg-white rounded-lg border border-secondary-200',
+						{
+							'opacity-0 pointer-events-none touch-none': !colorPalleteOpen,
+						},
+					)}
+				>
+					{colorSuggestions.map(color => (
+						<button
+							key={`bg-color-option-${color}`}
+							type="button"
+							className={cn(
+								'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
+								value === color ? 'bg-primary-200' : 'hover:bg-gray-200',
+							)}
+							onClick={() => {
+								handleColorChange(color)
+								setColorPalleteOpen(false)
+							}}
+						>
+							<div
+								className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
+								style={{backgroundColor: color}}
+							/>
+							{color}
+						</button>
+					))}
+				</ScrollArea>
+			) : null}
 			<HexAlphaColorPicker
 				id={`${id}-color-picker`}
 				color={value}

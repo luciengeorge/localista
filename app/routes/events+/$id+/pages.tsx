@@ -94,6 +94,7 @@ export async function loader({
 			},
 			address: {
 				select: {
+					id: true,
 					street: true,
 					street2: true,
 					city: true,
