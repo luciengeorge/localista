@@ -28,7 +28,7 @@ import {
 } from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
 import {Alert01Icon, RefreshIcon, Tick01Icon} from '@hugeicons/react'
-import {Address, type FontInfo} from '@prisma/client'
+import {type Address, type FontInfo} from '@prisma/client'
 import {EyeIcon} from 'lucide-react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type PreviewEventConfig} from '../../routes/events+/p.$id+'
