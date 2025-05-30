@@ -76,7 +76,7 @@ export function LocationPreview({
 						? `Map of event address: ${street.value}, ${city.value}, ${state.value}, ${postalCode.value}, ${country.value}`
 						: 'Map of default location (no event address set)'
 				}
-				aria-description={
+				aria-label={
 					addressPresent
 						? `Map showing address: ${street.value}, ${city.value}, ${state.value}, ${postalCode.value}, ${country.value}`
 						: 'Map showing default location (no event address set)'
