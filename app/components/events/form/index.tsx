@@ -1030,7 +1030,11 @@ export function EventForm({
 																			onClick={() =>
 																				imageInputRef.current?.click()
 																			}
-																		></button>
+																		>
+																			<span className="sr-only">
+																				Upload image
+																			</span>
+																		</button>
 																		<Button
 																			type="button"
 																			variant="default"
