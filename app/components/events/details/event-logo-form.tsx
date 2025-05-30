@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher.ts'

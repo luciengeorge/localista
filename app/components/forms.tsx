@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {useCssSafeId} from '@/hooks/use-css-safe-id.ts'
 import {booleanToString} from '@/utils/forms/forms.ts'
 import {cn, isTargetInSelection} from '@/utils/misc/misc.ts'

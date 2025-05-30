@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {type enrichTask} from '@/tasks/enrich-task'
 import {CheckmarkBadge01Icon} from '@hugeicons/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'

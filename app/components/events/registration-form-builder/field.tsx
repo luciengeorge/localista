@@ -1,6 +1,6 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
 import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
 import {Field} from '@/components/forms'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import RsvpField from '@/components/rsvp_field'
 import {TruncatedText} from '@/components/truncated_text'
 import {Badge} from '@/components/ui/badge'

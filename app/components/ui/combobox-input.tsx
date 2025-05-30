@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button'
 import {
 	Command,

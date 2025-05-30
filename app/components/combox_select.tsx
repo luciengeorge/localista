@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {type action as removePossibleValueAction} from '@/routes/api+/customFields+/$id.removePossibleValue'
 import {cn} from '@/utils/misc/misc'
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'

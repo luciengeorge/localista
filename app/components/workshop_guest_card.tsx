@@ -1,5 +1,5 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {type loader as sessionLoader} from '@/routes/events+/$id+/$workshopType+/$workshopId+/sessions+/$sessionId+/route'
 import {type WorkshopTypeSchema} from '@/routes/events+/$id+/$workshopType+/route'
 import {cn} from '@/utils/misc/misc'

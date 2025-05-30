@@ -452,7 +452,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 					)}
 					onClick={() => editor?.chain().focus()}
 					onKeyDown={e => {
-						if (e.key === 'Enter' || e.key === ' ') {
+						if ((e.key === 'Enter' || e.key === ' ') && !editor?.isFocused) {
 							e.preventDefault()
 							editor?.chain().focus()
 						}
