@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import overrideDialogStylesheet from '@/assets/stylesheets/override-dialog.css?url'
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
 import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
@@ -24,7 +25,7 @@ import {CAMPAIGN_TEMPLATES} from '@/utils/communication/emails/schemas'
 import {prisma} from '@/utils/data/db.server'
 import {formatDate} from '@/utils/date-time/date-time'
 import {invariantResponse} from '@epic-web/invariant'
-import {Alert01Icon, Cancel01Icon, MinusSignIcon} from '@hugeicons/react'
+import {Alert01Icon, MinusSignIcon} from '@hugeicons/react'
 import mailyStylesheet from '@maily-to/core/style.css?url'
 import {Channel, Rsvp, TemplateType} from '@prisma/client'
 import {capitalCase} from 'change-case'
@@ -306,7 +307,7 @@ export default function SummaryGuestCommunication({
 				<div className="bg-accent p-3 rounded-t-lg relative">
 					<Link to=".." className="absolute lg:hidden top-3 right-3">
 						<span className="sr-only">close</span>
-						<Cancel01Icon className="size-4 text-gray-500 hover:text-black" />
+						<XCrossIcon className="size-4 text-gray-500 hover:text-black" />
 					</Link>
 					<div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
 						<div className="flex items-center gap-3">

@@ -5,8 +5,9 @@ import {cn} from '@/utils/misc/misc.ts'
 import {PinLocation03Icon} from '@hugeicons/react'
 import {formatDistance, isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {Link} from 'react-router'
+import {getEventPlaceholderImageUrl} from '../utils/events/events.client.ts'
 import {Calendar} from './calendar.tsx'
 import {LocalistaEnvelope} from './icons/localista-envelope.tsx'
 import {AspectRatio} from './ui/aspect-ratio.tsx'
@@ -35,6 +36,18 @@ export function EventCard({
 				postalCode: true,
 			})
 		: null
+
+	const [placeholderImageUrl, setPlaceholderImageUrl] = useState<string | null>(
+		null,
+	)
+
+	useEffect(() => {
+		setPlaceholderImageUrl(
+			event.placeholderImageNumber
+				? getEventPlaceholderImageUrl(event.placeholderImageNumber)
+				: null,
+		)
+	}, [event.placeholderImageNumber])
 
 	return (
 		<Link
@@ -73,9 +86,11 @@ export function EventCard({
 							})
 						)}
 					</Badge>
-					{event.image?.variants[0]?.url ? (
+					{event.image?.variants[0]?.url || placeholderImageUrl ? (
 						<img
-							src={event.image.variants[0].url}
+							src={
+								(event.image?.variants[0]?.url || placeholderImageUrl) as string
+							}
 							alt={event.title}
 							onLoad={() => setImageLoaded(true)}
 							loading="lazy"

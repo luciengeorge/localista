@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {cn} from '@/utils/misc/misc'
 import * as React from 'react'
 
@@ -12,7 +13,7 @@ import {
 	CommandList,
 } from '@/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
-import {Cancel01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 
 export type OptionType = {
 	label: string
@@ -73,7 +74,7 @@ function MultiSelect({
 									}}
 									onClick={() => handleUnselect(item)}
 								>
-									<Cancel01Icon className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+									<XCrossIcon className="h-3 w-3 text-muted-foreground hover:text-foreground" />
 									<span className="sr-only">close</span>
 								</button>
 							</Badge>

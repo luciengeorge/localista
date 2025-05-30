@@ -1,5 +1,5 @@
 import eventFormStylesheetUrl from '@/assets/stylesheets/events/form.css?url'
-import {EventForm, action} from '@/routes/events+/__event_form'
+import {EventForm, action} from '@/components/events/form'
 import {requireUser} from '@/utils/auth/auth.server'
 import {prisma} from '@/utils/data/db.server'
 import {saveStripeAccount} from '@/utils/stripe/helpers.server'
@@ -158,17 +158,15 @@ export default function EditEvent({loaderData}: Route.ComponentProps) {
 	} = loaderData
 
 	return (
-		<div className="max-w-screen-xl mx-auto">
-			<EventForm
-				event={event}
-				localTimezone={localTimezone}
-				timezones={timezones}
-				countries={countries}
-				referrerRoute={referrerRoute}
-				clientHasStripeAccount={clientHasStripeAccount}
-				googleMapsAPIKey={googleMapsAPIKey}
-				client={client}
-			/>
-		</div>
+		<EventForm
+			event={event}
+			localTimezone={localTimezone}
+			timezones={timezones}
+			countries={countries}
+			referrerRoute={referrerRoute}
+			clientHasStripeAccount={clientHasStripeAccount}
+			googleMapsAPIKey={googleMapsAPIKey}
+			client={client}
+		/>
 	)
 }

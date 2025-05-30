@@ -1,6 +1,7 @@
 import {AspectRatio} from '@/components/ui/aspect-ratio'
 import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {getContrastingColor, shiftHexColor} from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
 import {
 	type Address,
@@ -11,7 +12,9 @@ import {
 } from '@prisma/client'
 import {toZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
+import pluralize from 'pluralize'
 import {CalendarDropdown} from '../../calendar-dropdown'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../../ui/tooltip'
 import EventLogo from '../logo'
 import EventDescription from './description'
 import {EventAddress} from './event-address'
@@ -57,6 +60,7 @@ export type EventProps = Pick<
 
 export interface EventDetailsProps {
 	event: EventProps
+	guests: {firstName: string; lastName: string; id: string}[]
 	eventConfig?: PreviewEventConfig | null
 	registered?: boolean
 	mode?: 'public' | 'preview'
@@ -68,6 +72,7 @@ export interface EventDetailsProps {
 
 export function EventDetails({
 	event,
+	guests,
 	eventConfig,
 	registered,
 	mode = 'public',
@@ -94,7 +99,9 @@ export function EventDetails({
 
 	const hasCoords = event.address?.latitude && event.address?.longitude
 
-	mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${event.address!.latitude},${event.address!.longitude}` : ''}&zoom=${mapZoom}`
+	mapLink = event.address
+		? `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${event.address.latitude},${event.address.longitude}` : ''}&zoom=${mapZoom}`
+		: `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&center=48.861885,2.358960&zoom=${mapZoom}`
 	const titleEventConfigProps = getEventConfigComponentProps({
 		type: 'title',
 		eventConfig,
@@ -165,7 +172,7 @@ export function EventDetails({
 								bgColor={eventConfig?.bgColor}
 								showLocation={eventConfig?.showLocation ?? true}
 							/>
-							{eventConfig?.showLocation !== false ? (
+							{event.address && eventConfig?.showLocation !== false ? (
 								<EventAddress
 									address={event.address}
 									color={eventConfig?.accentColor}
@@ -211,12 +218,85 @@ export function EventDetails({
 						/>
 					</div>
 					<EventDescription event={event} eventConfig={eventConfig} />
-					{eventConfig?.showLocation !== false &&
-					event.address &&
+
+					{eventConfig?.showAttendance !== false ? (
+						<div className="flex flex-col">
+							<p
+								className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+								style={{color: eventConfig?.accentColor}}
+							>
+								{guests.length} {pluralize('guest', guests.length)} attending
+							</p>
+							<div className="flex items-center gap-x-2">
+								{guests.slice(0, 5).map((guest, index) => (
+									<Tooltip key={guest.id}>
+										<TooltipTrigger asChild>
+											<div
+												key={guest.id}
+												className={cn(
+													'size-12 rounded-full bg-accent border flex items-center justify-center',
+													{'-ml-[20px]': index > 0},
+												)}
+												style={{
+													zIndex: guests.length - index,
+													backgroundColor: eventConfig?.bgColor
+														? shiftHexColor(eventConfig.bgColor)
+														: '',
+												}}
+											>
+												<p
+													className="font-medium text-muted-foreground"
+													style={{
+														color: eventConfig?.textColor
+															? eventConfig.textColor
+															: eventConfig?.bgColor
+																? getContrastingColor(eventConfig.bgColor)
+																: '',
+													}}
+												>
+													{guest.firstName[0]}
+													{guest.lastName[0]}
+												</p>
+											</div>
+										</TooltipTrigger>
+										<TooltipContent>
+											{guest.firstName} {guest.lastName}
+										</TooltipContent>
+									</Tooltip>
+								))}
+								{guests.length > 5 ? (
+									<div
+										className="size-12 pl-2 rounded-full bg-accent border flex items-center justify-center -ml-[20px] z-0"
+										style={{
+											backgroundColor: eventConfig?.bgColor
+												? shiftHexColor(eventConfig.bgColor)
+												: '',
+										}}
+									>
+										<p
+											className="!text-xs font-medium text-muted-foreground"
+											style={{
+												color: eventConfig?.textColor
+													? eventConfig.textColor
+													: eventConfig?.bgColor
+														? getContrastingColor(eventConfig.bgColor)
+														: '',
+											}}
+										>
+											+{guests.length - 5}
+										</p>
+									</div>
+								) : null}
+							</div>
+						</div>
+					) : null}
+
+					{event.address &&
+					eventConfig?.showLocation !== false &&
 					googleMapsAPIKey ? (
 						<AspectRatio
 							ratio={16 / 9}
-							className="w-full h-full rounded-lg overflow-hidden border"
+							className="relative w-full h-full rounded-lg overflow-hidden border"
 						>
 							<iframe
 								width="100%"

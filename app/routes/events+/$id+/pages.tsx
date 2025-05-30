@@ -1,4 +1,4 @@
-import {EventDetails} from '@/components/events/details/details.tsx'
+import {EventDetails} from '@/components/events/details/index.tsx'
 import MobileEventToolbox from '@/components/events/mobile-toolbox.tsx'
 import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'
 import EventToolbox from '@/components/events/toolbox.tsx'
@@ -47,6 +47,27 @@ export async function loader({
 			waitlistEnabledAt: true,
 			type: true,
 			logo: {select: {id: true, variants: {select: {url: true}}}},
+			guests: {
+				select: {
+					id: true,
+					rsvp: true,
+					contact: {
+						select: {
+							firstName: true,
+							lastName: true,
+						},
+					},
+				},
+				where: {
+					OR: [
+						{
+							event: {waitlistEnabledAt: {not: null}},
+							reviewStatus: 'APPROVED',
+						},
+						{event: {waitlistEnabledAt: null}},
+					],
+				},
+			},
 			user: {
 				select: {
 					firstName: true,
@@ -94,6 +115,7 @@ export async function loader({
 			},
 			address: {
 				select: {
+					id: true,
 					street: true,
 					street2: true,
 					city: true,
@@ -121,21 +143,6 @@ export async function loader({
 					slug: true,
 				},
 			},
-			_count: {
-				select: {
-					guests: {
-						where: {
-							OR: [
-								{
-									event: {waitlistEnabledAt: {not: null}},
-									reviewStatus: 'APPROVED',
-								},
-								{event: {waitlistEnabledAt: null}},
-							],
-						},
-					},
-				},
-			},
 			eventConfig: {
 				select: {
 					font: true,
@@ -150,11 +157,18 @@ export async function loader({
 			},
 		},
 	})
+	invariantResponse(event, 'Event not found', {status: 404})
+
+	const guests = event.guests
+		// .filter(guest => guest.rsvp === Rsvp.YES)
+		.map(guest => ({
+			id: guest.id,
+			firstName: guest.contact.firstName,
+			lastName: guest.contact.lastName,
+		}))
 
 	const eventLogoAdded = !!event?.logo
 	const eventLogoUrl = event?.logo?.variants[0]?.url
-
-	invariantResponse(event, 'Event not found', {status: 404})
 
 	const recommendedFontNames = [
 		'Poppins',
@@ -176,6 +190,7 @@ export async function loader({
 
 	return {
 		event,
+		guests,
 		client: event.client,
 		form: event.form,
 		customFields,
@@ -196,6 +211,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 		customFields,
 		eventLogoAdded,
 		eventLogoUrl,
+		guests,
 	} = loaderData
 	const [eventConfig, setEventConfig] = useState(event.eventConfig)
 	const [previewEventConfig, setPreviewEventConfig] =
@@ -251,6 +267,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 							{tab === 'landing' ? (
 								<EventDetails
 									event={event}
+									guests={guests}
 									eventConfig={eventConfig}
 									mode="preview"
 									eventLogoAdded={eventLogoAdded}

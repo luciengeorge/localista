@@ -8,7 +8,6 @@ import {
 	TipTapEditorField,
 	type ComboboxRecord,
 } from '@/components/forms.tsx'
-import {LocalistaEnvelope} from '@/components/icons/localista-envelope'
 import {InputErrorWrapper} from '@/components/input_error_wrapper'
 import {Button, buttonVariants} from '@/components/ui/button.tsx'
 import {Label} from '@/components/ui/label'
@@ -28,13 +27,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
-import {
-	Cancel01Icon,
-	InformationCircleIcon,
-	PencilEdit01Icon,
-	ShuffleSquareIcon,
-	Upload04Icon,
-} from '@hugeicons/react'
+import {InformationCircleIcon, PencilEdit01Icon} from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
 	EventType,
@@ -57,9 +50,8 @@ import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
 
-import {EventAddressSelect} from '@/components/events/form/address-select'
-import EventDateSelect from '@/components/events/form/date-select'
 import {LocationPreview} from '@/components/events/form/location-preview'
+import {type Route} from '@/routes/events+/new'
 import {
 	createToastHeaders,
 	redirectWithToast,
@@ -80,8 +72,12 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
-import {type Route} from './+types/new'
-
+import AddImageIcon from '../../icons/add-image-icon'
+import ShuffleIcon from '../../icons/shuffle-icon'
+import XCrossIcon from '../../icons/xcross-icon'
+import {ScrollArea} from '../../ui/scroll-area'
+import {EventAddressSelect} from './address-select'
+import EventDateSelect from './date-select'
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 const DEFAULT_DESCRIPTION =
 	'<p>Secure your spot by <strong>[[RSVP deadline]]</strong> to ensure you receive personalized event details and further information about our agenda. Don’t miss out on this exclusive opportunity to be part of <strong>[[Event Name]].</strong></p><p></p><h4>Insightful Sessions</h4><p>Hear from leading experts on <strong>[[relevant topics]],</strong> offering fresh perspectives and actionable strategies tailored to <strong>[industry or focus area]</strong>. Participate in interactive sessions, from <strong>[[mention key activities, e.g., roundtable discussions, live demos, or team-building exercises]]</strong>, designed to deepen your connection with fellow attendees.</p><p></p><h4>Personalized Networking</h4><p>Connect with peers and influencers in a relaxed atmosphere. Our team ensures personalized introductions to make every interaction meaningful.</p><p></p><h4>Drinks and Bites</h4><p>Savor a curated selection of drinks and bites throughout the event, giving you the perfect opportunity to unwind and enjoy casual conversations with fellow attendees. From refreshing beverages to delicious appetizers, every moment is designed to elevate your experience.</p>'
@@ -112,6 +108,12 @@ export const action = serverOnly$(async function ({
 
 	await validateCSRF(formData, request.headers)
 	checkHoneypot(formData)
+
+	const event = await prisma.event.findUnique({
+		where: {id: eventId || '__new_event__'},
+		select: {address: {select: {id: true}}},
+	})
+	const existingAddressPresent = !!event?.address?.id
 
 	const submission = await parseWithZod(formData, {
 		schema: EventFormSchema.transform(async (data, ctx) => {
@@ -189,9 +191,7 @@ export const action = serverOnly$(async function ({
 							ADD_ATTR: ['target'],
 						})
 					: undefined,
-				address: {
-					...data.address,
-				},
+				address: data.address?.street ? data.address : null,
 				userId: user.id,
 				existingImageId: data.image.id,
 				imageFile: data.image.file,
@@ -297,9 +297,11 @@ export const action = serverOnly$(async function ({
 					image: {
 						create: imageData,
 					},
-					address: {
-						create: address,
-					},
+					address: address
+						? {
+								create: address,
+							}
+						: undefined,
 				},
 				update: {
 					...eventData,
@@ -309,9 +311,17 @@ export const action = serverOnly$(async function ({
 							: {}),
 						create: imageData,
 					},
-					address: {
-						update: address,
-					},
+					address: address
+						? existingAddressPresent
+							? {
+									update: address,
+								}
+							: {
+									create: address,
+								}
+						: existingAddressPresent
+							? {delete: true}
+							: undefined,
 				},
 				select: {
 					id: true,
@@ -566,9 +576,6 @@ export function EventForm({
 	const [previewImage, setPreviewImage] = useState<string | null>(
 		event?.image?.variants?.[0]?.url || null,
 	)
-	const [showExternalLandingPageUrl, setShowExternalLandingPageUrl] = useState(
-		Boolean(event?.externalLandingPageUrl),
-	)
 
 	function getRandomPlaceholderImageNumber(existing?: string): string {
 		const choices = Array.from({length: 10}, (_, i) => `${i + 1}`)
@@ -674,7 +681,7 @@ export function EventForm({
 				ref={formRef}
 				method="POST"
 				encType="multipart/form-data"
-				className="flex flex-col lg:border lg:rounded-xl lg:overflow-hidden pb-20 lg:pb-0"
+				className="flex flex-col lg:border lg:rounded-xl lg:overflow-hidden pb-20 lg:pb-0 h-full max-w-screen-xl mx-auto"
 			>
 				<div className="fixed bottom-0 left-0 lg:relative w-full flex flex-row-reverse justify-start items-center gap-x-3 border-t lg:border-t-0 lg:border-b p-4 bg-accent z-20">
 					<Button
@@ -703,570 +710,574 @@ export function EventForm({
 								'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
 							)}
 						>
-							Cancel <Cancel01Icon className="size-4" />
+							Cancel <XCrossIcon className="size-4" />
 						</Link>
 					) : null}
 				</div>
-				<div className="w-full p-4">
-					<button
-						type="submit"
-						className="sr-only"
-						value="submit"
-						name="submit"
-					>
-						submit
-					</button>
-					<input
-						{...getInputProps(fields.removeImage, {
-							type: 'hidden',
-						})}
-						value={removeImageControl.value}
-					/>
-					<input
-						type="hidden"
-						name={fields.placeholderImageNumber.name}
-						value={placeholderImageNumber.value || ''}
-					/>
-					<input
-						{...getInputProps(fields.description, {
-							type: 'hidden',
-							defaultValue: description.value,
-						})}
-					/>
-					<input
-						{...getInputProps(fields.type, {
-							type: 'hidden',
-							defaultValue: type.value,
-						})}
-					/>
-					<input
-						{...getInputProps(fields.startDate, {type: 'hidden'})}
-						value={dateState.startDate.value}
-					/>
-					<input
-						{...getInputProps(fields.endDate, {type: 'hidden'})}
-						value={dateState.endDate.value}
-					/>
-					<input
-						{...getInputProps(fields.timezone, {type: 'hidden'})}
-						value={dateState.timezone.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.street, {type: 'hidden'})}
-						value={addressControl.street.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.street2, {type: 'hidden'})}
-						value={addressControl.street2.value}
-					/>
+				<ScrollArea className="h-0 flex-grow" fadeStyle="opacity">
+					<div className="w-full p-4">
+						<button
+							type="submit"
+							className="sr-only"
+							value="submit"
+							name="submit"
+						>
+							submit
+						</button>
+						<input
+							{...getInputProps(fields.removeImage, {
+								type: 'hidden',
+							})}
+							value={removeImageControl.value}
+						/>
+						<input
+							type="hidden"
+							name={fields.placeholderImageNumber.name}
+							value={placeholderImageNumber.value || ''}
+						/>
+						<input
+							{...getInputProps(fields.description, {
+								type: 'hidden',
+								defaultValue: description.value,
+							})}
+						/>
+						<input
+							{...getInputProps(fields.type, {
+								type: 'hidden',
+								defaultValue: type.value,
+							})}
+						/>
+						<input
+							{...getInputProps(fields.startDate, {type: 'hidden'})}
+							value={dateState.startDate.value}
+						/>
+						<input
+							{...getInputProps(fields.endDate, {type: 'hidden'})}
+							value={dateState.endDate.value}
+						/>
+						<input
+							{...getInputProps(fields.timezone, {type: 'hidden'})}
+							value={dateState.timezone.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.street, {type: 'hidden'})}
+							value={addressControl.street.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.street2, {type: 'hidden'})}
+							value={addressControl.street2.value}
+						/>
 
-					<input
-						{...getInputProps(addressFieldset.city, {type: 'hidden'})}
-						value={addressControl.city.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.state, {type: 'hidden'})}
-						value={addressControl.state.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.postalCode, {type: 'hidden'})}
-						value={addressControl.postalCode.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.country, {type: 'hidden'})}
-						value={addressControl.country.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.placeId, {type: 'hidden'})}
-						value={addressControl.placeId.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.latitude, {type: 'hidden'})}
-						value={addressControl.latitude.value}
-					/>
-					<input
-						{...getInputProps(addressFieldset.longitude, {type: 'hidden'})}
-						value={addressControl.longitude.value}
-					/>
-					<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
-						<div className="lg:col-span-3 xl:col-span-1">
-							<div className="mb-2">
-								<EmbeddedField
-									inputProps={{
-										...getInputProps(fields.title, {type: 'text'}),
-										placeholder: 'Event name',
-										autoFocus: true,
-									}}
-									inputClassName="font-unbounded text-3xl"
-									errors={fields.title.errors}
-									inputWrapperClassName="my-0"
-								/>
-								<h2 className="text-base my-0">
-									Hosted by {client?.name ?? '[your company name]'}
-								</h2>
-							</div>
+						<input
+							{...getInputProps(addressFieldset.city, {type: 'hidden'})}
+							value={addressControl.city.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.state, {type: 'hidden'})}
+							value={addressControl.state.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.postalCode, {type: 'hidden'})}
+							value={addressControl.postalCode.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.country, {type: 'hidden'})}
+							value={addressControl.country.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.placeId, {type: 'hidden'})}
+							value={addressControl.placeId.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.latitude, {type: 'hidden'})}
+							value={addressControl.latitude.value}
+						/>
+						<input
+							{...getInputProps(addressFieldset.longitude, {type: 'hidden'})}
+							value={addressControl.longitude.value}
+						/>
+						<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
+							<div className="lg:col-span-3 xl:col-span-1">
+								<div className="mb-2">
+									<EmbeddedField
+										inputProps={{
+											...getInputProps(fields.title, {type: 'text'}),
+											placeholder: 'Event name',
+											autoFocus: true,
+										}}
+										inputClassName="font-unbounded text-3xl"
+										errors={fields.title.errors}
+										inputWrapperClassName="my-0"
+									/>
+									<h2 className="text-base my-0">
+										Hosted by {client?.name ?? '[your company name]'}
+									</h2>
+								</div>
 
-							<div className="flex flex-col gap-2">
-								<EventDateSelect
-									dateState={dateState}
-									dateErrors={dateErrors}
-									localTimezone={localTimezone}
-									initialTimezone={initialTimezone}
-									timezones={timezones}
-								/>
+								<div className="flex flex-col gap-2">
+									<EventDateSelect
+										dateState={dateState}
+										dateErrors={dateErrors}
+										localTimezone={localTimezone}
+										initialTimezone={initialTimezone}
+										timezones={timezones}
+									/>
 
-								<EventAddressSelect
-									event={event}
-									addressControl={addressControl}
-									addressErrors={addressErrors}
-									countries={countries}
-								/>
-							</div>
+									<EventAddressSelect
+										event={event}
+										addressControl={addressControl}
+										addressErrors={addressErrors}
+										countries={countries}
+									/>
+								</div>
 
-							<InputErrorWrapper />
+								<InputErrorWrapper />
 
-							<Label
-								htmlFor={fields.description.id}
-								className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
-							>
-								About the event
-							</Label>
-							<TipTapEditorField
-								textareaProps={{
-									...getTextareaProps(fields.description),
-									defaultValue: description.value,
-									placeholder: 'Add details about your event here...',
-								}}
-								labelProps={{}}
-								prefill={DEFAULT_DESCRIPTION}
-								errors={fields.description.errors}
-								field={description}
-							/>
-							<div className="hidden lg:block">
-								<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
-									Location
+								<Label
+									htmlFor={fields.description.id}
+									className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+								>
+									About the event
 								</Label>
-								<LocationPreview
-									addressControl={addressControl}
-									googleMapsAPIKey={googleMapsAPIKey}
+								<TipTapEditorField
+									textareaProps={{
+										...getTextareaProps(fields.description),
+										defaultValue: description.value,
+										placeholder: 'Add details about your event here...',
+									}}
+									labelProps={{}}
+									prefill={DEFAULT_DESCRIPTION}
+									errors={fields.description.errors}
+									field={description}
 								/>
+								<div className="hidden lg:block">
+									<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
+										Location
+									</Label>
+									<LocationPreview
+										addressControl={addressControl}
+										googleMapsAPIKey={googleMapsAPIKey}
+									/>
+								</div>
+								{form.errors?.length ? (
+									<ErrorList errors={form.errors} />
+								) : null}
 							</div>
-							{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
-						</div>
-						<div className="lg:col-span-2 xl:col-span-1">
-							<fieldset {...getFieldsetProps(fields.image)}>
-								<div className="flex flex-col h-full">
-									<div className="w-full h-full">
-										<div className="relative w-full h-full sm:mx-auto">
-											<label
-												htmlFor={fields.image.id}
-												className={cn(
-													'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
-													{
-														'bg-secondary-100 hover:bg-secondary-200 opacity-80 focus-within:opacity-100 hover:opacity-100':
-															!previewImage,
-														'focus-within:ring-4': !existingImage,
-													},
-												)}
-											>
-												<span className="sr-only">Image</span>
-											</label>
-											{existingImage ? (
+							<div className="lg:col-span-2 xl:col-span-1">
+								<fieldset {...getFieldsetProps(fields.image)}>
+									<div className="flex flex-col h-full">
+										<div className="w-full h-full">
+											<div className="relative w-full h-full sm:mx-auto">
+												<label
+													htmlFor={fields.image.id}
+													className={cn(
+														'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
+														{
+															'bg-secondary-100 hover:bg-secondary-200 opacity-80 focus-within:opacity-100 hover:opacity-100':
+																!previewImage,
+															'focus-within:ring-4': !existingImage,
+														},
+													)}
+												>
+													<span className="sr-only">Image</span>
+												</label>
+												{existingImage ? (
+													<input
+														{...getInputProps(imageField.id, {type: 'hidden'})}
+													/>
+												) : null}
 												<input
-													{...getInputProps(imageField.id, {type: 'hidden'})}
-												/>
-											) : null}
-											<input
-												{...getInputProps(imageField.file, {type: 'file'})}
-												ref={imageInputRef}
-												accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
-												aria-label="Image"
-												className="sr-only"
-												onChange={event => {
-													const file = event.target.files?.[0]
+													{...getInputProps(imageField.file, {type: 'file'})}
+													ref={imageInputRef}
+													accept=".png,.gif,.jpeg,.jpg,.webp,.svg"
+													aria-label="Image"
+													className="sr-only"
+													onChange={event => {
+														const file = event.target.files?.[0]
 
-													if (file) {
-														const sanitizedFilename = sanitizeFilename(
-															file.name,
-														)
-														const sanitizedFile = new File(
-															[file],
-															sanitizedFilename,
-															{
-																type: file.type,
-																lastModified: file.lastModified,
-															},
-														)
+														if (file) {
+															const sanitizedFilename = sanitizeFilename(
+																file.name,
+															)
+															const sanitizedFile = new File(
+																[file],
+																sanitizedFilename,
+																{
+																	type: file.type,
+																	lastModified: file.lastModified,
+																},
+															)
 
-														const dataTransfer = new DataTransfer()
-														dataTransfer.items.add(sanitizedFile)
-														event.target.files = dataTransfer.files
+															const dataTransfer = new DataTransfer()
+															dataTransfer.items.add(sanitizedFile)
+															event.target.files = dataTransfer.files
 
-														const reader = new FileReader()
-														reader.onloadend = () => {
-															setPreviewImage(reader.result as string)
+															const reader = new FileReader()
+															reader.onloadend = () => {
+																setPreviewImage(reader.result as string)
+															}
+															reader.readAsDataURL(sanitizedFile)
+														} else {
+															setPreviewImage(null)
 														}
-														reader.readAsDataURL(sanitizedFile)
-													} else {
-														setPreviewImage(null)
-													}
-												}}
-											/>
-											<div className="w-full h-fit bg-muted/25 p-4 rounded-xl">
-												<div className="relative mx-auto w-auto h-auto aspect-[2/3] max-h-[600px] focus:ring-primary bg-accent">
-													{previewImage || placeholderImageUrl ? (
-														<div className="relative w-full h-full focus:ring-primary">
-															{!existingImage && previewImage ? (
-																<div className="pointer-events-none absolute -left-1 top-0 -translate-y-1/3 -rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
-																	new
+													}}
+												/>
+												<div className="w-full h-fit bg-muted/25 p-4 rounded-xl">
+													<div className="relative mx-auto w-auto h-auto aspect-[2/3] max-h-[600px] focus:ring-primary bg-accent">
+														{previewImage || placeholderImageUrl ? (
+															<div className="relative w-full h-full focus:ring-primary">
+																{!existingImage && previewImage ? (
+																	<div className="pointer-events-none absolute -left-1 top-0 -translate-y-1/3 -rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
+																		new
+																	</div>
+																) : null}
+
+																<img
+																	src={previewImage || placeholderImageUrl!}
+																	alt={event?.title ?? 'Event Image'}
+																	loading="lazy"
+																	className="size-full object-contain md:mx-auto rounded-lg object-center border"
+																/>
+
+																<div className="absolute top-0 -right-3 -translate-y-1/3 z-10 flex items-center gap-x-2">
+																	{existingImage || previewImage ? (
+																		<>
+																			<Button
+																				type="button"
+																				variant="default"
+																				size="icon"
+																				onClick={() =>
+																					imageInputRef.current?.click()
+																				}
+																			>
+																				<PencilEdit01Icon className="size-4" />
+																			</Button>
+																			<Button
+																				type="button"
+																				variant="default"
+																				size="icon"
+																				onClick={() => {
+																					removeImageControl.change('true')
+																					placeholderImageNumber.change(
+																						undefined,
+																					)
+																					if (imageInputRef.current) {
+																						imageInputRef.current.value = ''
+																						const changeEvent = new Event(
+																							'change',
+																							{bubbles: true},
+																						)
+																						imageInputRef.current.dispatchEvent(
+																							changeEvent,
+																						)
+																					}
+																				}}
+																			>
+																				<XCrossIcon className="size-4" />
+																			</Button>
+																		</>
+																	) : (
+																		<>
+																			<Tooltip>
+																				<TooltipTrigger asChild>
+																					<Button
+																						type="button"
+																						size="icon"
+																						variant="default"
+																						onClick={() =>
+																							placeholderImageNumber.change(
+																								getRandomPlaceholderImageNumber(
+																									placeholderImageNumber.value,
+																								),
+																							)
+																						}
+																					>
+																						<ShuffleIcon className="size-5" />
+																					</Button>
+																				</TooltipTrigger>
+																				<TooltipContent>
+																					Random placeholder image
+																				</TooltipContent>
+																			</Tooltip>
+																			<Tooltip>
+																				<TooltipTrigger asChild>
+																					<Button
+																						type="button"
+																						size="icon"
+																						variant="default"
+																						onClick={() =>
+																							placeholderImageNumber.change(
+																								undefined,
+																							)
+																						}
+																					>
+																						<XCrossIcon className="size-6" />
+																					</Button>
+																				</TooltipTrigger>
+																				<TooltipContent>
+																					Remove placeholder image
+																				</TooltipContent>
+																			</Tooltip>
+																		</>
+																	)}
 																</div>
-															) : null}
 
-															<img
-																src={previewImage || placeholderImageUrl!}
-																alt={event?.title ?? 'Event Image'}
-																loading="lazy"
-																className="size-full object-contain md:mx-auto rounded-lg object-center border"
-															/>
-
-															<div className="absolute top-0 -right-3 -translate-y-1/3 z-10 flex items-center gap-x-2">
-																{existingImage || previewImage ? (
+																{!previewImage && placeholderImageUrl ? (
 																	<>
+																		<button
+																			type="button"
+																			className="absolute top-0 left-0 w-full h-full opacity-0"
+																			onClick={() =>
+																				imageInputRef.current?.click()
+																			}
+																		></button>
 																		<Button
 																			type="button"
 																			variant="default"
-																			size="icon"
+																			size="lg"
+																			className={cn(
+																				'absolute left-1/2 bottom-10 -translate-x-1/2 text-xs bg-accent max-w-[90%] shadow',
+																				fields.image.errors?.length
+																					? 'border-destructive-600'
+																					: 'border-foreground-muted',
+																			)}
 																			onClick={() =>
 																				imageInputRef.current?.click()
 																			}
 																		>
-																			<PencilEdit01Icon className="size-4" />
+																			<AddImageIcon className="size-6" />
+																			Click anywhere to upload your own image
 																		</Button>
-																		<Button
-																			type="button"
-																			variant="default"
-																			size="icon"
-																			onClick={() => {
-																				removeImageControl.change('true')
-																				placeholderImageNumber.change(undefined)
-																				if (imageInputRef.current) {
-																					imageInputRef.current.value = ''
-																					const changeEvent = new Event(
-																						'change',
-																						{bubbles: true},
-																					)
-																					imageInputRef.current.dispatchEvent(
-																						changeEvent,
+																	</>
+																) : null}
+															</div>
+														) : (
+															<>
+																<div className="absolute top-0 -right-3 -translate-y-1/2 z-10 flex items-center gap-x-2">
+																	<Tooltip>
+																		<TooltipTrigger asChild>
+																			<Button
+																				type="button"
+																				size="icon"
+																				variant="default"
+																				onClick={() =>
+																					placeholderImageNumber.change(
+																						getRandomPlaceholderImageNumber(
+																							placeholderImageNumber.value,
+																						),
 																					)
 																				}
-																			}}
-																		>
-																			<Cancel01Icon className="size-4" />
-																		</Button>
-																	</>
-																) : (
-																	<>
-																		<Tooltip>
-																			<TooltipTrigger asChild>
-																				<Button
-																					type="button"
-																					size="icon"
-																					variant="default"
-																					onClick={() =>
-																						placeholderImageNumber.change(
-																							getRandomPlaceholderImageNumber(
-																								placeholderImageNumber.value,
-																							),
-																						)
-																					}
-																				>
-																					<ShuffleSquareIcon className="size-5" />
-																				</Button>
-																			</TooltipTrigger>
-																			<TooltipContent>
-																				Random placeholder image
-																			</TooltipContent>
-																		</Tooltip>
-																		<Tooltip>
-																			<TooltipTrigger asChild>
-																				<Button
-																					type="button"
-																					size="icon"
-																					variant="default"
-																					onClick={() =>
-																						placeholderImageNumber.change(
-																							undefined,
-																						)
-																					}
-																				>
-																					<Cancel01Icon className="size-4" />
-																				</Button>
-																			</TooltipTrigger>
-																			<TooltipContent>
-																				Remove placeholder image
-																			</TooltipContent>
-																		</Tooltip>
-																	</>
-																)}
-															</div>
-
-															{!previewImage && placeholderImageUrl ? (
-																<>
-																	<button
-																		type="button"
-																		className={cn(
-																			'absolute top-0 bg-black/50 left-0 flex flex-col gap-10 h-full w-full md:w-full items-center justify-center rounded-lg border text-4xl text-muted-foreground',
-																			fields.image.errors?.length
-																				? 'border-destructive-600'
-																				: 'border-foreground-muted',
-																		)}
-																		onClick={() =>
-																			imageInputRef.current?.click()
-																		}
-																	>
-																		<LocalistaEnvelope className="size-1/4 saturate-0" />
-																		<span className="flex flex-col items-center font-heading uppercase text-lg text-accent">
-																			<Upload04Icon className="size-8 inline-block" />{' '}
-																			Click anywhere to upload your image
-																		</span>
-																	</button>
-																</>
-															) : null}
-														</div>
-													) : (
-														<>
-															<div className="absolute top-0 -right-3 -translate-y-1/2 z-10 flex items-center gap-x-2">
-																<Tooltip>
-																	<TooltipTrigger asChild>
-																		<Button
-																			type="button"
-																			size="icon"
-																			variant="default"
-																			onClick={() =>
-																				placeholderImageNumber.change(
-																					getRandomPlaceholderImageNumber(
-																						placeholderImageNumber.value,
-																					),
-																				)
-																			}
-																		>
-																			<ShuffleSquareIcon className="size-5" />
-																		</Button>
-																	</TooltipTrigger>
-																	<TooltipContent>
-																		Random placeholder image
-																	</TooltipContent>
-																</Tooltip>
-															</div>
-															<button
-																type="button"
-																className={cn(
-																	'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
-																	fields.image.errors?.length
-																		? 'border-destructive-600'
-																		: 'border-foreground-muted',
-																)}
-																onClick={() => imageInputRef.current?.click()}
-															>
-																<LocalistaEnvelope className="size-1/4 saturate-0" />
-																<span className="flex flex-col items-center font-heading uppercase text-lg">
-																	<Upload04Icon className="size-8 inline-block" />{' '}
-																	Click anywhere to upload your image
-																</span>
-															</button>
-														</>
-													)}
+																			>
+																				<ShuffleIcon className="size-5" />
+																			</Button>
+																		</TooltipTrigger>
+																		<TooltipContent>
+																			Random placeholder image
+																		</TooltipContent>
+																	</Tooltip>
+																</div>
+																<button
+																	type="button"
+																	className={cn(
+																		'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																		fields.image.errors?.length
+																			? 'border-destructive-600'
+																			: 'border-foreground-muted',
+																	)}
+																	onClick={() => imageInputRef.current?.click()}
+																>
+																	<AddImageIcon className="size-1/4 saturate-0" />
+																	<span className="flex flex-col items-center font-heading uppercase text-lg">
+																		Click anywhere to upload your image
+																	</span>
+																</button>
+															</>
+														)}
+													</div>
 												</div>
 											</div>
-										</div>
-										<InputErrorWrapper>
-											<ErrorList
-												id={imageField.file.errorId}
-												errors={imageField.file.errors}
-											/>
-										</InputErrorWrapper>
-									</div>
-								</div>
-							</fieldset>
-							<Field
-								inputProps={{
-									...getInputProps(fields.externalLandingPageUrl, {
-										type: 'url',
-									}),
-									placeholder: 'https://landing.com',
-								}}
-								inputWrapperClassName={cn({
-									hidden: !showExternalLandingPageUrl,
-								})}
-								labelProps={{
-									htmlFor: fields.externalLandingPageUrl.id,
-									children: (
-										<div className="flex flex-col">
-											<div className="flex items-center justify-between">
-												Already got an RSVP page?
-												<Switch
-													checked={showExternalLandingPageUrl}
-													onCheckedChange={setShowExternalLandingPageUrl}
-												/>
-											</div>
-											<span className="text-xs text-muted-foreground font-body !normal-case">
-												We'll whip up a snazzy, custom-branded landing page for
-												your RSVPs. Got one already? Slide it in here!
-											</span>
-										</div>
-									),
-								}}
-								errors={fields.externalLandingPageUrl.errors}
-							/>
-							<div
-								className={cn('flex flex-col', {
-									'opacity-50': type.value === EventType.THIRD_PARTY,
-								})}
-							>
-								<div className="flex items-center justify-between">
-									<Label className="flex items-center gap-1">
-										Want to add a waitlist?{' '}
-										<Tooltip>
-											<TooltipTrigger>
-												<InformationCircleIcon className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent type="warning">
-												Third party events do not support waitlists
-											</TooltipContent>
-										</Tooltip>
-									</Label>
-									<Switch
-										checked={waitlistEnabled.value === 'true'}
-										onCheckedChange={value =>
-											waitlistEnabled.change(value.toString())
-										}
-										className="!opacity-100"
-										disabled={type.value === EventType.THIRD_PARTY}
-									/>
-								</div>
-								<span className="text-xs text-muted-foreground font-body !normal-case">
-									Add a waitlist to your event.
-								</span>
-							</div>
-
-							<input
-								{...getInputProps(fields.waitlistEnabled, {type: 'hidden'})}
-								defaultValue={waitlistEnabled.value}
-							/>
-							<InputErrorWrapper>
-								<ErrorList
-									id={fields.waitlistEnabled.errorId}
-									errors={fields.waitlistEnabled.errors}
-								/>
-							</InputErrorWrapper>
-
-							<div className="flex flex-col">
-								<div className="flex items-center justify-between">
-									<Label className="flex items-center gap-1">
-										Tickets
-										<Tooltip>
-											<TooltipTrigger>
-												<InformationCircleIcon className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent type="warning">
-												Is this a free or paid event?
-											</TooltipContent>
-										</Tooltip>
-									</Label>
-									<Switch
-										checked={paidTicketsEnabled}
-										onCheckedChange={setPaidTicketsEnabled}
-										className="!opacity-100"
-									/>
-								</div>
-								<span className="text-xs text-muted-foreground font-body !normal-case">
-									Add tickets to your event.
-								</span>
-							</div>
-
-							{paidTicketsEnabled ? (
-								<>
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10 mb-3">
-										<Field
-											inputProps={{
-												...getInputProps(fields.ticketPrice, {
-													type: 'number',
-													placeholder: 'Ticket price',
-												}),
-											}}
-											labelProps={{
-												htmlFor: fields.ticketPrice.id,
-												children: 'Ticket price',
-											}}
-											prefix={
-												<span className="text-muted-foreground">
-													{getSymbolNative(currencyValue.value ?? 'EUR')}
-												</span>
-											}
-											errorWrapperClassName="!min-h-0 !p-0"
-										/>
-										<div className="flex items-center gap-x-1 mt-2 md:mt-0">
-											<ComboboxField
-												records={currencies.map(curr => ({
-													id: curr.code,
-													name: `${curr.name} - ${curr.code}`,
-													value: curr.code,
-												}))}
-												inputProps={{
-													...getInputProps(fields.ticketCurrency, {
-														type: 'text',
-													}),
-												}}
-												labelProps={{
-													htmlFor: fields.ticketCurrency.id,
-													children: 'Currency',
-												}}
-												errors={fields.ticketCurrency.errors}
-												errorsClassNameWrapper="!min-h-0 !p-0"
-												comboBoxProps={{
-													onChange(value) {
-														currencyValue.change(value?.value)
-													},
-												}}
-												className="!mb-0 w-full"
-											/>
 											<InputErrorWrapper>
-												<ErrorList errors={fields.ticketPrice.errors} />
+												<ErrorList
+													id={imageField.file.errorId}
+													errors={imageField.file.errors}
+												/>
 											</InputErrorWrapper>
 										</div>
 									</div>
-								</>
-							) : (
-								<>
-									<input
-										{...getInputProps(fields.ticketPrice, {type: 'hidden'})}
-									/>
-									<input
-										{...getInputProps(fields.ticketCurrency, {type: 'hidden'})}
-									/>
-								</>
-							)}
+								</fieldset>
 
-							<Field
-								inputProps={{
-									...getInputProps(fields.capacity, {type: 'number'}),
-									placeholder: 'Is there a limit to the number of guests?',
-								}}
-								labelProps={{htmlFor: fields.capacity.id, children: 'Capacity'}}
-								errors={fields.capacity.errors}
-							/>
-							<div className="lg:hidden">
-								<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
-									Location
-								</Label>
-								<LocationPreview
-									addressControl={addressControl}
-									googleMapsAPIKey={googleMapsAPIKey}
-								/>
+								<div className="flex flex-col">
+									<Label
+										htmlFor={fields.description.id}
+										className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+									>
+										Event Settings
+									</Label>
+									<div className="p-4 bg-accent rounded-lg mt-4 border">
+										<div
+											className={cn('flex flex-col', {
+												'opacity-50': type.value === EventType.THIRD_PARTY,
+											})}
+										>
+											<div className="flex items-center justify-between">
+												<Label className="flex items-center gap-1">
+													Want to add a waitlist?{' '}
+													<Tooltip>
+														<TooltipTrigger>
+															<InformationCircleIcon className="size-4" />
+														</TooltipTrigger>
+														<TooltipContent type="warning">
+															Third party events do not support waitlists
+														</TooltipContent>
+													</Tooltip>
+												</Label>
+												<Switch
+													checked={waitlistEnabled.value === 'true'}
+													onCheckedChange={value =>
+														waitlistEnabled.change(value.toString())
+													}
+													className="!opacity-100"
+													disabled={type.value === EventType.THIRD_PARTY}
+												/>
+											</div>
+											<span className="text-xs text-muted-foreground font-body !normal-case">
+												Add a waitlist to your event.
+											</span>
+										</div>
+
+										<input
+											{...getInputProps(fields.waitlistEnabled, {
+												type: 'hidden',
+											})}
+											defaultValue={waitlistEnabled.value}
+										/>
+										<InputErrorWrapper>
+											<ErrorList
+												id={fields.waitlistEnabled.errorId}
+												errors={fields.waitlistEnabled.errors}
+											/>
+										</InputErrorWrapper>
+
+										<div className="flex flex-col">
+											<div className="flex items-center justify-between">
+												<Label className="flex items-center gap-1">
+													Tickets
+													<Tooltip>
+														<TooltipTrigger>
+															<InformationCircleIcon className="size-4" />
+														</TooltipTrigger>
+														<TooltipContent type="warning">
+															Is this a free or paid event?
+														</TooltipContent>
+													</Tooltip>
+												</Label>
+												<Switch
+													checked={paidTicketsEnabled}
+													onCheckedChange={setPaidTicketsEnabled}
+													className="!opacity-100"
+												/>
+											</div>
+											<span className="text-xs text-muted-foreground font-body !normal-case">
+												Add tickets to your event.
+											</span>
+										</div>
+
+										{paidTicketsEnabled ? (
+											<>
+												<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10 mb-3">
+													<Field
+														inputProps={{
+															...getInputProps(fields.ticketPrice, {
+																type: 'number',
+																placeholder: 'Ticket price',
+															}),
+														}}
+														labelProps={{
+															htmlFor: fields.ticketPrice.id,
+															children: 'Ticket price',
+														}}
+														prefix={
+															<span className="text-muted-foreground">
+																{getSymbolNative(currencyValue.value ?? 'EUR')}
+															</span>
+														}
+														errorWrapperClassName="!min-h-0 !p-0"
+													/>
+													<div className="flex items-center gap-x-1 mt-2 md:mt-0">
+														<ComboboxField
+															records={currencies.map(curr => ({
+																id: curr.code,
+																name: `${curr.name} - ${curr.code}`,
+																value: curr.code,
+															}))}
+															inputProps={{
+																...getInputProps(fields.ticketCurrency, {
+																	type: 'text',
+																}),
+															}}
+															labelProps={{
+																htmlFor: fields.ticketCurrency.id,
+																children: 'Currency',
+															}}
+															errors={fields.ticketCurrency.errors}
+															errorsClassNameWrapper="!min-h-0 !p-0"
+															comboBoxProps={{
+																onChange(value) {
+																	currencyValue.change(value?.value)
+																},
+															}}
+															className="!mb-0 w-full"
+														/>
+														<InputErrorWrapper>
+															<ErrorList errors={fields.ticketPrice.errors} />
+														</InputErrorWrapper>
+													</div>
+												</div>
+											</>
+										) : (
+											<>
+												<input
+													{...getInputProps(fields.ticketPrice, {
+														type: 'hidden',
+													})}
+												/>
+												<input
+													{...getInputProps(fields.ticketCurrency, {
+														type: 'hidden',
+													})}
+												/>
+											</>
+										)}
+
+										<Field
+											className="mt-4"
+											inputWrapperClassName="mt-0"
+											inputProps={{
+												...getInputProps(fields.capacity, {type: 'number'}),
+												placeholder:
+													'Is there a limit to the number of guests?',
+											}}
+											labelProps={{
+												htmlFor: fields.capacity.id,
+												children: 'Capacity',
+											}}
+											errors={fields.capacity.errors}
+										/>
+									</div>
+								</div>
+								<div className="lg:hidden">
+									<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
+										Location
+									</Label>
+									<LocationPreview
+										addressControl={addressControl}
+										googleMapsAPIKey={googleMapsAPIKey}
+									/>
+								</div>
 							</div>
 						</div>
 					</div>
-				</div>
+				</ScrollArea>
 			</Form>
 			<ConnectStripeAccountForm
 				paidTicketsEnabled={paidTicketsEnabled}

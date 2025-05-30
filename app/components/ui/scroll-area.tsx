@@ -10,7 +10,7 @@ const ScrollArea = React.forwardRef<
 		viewPortClassName?: string
 		scrollbarClassName?: string
 		equalizePadding?: boolean
-		useOpacityFade?: boolean
+		fadeStyle?: 'opacity' | 'none'
 	}
 >(
 	(
@@ -20,7 +20,7 @@ const ScrollArea = React.forwardRef<
 			scrollbarClassName,
 			equalizePadding,
 			children,
-			useOpacityFade = true,
+			fadeStyle = 'opacity',
 			...props
 		},
 		ref,
@@ -106,8 +106,7 @@ const ScrollArea = React.forwardRef<
       rgba(0, 0, 0, 1) calc(100% - 2rem),
       ${scrollState.isAtEnd ? 'rgba(0, 0, 0, 1.0)' : 'transparent'} 100%
     );
-  }
-          `}
+  }`}
 				</style>
 				<ScrollAreaPrimitive.Root
 					ref={ref}
@@ -129,7 +128,7 @@ const ScrollArea = React.forwardRef<
 						id={uid}
 						className={cn(
 							'h-full w-full rounded-[inherit] [&>div]:!block [&>div]:!h-full',
-							useOpacityFade
+							fadeStyle === 'opacity'
 								? props.dir === 'ltr' || props.dir === 'rtl'
 									? 'masked-scrollarea-horizontal'
 									: 'masked-scrollarea-vertical'

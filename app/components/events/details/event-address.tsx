@@ -44,10 +44,15 @@ export function EventAddress({address, color, bgColor}: EventAddressProps) {
 						cityAndCountry={cityAndCountry}
 						color={color}
 						bgColor={bgColor}
+						noAddressSet={!address}
 					/>
 				</Link>
 			) : (
-				<p className="italic">No address provided</p>
+				<EventAddressWidget
+					color={color}
+					bgColor={bgColor}
+					noAddressSet={!address}
+				/>
 			)}
 		</div>
 	)

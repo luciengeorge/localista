@@ -1,3 +1,4 @@
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {
 	ContactSchema,
 	type RowSchema,
@@ -7,7 +8,6 @@ import {cn} from '@/utils/misc/misc'
 import {
 	ArrowDown01Icon,
 	ArrowRight02Icon,
-	Cancel01Icon,
 	MinusSignIcon,
 	Tick02Icon,
 } from '@hugeicons/react'
@@ -298,7 +298,7 @@ function Header({
 								}}
 							>
 								<span className="sr-only">ignore column</span>
-								<Cancel01Icon className="size-3" variant="solid" />
+								<XCrossIcon className="size-3" />
 							</button>
 						) : null}
 					</div>

@@ -16,6 +16,7 @@ import {
 
 interface LaunchCampaignFormProps {
 	event: Pick<Event, 'id' | 'title' | 'campaignSentAt'>
+	guestCount: number
 	emailAccount: Pick<EmailAccount, 'email'> | null
 	isEmailAccountValid: boolean
 }
@@ -23,6 +24,7 @@ interface LaunchCampaignFormProps {
 export function LaunchCampaignForm({
 	event,
 	emailAccount,
+	guestCount,
 	isEmailAccountValid,
 }: LaunchCampaignFormProps) {
 	const isPending = useIsPending()
@@ -36,7 +38,9 @@ export function LaunchCampaignForm({
 		<Dialog>
 			<DialogTrigger asChild>
 				<Button
-					disabled={!emailAccount?.email || !isEmailAccountValid}
+					disabled={
+						!emailAccount?.email || !isEmailAccountValid || guestCount === 0
+					}
 					variant="primary"
 				>
 					Launch Campaign

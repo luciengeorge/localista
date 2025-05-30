@@ -1,8 +1,9 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {type action as enrichmentAction} from '@/routes/events+/$id+/guests+/enrichments.$enrichmentId'
 import {type EnrichmentFormSchema} from '@/utils/enrichment/schemas'
 import {cn} from '@/utils/misc/misc'
 import {type FieldMetadata, getTextareaProps} from '@conform-to/react'
-import {Cancel01Icon, Tick01Icon} from '@hugeicons/react'
+import {Tick01Icon} from '@hugeicons/react'
 import {LoaderCircle} from 'lucide-react'
 import {useCallback, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
@@ -84,7 +85,7 @@ export function EnrichmentNotes({
 				) : fetcher.data?.status === 'success' ? (
 					<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 				) : fetcher.data?.status === 'error' ? (
-					<Cancel01Icon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
+					<XCrossIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 				) : null}
 				<NoteTranscriber
 					onResult={onTranscriptionResult}

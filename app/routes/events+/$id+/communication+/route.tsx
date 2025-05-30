@@ -167,6 +167,7 @@ export default function EventCommunicationRoute({
 	const formAction = '/auth/email'
 	const isPending = useIsPending({formAction})
 	const isLoading = useSpinDelay(isPending)
+	const guestCount = event._count.guests
 
 	const routes = [
 		{
@@ -199,6 +200,7 @@ export default function EventCommunicationRoute({
 				{pathname === `/events/${event.id}/communication/summary` ? (
 					<LaunchCampaignForm
 						event={event}
+						guestCount={guestCount}
 						emailAccount={emailAccount}
 						isEmailAccountValid={isEmailAccountValid}
 					/>
@@ -258,6 +260,13 @@ export default function EventCommunicationRoute({
 					<AlertDescription>
 						Connect an email account to launch the campaign
 					</AlertDescription>
+				</Alert>
+			) : null}
+			{guestCount === 0 ? (
+				<Alert variant="warning">
+					<AlertCircleIcon className="size-4" />
+					<AlertTitle>No guests added</AlertTitle>
+					<AlertDescription>Add guests to launch the campaign</AlertDescription>
 				</Alert>
 			) : null}
 			<ScrollArea className="my-2" dir="ltr">

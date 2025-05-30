@@ -4,8 +4,8 @@ import {PinLocation03Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
 import {buttonVariants} from '../ui/button'
 
 interface EventAddressWidgetProps {
-	addressFormatted: string | null
-	cityAndCountry: string | null
+	addressFormatted?: string | null
+	cityAndCountry?: string | null
 	color?: string
 	bgColor?: string
 	noAddressSet?: boolean

@@ -1,4 +1,5 @@
 import eventFormStylesheetUrl from '@/assets/stylesheets/events/form.css?url'
+import {action, EventForm} from '@/components/events/form/index.tsx'
 import {getUser} from '@/utils/auth/auth.server.ts'
 import {saveStripeAccount} from '@/utils/stripe/helpers.server.ts'
 import {getClientTimezone} from '@/utils/web-http/request.server.ts'
@@ -6,8 +7,9 @@ import {getReferrerRoute} from '@/utils/web-http/web.ts'
 import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
-import {type Route} from './+types/new'
-import {action, EventForm} from './__event_form.tsx'
+import {type Route} from './+types/new.ts'
+
+export {Route}
 
 export {action}
 
@@ -119,17 +121,15 @@ export default function NewEvent({loaderData}: Route.ComponentProps) {
 	} = loaderData
 
 	return (
-		<div className="max-w-screen-xl mx-auto">
-			<EventForm
-				localTimezone={localTimezone}
-				timezones={timezones}
-				countries={countries}
-				referrerRoute={referrerRoute}
-				clientHasStripeAccount={clientHasStripeAccount}
-				authenticated={authenticated}
-				googleMapsAPIKey={googleMapsAPIKey}
-				client={client}
-			/>
-		</div>
+		<EventForm
+			localTimezone={localTimezone}
+			timezones={timezones}
+			countries={countries}
+			referrerRoute={referrerRoute}
+			clientHasStripeAccount={clientHasStripeAccount}
+			authenticated={authenticated}
+			googleMapsAPIKey={googleMapsAPIKey}
+			client={client}
+		/>
 	)
 }

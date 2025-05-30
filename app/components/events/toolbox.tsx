@@ -10,13 +10,13 @@ import {Link} from '@/components/ui/link.tsx'
 import {ScrollArea} from '@/components/ui/scroll-area.tsx'
 import {useIsMobile} from '@/hooks/use-mobile.ts'
 import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {getEventPublicUrl} from '@/utils/events/events.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {ArrowDownDoubleIcon} from '@hugeicons/react'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
 import {toast} from 'sonner'
-import {type PreviewEventConfig} from '~/app/routes/events+/p.$id+'
 
 type PagesLoaderData = PagesRoute.ComponentProps['loaderData']
 
@@ -91,7 +91,7 @@ export default function EventToolbox({
 			<ScrollArea className="h-full mt-10">
 				<div className={cn('p-4', {hidden: !open})}>
 					<h2 className="font-unbounded normal-case text-2xl">Your toolbox</h2>
-					<div className="flex flex-col xl:flex-row xl:items-center xl:justify-center gap-2 mt-2">
+					<div className="flex flex-col xl:flex-row xl:items-center xl:justify-center gap-2 mt-4">
 						<Link
 							to={`/events/p/${event.id}`}
 							target="_blank"
@@ -116,8 +116,10 @@ export default function EventToolbox({
 							<span className="text-xs">Edit event details</span>
 						</Link>
 					</div>
-					<h3 className="font-unbounded font-medium text-base mt-2">Share</h3>
-					<div className="grid grid-cols-4 gap-2 mt-2">
+					<h3 className="font-unbounded font-medium text-base mt-4 mb-2">
+						Share
+					</h3>
+					<div className="grid grid-cols-4 gap-2">
 						<Button
 							type="button"
 							variant="default"
@@ -177,7 +179,7 @@ export default function EventToolbox({
 							WhatsApp
 						</Link>
 					</div>
-					<h3 className="font-unbounded font-medium text-base mt-2">
+					<h3 className="font-unbounded font-medium text-base mt-4 mb-2">
 						Customize
 					</h3>
 					<EventConfigForm

@@ -1,5 +1,5 @@
 import {Badge} from '@/components/ui/badge'
-import {type EventProps} from './details'
+import {type EventProps} from '.'
 
 interface EventStatusBadgeProps {
 	event: Pick<EventProps, 'draft' | 'cancelledAt'>

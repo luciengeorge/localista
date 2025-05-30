@@ -1,13 +1,9 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {useCssSafeId} from '@/hooks/use-css-safe-id.ts'
 import {booleanToString} from '@/utils/forms/forms.ts'
 import {cn, isTargetInSelection} from '@/utils/misc/misc.ts'
 import {useInputControl} from '@conform-to/react'
-import {
-	Calendar02Icon,
-	Cancel01Icon,
-	Tick02Icon,
-	UnfoldMoreIcon,
-} from '@hugeicons/react'
+import {Calendar02Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import {LoaderCircle} from 'lucide-react'
@@ -334,7 +330,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 								onClick={clearInput}
 							>
 								<span className="sr-only">Clear field</span>
-								<Cancel01Icon className="size-4" />
+								<XCrossIcon className="size-4" />
 							</button>
 						) : null}
 					</div>
@@ -837,7 +833,7 @@ export function CalendarField({
 					{dateField.value && showClearButton ? (
 						<button type="button" onClick={() => dateField.change(undefined)}>
 							<span className="sr-only">clear date</span>
-							<Cancel01Icon className="size-4 text-muted hover:text-destructive transition-colors" />
+							<XCrossIcon className="size-4 text-muted hover:text-destructive transition-colors" />
 						</button>
 					) : null}
 				</div>

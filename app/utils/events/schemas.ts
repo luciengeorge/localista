@@ -15,13 +15,13 @@ export const ImageFieldsetSchema = z.object({
 })
 
 export const AddressSchema = z.object({
-	placeId: z.string(),
-	street: z.string({message: 'Please enter a street address'}),
+	placeId: z.string().optional(),
+	street: z.string({message: 'Please enter a street address'}).optional(),
 	street2: z.string().optional(),
-	city: z.string({message: 'Please enter a city'}),
-	state: z.string({message: 'Please enter a state'}),
-	postalCode: z.string({message: 'Please enter a postal code'}),
-	country: z.string({message: 'Please select a country'}),
+	city: z.string({message: 'Please enter a city'}).optional(),
+	state: z.string({message: 'Please enter a state'}).optional(),
+	postalCode: z.string({message: 'Please enter a postal code'}).optional(),
+	country: z.string({message: 'Please select a country'}).optional(),
 	latitude: z.number().optional(),
 	longitude: z.number().optional(),
 })

@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {
 	ContactImportForm,
 	ImportContactSchema,
@@ -39,12 +40,7 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {
-	Cancel01Icon,
-	CloudDownloadIcon,
-	CloudUploadIcon,
-	File01Icon,
-} from '@hugeicons/react'
+import {CloudDownloadIcon, CloudUploadIcon, File01Icon} from '@hugeicons/react'
 import {
 	Channel,
 	ReviewStatus,
@@ -625,7 +621,7 @@ export default function ContactImport() {
 									className='absolute top-3 right-3 hover:text-primary-700 hover:no-underline items-center group-has-[input[aria-invalid="true"]]:!text-destructive'
 									onClick={clearFileUpload}
 								>
-									Clear <Cancel01Icon className="size-4" />
+									Clear <XCrossIcon className="size-4" />
 								</Button>
 								{files.map(file => (
 									<div

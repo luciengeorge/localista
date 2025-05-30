@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomFieldFormDialog} from '@/components/custom-field-form-dialog'
 import {EmptyState} from '@/components/empty-state'
@@ -38,7 +39,6 @@ import {
 } from '@dnd-kit/sortable'
 import {
 	Agreement03Icon,
-	Cancel01Icon,
 	Delete02Icon,
 	LockedIcon,
 	PencilEdit01Icon,
@@ -450,7 +450,7 @@ export function RegistrationFormBuilder({
 															}}
 														>
 															<span className="sr-only">Remove Title</span>
-															<Cancel01Icon className="size-4" />
+															<XCrossIcon className="size-4" />
 														</Button>
 													</TooltipTrigger>
 													<TooltipContent>Remove title</TooltipContent>
@@ -553,7 +553,7 @@ export function RegistrationFormBuilder({
 														suppressHydrationWarning
 													>
 														<span className="sr-only">Remove Sub-Title</span>
-														<Cancel01Icon className="size-4" />
+														<XCrossIcon className="size-4" />
 													</Button>
 												</TooltipTrigger>
 												<TooltipContent>Remove sub-title</TooltipContent>
@@ -737,7 +737,7 @@ export function RegistrationFormBuilder({
 																	<span className="sr-only">
 																		Remove marketing consent box
 																	</span>
-																	<Cancel01Icon className="size-4" />
+																	<XCrossIcon className="size-4" />
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>
@@ -831,7 +831,7 @@ export function RegistrationFormBuilder({
 																	<span className="sr-only">
 																		Remove T&C's consent box
 																	</span>
-																	<Cancel01Icon className="size-4" />
+																	<XCrossIcon className="size-4" />
 																</Button>
 															</TooltipTrigger>
 															<TooltipContent>

@@ -1,8 +1,9 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
 import {type loader as sessionLoader} from '@/routes/events+/$id+/$workshopType+/$workshopId+/sessions+/$sessionId+/route'
 import {type WorkshopTypeSchema} from '@/routes/events+/$id+/$workshopType+/route'
 import {cn} from '@/utils/misc/misc'
-import {Cancel01Icon, CheckmarkCircle01Icon} from '@hugeicons/react'
+import {CheckmarkCircle01Icon} from '@hugeicons/react'
 import {Link} from 'react-router'
 import {type z} from 'zod'
 import {Button} from './ui/button'
@@ -63,7 +64,7 @@ export function WorkshopGuestCard({
 					{attending ? (
 						<>
 							{sessionEnded ? 'Attended' : 'Attending'}
-							<Cancel01Icon className="size-4" />
+							<XCrossIcon className="size-4" />
 						</>
 					) : (
 						<>

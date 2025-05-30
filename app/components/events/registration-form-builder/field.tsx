@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
 import {Field} from '@/components/forms'
 import RsvpField from '@/components/rsvp_field'
@@ -31,7 +32,6 @@ import {type FieldMetadata} from '@conform-to/react'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
 import {
-	Cancel01Icon,
 	MoreVerticalCircle01Icon,
 	MoveIcon,
 	PencilEdit01Icon,
@@ -365,7 +365,7 @@ export function RegistrationFormField({
 										className="gap-3 text-destructive"
 										onClick={deleteField}
 									>
-										<Cancel01Icon className="size-4" />
+										<XCrossIcon className="size-4" />
 										<span>Remove question</span>
 									</DropdownMenuItem>
 								)}

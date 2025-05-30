@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
 import {EmptyState} from '@/components/empty-state'
 import {GuestSheetAbout} from '@/components/guests/guest-sheet/about'
@@ -42,7 +43,6 @@ import {cn} from '@/utils/misc/misc'
 import {
 	AlertCircleIcon,
 	Calendar03Icon,
-	Cancel01Icon,
 	CorporateIcon,
 	DocumentValidationIcon,
 	PencilEdit02Icon,
@@ -382,7 +382,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 									) : guest.reviewStatus === ReviewStatus.APPROVED ? (
 										<Tick02Icon className="size-4 text-success" />
 									) : (
-										<Cancel01Icon className="size-4 text-destructive" />
+										<XCrossIcon className="size-4 text-destructive" />
 									)}
 								</div>
 							</TabsLink>
@@ -475,7 +475,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
 									<Tick02Icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								) : (
-									<Cancel01Icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+									<XCrossIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								)}
 								<span className="text-xxs">Review</span>
 							</Button>

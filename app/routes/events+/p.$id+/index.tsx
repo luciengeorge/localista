@@ -1,4 +1,4 @@
-import {EventDetails} from '@/components/events/details/details'
+import {EventDetails} from '@/components/events/details'
 import {PaymentDialog} from '@/components/events/payment-dialog'
 import ArticleContainer from '@/components/ui/article-container'
 import {useLogPathView} from '@/hooks/analytics/openpanel/use-log-path-view'
@@ -193,6 +193,13 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
+
+	const guests = event.guests.map(guest => ({
+		id: guest.id,
+		firstName: guest.contact.firstName,
+		lastName: guest.contact.lastName,
+	}))
+
 	const isEventAdmin = event.client.id === user?.client.id
 	const eventLogoAdded = !!event?.logo
 	const eventLogoUrl = event?.logo?.variants[0]?.url
@@ -338,6 +345,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	return {
 		id,
 		user,
+		guests,
 		registered,
 		isEventAdmin,
 		event,
@@ -368,6 +376,7 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 		eventLogoUrl,
 		googleMapsAPIKey,
 		paymentSuccessful,
+		guests,
 	} = loaderData
 	const eventConfig = event.eventConfig
 	const bgColor = eventConfig?.bgColor
@@ -400,6 +409,7 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 			<ArticleContainer size="lg">
 				<EventDetails
 					event={event}
+					guests={guests}
 					eventConfig={eventConfig}
 					registered={registered}
 					eventLogoAdded={eventLogoAdded}

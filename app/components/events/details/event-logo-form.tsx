@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {Button} from '@/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher.ts'
@@ -6,11 +7,12 @@ import {
 	type action as logoAction,
 } from '@/routes/api+/events+/$id+/logo.tsx'
 import {cn} from '@/utils/misc/misc'
-import {Cancel01Icon, Edit01Icon, ImageAdd01Icon} from '@hugeicons/react'
+import {Edit01Icon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
+import AddImageIcon from '../../icons/add-image-icon'
 
 export default function EventLogoForm({
 	eventId,
@@ -93,7 +95,7 @@ export default function EventLogoForm({
 							style={{width: `${size}px`, height: `${size}px`}}
 						>
 							<span className="sr-only">Add Logo</span>
-							<ImageAdd01Icon className="size-6" />
+							<AddImageIcon className="size-6" />
 						</Button>
 						<p className=" text-xs !text-muted-foreground">Add your logo</p>
 					</>
@@ -138,7 +140,7 @@ export default function EventLogoForm({
 											className="bg-white text-destructive border"
 										>
 											<span className="sr-only">Remove Logo</span>
-											<Cancel01Icon className="size-4" />
+											<XCrossIcon className="size-4" />
 										</Button>
 									</TooltipTrigger>
 									<TooltipContent>Remove Logo</TooltipContent>

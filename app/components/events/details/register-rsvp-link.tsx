@@ -6,7 +6,7 @@ import {getContrastingColor} from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
 import {isAfter} from 'date-fns'
 import {Link} from 'react-router'
-import {type EventProps} from './details'
+import {type EventProps} from '.'
 
 interface RegisterRsvpLinkProps {
 	event: EventProps

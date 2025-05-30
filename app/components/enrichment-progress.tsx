@@ -1,5 +1,6 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {type enrichTask} from '@/tasks/enrich-task'
-import {Cancel01Icon, CheckmarkBadge01Icon} from '@hugeicons/react'
+import {CheckmarkBadge01Icon} from '@hugeicons/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import {LoaderCircle} from 'lucide-react'
 import {useEffect, useState} from 'react'
@@ -132,7 +133,7 @@ export function EnrichmentProgress({
 					'Enriching...'
 				) : run?.output?.status === 'error' ? (
 					<div className="flex items-center gap-2">
-						<Cancel01Icon className="size-4 text-destructive" />
+						<XCrossIcon className="size-4 text-destructive" />
 						<span className="font-medium">Enrichment Failed</span>
 					</div>
 				) : (
@@ -179,7 +180,7 @@ export function EnrichmentProgress({
 									)}
 
 									{service.status === 'error' && (
-										<Cancel01Icon className="size-4 text-destructive" />
+										<XCrossIcon className="size-4 text-destructive" />
 									)}
 								</div>
 							</div>

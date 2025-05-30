@@ -1,5 +1,6 @@
 import ColorInput from '@/components/color-input'
 import {ErrorList, Form} from '@/components/forms'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button'
 import {type action as createEditAction} from '@/routes/api+/events+/$id+/eventConfig'
 import {type action as resetAction} from '@/routes/api+/events+/$id+/eventConfig.reset'
@@ -21,21 +22,18 @@ import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {EventConfigSchema} from '@/routes/api+/events+/$id+/eventConfig'
 import {
 	getContrastingColor,
+	getTailwindColorHex,
 	isLowContrast,
 	shiftHexColor,
 } from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
-import {
-	Alert01Icon,
-	Cancel01Icon,
-	RefreshIcon,
-	Tick01Icon,
-} from '@hugeicons/react'
-import {type FontInfo} from '@prisma/client'
+import {Alert01Icon, RefreshIcon, Tick01Icon} from '@hugeicons/react'
+import {type Address, type FontInfo} from '@prisma/client'
 import {EyeIcon} from 'lucide-react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type PreviewEventConfig} from '../../routes/events+/p.$id+'
 import {ScrollArea} from '../ui/scroll-area'
+import {Tooltip, TooltipContent, TooltipTrigger} from '../ui/tooltip'
 
 const presetColors = [
 	'#000000',
@@ -55,39 +53,6 @@ const presetColors = [
 	'#DEF4FF',
 	'#646464',
 ]
-
-const defaultEventConfig = {
-	font: 'default',
-
-	titleColor: '#000000',
-	accentColor: '#ea560c',
-	textColor: '#000000',
-	btnColor: '#ea560c',
-	bgColor: '#ffffff',
-
-	showAttendance: 'on',
-	showLocation: 'on',
-}
-
-function mergeDefaultConfig(
-	eventConfig: EventConfig,
-	defaultConfig = defaultEventConfig,
-) {
-	return {
-		...defaultConfig,
-		...eventConfig,
-		showAttendance: eventConfig
-			? eventConfig.showAttendance
-				? 'on'
-				: 'off'
-			: 'on',
-		showLocation: eventConfig
-			? eventConfig.showLocation
-				? 'on'
-				: 'off'
-			: 'on',
-	}
-}
 
 type EventConfig = {
 	font: string
@@ -114,6 +79,7 @@ export function EventConfigForm({
 	event: {
 		id: string
 		eventConfig: EventConfig
+		address: Pick<Address, 'id'> | null
 	}
 	mobile?: boolean
 	custom?: boolean
@@ -123,6 +89,44 @@ export function EventConfigForm({
 	setPreviewEventConfig: (config: PreviewEventConfig) => void
 	recommendedFonts: FontInfo[]
 }) {
+	const foregroundHex = getTailwindColorHex('foreground')
+	const backgroundHex = getTailwindColorHex('background')
+
+	const defaultEventConfig = {
+		font: 'default',
+
+		titleColor: foregroundHex ?? '#292929',
+		accentColor: foregroundHex ?? '#292929',
+		textColor: foregroundHex ?? '#292929',
+		btnColor: backgroundHex ?? '#ffffff',
+		bgColor: backgroundHex ?? '#ffffff',
+
+		showAttendance: 'on',
+		showLocation: event.address ? 'on' : 'off',
+	}
+
+	function mergeDefaultConfig(
+		eventConfig: EventConfig,
+		defaultConfig = defaultEventConfig,
+	) {
+		return {
+			...defaultConfig,
+			...eventConfig,
+			showAttendance: eventConfig
+				? eventConfig.showAttendance
+					? 'on'
+					: 'off'
+				: 'on',
+			showLocation: !event.address
+				? 'off'
+				: eventConfig
+					? eventConfig.showLocation
+						? 'on'
+						: 'off'
+					: 'on',
+		}
+	}
+
 	const eventConfig = event.eventConfig
 	const mergedDefaultValue = mergeDefaultConfig(event.eventConfig)
 	const [resetKey, setResetKey] = useState(0)
@@ -280,7 +284,7 @@ export function EventConfigForm({
 						className="rounded-full"
 					>
 						<span className="sr-only">Cancel</span>
-						<Cancel01Icon className="size-4" />
+						<XCrossIcon className="size-4" />
 					</Button>
 				</div>
 
@@ -562,12 +566,20 @@ export function EventConfigForm({
 					>
 						Show Location
 					</Label>
-					<Switch
-						checked={showLocationControl.value === 'on'}
-						onCheckedChange={(checked: boolean) =>
-							showLocationControl.change(checked ? 'on' : 'off')
-						}
-					/>
+					<Tooltip>
+						<TooltipTrigger className="w-fit" type="button">
+							<Switch
+								checked={showLocationControl.value === 'on'}
+								disabled={!event.address}
+								onCheckedChange={(checked: boolean) =>
+									showLocationControl.change(checked ? 'on' : 'off')
+								}
+							/>
+						</TooltipTrigger>
+						<TooltipContent hidden={!!event.address}>
+							No address provided for this event.
+						</TooltipContent>
+					</Tooltip>
 				</div>
 
 				{Object.values(lowContrastStatusByField).some(Boolean) ? (

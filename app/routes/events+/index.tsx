@@ -74,6 +74,7 @@ export async function loader({request}: Route.LoaderArgs) {
 			endDate: true,
 			timezone: true,
 			cancelledAt: true,
+      placeholderImageNumber: true,
 			draft: true,
 			address: {
 				select: {

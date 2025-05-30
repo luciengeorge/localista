@@ -1,5 +1,4 @@
 import {AspectRatio} from '@/components/ui/aspect-ratio'
-import {MapsIcon} from '@hugeicons/react'
 
 type useInputControlType = {
 	value: string | undefined
@@ -50,30 +49,39 @@ export function LocationPreview({
 		.join(', ')
 
 	let mapLink: string = ''
-	const mapZoom = 15
 	const hasCoords = latitude.value && longitude.value
-	mapLink = `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${latitude.value},${longitude.value}` : ''}&zoom=${mapZoom}`
+	mapLink = addressPresent
+		? `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent(addressParts)}${hasCoords ? `&center=${latitude.value},${longitude.value}` : ''}&zoom=15`
+		: `https://www.google.com/maps/embed/v1/place?key=${googleMapsAPIKey}&q=${encodeURIComponent('48.861893697026545,2.3589422802120166')}&center=48.861893697026545,2.3589422802120166&zoom=13&maptype=roadmap`
 	return (
 		<AspectRatio
 			ratio={16 / 9}
-			className="w-full h-full rounded-lg overflow-hidden border bg-accent mt-2"
+			className="relative w-full h-full rounded-lg overflow-hidden border bg-accent mt-2"
 		>
-			{addressPresent ? (
-				<iframe
-					width="100%"
-					height="100%"
-					style={{border: 0}}
-					src={mapLink}
-					allowFullScreen
-					title={`Map of event address: ${street.value}, ${city.value}, ${state.value}, ${postalCode.value}, ${country.value}`}
-					aria-label={`Map showing address: ${street.value}, ${city.value}, ${state.value}, ${postalCode.value}, ${country.value}`}
-				/>
-			) : (
-				<p className="size-full flex items-center gap-x-3 justify-center text-muted-foreground text-xl uppercase font-medium">
-					<MapsIcon className="size-8" />
-					<span className="text-inherit">No address set</span>
-				</p>
-			)}
+			{!addressPresent ? (
+				<div className="absolute top-0 left-0 w-full h-full bg-black/50">
+					<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-4 bg-accent rounded-lg font-heading normal-case text-center">
+						Will load when you add an address :) !
+					</div>
+				</div>
+			) : null}
+			<iframe
+				width="100%"
+				height="100%"
+				style={{border: 0}}
+				src={mapLink}
+				allowFullScreen
+				title={
+					addressPresent
+						? `Map of event address: ${street.value}, ${city.value}, ${state.value}, ${postalCode.value}, ${country.value}`
+						: 'Map of default location (no event address set)'
+				}
+				aria-label={
+					addressPresent
+						? `Map showing address: ${street.value}, ${city.value}, ${state.value}, ${postalCode.value}, ${country.value}`
+						: 'Map showing default location (no event address set)'
+				}
+			/>
 		</AspectRatio>
 	)
 }

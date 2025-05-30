@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {useHydrated} from '@/hooks/use-hydrated'
 import {useIsPending} from '@/hooks/use-is-pending'
 import {type action as testEmailAction} from '@/routes/api+/emails+/test'
@@ -21,12 +22,7 @@ import {
 	type FieldMetadata,
 	type FormMetadata,
 } from '@conform-to/react'
-import {
-	Alert01Icon,
-	Cancel01Icon,
-	Link01Icon,
-	LockedIcon,
-} from '@hugeicons/react'
+import {Alert01Icon, Link01Icon, LockedIcon} from '@hugeicons/react'
 import {Editor} from '@maily-to/core'
 import {
 	getVariableSuggestions,
@@ -637,7 +633,7 @@ export function EmailTemplateFieldset({
 										variant="link-destructive"
 										onClick={() => setOpen(true)}
 									>
-										<Cancel01Icon className="size-4" /> Remove{' '}
+										<XCrossIcon className="size-4" /> Remove{' '}
 										{context === 'automated' ? 'automated' : 'campaign'} email
 									</Button>
 									<ConfirmDeleteDialog

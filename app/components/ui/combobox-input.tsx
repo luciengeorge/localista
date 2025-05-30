@@ -1,3 +1,4 @@
+import XCrossIcon from "@/components/icons/xcross-icon";
 import {Button} from '@/components/ui/button'
 import {
 	Command,
@@ -12,7 +13,6 @@ import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {cn} from '@/utils/misc/misc'
 import {
-	Cancel01Icon,
 	LockedIcon,
 	PlusSignIcon,
 	Tick02Icon,
@@ -205,7 +205,7 @@ export default function ComboBoxInput({
 							}}
 						>
 							<span className="sr-only">Cancel</span>
-							<Cancel01Icon className="size-4" />
+							<XCrossIcon className="size-4" />
 						</button>
 					</div>
 				) : onNewOption ? (
@@ -368,7 +368,7 @@ export default function ComboBoxInput({
 																				className="text-muted hover:text-destructive"
 																			>
 																				<span className="sr-only">Remove</span>
-																				<Cancel01Icon className="size-4" />
+																				<XCrossIcon className="size-4" />
 																			</button>
 																		) : null}
 																	</div>
@@ -416,7 +416,7 @@ export default function ComboBoxInput({
 																	className="text-muted hover:text-destructive"
 																>
 																	<span className="sr-only">Remove</span>
-																	<Cancel01Icon className="size-4" />
+																	<XCrossIcon className="size-4" />
 																</button>
 															) : null}
 														</div>
