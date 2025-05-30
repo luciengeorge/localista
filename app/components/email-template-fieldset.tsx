@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {useHydrated} from '@/hooks/use-hydrated'
 import {useIsPending} from '@/hooks/use-is-pending'
 import {type action as testEmailAction} from '@/routes/api+/emails+/test'

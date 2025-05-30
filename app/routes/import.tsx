@@ -1,9 +1,9 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
 import {
 	ContactImportForm,
 	ImportContactSchema,
 } from '@/components/contacts/contact_import_form'
 import {ErrorList} from '@/components/forms'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {
 	UPLOAD_FILE_INTENT,

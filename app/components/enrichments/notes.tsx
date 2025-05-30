@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {type action as enrichmentAction} from '@/routes/events+/$id+/guests+/enrichments.$enrichmentId'
 import {type EnrichmentFormSchema} from '@/utils/enrichment/schemas'
 import {cn} from '@/utils/misc/misc'

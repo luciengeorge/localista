@@ -1,8 +1,8 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomFieldFormDialog} from '@/components/custom-field-form-dialog'
 import {EmptyState} from '@/components/empty-state'
 import {Field, SwitchField} from '@/components/forms'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import ArticleContainer from '@/components/ui/article-container'
 import {Button} from '@/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '@/components/ui/dialog'

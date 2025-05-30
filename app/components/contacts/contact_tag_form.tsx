@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {type action as deleteContactTagAction} from '@/routes/contactTags+/$id'
 import {type ContactTag, type Tag} from '@prisma/client'
 import {useFetcher} from 'react-router'

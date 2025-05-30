@@ -1,4 +1,4 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {type action as addPossibleValueAction} from '@/routes/api+/customFields+/$id.addPossibleValue'
 import {PlusSignIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'

@@ -1,5 +1,5 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button'
 import {useState} from 'react'
 

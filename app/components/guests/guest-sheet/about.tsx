@@ -1,6 +1,6 @@
-import XCrossIcon from "@/components/icons/xcross-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
+import XCrossIcon from '@/components/icons/xcross-icon'
 import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 import {ScrollArea} from '@/components/ui/scroll-area'
