@@ -10,13 +10,13 @@ import {Link} from '@/components/ui/link.tsx'
 import {ScrollArea} from '@/components/ui/scroll-area.tsx'
 import {useIsMobile} from '@/hooks/use-mobile.ts'
 import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'
+import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {getEventPublicUrl} from '@/utils/events/events.ts'
 import {cn} from '@/utils/misc/misc.ts'
 import {ArrowDownDoubleIcon} from '@hugeicons/react'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
 import {toast} from 'sonner'
-import {type PreviewEventConfig} from '~/app/routes/events+/p.$id+'
 
 type PagesLoaderData = PagesRoute.ComponentProps['loaderData']
 

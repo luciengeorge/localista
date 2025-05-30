@@ -38,6 +38,8 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 			eventId: template?.eventId ?? event.id,
 			relativeness: template?.relativeness ?? Relativeness.NOW,
 			sendAt: template?.sendAt ? template.sendAt.toISOString() : undefined,
+			subject: template?.subject ?? '',
+			previewText: template?.previewText ?? '',
 			body: template?.body || '',
 			rawBody: template?.rawBody ? JSON.stringify(template.rawBody) : undefined,
 			guestIds: (template?.guestIds ?? []).map(id => ({id})),

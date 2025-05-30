@@ -1,6 +1,7 @@
 import {AspectRatio} from '@/components/ui/aspect-ratio'
 import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {getEventConfigComponentProps} from '@/utils/events/event-config'
+import {getContrastingColor, shiftHexColor} from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
 import {
 	type Address,
@@ -12,7 +13,6 @@ import {
 import {toZonedTime} from 'date-fns-tz'
 import {useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
-import {getContrastingColor, shiftHexColor} from '~/app/utils/misc/colors'
 import {CalendarDropdown} from '../../calendar-dropdown'
 import {Tooltip, TooltipContent, TooltipTrigger} from '../../ui/tooltip'
 import EventLogo from '../logo'

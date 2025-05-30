@@ -1,4 +1,5 @@
 import eventFormStylesheetUrl from '@/assets/stylesheets/events/form.css?url'
+import {action, EventForm} from '@/components/events/form/index.tsx'
 import {getUser} from '@/utils/auth/auth.server.ts'
 import {saveStripeAccount} from '@/utils/stripe/helpers.server.ts'
 import {getClientTimezone} from '@/utils/web-http/request.server.ts'
@@ -6,7 +7,6 @@ import {getReferrerRoute} from '@/utils/web-http/web.ts'
 import {getLocalTimeZone} from '@internationalized/date'
 import {countries as countriesList} from 'countries-list'
 import moment from 'moment-timezone'
-import {action, EventForm} from '~/app/components/events/form/index.tsx'
 import {type Route} from './+types/new.ts'
 
 export {Route}

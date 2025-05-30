@@ -120,10 +120,9 @@ export function EmailTemplateFieldset({
 	const [open, setOpen] = useState(false)
 	const isHydrated = useHydrated()
 
-	const [subject, setSubject] = useState(fields.subject.initialValue)
-	const [previewText, setPreviewText] = useState(
-		fields.previewText.initialValue,
-	)
+	const subject = useInputControl(fields.subject)
+	const previewText = useInputControl(fields.previewText)
+
 	const [editorKey, setEditorKey] = useState(0)
 	function forceEditorRemount() {
 		setEditorKey(prev => prev + 1)
@@ -163,11 +162,11 @@ export function EmailTemplateFieldset({
 		formData.append('eventId', eventId)
 		formData.append('emailAccountId', emailAccountId.value || '')
 		formData.append('json', rawBody.value || '{}')
-		if (subject) {
-			formData.append('subject', subject)
+		if (subject.value) {
+			formData.append('subject', subject.value)
 		}
-		if (previewText) {
-			formData.append('previewText', previewText)
+		if (previewText.value) {
+			formData.append('previewText', previewText.value)
 		}
 		fetcher.submit(formData, {
 			method: 'POST',
@@ -529,8 +528,6 @@ export function EmailTemplateFieldset({
 									className:
 										'bg-white focus:bg-accent border-0 focus:border shadow-none',
 									placeholder: 'Subject line',
-									value: subject,
-									onChange: e => setSubject(e.target.value),
 									disabled: locked,
 								}}
 								labelProps={{
@@ -551,8 +548,6 @@ export function EmailTemplateFieldset({
 									className:
 										'bg-white focus:bg-accent border-0 focus:border shadow-none',
 									placeholder: 'Preview text',
-									onChange: e => setPreviewText(e.target.value),
-									value: previewText,
 									disabled: locked,
 								}}
 								labelProps={{

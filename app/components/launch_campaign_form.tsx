@@ -82,7 +82,11 @@ export function LaunchCampaignForm({
 					<DialogTrigger className={buttonVariants({variant: 'default'})}>
 						Cancel
 					</DialogTrigger>
-					<Form method="POST" className="flex flex-col items-end justify-end">
+					<Form
+						method="POST"
+						action={`/events/${event.id}/communication/summary`}
+						className="flex flex-col items-end justify-end"
+					>
 						<Button
 							variant="primary"
 							disabled={!emailAccount?.email || isPending}
