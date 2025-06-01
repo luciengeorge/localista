@@ -3,7 +3,6 @@ import {Field} from '@/components/forms'
 import XCrossIcon from '@/components/icons/xcross-icon'
 import RsvpField from '@/components/rsvp_field'
 import {TruncatedText} from '@/components/truncated_text'
-import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 import {
 	DropdownMenu,
@@ -11,11 +10,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from '@/components/ui/hybrid-tooltip'
 import {INPUT_CLASSNAMES} from '@/components/ui/input'
 import {Label} from '@/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
@@ -35,7 +29,6 @@ import {
 	MoreVerticalCircle01Icon,
 	MoveIcon,
 	PencilEdit01Icon,
-	UserMultipleIcon,
 } from '@hugeicons/react'
 import {FieldType, type Rsvp} from '@prisma/client'
 import IntlTelInput from 'intl-tel-input/react'
@@ -139,7 +132,7 @@ export function RegistrationFormField({
 	return (
 		<div
 			key={`field-${field.id}`}
-			className="w-full flex items-center gap-x-3"
+			className="w-full flex items-center gap-x-2"
 			ref={mode === 'default' ? undefined : setNodeRef}
 			style={mode === 'default' ? {} : style}
 			{...(mode === 'default' ? {} : attributes)}
@@ -267,7 +260,7 @@ export function RegistrationFormField({
 				<>
 					<div
 						className={cn(
-							'flex items-center justify-between h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm border cursor-default bg-accent',
+							'flex items-center justify-between h-12 w-full rounded-xl px-3 text-sm shadow-sm border cursor-default bg-accent',
 							isDragging ? 'border-transparent' : 'border-border',
 						)}
 						style={{
@@ -280,7 +273,7 @@ export function RegistrationFormField({
 						{!isDragging ? (
 							<>
 								<div className="flex items-center gap-x-2">
-									<HybridTooltip>
+									{/* <HybridTooltip>
 										<HybridTooltipTrigger>
 											<UserMultipleIcon className="size-4 text-primary-400" />
 										</HybridTooltipTrigger>
@@ -288,20 +281,24 @@ export function RegistrationFormField({
 											Saved to <strong>{field.name}</strong> field in your CRM
 											(Contacts)
 										</HybridTooltipContent>
-									</HybridTooltip>
+									</HybridTooltip> */}
 									<p className="relative">
-										<TruncatedText text={field.label} maxLength={40} />
+										<TruncatedText
+											text={field.label}
+											maxLength={40}
+											className="!font-heading !normal-case"
+										/>
 										{field.required ? (
 											<abbr
 												title="required"
-												className="absolute top-0 right-0 translate-x-2 -translate-y-2 no-underline ml-1 text-primary text-lg"
+												className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary"
 											>
 												*
 											</abbr>
 										) : null}
 									</p>
 								</div>
-								<HybridTooltip>
+								{/* <HybridTooltip>
 									<HybridTooltipTrigger>
 										<div className="flex justify-end min-w-[60px]">
 											<Badge
@@ -316,12 +313,12 @@ export function RegistrationFormField({
 										</div>
 									</HybridTooltipTrigger>
 									<HybridTooltipContent>Field type</HybridTooltipContent>
-								</HybridTooltip>
+								</HybridTooltip> */}
 							</>
 						) : null}
 					</div>
 					<div
-						className={cn('flex items-center gap-x-2', {
+						className={cn('flex items-center gap-x-1', {
 							'opacity-0': isDragging,
 						})}
 					>
@@ -332,7 +329,7 @@ export function RegistrationFormField({
 										<Button
 											type="button"
 											variant="ghost"
-											size="icon"
+											size="icon-sm"
 											className={cn(
 												'p-0 hover:bg-accent group focus:outline-hidden text-xs',
 												{
@@ -352,7 +349,7 @@ export function RegistrationFormField({
 							<DropdownMenuContent align="end">
 								<DropdownMenuItem asChild>
 									<Button
-										variant={'link'}
+										variant="link"
 										className="w-full flex items-center justify-start gap-x-3 h-auto"
 										onClick={() => setEditField(field.id)}
 									>
@@ -380,7 +377,7 @@ export function RegistrationFormField({
 										'hover:bg-transparent hover:opacity-85': color,
 									})}
 									style={{color: color ?? ''}}
-									size="icon"
+									size="icon-sm"
 									{...listeners}
 								>
 									<span className="sr-only">Reposition question</span>

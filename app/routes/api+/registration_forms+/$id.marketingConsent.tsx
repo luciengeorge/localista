@@ -25,6 +25,7 @@ export async function action({request, params}: Route.ActionArgs) {
 			data: {
 				marketingConsentUrl: null,
 				marketingConsentText: null,
+				marketingConsentRequired: false,
 			},
 		})
 		.catch(async err => {

@@ -2,11 +2,9 @@ import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomFieldFormDialog} from '@/components/custom-field-form-dialog'
 import {EmptyState} from '@/components/empty-state'
 import {Field, SwitchField} from '@/components/forms'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import ArticleContainer from '@/components/ui/article-container'
 import {Button} from '@/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '@/components/ui/dialog'
-import {Link} from '@/components/ui/link'
 import {Tabs, TabsContent} from '@/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
@@ -38,13 +36,12 @@ import {
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import {
-	Agreement03Icon,
 	Delete02Icon,
+	Edit01Icon,
 	LockedIcon,
 	PencilEdit01Icon,
 	PlusSignIcon,
 	QuestionIcon,
-	SquareArrowUpRightIcon,
 } from '@hugeicons/react'
 import {FieldType, type CustomField} from '@prisma/client'
 import {Fragment, useEffect, useRef, useState} from 'react'
@@ -108,12 +105,14 @@ function getRegistrationFormFieldProps({
 
 export function RegistrationFormBuilder({
 	form,
+	event,
 	formStepNumber,
 	setFormStepNumber,
 	eventConfig,
 	customFields,
 }: {
 	form: FormType
+	event: {client: {name: string}}
 	formStepNumber: number
 	setFormStepNumber: React.Dispatch<React.SetStateAction<number>>
 	eventConfig?: PreviewEventConfig | null
@@ -229,6 +228,8 @@ export function RegistrationFormBuilder({
 	const editStepFetcher = useAsyncFetcher<typeof updateStepAction>()
 	const editStepFormRef = useRef<HTMLFormElement | null>(null)
 
+	const stepTitleInputRef = useRef<HTMLInputElement>(null)
+
 	async function editStepSubmit(manualData?: {
 		stepId: string
 		title?: string
@@ -340,7 +341,22 @@ export function RegistrationFormBuilder({
 								}}
 							>
 								<DialogContent>
-									<DialogTitle>Edit Step {step.number}</DialogTitle>
+									{step.title && step.number !== 1 ? (
+										<Button
+											type="button"
+											variant="link-destructive"
+											className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+											onClick={() => {
+												if (stepTitleInputRef.current) {
+													stepTitleInputRef.current.value = ''
+													editStepSubmit()
+												}
+											}}
+										>
+											Remove
+										</Button>
+									) : null}
+									<DialogTitle>Step Title</DialogTitle>
 									<editStepFetcher.Form
 										ref={editStepFormRef}
 										action={`/api/registration_forms/${form.id}/steps/${step.id}/edit`}
@@ -349,17 +365,11 @@ export function RegistrationFormBuilder({
 										<AuthenticityTokenInput />
 										<HoneypotInputs />
 										<Field
+											ref={stepTitleInputRef}
 											labelProps={{children: 'Title'}}
 											inputProps={{
 												name: 'title',
 												defaultValue: step.title ?? '',
-											}}
-										/>
-										<Field
-											labelProps={{children: 'Sub-Title'}}
-											inputProps={{
-												name: 'subTitle',
-												defaultValue: step.subTitle ?? '',
 											}}
 										/>
 										<Button
@@ -367,7 +377,7 @@ export function RegistrationFormBuilder({
 											disabled={editStepFetcher.state !== 'idle'}
 											onClick={() => editStepSubmit()}
 										>
-											Save
+											{step.title ? 'Save' : 'Add'}
 										</Button>
 									</editStepFetcher.Form>
 								</DialogContent>
@@ -397,7 +407,7 @@ export function RegistrationFormBuilder({
 										</ConfirmDialog>
 									) : null}
 									{step.title ? (
-										<div className="flex items-center gap-x-3">
+										<div className="flex items-center gap-x-3 w-full">
 											<h1
 												className={cn(
 													titleEventConfigProps.className,
@@ -407,62 +417,29 @@ export function RegistrationFormBuilder({
 											>
 												{step.title}
 											</h1>
-											<div className="flex items-center">
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<Button
-															type="button"
-															variant="ghost"
-															size="icon"
-															className={cn({
-																'hover:bg-transparent hover:opacity-85':
-																	eventConfig?.accentColor,
-															})}
-															onClick={() => setEditFormId(step.id)}
-															style={{
-																color: eventConfig?.accentColor ?? '',
-															}}
-														>
-															<span className="sr-only">Change Title</span>
-															<PencilEdit01Icon className="size-4" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>Change title</TooltipContent>
-												</Tooltip>
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<Button
-															type="button"
-															variant="link-destructive"
-															size="icon"
-															className={cn({
-																'hover:bg-transparent hover:opacity-85':
-																	eventConfig?.bgColor,
-															})}
-															onClick={() =>
-																editStepSubmit({
-																	stepId: step.id,
-																	title: '',
-																})
-															}
-															style={{
-																color: contrastingTextColor ?? '',
-															}}
-														>
-															<span className="sr-only">Remove Title</span>
-															<XCrossIcon className="size-4" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>Remove title</TooltipContent>
-												</Tooltip>
-											</div>
+											<Button
+												type="button"
+												variant="ghost"
+												size="icon"
+												className={cn({
+													'hover:bg-transparent hover:opacity-85':
+														eventConfig?.accentColor,
+												})}
+												onClick={() => setEditFormId(step.id)}
+												style={{
+													color: eventConfig?.accentColor ?? '',
+												}}
+											>
+												<PencilEdit01Icon className="size-6" />
+												<span>Edit</span>
+											</Button>
 										</div>
 									) : (
-										<div className="flex items-center gap-x-3">
+										<div className="flex items-center gap-x-3 w-full">
 											<h1
 												className={cn(
 													titleEventConfigProps.className,
-													'text-muted-foreground font-unbounded opacity-25',
+													'text-muted-foreground font-unbounded opacity-25 flex-grow-1',
 												)}
 												{...titleEventConfigProps.props}
 											>
@@ -495,102 +472,12 @@ export function RegistrationFormBuilder({
 										</div>
 									)}
 								</div>
-								{step.subTitle ? (
-									<div className="flex items-center gap-x-3">
-										<p
-											className="text-lg font-unbounded"
-											{...titleEventConfigProps.props}
-										>
-											{step.subTitle}
-										</p>
-										<div className="flex items-center">
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Button
-														type="button"
-														variant="link"
-														size="icon"
-														className={cn(
-															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
-															{
-																'hover:bg-transparent hover:opacity-85':
-																	eventConfig?.accentColor,
-															},
-														)}
-														onClick={() => setEditFormId(step.id)}
-														style={{
-															color: eventConfig?.accentColor ?? '',
-														}}
-													>
-														<span className="sr-only">Change Sub-title</span>
-														<PencilEdit01Icon className="size-4" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>Change sub-title</TooltipContent>
-											</Tooltip>
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Button
-														type="button"
-														variant="link-destructive"
-														size="icon"
-														className={cn(
-															'hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs',
-															{
-																'hover:bg-transparent hover:opacity-85':
-																	eventConfig?.bgColor,
-															},
-														)}
-														onClick={() =>
-															editStepSubmit({
-																stepId: step.id,
-																subTitle: '',
-															})
-														}
-														style={{
-															color: contrastingTextColor ?? '',
-														}}
-														suppressHydrationWarning
-													>
-														<span className="sr-only">Remove Sub-Title</span>
-														<XCrossIcon className="size-4" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>Remove sub-title</TooltipContent>
-											</Tooltip>
-										</div>
-									</div>
-								) : (
-									<div className="flex items-center gap-x-3">
-										<p
-											className="text-lg text-muted-foreground font-unbounded opacity-25"
-											{...titleEventConfigProps.props}
-										>
-											Sub-Title
-										</p>
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<Button
-													type="button"
-													variant="ghost"
-													size="icon"
-													className={cn({
-														'hover:bg-transparent hover:opacity-85':
-															eventConfig?.accentColor,
-													})}
-													onClick={() => setEditFormId(step.id)}
-													style={{
-														color: eventConfig?.accentColor ?? '',
-													}}
-												>
-													<span className="sr-only">Add Sub-Title</span>
-													<PlusSignIcon className="size-4" />
-												</Button>
-											</TooltipTrigger>
-											<TooltipContent>Add sub-title</TooltipContent>
-										</Tooltip>
-									</div>
-								)}
+								<h2
+									className={cn(titleEventConfigProps.className)}
+									{...titleEventConfigProps.props}
+								>
+									<span>Hosted by {event?.client.name ?? 'Localista'}</span>
+								</h2>
 								<div className="flex flex-col gap-y-2 my-4 overflow-x-hidden">
 									<DndContext
 										onDragStart={handleDragStart}
@@ -651,277 +538,135 @@ export function RegistrationFormBuilder({
 									) : null}
 									{step.number === form.steps.length ? (
 										<>
-											<div className="w-full flex items-center gap-x-3">
-												<div
-													className={cn(
-														'flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm bg-accent border',
-														{'opacity-50': !form.marketingConsentUrl},
+											<Button
+												type="button"
+												variant="default"
+												onClick={() => setUpdateMarketingConsentOpen(true)}
+												className="flex items-center justify-center gap-x-2 h-10 w-full rounded-xl px-3 shadow-sm bg-gray-100 border max-w-[500px]"
+											>
+												<p className="relative flex items-center gap-x-1 font-heading !normal-case ">
+													{form.marketingConsentUrl ? (
+														<Edit01Icon className="size-4" />
+													) : (
+														<PlusSignIcon className="size-4" />
 													)}
-												>
-													<div className="flex items-center gap-x-3">
-														<div>
-															<p className="relative flex items-center gap-x-1 font-semibold">
-																<Agreement03Icon className="size-4" />
-																Marketing Consent Box{' '}
-																{form.marketingConsentRequired ? (
-																	<abbr
-																		title="required"
-																		className="absolute top-0 right-0 translate-x-2 -translate-y-2 font-normal no-underline ml-1 text-primary text-lg"
-																	>
-																		*
-																	</abbr>
-																) : null}
-															</p>
-														</div>
-														{form.marketingConsentUrl ? (
-															<Tooltip>
-																<TooltipTrigger asChild>
-																	<Link
-																		to={form.marketingConsentUrl}
-																		target="_blank"
-																		rel="noreferrer"
-																	>
-																		<SquareArrowUpRightIcon className="size-4" />
-																	</Link>
-																</TooltipTrigger>
-																<TooltipContent>
-																	View marketing consent URL
-																</TooltipContent>
-															</Tooltip>
-														) : null}
-													</div>
-												</div>
-												<div className="flex items-center gap-x-2">
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<Button
-																type="button"
-																variant="link"
-																size="icon"
-																className="hover:bg-secondary-100"
-																onClick={() =>
-																	setUpdateMarketingConsentOpen(true)
-																}
-															>
-																<span className="sr-only">
-																	{form.marketingConsentUrl ? 'Update' : 'Add'}{' '}
-																	marketing consent box
-																</span>
-																{form.marketingConsentUrl ? (
-																	<PencilEdit01Icon className="size-4" />
-																) : (
-																	<PlusSignIcon className="size-4" />
-																)}
-															</Button>
-														</TooltipTrigger>
-														<TooltipContent>
-															{form.marketingConsentUrl ? 'Update' : 'Add'}{' '}
-															marketing consent box
-														</TooltipContent>
-													</Tooltip>
-													<div
-														className={cn({
-															'opacity-0 pointer-events-none touch-none':
-																!form.marketingConsentUrl,
-														})}
-													>
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<Button
-																	type="button"
-																	variant="ghost-destructive"
-																	size="icon"
-																	className="hover:bg-destructive-100"
-																	onClick={() => deleteMarketingConsent()}
-																>
-																	<span className="sr-only">
-																		Remove marketing consent box
-																	</span>
-																	<XCrossIcon className="size-4" />
-																</Button>
-															</TooltipTrigger>
-															<TooltipContent>
-																Remove marketing consent URL
-															</TooltipContent>
-														</Tooltip>
-													</div>
-												</div>
-											</div>
-											<div className="w-full flex items-center gap-x-3">
-												<div
-													className={cn(
-														'flex items-center gap-x-3 h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm bg-accent border',
-														{'opacity-50': !form.termsConsentUrl},
-													)}
-												>
-													<div className="flex items-center gap-x-3">
-														<div>
-															<p className="relative flex items-center gap-x-1 font-semibold">
-																<Agreement03Icon className="size-4" />
-																Terms & Conditions Box{' '}
-																{form.termsConsentRequired ? (
-																	<abbr
-																		title="required"
-																		className="absolute top-0 right-0 translate-x-2 -translate-y-2 font-normal no-underline ml-1 text-primary text-lg"
-																	>
-																		*
-																	</abbr>
-																) : null}
-															</p>
-														</div>
-														{form.termsConsentUrl ? (
-															<Tooltip>
-																<TooltipTrigger asChild>
-																	<Link
-																		to={form.termsConsentUrl}
-																		target="_blank"
-																		rel="noreferrer"
-																	>
-																		<SquareArrowUpRightIcon className="size-4" />
-																	</Link>
-																</TooltipTrigger>
-																<TooltipContent>
-																	View T&C's consent URL
-																</TooltipContent>
-															</Tooltip>
-														) : null}
-													</div>
-												</div>
-												<div className="flex items-center gap-x-2">
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<Button
-																type="button"
-																variant="link"
-																size="icon"
-																className="hover:bg-secondary-100"
-																onClick={() => setUpdateConsentOpen(true)}
-															>
-																<span className="sr-only">
-																	{form.termsConsentUrl ? 'Update' : 'Add'}{' '}
-																	T&C's consent box
-																</span>
-																{form.termsConsentUrl ? (
-																	<PencilEdit01Icon className="size-4" />
-																) : (
-																	<PlusSignIcon className="size-4" />
-																)}
-															</Button>
-														</TooltipTrigger>
-														<TooltipContent>
-															{form.termsConsentUrl ? 'Update' : 'Add'} T&C's
-															consent box
-														</TooltipContent>
-													</Tooltip>
-													<div
-														className={cn({
-															'opacity-0 pointer-events-none touch-none':
-																!form.termsConsentUrl,
-														})}
-													>
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<Button
-																	type="button"
-																	variant="ghost-destructive"
-																	size="icon"
-																	className="hover:bg-destructive-100"
-																	onClick={() => deleteConsent()}
-																>
-																	<span className="sr-only">
-																		Remove T&C's consent box
-																	</span>
-																	<XCrossIcon className="size-4" />
-																</Button>
-															</TooltipTrigger>
-															<TooltipContent>
-																Remove T&C's consent box
-															</TooltipContent>
-														</Tooltip>
-													</div>
-												</div>
-											</div>
-
-											<div className="w-full flex items-center gap-x-3">
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<Button
-															type="button"
-															className={cn(
-																buttonEventConfigProps.className,
-																'w-full',
-															)}
-															{...{
-																...buttonEventConfigProps.props,
-																style: {
-																	...buttonEventConfigProps.props.style,
-																	color: eventConfig?.btnColor
-																		? getContrastingColor(
-																				eventConfig.btnColor,
-																				'very high',
-																			)
-																		: '',
-																},
-															}}
+													Marketing consent box
+													{form.marketingConsentRequired ? (
+														<abbr
+															title="required"
+															className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary text-base"
 														>
-															{form.submitButtonText ?? 'Submit'}
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>
-														This is a preview button
-													</TooltipContent>
-												</Tooltip>
+															*
+														</abbr>
+													) : null}
+												</p>
+											</Button>
 
-												<div className="flex items-center gap-x-2">
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<Button
-																type="button"
-																variant="link"
-																size="icon"
-																className="hover:bg-secondary-100"
-																onClick={() => setUpdateFormOpen(true)}
-															>
-																<span className="sr-only">
-																	Change submit button text
-																</span>
-																<PencilEdit01Icon className="size-4" />
-															</Button>
-														</TooltipTrigger>
-														<TooltipContent>
-															Change submit button text
-														</TooltipContent>
-													</Tooltip>
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<Button
-																type="button"
-																variant="ghost"
-																className="hover:bg-secondary-100"
-																size="icon"
-																disabled={true}
-															>
-																<span className="sr-only">Move is locked</span>
-																<LockedIcon className="size-4" />
-															</Button>
-														</TooltipTrigger>
-														<TooltipContent>
-															Can't reposition the submit button
-														</TooltipContent>
-													</Tooltip>
-												</div>
-											</div>
+											<Button
+												type="button"
+												variant="default"
+												onClick={() => setUpdateConsentOpen(true)}
+												className="flex items-center justify-center gap-x-2 h-10 w-full rounded-xl px-3 shadow-sm bg-gray-100 border max-w-[500px]"
+											>
+												<p className="relative flex items-center gap-x-1 font-heading !normal-case ">
+													{form.termsConsentUrl ? (
+														<Edit01Icon className="size-4" />
+													) : (
+														<PlusSignIcon className="size-4" />
+													)}
+													Terms and Conditions Box{' '}
+													{form.termsConsentRequired ? (
+														<abbr
+															title="required"
+															className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary text-base"
+														>
+															*
+														</abbr>
+													) : null}
+												</p>
+											</Button>
 										</>
 									) : null}
 									<Button
 										type="button"
-										variant="default"
-										className="w-full mt-2"
+										variant="unset"
+										className="w-full mt-2 bg-black text-white hover:text-white rounded-xl h-10 px-3 hover:opacity-85 transition-all max-w-[500px]"
 										onClick={() => setCreateFieldOpen(true)}
 									>
-										Add Question
 										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
+										Add Question
 									</Button>
+									{step.number === form.steps.length ? (
+										<div className="w-full flex items-center gap-x-3">
+											<Tooltip>
+												<TooltipTrigger asChild>
+													<Button
+														type="button"
+														className={cn(
+															buttonEventConfigProps.className,
+															'w-full',
+														)}
+														{...{
+															...buttonEventConfigProps.props,
+															style: {
+																...buttonEventConfigProps.props.style,
+																color: eventConfig?.btnColor
+																	? getContrastingColor(
+																			eventConfig.btnColor,
+																			'very high',
+																		)
+																	: '',
+															},
+														}}
+													>
+														{form.submitButtonText ?? 'Submit'}
+													</Button>
+												</TooltipTrigger>
+												<TooltipContent>
+													This is a preview button
+												</TooltipContent>
+											</Tooltip>
+
+											<div className="flex items-center gap-x-2">
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															variant="link"
+															size="icon"
+															className="hover:bg-secondary-100"
+															onClick={() => setUpdateFormOpen(true)}
+														>
+															<span className="sr-only">
+																Change submit button text
+															</span>
+															<PencilEdit01Icon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>
+														Change submit button text
+													</TooltipContent>
+												</Tooltip>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															variant="ghost"
+															className="hover:bg-secondary-100"
+															size="icon"
+															disabled={true}
+														>
+															<span className="sr-only">Move is locked</span>
+															<LockedIcon className="size-4" />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>
+														Can't reposition the submit button
+													</TooltipContent>
+												</Tooltip>
+											</div>
+										</div>
+									) : null}
 								</div>
 							</TabsContent>
 						</Fragment>
@@ -991,10 +736,20 @@ export function RegistrationFormBuilder({
 					</Dialog>
 					<Dialog open={updateConsentOpen} onOpenChange={setUpdateConsentOpen}>
 						<DialogContent>
-							<DialogTitle>
-								{form.termsConsentUrl ? 'Update' : 'Add'} Terms & Conditions
-								consent box
-							</DialogTitle>
+							{form.termsConsentUrl ? (
+								<Button
+									type="button"
+									variant="link-destructive"
+									className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+									onClick={() => {
+										deleteConsent()
+										setUpdateConsentOpen(false)
+									}}
+								>
+									Remove
+								</Button>
+							) : null}
+							<DialogTitle>Terms and Conditions consent box</DialogTitle>
 							<updateConsentFetcher.Form
 								ref={updateConsentFormRef}
 								action={`/api/registration_forms/${form.id}/consent/edit`}
@@ -1039,10 +794,20 @@ export function RegistrationFormBuilder({
 						onOpenChange={setUpdateMarketingConsentOpen}
 					>
 						<DialogContent>
-							<DialogTitle>
-								{form.marketingConsentUrl ? 'Update' : 'Add'} Marketing consent
-								box
-							</DialogTitle>
+							{form.marketingConsentUrl ? (
+								<Button
+									type="button"
+									variant="link-destructive"
+									className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+									onClick={() => {
+										deleteMarketingConsent()
+										setUpdateMarketingConsentOpen(false)
+									}}
+								>
+									Remove
+								</Button>
+							) : null}
+							<DialogTitle>Marketing consent box</DialogTitle>
 							<updateConsentFetcher.Form
 								ref={updateMarketingConsentFormRef}
 								action={`/api/registration_forms/${form.id}/marketingConsent/edit`}
