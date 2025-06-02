@@ -1,4 +1,4 @@
-import PenIcon from "@/components/icons/pen-icon";
+import PenIcon from '@/components/icons/pen-icon'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {type action as ratingAction} from '@/routes/api+/guests+/$id+/rating'
 import {type loader as guestViewLoader} from '@/routes/api+/mini_guest_forms+/$id'

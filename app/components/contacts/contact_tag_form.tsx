@@ -1,4 +1,4 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type action as deleteContactTagAction} from '@/routes/contactTags+/$id'
 import {type ContactTag, type Tag} from '@prisma/client'
 import {useFetcher} from 'react-router'

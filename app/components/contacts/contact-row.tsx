@@ -1,4 +1,4 @@
-import PenIcon from "@/components/icons/pen-icon";
+import PenIcon from '@/components/icons/pen-icon'
 import {type action as createCustomTagAction} from '@/routes/api+/contacts+/$id.contactTags'
 import {type LoaderReturnType, serialize} from '@/routes/contacts'
 import {

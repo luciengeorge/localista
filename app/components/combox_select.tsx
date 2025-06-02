@@ -1,4 +1,4 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type action as removePossibleValueAction} from '@/routes/api+/customFields+/$id.removePossibleValue'
 import {cn} from '@/utils/misc/misc'

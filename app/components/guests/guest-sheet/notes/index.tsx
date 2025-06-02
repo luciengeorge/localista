@@ -1,5 +1,5 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {Form} from '@/components/forms'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {TextArea} from '@/components/ui/textarea'

@@ -1,4 +1,4 @@
-import PlusSignIcon from "@/components/icons/plus-sign-icon";
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import {type action as guestPlusOneAction} from '@/routes/api+/guests+/$id+/plusOnes'
 import {type loader as guestEditLoader} from '@/routes/events+/$id+/guests+/$guestId+/edit'
 import {GuestPlusOneSchema} from '@/utils/guests/schemas'

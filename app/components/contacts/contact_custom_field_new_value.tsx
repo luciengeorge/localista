@@ -1,5 +1,5 @@
-import PlusSignIcon from "@/components/icons/plus-sign-icon";
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type action as addPossibleValueAction} from '@/routes/api+/customFields+/$id.addPossibleValue'
 import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'

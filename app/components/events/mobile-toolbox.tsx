@@ -1,8 +1,8 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
 import GlobeIcon from '@/components/icons/globe-icon'
 import PageIcon from '@/components/icons/page-icon.tsx'
 import PenIcon from '@/components/icons/pen-icon.tsx'
 import {RocketIcon} from '@/components/icons/rocket_icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button.tsx'
 import {Link} from '@/components/ui/link.tsx'
 import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'

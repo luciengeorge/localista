@@ -1,6 +1,6 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import ColorInput from '@/components/color-input'
 import {ErrorList, Form} from '@/components/forms'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {type action as createEditAction} from '@/routes/api+/events+/$id+/eventConfig'

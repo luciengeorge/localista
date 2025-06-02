@@ -1,4 +1,4 @@
-import PenIcon from "@/components/icons/pen-icon";
+import PenIcon from '@/components/icons/pen-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {createPageLink} from '@/utils/web-http/web'
 import {

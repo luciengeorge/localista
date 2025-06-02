@@ -1,4 +1,4 @@
-import PlusSignIcon from "@/components/icons/plus-sign-icon";
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import {type action as sampleContactsAction} from '@/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '@/routes/api+/events+/index'
 import {

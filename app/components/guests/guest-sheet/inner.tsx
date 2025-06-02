@@ -1,4 +1,3 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
 import {EmptyState} from '@/components/empty-state'
 import {GuestSheetAbout} from '@/components/guests/guest-sheet/about'
@@ -14,6 +13,7 @@ import {CloudIcon} from '@/components/icons/cloud-icon'
 import {FlameIcon} from '@/components/icons/flame-icon'
 import {MicrophoneIcon} from '@/components/icons/microphone-icon'
 import PenIcon from '@/components/icons/pen-icon'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import {UserCrownIcon} from '@/components/icons/user_crown_icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {ReviewRegistrationForm} from '@/components/review-registration-form'

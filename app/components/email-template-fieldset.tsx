@@ -1,4 +1,4 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {useHydrated} from '@/hooks/use-hydrated'
 import {useIsPending} from '@/hooks/use-is-pending'
 import {type action as testEmailAction} from '@/routes/api+/emails+/test'

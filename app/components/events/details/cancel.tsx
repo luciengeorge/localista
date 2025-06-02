@@ -1,5 +1,5 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {useState} from 'react'
 

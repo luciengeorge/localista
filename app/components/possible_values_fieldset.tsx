@@ -1,4 +1,4 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {
 	type CustomFieldPossibleValueSchema,
 	type NewCustomFieldSchema,
