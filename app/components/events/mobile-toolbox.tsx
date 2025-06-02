@@ -1,8 +1,8 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
 import GlobeIcon from '@/components/icons/globe-icon'
 import PageIcon from '@/components/icons/page-icon.tsx'
 import PenIcon from '@/components/icons/pen-icon.tsx'
 import {RocketIcon} from '@/components/icons/rocket_icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button.tsx'
 import {Link} from '@/components/ui/link.tsx'
 import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'
@@ -67,7 +67,7 @@ export default function MobileEventToolbox({
 						size="default"
 						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
 					>
-						<PageIcon className="size-8 shrink-0" />
+						<PageIcon className="size-11 shrink-0 -mb-1" />
 						<span className="text-inherit">See event page</span>
 					</Link>
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
@@ -81,7 +81,7 @@ export default function MobileEventToolbox({
 						size="default"
 						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
 					>
-						<PenIcon className="size-8 shrink-0" />
+						<PenIcon className="size-10 shrink-0" />
 						<span className="text-inherit">Edit event details</span>
 					</Link>
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
@@ -94,7 +94,7 @@ export default function MobileEventToolbox({
 						spanClassName="!flex flex-col justify-center !gap-0"
 						onClick={() => setMenuState('share')}
 					>
-						<RocketIcon className="size-8 shrink-0" />
+						<RocketIcon className="size-10 shrink-0" />
 						<span className="text-inherit">Share</span>
 					</Button>
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
@@ -107,7 +107,7 @@ export default function MobileEventToolbox({
 						spanClassName="!flex flex-col justify-center !gap-0"
 						onClick={() => setMenuState('customize')}
 					>
-						<GlobeIcon className="size-8 shrink-0" />
+						<GlobeIcon className="size-10 shrink-0" />
 						<span className="text-inherit">Customize</span>
 					</Button>
 				</div>
@@ -142,7 +142,7 @@ export default function MobileEventToolbox({
 								toggleShowCopied()
 							}}
 						>
-							<CopyIcon className="size-8 shrink-0" />
+							<CopyIcon className="size-10 shrink-0" />
 							{showCopied ? 'Copied' : 'Copy Link'}
 						</Button>
 
@@ -176,7 +176,7 @@ export default function MobileEventToolbox({
 								toggleShowCopied()
 							}}
 						>
-							<SpeechBubbleIcon className="size-8 shrink-0" />
+							<SpeechBubbleIcon className="size-10 shrink-0" />
 							SMS
 						</Link>
 						<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
@@ -197,7 +197,7 @@ export default function MobileEventToolbox({
 								toggleShowCopied()
 							}}
 						>
-							<WhatsAppIcon className="size-8 shrink-0" />
+							<WhatsAppIcon className="size-10 shrink-0" />
 							WhatsApp
 						</Link>
 					</div>
