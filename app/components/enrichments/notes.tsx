@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {type action as enrichmentAction} from '@/routes/events+/$id+/guests+/enrichments.$enrichmentId'
 import {type EnrichmentFormSchema} from '@/utils/enrichment/schemas'
 import {cn} from '@/utils/misc/misc'
@@ -85,7 +85,7 @@ export function EnrichmentNotes({
 				) : fetcher.data?.status === 'success' ? (
 					<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 				) : fetcher.data?.status === 'error' ? (
-					<XCrossIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
+					<XMarkIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 				) : null}
 				<NoteTranscriber
 					onResult={onTranscriptionResult}

@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {cn} from '@/utils/misc/misc'
 import * as React from 'react'
 
@@ -74,7 +74,7 @@ function MultiSelect({
 									}}
 									onClick={() => handleUnselect(item)}
 								>
-									<XCrossIcon className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+									<XMarkIcon className="h-3 w-3 text-muted-foreground hover:text-foreground" />
 									<span className="sr-only">close</span>
 								</button>
 							</Badge>

@@ -1,5 +1,5 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button'
 import {useState} from 'react'
 
@@ -30,7 +30,7 @@ export default function EventCancel({
 					onClick={() => setOpen(true)}
 				>
 					<span className="sr-only">Cancel event</span>
-					<XCrossIcon className="size-6" />
+					<XMarkIcon className="size-6" />
 				</Button>
 			) : null}
 			<ConfirmDeleteDialog

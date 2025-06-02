@@ -1,3 +1,4 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
 import {EmptyState} from '@/components/empty-state'
 import {GuestSheetAbout} from '@/components/guests/guest-sheet/about'
@@ -13,7 +14,6 @@ import {CloudIcon} from '@/components/icons/cloud-icon'
 import {FlameIcon} from '@/components/icons/flame-icon'
 import {MicrophoneIcon} from '@/components/icons/microphone-icon'
 import {UserCrownIcon} from '@/components/icons/user_crown_icon'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import {ReviewRegistrationForm} from '@/components/review-registration-form'
 import {Button} from '@/components/ui/button'
 import {
@@ -382,7 +382,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 									) : guest.reviewStatus === ReviewStatus.APPROVED ? (
 										<Tick02Icon className="size-4 text-success" />
 									) : (
-										<XCrossIcon className="size-4 text-destructive" />
+										<XMarkIcon className="size-4 text-destructive" />
 									)}
 								</div>
 							</TabsLink>
@@ -475,7 +475,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
 									<Tick02Icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								) : (
-									<XCrossIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+									<XMarkIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								)}
 								<span className="text-xxs">Review</span>
 							</Button>

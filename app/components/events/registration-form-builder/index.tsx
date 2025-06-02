@@ -2,6 +2,7 @@ import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomFieldFormDialog} from '@/components/custom-field-form-dialog'
 import {EmptyState} from '@/components/empty-state'
 import {Field, SwitchField} from '@/components/forms'
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import ArticleContainer from '@/components/ui/article-container'
 import {Button} from '@/components/ui/button'
 import {Dialog, DialogContent, DialogTitle} from '@/components/ui/dialog'
@@ -40,7 +41,6 @@ import {
 	Edit01Icon,
 	LockedIcon,
 	PencilEdit01Icon,
-	PlusSignIcon,
 	QuestionIcon,
 } from '@hugeicons/react'
 import {FieldType, type CustomField} from '@prisma/client'

@@ -1,5 +1,5 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {Form} from '@/components/forms'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {TextArea} from '@/components/ui/textarea'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
@@ -94,7 +94,7 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 						) : lastSubmissionStatus === 'success' ? (
 							<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 						) : lastSubmissionStatus === 'error' ? (
-							<XCrossIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
+							<XMarkIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 						) : null}
 						<NoteTranscriber
 							onResult={onTranscriptionResult}

@@ -1,6 +1,6 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import PlusSignIcon from "@/components/icons/plus-sign-icon";
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {type action as addPossibleValueAction} from '@/routes/api+/customFields+/$id.addPossibleValue'
-import {PlusSignIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import {useEffect, useRef, useState} from 'react'
 import {useFetcher} from 'react-router'
@@ -81,7 +81,7 @@ export default function NewValueForm({
 							setNewValue('')
 						}}
 					>
-						<XCrossIcon className="size-4" />
+						<XMarkIcon className="size-4" />
 					</Button>
 				</div>
 			) : (

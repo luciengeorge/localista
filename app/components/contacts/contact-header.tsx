@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {createPageLink} from '@/utils/web-http/web'
 import {
 	ArrowDown01Icon,
@@ -107,7 +107,7 @@ export function ContactHeader({
 									onClick={() => setOpenDelete(true)}
 									className="!outline-0 text-destructive hover:!text-destructive/90 !ring-0 w-full justify-start !border-0"
 								>
-									<XCrossIcon className="size-4" />
+									<XMarkIcon className="size-4" />
 									<span>Delete</span>
 								</Button>
 							</DropdownMenuItem>

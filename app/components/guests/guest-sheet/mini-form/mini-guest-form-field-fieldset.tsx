@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {Label} from '@/components/ui/label'
 import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
 import {
@@ -70,7 +70,7 @@ export function MiniguestFormFieldFieldset({
 					className="group"
 				>
 					<div className="sr-only">Delete field number {index}</div>
-					<XCrossIcon className="text-secondary-950 group-hover:text-primary size-4" />
+					<XMarkIcon className="text-secondary-950 group-hover:text-primary size-4" />
 				</button>
 			</div>
 

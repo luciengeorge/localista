@@ -1,8 +1,8 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import GlobeIcon from '@/components/icons/globe-icon'
 import PageIcon from '@/components/icons/page-icon.tsx'
 import PenIcon from '@/components/icons/pen-icon.tsx'
 import {RocketIcon} from '@/components/icons/rocket_icon'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button.tsx'
 import {Link} from '@/components/ui/link.tsx'
 import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'
@@ -124,7 +124,7 @@ export default function MobileEventToolbox({
 					onClick={() => setMenuState('main')}
 					className="absolute top-0 right-3 -translate-y-1/2 flex items-center justify-center rounded-full"
 				>
-					<XCrossIcon className="size-4" />
+					<XMarkIcon className="size-4" />
 					<span className="sr-only">Back</span>
 				</Button>
 				<div className="w-full h-20 grid grid-cols-4 gap-2 py-2 ">

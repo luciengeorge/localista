@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {Button} from '@/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher.ts'
@@ -140,7 +140,7 @@ export default function EventLogoForm({
 											className="bg-white text-destructive border"
 										>
 											<span className="sr-only">Remove Logo</span>
-											<XCrossIcon className="size-4" />
+											<XMarkIcon className="size-4" />
 										</Button>
 									</TooltipTrigger>
 									<TooltipContent>Remove Logo</TooltipContent>

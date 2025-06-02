@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {type enrichTask} from '@/tasks/enrich-task'
 import {CheckmarkBadge01Icon} from '@hugeicons/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'
@@ -133,7 +133,7 @@ export function EnrichmentProgress({
 					'Enriching...'
 				) : run?.output?.status === 'error' ? (
 					<div className="flex items-center gap-2">
-						<XCrossIcon className="size-4 text-destructive" />
+						<XMarkIcon className="size-4 text-destructive" />
 						<span className="font-medium">Enrichment Failed</span>
 					</div>
 				) : (
@@ -180,7 +180,7 @@ export function EnrichmentProgress({
 									)}
 
 									{service.status === 'error' && (
-										<XCrossIcon className="size-4 text-destructive" />
+										<XMarkIcon className="size-4 text-destructive" />
 									)}
 								</div>
 							</div>

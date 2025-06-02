@@ -1,9 +1,9 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {
 	ContactImportForm,
 	ImportContactSchema,
 } from '@/components/contacts/contact_import_form'
 import {ErrorList} from '@/components/forms'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {
 	UPLOAD_FILE_INTENT,
@@ -621,7 +621,7 @@ export default function ContactImport() {
 									className='absolute top-3 right-3 hover:text-primary-700 hover:no-underline items-center group-has-[input[aria-invalid="true"]]:!text-destructive'
 									onClick={clearFileUpload}
 								>
-									Clear <XCrossIcon className="size-4" />
+									Clear <XMarkIcon className="size-4" />
 								</Button>
 								{files.map(file => (
 									<div

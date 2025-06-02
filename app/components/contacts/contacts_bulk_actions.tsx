@@ -1,7 +1,7 @@
+import PlusSignIcon from "@/components/icons/plus-sign-icon";
 import {type action as sampleContactsAction} from '@/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '@/routes/api+/events+/index'
 import {
-	Add01Icon,
 	ArrowDown01Icon,
 	File02Icon,
 	UserAdd02Icon,
@@ -176,7 +176,7 @@ export function ContactsBulkActions({
 								) : null}
 								<MenubarItem className="cursor-pointer" asChild>
 									<Link to="/events/new" className="flex items-center gap-3">
-										<Add01Icon className="size-4" /> Create new event
+										<PlusSignIcon className="size-4" /> Create new event
 									</Link>
 								</MenubarItem>
 							</>
@@ -207,7 +207,7 @@ export function ContactsBulkActions({
 								) : null}
 								<MenubarItem className="cursor-pointer" asChild>
 									<Link to="/groups/new" className="flex items-center gap-3">
-										<Add01Icon className="size-4" /> Create new group
+										<PlusSignIcon className="size-4" /> Create new group
 									</Link>
 								</MenubarItem>
 							</>

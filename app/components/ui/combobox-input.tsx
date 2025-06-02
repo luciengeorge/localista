@@ -1,4 +1,5 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {
 	Command,
@@ -12,12 +13,7 @@ import {Label} from '@/components/ui/label'
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {cn} from '@/utils/misc/misc'
-import {
-	LockedIcon,
-	PlusSignIcon,
-	Tick02Icon,
-	UnfoldMoreIcon,
-} from '@hugeicons/react'
+import {LockedIcon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import pluralize from 'pluralize'
 import {useRef, useState} from 'react'
@@ -205,7 +201,7 @@ export default function ComboBoxInput({
 							}}
 						>
 							<span className="sr-only">Cancel</span>
-							<XCrossIcon className="size-4" />
+							<XMarkIcon className="size-4" />
 						</button>
 					</div>
 				) : onNewOption ? (
@@ -368,7 +364,7 @@ export default function ComboBoxInput({
 																				className="text-muted hover:text-destructive"
 																			>
 																				<span className="sr-only">Remove</span>
-																				<XCrossIcon className="size-4" />
+																				<XMarkIcon className="size-4" />
 																			</button>
 																		) : null}
 																	</div>
@@ -416,7 +412,7 @@ export default function ComboBoxInput({
 																	className="text-muted hover:text-destructive"
 																>
 																	<span className="sr-only">Remove</span>
-																	<XCrossIcon className="size-4" />
+																	<XMarkIcon className="size-4" />
 																</button>
 															) : null}
 														</div>

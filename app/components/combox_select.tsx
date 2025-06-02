@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {type action as removePossibleValueAction} from '@/routes/api+/customFields+/$id.removePossibleValue'
 import {cn} from '@/utils/misc/misc'
 import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
@@ -154,7 +154,7 @@ export default function ComboboxSelect({
 											className="text-muted hover:text-destructive"
 										>
 											<span className="sr-only">remove value</span>
-											<XCrossIcon className="size-4" />
+											<XMarkIcon className="size-4" />
 										</button>
 									</div>
 								))}
@@ -184,7 +184,7 @@ export default function ComboboxSelect({
 											className="text-muted hover:text-destructive"
 										>
 											<span className="sr-only">remove value</span>
-											<XCrossIcon className="size-4" />
+											<XMarkIcon className="size-4" />
 										</button>
 									</div>
 								))}

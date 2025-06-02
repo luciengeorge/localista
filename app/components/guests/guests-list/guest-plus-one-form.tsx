@@ -1,9 +1,10 @@
+import PlusSignIcon from "@/components/icons/plus-sign-icon";
 import {type action as guestPlusOneAction} from '@/routes/api+/guests+/$id+/plusOnes'
 import {type loader as guestEditLoader} from '@/routes/events+/$id+/guests+/$guestId+/edit'
 import {GuestPlusOneSchema} from '@/utils/guests/schemas'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {MinusSignIcon, PlusSignIcon} from '@hugeicons/react'
+import {MinusSignIcon} from '@hugeicons/react'
 import {useFetcher, useLoaderData} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'

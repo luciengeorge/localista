@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {
 	ContactSchema,
 	type RowSchema,
@@ -298,7 +298,7 @@ function Header({
 								}}
 							>
 								<span className="sr-only">ignore column</span>
-								<XCrossIcon className="size-3" />
+								<XMarkIcon className="size-3" />
 							</button>
 						) : null}
 					</div>

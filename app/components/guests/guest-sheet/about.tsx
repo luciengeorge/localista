@@ -1,6 +1,6 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 import {ScrollArea} from '@/components/ui/scroll-area'
@@ -109,7 +109,7 @@ export function GuestSheetAbout({
 											{guest?.consentedToTermsAt ? (
 												<Tick02Icon className="size-5 text-green-600" />
 											) : (
-												<XCrossIcon className="size-5 text-destructive" />
+												<XMarkIcon className="size-5 text-destructive" />
 											)}
 											<span className="sr-only">
 												{guest?.consentedToTermsAt ? 'Yes' : 'No'}
@@ -127,7 +127,7 @@ export function GuestSheetAbout({
 											{guest?.consentedToMarketingAt ? (
 												<Tick02Icon className="size-5 text-green-600" />
 											) : (
-												<XCrossIcon className="size-5 text-destructive" />
+												<XMarkIcon className="size-5 text-destructive" />
 											)}
 											<span className="sr-only">
 												{guest?.consentedToMarketingAt ? 'Yes' : 'No'}

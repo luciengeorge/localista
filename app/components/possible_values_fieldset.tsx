@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {
 	type CustomFieldPossibleValueSchema,
 	type NewCustomFieldSchema,
@@ -48,7 +48,7 @@ export function PossibleValuesFieldset({
 								className="group"
 							>
 								<div className="sr-only">Delete question number {index}</div>
-								<XCrossIcon className="text-secondary-950 group-hover:text-primary size-4" />
+								<XMarkIcon className="text-secondary-950 group-hover:text-primary size-4" />
 							</button>
 						</div>
 					),

@@ -1,3 +1,4 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {ConnectStripeAccountForm} from '@/components/billing/connect-stripe-account-form'
 import {
 	ComboboxField,
@@ -74,7 +75,6 @@ import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
 import AddImageIcon from '../../icons/add-image-icon'
 import ShuffleIcon from '../../icons/shuffle-icon'
-import XCrossIcon from '../../icons/xcross-icon'
 import {ScrollArea} from '../../ui/scroll-area'
 import {EventAddressSelect} from './address-select'
 import EventDateSelect from './date-select'
@@ -710,7 +710,7 @@ export function EventForm({
 								'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
 							)}
 						>
-							Cancel <XCrossIcon className="size-4" />
+							Cancel <XMarkIcon className="size-4" />
 						</Link>
 					) : null}
 				</div>
@@ -973,7 +973,7 @@ export function EventForm({
 																					}
 																				}}
 																			>
-																				<XCrossIcon className="size-4" />
+																				<XMarkIcon className="size-4" />
 																			</Button>
 																		</>
 																	) : (
@@ -1011,7 +1011,7 @@ export function EventForm({
 																							)
 																						}
 																					>
-																						<XCrossIcon className="size-6" />
+																						<XMarkIcon className="size-6" />
 																					</Button>
 																				</TooltipTrigger>
 																				<TooltipContent>

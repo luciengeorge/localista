@@ -1,6 +1,6 @@
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import ColorInput from '@/components/color-input'
 import {ErrorList, Form} from '@/components/forms'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import {Button} from '@/components/ui/button'
 import {type action as createEditAction} from '@/routes/api+/events+/$id+/eventConfig'
 import {type action as resetAction} from '@/routes/api+/events+/$id+/eventConfig.reset'
@@ -284,7 +284,7 @@ export function EventConfigForm({
 						className="rounded-full"
 					>
 						<span className="sr-only">Cancel</span>
-						<XCrossIcon className="size-4" />
+						<XMarkIcon className="size-4" />
 					</Button>
 				</div>
 

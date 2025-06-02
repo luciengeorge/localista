@@ -1,6 +1,5 @@
 import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
 import {Field} from '@/components/forms'
-import XCrossIcon from '@/components/icons/xcross-icon'
 import RsvpField from '@/components/rsvp_field'
 import {TruncatedText} from '@/components/truncated_text'
 import {Button} from '@/components/ui/button'
@@ -40,6 +39,7 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
+import XMarkIcon from '../../icons/x-mark-icon'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']
@@ -271,50 +271,23 @@ export function RegistrationFormField({
 						}}
 					>
 						{!isDragging ? (
-							<>
-								<div className="flex items-center gap-x-2">
-									{/* <HybridTooltip>
-										<HybridTooltipTrigger>
-											<UserMultipleIcon className="size-4 text-primary-400" />
-										</HybridTooltipTrigger>
-										<HybridTooltipContent>
-											Saved to <strong>{field.name}</strong> field in your CRM
-											(Contacts)
-										</HybridTooltipContent>
-									</HybridTooltip> */}
-									<p className="relative">
-										<TruncatedText
-											text={field.label}
-											maxLength={40}
-											className="!font-heading !normal-case"
-										/>
-										{field.required ? (
-											<abbr
-												title="required"
-												className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary"
-											>
-												*
-											</abbr>
-										) : null}
-									</p>
-								</div>
-								{/* <HybridTooltip>
-									<HybridTooltipTrigger>
-										<div className="flex justify-end min-w-[60px]">
-											<Badge
-												size="sm"
-												className={cn(
-													'ml-2 py-0',
-													typeBadgeDecoratorProps.className,
-												)}
-											>
-												{typeBadgeDecoratorProps.label}
-											</Badge>
-										</div>
-									</HybridTooltipTrigger>
-									<HybridTooltipContent>Field type</HybridTooltipContent>
-								</HybridTooltip> */}
-							</>
+							<div className="flex items-center gap-x-2">
+								<p className="relative">
+									<TruncatedText
+										text={field.label}
+										maxLength={40}
+										className="!font-heading !normal-case"
+									/>
+									{field.required ? (
+										<abbr
+											title="required"
+											className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary"
+										>
+											*
+										</abbr>
+									) : null}
+								</p>
+							</div>
 						) : null}
 					</div>
 					<div
@@ -362,7 +335,7 @@ export function RegistrationFormField({
 										className="gap-3 text-destructive"
 										onClick={deleteField}
 									>
-										<XCrossIcon className="size-4" />
+										<XMarkIcon className="size-4" />
 										<span>Remove question</span>
 									</DropdownMenuItem>
 								)}

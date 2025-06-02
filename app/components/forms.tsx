@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {useCssSafeId} from '@/hooks/use-css-safe-id.ts'
 import {booleanToString} from '@/utils/forms/forms.ts'
 import {cn, isTargetInSelection} from '@/utils/misc/misc.ts'
@@ -330,7 +330,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 								onClick={clearInput}
 							>
 								<span className="sr-only">Clear field</span>
-								<XCrossIcon className="size-4" />
+								<XMarkIcon className="size-4" />
 							</button>
 						) : null}
 					</div>
@@ -833,7 +833,7 @@ export function CalendarField({
 					{dateField.value && showClearButton ? (
 						<button type="button" onClick={() => dateField.change(undefined)}>
 							<span className="sr-only">clear date</span>
-							<XCrossIcon className="size-4 text-muted hover:text-destructive transition-colors" />
+							<XMarkIcon className="size-4 text-muted hover:text-destructive transition-colors" />
 						</button>
 					) : null}
 				</div>

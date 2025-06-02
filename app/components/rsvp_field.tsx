@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from "@/components/icons/x-mark-icon";
 import {Button} from '@/components/ui/button'
 import {Label} from '@/components/ui/label'
 import {cn} from '@/utils/misc/misc'
@@ -77,7 +77,7 @@ export default function RsvpField({
 					)}
 					style={buttonStyle}
 				>
-					Not going <XCrossIcon className="size-4" />
+					Not going <XMarkIcon className="size-4" />
 				</Button>
 			</div>
 			<ErrorList errors={errors} />
