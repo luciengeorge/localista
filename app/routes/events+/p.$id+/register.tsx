@@ -1064,7 +1064,7 @@ export async function action({request, params}: Route.ActionArgs) {
 			})
 		}
 
-		if (template && !existingGuest?.id) {
+		if (template && !existingGuest?.id && guest.rsvp === Rsvp.YES) {
 			const {
 				response,
 				rawBody,

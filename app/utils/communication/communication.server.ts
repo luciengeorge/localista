@@ -2,13 +2,7 @@ import {
 	SCHEDULE_EMAIL_TASK_ID,
 	scheduleEmailTask,
 } from '@/tasks/schedule-email-task'
-import {
-	Reference,
-	Relativeness,
-	Rsvp,
-	TemplateType,
-	TimeRelation,
-} from '@prisma/client'
+import {Reference, Relativeness, TimeRelation} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {idempotencyKeys, runs} from '@trigger.dev/sdk/v3'
 import {add, isEqual, sub} from 'date-fns'
@@ -81,24 +75,15 @@ export async function upsertCommunication({
 	guestId: string
 	templateId: string
 }) {
-	const [template, guest] = await prisma.$transaction([
-		prisma.template.findUniqueOrThrow({
-			where: {id: templateId},
-			select: {
-				id: true,
-				channel: true,
-				event: {select: {id: true, campaignSentAt: true}},
-				type: true,
-			},
-		}),
-		prisma.guest.findUniqueOrThrow({
-			where: {id: guestId},
-			select: {rsvp: true},
-		}),
-	])
-
-	if (template.type === TemplateType.CONFIRMATION && guest.rsvp !== Rsvp.YES)
-		return
+	const template = await prisma.template.findUniqueOrThrow({
+		where: {id: templateId},
+		select: {
+			id: true,
+			channel: true,
+			event: {select: {id: true, campaignSentAt: true}},
+			type: true,
+		},
+	})
 
 	const data = {
 		guestId,
