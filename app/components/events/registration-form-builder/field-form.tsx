@@ -7,7 +7,6 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 
 import ComboBoxInput from '@/components/ui/combobox-input'
-import HintTooltip from '@/components/ui/hint-tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {FieldSchema} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.fields'
 import {type loader} from '@/routes/events+/$id+/pages'
@@ -86,12 +85,6 @@ export function FieldForm({
 			type: FieldType.CONTACT,
 		},
 		{
-			name: 'rsvp',
-			label: 'RSVP',
-			placeholder: '',
-			type: FieldType.RSVP,
-		},
-		{
 			name: 'phone',
 			label: 'Phone Number',
 			placeholder: 'Enter your phone number',
@@ -131,7 +124,6 @@ export function FieldForm({
 			type: field?.type || FieldType.CONTACT,
 			label: field?.label || '',
 			required: field?.required ? 'on' : 'off',
-			labelHidden: field?.labelHidden ? 'on' : 'off',
 			placeholder: field?.placeholder || '',
 			customFieldId: field?.customFieldId,
 			customFieldType: field?.customFieldType,
@@ -148,7 +140,6 @@ export function FieldForm({
 	const labelControl = useInputControl(fieldFormFields.label)
 	const placeholderControl = useInputControl(fieldFormFields.placeholder)
 	const requiredControl = useInputControl(fieldFormFields.required)
-	const labelHiddenControl = useInputControl(fieldFormFields.labelHidden)
 	const customFieldIdControl = useInputControl(fieldFormFields.customFieldId)
 	const customFieldTypeControl = useInputControl(
 		fieldFormFields.customFieldType,
@@ -158,10 +149,9 @@ export function FieldForm({
 		if (field) {
 			nameControl.change(field.name)
 			typeControl.change(field.type)
-			labelControl.change(field.label)
+			labelControl.change(field.label ?? undefined)
 			placeholderControl.change(field.placeholder ?? undefined)
 			requiredControl.change(field.required ? 'on' : 'off')
-			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
 			customFieldIdControl.change(field.customFieldId ?? undefined)
 			customFieldTypeControl.change(field.customFieldType ?? undefined)
 		}
@@ -193,7 +183,6 @@ export function FieldForm({
 		labelControl.change('')
 		placeholderControl.change('')
 		requiredControl.change('off')
-		labelHiddenControl.change('off')
 		customFieldIdControl.change(undefined)
 		customFieldTypeControl.change(undefined)
 	}
@@ -222,9 +211,9 @@ export function FieldForm({
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent
-				aria-description={`${field ? 'Edit ' : 'Add '} question form`}
+				aria-description={`${field ? 'Edit your ' : 'Add a '} question`}
 			>
-				<DialogTitle>{field ? 'Edit ' : 'Add a '} question</DialogTitle>
+				<DialogTitle>{field ? 'Edit your ' : 'Add a '} question</DialogTitle>
 				<createEditFieldFetcher.Form
 					ref={createEditFormRef}
 					action={`/api/registration_forms/${formId}/steps/${formStepId}/fields${field ? `/${field.id}/edit` : ''}`}
@@ -255,9 +244,9 @@ export function FieldForm({
 							})}
 						/>
 						<ComboBoxInput
-							label="Field"
-							placeholder="Select a field"
-							searchPlaceholder="Search for a field from your CRM"
+							label="Choose a question"
+							placeholder="Select a question"
+							searchPlaceholder="Search for a question from your CRM"
 							value={
 								allContactFields.find(f => f.name === nameControl.value)?.label
 							}
@@ -292,83 +281,56 @@ export function FieldForm({
 							optionNoun="field"
 						/>
 						{openNewcustomFieldForm ? (
-							<p className="mb-4 -mt-4">
-								Can't find a field that works?{' '}
-								<button
-									type="button"
-									className="text-primary hover:opacity-85"
-									onClick={() => {
-										openNewcustomFieldForm()
-										setOpen(false)
-									}}
-								>
-									Add a new field
-								</button>
-							</p>
+							<Button
+								type="button"
+								variant="unset"
+								className="block px-0 text-primary hover:opacity-85 mb-2 !-mt-4 underline"
+								onClick={() => {
+									openNewcustomFieldForm()
+									setOpen(false)
+								}}
+							>
+								Add a new question
+							</Button>
 						) : null}
 					</div>
 					<div className="flex gap-x-4 items-start">
 						<Field
 							className="flex-1"
-							labelProps={{children: 'Label'}}
+							labelProps={{
+								children: 'Formulate your question (optional)',
+								className: 'text-xs',
+							}}
 							inputProps={{
 								name: 'label',
 								value: labelControl.value,
-								onChange: e => {
-									labelControl.change(e.target.value)
-									if (e.target.value !== '') {
-										labelHiddenControl.change('off')
-									}
-								},
+								onChange: e => labelControl.change(e.target.value),
 							}}
 							errors={fieldFormFields.label.errors}
 						/>
 						<Field
 							className="flex-1"
-							labelProps={{children: 'Placeholder'}}
+							labelProps={{
+								children: 'Example answer (optional)',
+								className: 'text-xs',
+							}}
 							inputProps={{
 								name: 'placeholder',
 								value: placeholderControl.value,
-								onChange: e => {
-									placeholderControl.change(e.target.value)
-									if (e.target.value === '') {
-										labelHiddenControl.change('off')
-									}
-								},
+								onChange: e => placeholderControl.change(e.target.value),
 							}}
 							errors={fieldFormFields.placeholder.errors}
 						/>
 					</div>
-					<div className="flex gap-x-4 items-start">
-						<div className="flex flex-1 flex-col mb-4">
-							<SwitchField
-								inputProps={getInputProps(fieldFormFields.required, {
-									type: 'hidden',
-								})}
-								labelProps={{children: 'Required'}}
-								value={requiredControl.value as 'on' | 'off'}
-								onValueChange={requiredControl.change}
-							/>
-						</div>
-
-						<div className="flex flex-1 flex-col mb-4">
-							<div className="flex items-center gap-x-2">
-								<SwitchField
-									inputProps={getInputProps(fieldFormFields.labelHidden, {
-										type: 'hidden',
-									})}
-									labelProps={{children: 'Hide Label'}}
-									value={labelHiddenControl.value as 'on' | 'off'}
-									onValueChange={labelHiddenControl.change}
-									disabled={!placeholderControl.value}
-								/>
-								{!placeholderControl.value ? (
-									<HintTooltip
-										text={"Can't hide label if placeholder is empty"}
-									/>
-								) : null}
-							</div>
-						</div>
+					<div className="flex flex-1 flex-col mb-4">
+						<SwitchField
+							inputProps={getInputProps(fieldFormFields.required, {
+								type: 'hidden',
+							})}
+							labelProps={{children: 'Required'}}
+							value={requiredControl.value as 'on' | 'off'}
+							onValueChange={requiredControl.change}
+						/>
 					</div>
 					<Button
 						type="button"

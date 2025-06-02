@@ -1,12 +1,12 @@
 import {Form} from '@/components/forms'
-import XCrossIcon from '@/components/icons/xcross-icon'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {TextArea} from '@/components/ui/textarea'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {type action as EditNotesAction} from '@/routes/api+/guests+/$id+/notes'
 import {type LoaderReturnType} from '@/routes/api+/guests+/$id+/route'
 import {cn} from '@/utils/misc/misc'
-import {Tick01Icon} from '@hugeicons/react'
 import {LoaderCircle} from 'lucide-react'
 import {useCallback, useRef, useState} from 'react'
 import {useDebouncedCallback} from 'use-debounce'
@@ -92,9 +92,9 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 						{editSubmitQueued || editFetcher.state === 'submitting' ? (
 							<LoaderCircle className="size-5 bg-primary border border-secondary-200 rounded-full p-1 text-white animate-spin" />
 						) : lastSubmissionStatus === 'success' ? (
-							<Tick01Icon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
+							<TickMarkIcon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
 						) : lastSubmissionStatus === 'error' ? (
-							<XCrossIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
+							<XMarkIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
 						) : null}
 						<NoteTranscriber
 							onResult={onTranscriptionResult}

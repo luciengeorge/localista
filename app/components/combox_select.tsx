@@ -1,7 +1,8 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type action as removePossibleValueAction} from '@/routes/api+/customFields+/$id.removePossibleValue'
 import {cn} from '@/utils/misc/misc'
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {UnfoldMoreIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
 import {useFetcher} from 'react-router'
@@ -140,7 +141,7 @@ export default function ComboboxSelect({
 											}}
 											className="grow"
 										>
-											<Tick02Icon
+											<TickMarkIcon
 												className={cn(
 													'mr-2 h-4 w-4',
 													value === possibleValue ? 'opacity-100' : 'opacity-0',
@@ -154,7 +155,7 @@ export default function ComboboxSelect({
 											className="text-muted hover:text-destructive"
 										>
 											<span className="sr-only">remove value</span>
-											<XCrossIcon className="size-4" />
+											<XMarkIcon className="size-4" />
 										</button>
 									</div>
 								))}
@@ -170,7 +171,7 @@ export default function ComboboxSelect({
 												close()
 											}}
 										>
-											<Tick02Icon
+											<TickMarkIcon
 												className={cn(
 													'mr-2 h-4 w-4',
 													value === newValue ? 'opacity-100' : 'opacity-0',
@@ -184,7 +185,7 @@ export default function ComboboxSelect({
 											className="text-muted hover:text-destructive"
 										>
 											<span className="sr-only">remove value</span>
-											<XCrossIcon className="size-4" />
+											<XMarkIcon className="size-4" />
 										</button>
 									</div>
 								))}

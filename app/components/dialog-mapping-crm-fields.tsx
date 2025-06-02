@@ -1,3 +1,4 @@
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import {InfiniteScrollList} from '@/components/infinite-scroll-list.tsx'
 import {Button} from '@/components/ui/button'
 import {
@@ -16,7 +17,7 @@ import {
 } from '@/routes/api+/mappings+/index.tsx'
 import {type loader as LoaderConnection} from '@/routes/api+/oauth+/connection.tsx'
 import {type loader as LoaderMetadata} from '@/routes/api+/oauth+/metadata.tsx'
-import {ConnectIcon, PlusSignIcon} from '@hugeicons/react'
+import {ConnectIcon} from '@hugeicons/react'
 import type {MappedCrmField} from '@prisma/client'
 import {Trash2} from 'lucide-react'
 import pluralize from 'pluralize'
@@ -533,7 +534,7 @@ export function DialogMappingCrmFields({
 							</ScrollArea>
 							<div className="flex items-center justify-between">
 								<Button variant="default" type="button" onClick={onAddMapping}>
-									<PlusSignIcon size="14" /> Add mapping
+									<PlusSignIcon className="size-4" /> Add mapping
 								</Button>
 								<div className="flex items-center">
 									<Button

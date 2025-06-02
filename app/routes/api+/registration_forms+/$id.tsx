@@ -10,7 +10,11 @@ import type {Route} from './+types/$id'
 
 export const EditFormSchema = z.object({
 	redirectTo: z.string().nullable().optional(),
-	submitButtonText: z.string().nullable().optional(),
+	submitButtonText: z
+		.string()
+		.nullable()
+		.optional()
+		.transform(v => v || null),
 })
 
 export async function action({request, params}: Route.ActionArgs) {

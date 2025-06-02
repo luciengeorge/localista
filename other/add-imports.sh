@@ -1,45 +1,64 @@
 #!/bin/bash
 
 files=(
+ "app/components/billing/plan-marketing-feature.tsx"
  "app/components/combox_select.tsx"
- "app/components/contacts/contact-header.tsx"
- "app/components/contacts/contact_custom_field_new_value.tsx"
- "app/components/contacts/contact_tag_form.tsx"
- "app/components/email-template-fieldset.tsx"
- "app/components/enrichment-progress.tsx"
  "app/components/enrichments/notes.tsx"
  "app/components/events/config-form.tsx"
- "app/components/events/details/cancel.tsx"
- "app/components/events/details/event-logo-form.tsx"
- "app/components/events/mobile-toolbox.tsx"
- "app/components/events/registration-form-builder/field.tsx"
- "app/components/events/registration-form-builder/index.tsx"
+ "app/components/events/form/address-select.tsx"
+ "app/components/font-select.tsx"
+ "app/components/font_size_select.tsx"
  "app/components/forms.tsx"
  "app/components/guests/guest-sheet/about.tsx"
  "app/components/guests/guest-sheet/inner.tsx"
- "app/components/guests/guest-sheet/mini-form/mini-guest-form-field-fieldset.tsx"
  "app/components/guests/guest-sheet/notes/index.tsx"
  "app/components/import_contact_table.tsx"
  "app/components/multi_select.tsx"
- "app/components/possible_values_fieldset.tsx"
  "app/components/rsvp_field.tsx"
  "app/components/ui/combobox-input.tsx"
- "app/components/ui/multichoice_input.tsx"
- "app/components/workshop_guest_card.tsx"
- "app/routes/events+/\$id+/communication+/summary.\$guestId.tsx"
- "app/routes/import.tsx"
+ "app/components/virtualized_combobox.tsx"
+ "app/routes/events+/\$id+/\$workshopType+/\$workshopId+/sessions+/\$sessionId+/route.tsx"
+ "app/routes/events+/\$id+/pages.tsx"
 )
 
 for file in "${files[@]}"; do
  if [ -f "$file" ]; then
-   # Check if XCrossIcon import already exists
-   if ! grep -q "import XCrossIcon" "$file"; then
-     # Add import as the very first line
-     sed -i '1i import XCrossIcon from "@/components/icons/xcross-icon";' "$file"
-     echo "Added import to $file"
+   echo "Processing $file..."
+
+   # Check if TickMarkIcon import from our components already exists
+   if ! grep -q "import TickMarkIcon from '@/components/icons/tick-mark-icon'" "$file"; then
+
+     # Check if there's an import from @hugeicons/react that includes TickMarkIcon
+     if grep -q "import.*TickMarkIcon.*from '@hugeicons/react'" "$file"; then
+
+       # Get the current import line
+       current_import=$(grep "import.*from '@hugeicons/react'" "$file")
+
+       # Check if TickMarkIcon is the only import
+       if echo "$current_import" | grep -q "import { *TickMarkIcon *} from '@hugeicons/react'"; then
+         # Remove the entire line if it's the only import
+         sed -i "/import { *TickMarkIcon *} from '@hugeicons\/react'/d" "$file"
+         echo "Removed entire HugeIcons import line from $file"
+       else
+         # Remove just TickMarkIcon from the import list
+         sed -i "s/import { *TickMarkIcon *, */import { /g" "$file"
+         sed -i "s/import { *, *TickMarkIcon */import { /g" "$file"
+         sed -i "s/import { *TickMarkIcon *}/import { }/g" "$file"
+         sed -i "s/, *TickMarkIcon *,/,/g" "$file"
+         sed -i "s/, *TickMarkIcon *}/}/g" "$file"
+         sed -i "s/{ *TickMarkIcon *, */{ /g" "$file"
+         echo "Removed TickMarkIcon from HugeIcons import in $file"
+       fi
+     fi
+
+     # Add our custom import at the top
+     sed -i '1i import TickMarkIcon from "@/components/icons/tick-mark-icon";' "$file"
+     echo "Added custom TickMarkIcon import to $file"
+
    else
-     echo "Import already exists in $file"
+     echo "Custom TickMarkIcon import already exists in $file"
    fi
+
  else
    echo "File not found: $file"
  fi

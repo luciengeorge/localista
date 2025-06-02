@@ -1,4 +1,5 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import PenIcon from '@/components/icons/pen-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher.ts'
@@ -7,7 +8,6 @@ import {
 	type action as logoAction,
 } from '@/routes/api+/events+/$id+/logo.tsx'
 import {cn} from '@/utils/misc/misc'
-import {Edit01Icon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -104,7 +104,7 @@ export default function EventLogoForm({
 						<img
 							src={eventLogoUrl}
 							alt="Custom event logo"
-							className="object-contain rounded-md border-1 bg-muted overflow-hidden h-full"
+							className="object-contain rounded-md overflow-hidden h-full border border-dashed border-muted"
 							style={{maxHeight: `${size}px`}}
 						/>
 						<div className="flex flex-col gap-y-2 justify-between">
@@ -118,7 +118,7 @@ export default function EventLogoForm({
 										className="gap-x-1"
 									>
 										<span>Edit</span>
-										<Edit01Icon className="size-4" />
+										<PenIcon className="size-4" />
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>Edit Logo</TooltipContent>
@@ -140,7 +140,7 @@ export default function EventLogoForm({
 											className="bg-white text-destructive border"
 										>
 											<span className="sr-only">Remove Logo</span>
-											<XCrossIcon className="size-4" />
+											<XMarkIcon className="size-4" />
 										</Button>
 									</TooltipTrigger>
 									<TooltipContent>Remove Logo</TooltipContent>

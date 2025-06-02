@@ -1,9 +1,10 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {useCssSafeId} from '@/hooks/use-css-safe-id.ts'
 import {booleanToString} from '@/utils/forms/forms.ts'
 import {cn, isTargetInSelection} from '@/utils/misc/misc.ts'
 import {useInputControl} from '@conform-to/react'
-import {Calendar02Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {Calendar02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import {LoaderCircle} from 'lucide-react'
@@ -268,15 +269,17 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		return (
 			<div className={className}>
 				<div className={cn('text-left', labelWrapperClassName)}>
-					<Label
-						htmlFor={id}
-						required={
-							required === true &&
-							type !== 'hidden' &&
-							labelProps.children !== undefined
-						}
-						{...labelProps}
-					/>
+					{labelProps.children ? (
+						<Label
+							htmlFor={id}
+							required={
+								required === true &&
+								type !== 'hidden' &&
+								labelProps.children !== undefined
+							}
+							{...labelProps}
+						/>
+					) : null}
 					{badgeCrmSync && badgeCrmSync.length ? (
 						<Badge variant="primary">{badgeCrmSync}</Badge>
 					) : null}
@@ -330,7 +333,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 								onClick={clearInput}
 							>
 								<span className="sr-only">Clear field</span>
-								<XCrossIcon className="size-4" />
+								<XMarkIcon className="size-4" />
 							</button>
 						) : null}
 					</div>
@@ -687,7 +690,7 @@ export function ComboboxField({
 									>
 										{record.name}
 										{selectedValue === record.value && (
-											<Tick02Icon className="size-4 text-primary shrink-0" />
+											<TickMarkIcon className="size-4 text-primary shrink-0" />
 										)}
 									</CommandItem>
 								))}
@@ -833,7 +836,7 @@ export function CalendarField({
 					{dateField.value && showClearButton ? (
 						<button type="button" onClick={() => dateField.change(undefined)}>
 							<span className="sr-only">clear date</span>
-							<XCrossIcon className="size-4 text-muted hover:text-destructive transition-colors" />
+							<XMarkIcon className="size-4 text-muted hover:text-destructive transition-colors" />
 						</button>
 					) : null}
 				</div>

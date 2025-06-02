@@ -4,7 +4,7 @@ import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
 import {EmailCampaignPreview} from '@/components/email_campaign_preview'
 import {Error} from '@/components/error'
 import {GeneralErrorBoundary} from '@/components/general-error-boundary'
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import RatingInput from '@/components/rating_input'
 import {Badge} from '@/components/ui/badge'
 import {buttonVariants} from '@/components/ui/button'
@@ -307,7 +307,7 @@ export default function SummaryGuestCommunication({
 				<div className="bg-accent p-3 rounded-t-lg relative">
 					<Link to=".." className="absolute lg:hidden top-3 right-3">
 						<span className="sr-only">close</span>
-						<XCrossIcon className="size-4 text-gray-500 hover:text-black" />
+						<XMarkIcon className="size-4 text-gray-500 hover:text-black" />
 					</Link>
 					<div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
 						<div className="flex items-center gap-3">

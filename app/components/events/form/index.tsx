@@ -8,6 +8,8 @@ import {
 	TipTapEditorField,
 	type ComboboxRecord,
 } from '@/components/forms.tsx'
+import PenIcon from '@/components/icons/pen-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {InputErrorWrapper} from '@/components/input_error_wrapper'
 import {Button, buttonVariants} from '@/components/ui/button.tsx'
 import {Label} from '@/components/ui/label'
@@ -27,7 +29,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
-import {InformationCircleIcon, PencilEdit01Icon} from '@hugeicons/react'
+import {InformationCircleIcon} from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
 	EventType,
@@ -74,7 +76,6 @@ import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
 import AddImageIcon from '../../icons/add-image-icon'
 import ShuffleIcon from '../../icons/shuffle-icon'
-import XCrossIcon from '../../icons/xcross-icon'
 import {ScrollArea} from '../../ui/scroll-area'
 import {EventAddressSelect} from './address-select'
 import EventDateSelect from './date-select'
@@ -710,7 +711,7 @@ export function EventForm({
 								'flex items-center gap-x-3 pr-0 text-gray-500 hover:text-gray-700',
 							)}
 						>
-							Cancel <XCrossIcon className="size-4" />
+							Cancel <XMarkIcon className="size-4" />
 						</Link>
 					) : null}
 				</div>
@@ -950,7 +951,7 @@ export function EventForm({
 																					imageInputRef.current?.click()
 																				}
 																			>
-																				<PencilEdit01Icon className="size-4" />
+																				<PenIcon className="size-4" />
 																			</Button>
 																			<Button
 																				type="button"
@@ -973,7 +974,7 @@ export function EventForm({
 																					}
 																				}}
 																			>
-																				<XCrossIcon className="size-4" />
+																				<XMarkIcon className="size-4" />
 																			</Button>
 																		</>
 																	) : (
@@ -1011,7 +1012,7 @@ export function EventForm({
 																							)
 																						}
 																					>
-																						<XCrossIcon className="size-6" />
+																						<XMarkIcon className="size-6" />
 																					</Button>
 																				</TooltipTrigger>
 																				<TooltipContent>

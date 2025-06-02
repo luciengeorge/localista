@@ -1,5 +1,5 @@
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type loader as sessionLoader} from '@/routes/events+/$id+/$workshopType+/$workshopId+/sessions+/$sessionId+/route'
 import {type WorkshopTypeSchema} from '@/routes/events+/$id+/$workshopType+/route'
 import {cn} from '@/utils/misc/misc'
@@ -64,7 +64,7 @@ export function WorkshopGuestCard({
 					{attending ? (
 						<>
 							{sessionEnded ? 'Attended' : 'Attending'}
-							<XCrossIcon className="size-4" />
+							<XMarkIcon className="size-4" />
 						</>
 					) : (
 						<>

@@ -1,3 +1,4 @@
+import PenIcon from '@/components/icons/pen-icon'
 import {type action as createCustomTagAction} from '@/routes/api+/contacts+/$id.contactTags'
 import {type LoaderReturnType, serialize} from '@/routes/contacts'
 import {
@@ -10,7 +11,6 @@ import {
 	CorporateIcon,
 	Delete02Icon,
 	MinusSignIcon,
-	PencilEdit02Icon,
 } from '@hugeicons/react'
 import {type CustomField as CustomFieldModel} from '@prisma/client'
 import {capitalCase} from 'change-case'
@@ -270,7 +270,7 @@ export function ContactRow({
 						prefetch="intent"
 						preventScrollReset
 					>
-						<PencilEdit02Icon className="size-5" />
+						<PenIcon className="size-5" />
 						<span className="sr-only">Edit {fullName}</span>
 					</Link>
 					<Button

@@ -1,4 +1,4 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type action as deleteContactTagAction} from '@/routes/contactTags+/$id'
 import {type ContactTag, type Tag} from '@prisma/client'
 import {useFetcher} from 'react-router'
@@ -21,7 +21,7 @@ export function ContactTagForm({
 				<HoneypotInputs />
 				<button type="submit" className="flex items-center">
 					<span className="sr-only">delete tag</span>
-					<XCrossIcon className="size-3" />
+					<XMarkIcon className="size-3" />
 				</button>
 			</fetcher.Form>
 			{contactTag.tag.name}

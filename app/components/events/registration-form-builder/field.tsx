@@ -1,9 +1,7 @@
 import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
 import {Field} from '@/components/forms'
-import XCrossIcon from '@/components/icons/xcross-icon'
-import RsvpField from '@/components/rsvp_field'
+import PenIcon from '@/components/icons/pen-icon'
 import {TruncatedText} from '@/components/truncated_text'
-import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 import {
 	DropdownMenu,
@@ -11,11 +9,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from '@/components/ui/hybrid-tooltip'
 import {INPUT_CLASSNAMES} from '@/components/ui/input'
 import {Label} from '@/components/ui/label'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
@@ -23,21 +16,14 @@ import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {useHydrated} from '@/hooks/use-hydrated'
 import {type action as deleteFieldAction} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
 import {type loader} from '@/routes/events+/$id+/pages'
-import {getCoreFieldDecoratorProps} from '@/utils/contacts/contacts'
-import {getCustomFieldTypeDecoratorProps} from '@/utils/custom-field/custom_field'
 import {type CustomFieldFormFieldSchema} from '@/utils/custom-field/schema'
 import {shiftHexColor} from '@/utils/misc/colors'
 import {cn, getParsedPhoneNumber} from '@/utils/misc/misc'
 import {type FieldMetadata} from '@conform-to/react'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
-import {
-	MoreVerticalCircle01Icon,
-	MoveIcon,
-	PencilEdit01Icon,
-	UserMultipleIcon,
-} from '@hugeicons/react'
-import {FieldType, type Rsvp} from '@prisma/client'
+import {MoreVerticalCircle01Icon} from '@hugeicons/react'
+import {capitalCase} from 'change-case'
 import IntlTelInput from 'intl-tel-input/react'
 import {
 	useState,
@@ -47,6 +33,8 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
+import DragIcon from '../../icons/drag-icon'
+import XMarkIcon from '../../icons/x-mark-icon'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
 	LoaderReturnType['form']
@@ -96,16 +84,12 @@ export function RegistrationFormField({
 	setEditField,
 	color,
 	inputStyle,
-	buttonStyle,
 	formBgColor,
 	onChange,
 	...props
 }: RegistrationFormFieldProps) {
 	const isHydrated = useHydrated()
-	const isRSVP = field.type === FieldType.RSVP
 	const isPhone = field.name === 'phone'
-
-	const [rsvpValue, setRsvpValue] = useState<Rsvp | undefined>(undefined)
 	const [phoneValue, setPhoneValue] = useState<string | undefined>(undefined)
 	const phone = getParsedPhoneNumber(phoneValue)
 
@@ -119,10 +103,6 @@ export function RegistrationFormField({
 		transform: CSS.Transform.toString(transform),
 		transition,
 	}
-
-	const typeBadgeDecoratorProps = field.customFieldType
-		? getCustomFieldTypeDecoratorProps(field.customFieldType)
-		: getCoreFieldDecoratorProps(field.name)
 
 	async function deleteField() {
 		if (deleteFieldFetcher.state === 'idle' && !field.base) {
@@ -139,7 +119,7 @@ export function RegistrationFormField({
 	return (
 		<div
 			key={`field-${field.id}`}
-			className="w-full flex items-center gap-x-3"
+			className="w-full flex items-center gap-x-2"
 			ref={mode === 'default' ? undefined : setNodeRef}
 			style={mode === 'default' ? {} : style}
 			{...(mode === 'default' ? {} : attributes)}
@@ -147,30 +127,12 @@ export function RegistrationFormField({
 		>
 			{mode !== 'edit' ? (
 				<>
-					{isRSVP ? (
-						<RsvpField
-							inputProps={inputProps}
-							value={rsvpValue}
-							label={!field.labelHidden ? field.label : ''}
-							labelProps={labelProps}
-							onValueChange={v => {
-								setRsvpValue(v)
-								onChange?.()
-							}}
-							required={field.required}
-							buttonStyle={buttonStyle}
-							errors={errors}
-						/>
-					) : isPhone ? (
+					{isPhone ? (
 						<>
 							{isHydrated ? (
 								<div className="w-full [&>div]:!w-full [&>div]:mt-2 mb-4">
-									<Label
-										{...labelProps}
-										hidden={field.labelHidden}
-										required={field.required}
-									>
-										{field.label}
+									<Label {...labelProps} required={field.required}>
+										{field.label ?? capitalCase(field.name)}
 									</Label>
 									<IntlTelInput
 										initialValue={inputProps?.defaultValue as string}
@@ -209,8 +171,7 @@ export function RegistrationFormField({
 								<Field
 									className="grow"
 									labelProps={{
-										hidden: field.labelHidden,
-										children: field.label,
+										children: field.label ?? capitalCase(field.name),
 										...labelProps,
 									}}
 									inputProps={{
@@ -227,12 +188,8 @@ export function RegistrationFormField({
 						</>
 					) : customFieldMetaData ? (
 						<div className="flex flex-col w-full">
-							<Label
-								{...labelProps}
-								hidden={field.labelHidden}
-								required={field.required}
-							>
-								{field.label}
+							<Label {...labelProps} required={field.required}>
+								{field.label ?? capitalCase(field.name)}
 							</Label>
 							<ContactCustomFieldFieldset
 								fieldMetaData={customFieldMetaData}
@@ -247,8 +204,7 @@ export function RegistrationFormField({
 						<Field
 							className="grow"
 							labelProps={{
-								hidden: field.labelHidden,
-								children: field.label,
+								children: field.label ?? capitalCase(field.name),
 								...labelProps,
 							}}
 							inputProps={{
@@ -267,7 +223,7 @@ export function RegistrationFormField({
 				<>
 					<div
 						className={cn(
-							'flex items-center justify-between h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm border cursor-default bg-accent',
+							'flex items-center justify-between h-12 w-full rounded-xl px-3 text-sm shadow-sm border cursor-default bg-accent',
 							isDragging ? 'border-transparent' : 'border-border',
 						)}
 						style={{
@@ -278,50 +234,27 @@ export function RegistrationFormField({
 						}}
 					>
 						{!isDragging ? (
-							<>
-								<div className="flex items-center gap-x-2">
-									<HybridTooltip>
-										<HybridTooltipTrigger>
-											<UserMultipleIcon className="size-4 text-primary-400" />
-										</HybridTooltipTrigger>
-										<HybridTooltipContent>
-											Saved to <strong>{field.name}</strong> field in your CRM
-											(Contacts)
-										</HybridTooltipContent>
-									</HybridTooltip>
-									<p className="relative">
-										<TruncatedText text={field.label} maxLength={40} />
-										{field.required ? (
-											<abbr
-												title="required"
-												className="absolute top-0 right-0 translate-x-2 -translate-y-2 no-underline ml-1 text-primary text-lg"
-											>
-												*
-											</abbr>
-										) : null}
-									</p>
-								</div>
-								<HybridTooltip>
-									<HybridTooltipTrigger>
-										<div className="flex justify-end min-w-[60px]">
-											<Badge
-												size="sm"
-												className={cn(
-													'ml-2 py-0',
-													typeBadgeDecoratorProps.className,
-												)}
-											>
-												{typeBadgeDecoratorProps.label}
-											</Badge>
-										</div>
-									</HybridTooltipTrigger>
-									<HybridTooltipContent>Field type</HybridTooltipContent>
-								</HybridTooltip>
-							</>
+							<div className="flex items-center gap-x-2">
+								<p className="relative">
+									<TruncatedText
+										text={field.label ?? capitalCase(field.name)}
+										maxLength={40}
+										className="!font-heading !normal-case"
+									/>
+									{field.required ? (
+										<abbr
+											title="required"
+											className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary"
+										>
+											*
+										</abbr>
+									) : null}
+								</p>
+							</div>
 						) : null}
 					</div>
 					<div
-						className={cn('flex items-center gap-x-2', {
+						className={cn('flex items-center gap-x-1', {
 							'opacity-0': isDragging,
 						})}
 					>
@@ -332,7 +265,7 @@ export function RegistrationFormField({
 										<Button
 											type="button"
 											variant="ghost"
-											size="icon"
+											size="icon-sm"
 											className={cn(
 												'p-0 hover:bg-accent group focus:outline-hidden text-xs',
 												{
@@ -352,11 +285,11 @@ export function RegistrationFormField({
 							<DropdownMenuContent align="end">
 								<DropdownMenuItem asChild>
 									<Button
-										variant={'link'}
+										variant="link"
 										className="w-full flex items-center justify-start gap-x-3 h-auto"
 										onClick={() => setEditField(field.id)}
 									>
-										<PencilEdit01Icon className="size-4" />
+										<PenIcon className="size-4" />
 										<span>Edit question</span>
 									</Button>
 								</DropdownMenuItem>
@@ -365,7 +298,7 @@ export function RegistrationFormField({
 										className="gap-3 text-destructive"
 										onClick={deleteField}
 									>
-										<XCrossIcon className="size-4" />
+										<XMarkIcon className="size-4" />
 										<span>Remove question</span>
 									</DropdownMenuItem>
 								)}
@@ -380,11 +313,11 @@ export function RegistrationFormField({
 										'hover:bg-transparent hover:opacity-85': color,
 									})}
 									style={{color: color ?? ''}}
-									size="icon"
+									size="icon-sm"
 									{...listeners}
 								>
 									<span className="sr-only">Reposition question</span>
-									<MoveIcon className="size-4" />
+									<DragIcon className="size-5" />
 								</Button>
 							</TooltipTrigger>
 							<TooltipContent>Reposition question</TooltipContent>

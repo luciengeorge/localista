@@ -1,28 +1,22 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
-import {Label} from '@/components/ui/label'
 import {cn} from '@/utils/misc/misc'
-import {Tick02Icon, UserQuestion02Icon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
-import {type LabelHTMLAttributes, useState} from 'react'
+import {useState} from 'react'
 import {ErrorList} from './forms'
+import QuestionMarkIcon from './icons/question-mark-icon'
 
 export default function RsvpField({
 	inputProps,
 	value: externalValue,
 	onValueChange: externalSetValue,
-	label,
-	required = true,
-	labelProps,
 	buttonStyle,
 	errors,
 }: {
 	value?: Rsvp
 	onValueChange?: (value: Rsvp) => void
-	label?: string
-	labelProps?: LabelHTMLAttributes<HTMLLabelElement>
 	errors?: string[]
-	required?: boolean
 	buttonStyle?: React.CSSProperties
 	inputProps?: React.InputHTMLAttributes<HTMLInputElement>
 }) {
@@ -34,50 +28,50 @@ export default function RsvpField({
 
 	return (
 		<div className="w-full mb-4">
-			<div>
-				{label ? (
-					<Label htmlFor={inputProps?.id} {...labelProps} required={required}>
-						{label}
-					</Label>
-				) : null}
-			</div>
 			<input {...inputProps} type="hidden" defaultValue={value ?? localValue} />
-			<div className="flex flex-wrap items-center gap-x-3 w-full">
+			<div className="flex flex-wrap items-center gap-x-4 w-full">
 				<Button
 					type="button"
 					onClick={() => setValue(Rsvp.YES)}
 					variant={value === Rsvp.YES ? 'primary' : 'default'}
+					spanClassName="flex flex-col justify-center items-center !gap-y-0"
 					className={cn(
-						'flex flex-1 items-center group !cursor-pointer',
+						'!size-[75px] rounded-2xl !p-0 transition-all',
 						value === Rsvp.YES ? 'shadow-md' : 'opacity-50 hover:opacity-100',
 					)}
 					style={buttonStyle}
 				>
-					Going <Tick02Icon className="size-4" />
+					<TickMarkIcon className="size-8" />
+					<span>I'm Going</span>
 				</Button>
 				<Button
 					type="button"
 					onClick={() => setValue(Rsvp.MAYBE)}
 					variant={value === Rsvp.MAYBE ? 'primary' : 'default'}
+					spanClassName="flex flex-col justify-center items-center !gap-y-0"
 					className={cn(
-						'flex flex-1 items-center group !cursor-pointer',
+						'!size-[75px] rounded-2xl !p-0 transition-all',
 						value === Rsvp.MAYBE ? 'shadow-md' : 'opacity-50 hover:opacity-100',
 					)}
 					style={buttonStyle}
 				>
-					Maybe <UserQuestion02Icon className="size-4" />
+					<QuestionMarkIcon className="size-8" />
+					<span>Maybe</span>
 				</Button>
 				<Button
 					type="button"
 					onClick={() => setValue(Rsvp.NO)}
+					size="icon-2xl"
 					variant={value === Rsvp.NO ? 'destructive' : 'default'}
+					spanClassName="flex flex-col justify-center items-center !gap-y-0"
 					className={cn(
-						'flex flex-1 items-center group !cursor-pointer',
+						'!size-[75px] rounded-2xl !p-0 transition-all',
 						value === Rsvp.NO ? 'shadow-md' : 'opacity-50 hover:opacity-100',
 					)}
 					style={buttonStyle}
 				>
-					Not going <XCrossIcon className="size-4" />
+					<XMarkIcon className="size-8" />
+					<span>Not going</span>
 				</Button>
 			</div>
 			<ErrorList errors={errors} />

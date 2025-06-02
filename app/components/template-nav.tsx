@@ -1,3 +1,4 @@
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import {useBreakpoint} from '@/hooks/use-breakpoint'
 import {useIsMobile} from '@/hooks/use-mobile'
 import {
@@ -6,7 +7,7 @@ import {
 } from '@/routes/events+/$id+/communication+/$slug'
 import {TemplateTypeSchema} from '@/utils/events/campaigns/templates/schemas'
 import {cn} from '@/utils/misc/misc'
-import {Add01Icon, CheckmarkBadge01Icon, Menu01Icon} from '@hugeicons/react'
+import {CheckmarkBadge01Icon, Menu01Icon} from '@hugeicons/react'
 import {TemplateType} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
@@ -179,10 +180,7 @@ export function TemplateNav({
 																</TooltipContent>
 															</Tooltip>
 														) : (
-															<Add01Icon
-																className="size-6 text-muted-foreground absolute top-3 right-3 z-20"
-																variant="solid"
-															/>
+															<PlusSignIcon className="size-6 text-muted-foreground absolute top-3 right-3 z-20" />
 														)}
 														<CardHeader className="flex-row items-center gap-1 !pb-0">
 															<template.icon className="size-8 shrink-0" />
@@ -248,10 +246,7 @@ export function TemplateNav({
 												</TooltipContent>
 											</Tooltip>
 										) : (
-											<Add01Icon
-												className="size-6 text-muted-foreground absolute top-3 right-3"
-												variant="solid"
-											/>
+											<PlusSignIcon className="size-6 text-muted-foreground absolute top-3 right-3" />
 										)}
 
 										<CardHeader className="lg:flex-row items-center lg:gap-3 !pb-0">

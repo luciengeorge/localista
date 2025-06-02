@@ -100,7 +100,6 @@ export async function loader({
 									placeholder: true,
 									label: true,
 									base: true,
-									labelHidden: true,
 									required: true,
 									customFieldId: true,
 									customFieldType: true,
@@ -278,8 +277,12 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 							) : form && tab === 'form' ? (
 								<RegistrationFormBuilder
 									form={form}
+									event={event}
 									formStepNumber={currentStep}
 									setFormStepNumber={setCurrentStep}
+									eventLogoAdded={eventLogoAdded}
+									isEventAdmin={true}
+									eventLogoUrl={eventLogoUrl}
 									eventConfig={eventConfig}
 									customFields={customFields}
 								/>

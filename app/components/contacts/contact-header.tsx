@@ -1,9 +1,9 @@
-import XCrossIcon from '@/components/icons/xcross-icon'
+import PenIcon from '@/components/icons/pen-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {createPageLink} from '@/utils/web-http/web'
 import {
 	ArrowDown01Icon,
 	ArrowUp01Icon,
-	Edit01Icon,
 	UnfoldMoreIcon,
 	ViewOffIcon,
 } from '@hugeicons/react'
@@ -96,7 +96,7 @@ export function ContactHeader({
 									onClick={() => setOpenRename(true)}
 									className="!outline-0 !ring-0 w-full justify-start !border-0"
 								>
-									<Edit01Icon className="size-4" />
+									<PenIcon className="size-4" />
 									<span>Rename</span>
 								</Button>
 							</DropdownMenuItem>
@@ -107,7 +107,7 @@ export function ContactHeader({
 									onClick={() => setOpenDelete(true)}
 									className="!outline-0 text-destructive hover:!text-destructive/90 !ring-0 w-full justify-start !border-0"
 								>
-									<XCrossIcon className="size-4" />
+									<XMarkIcon className="size-4" />
 									<span>Delete</span>
 								</Button>
 							</DropdownMenuItem>

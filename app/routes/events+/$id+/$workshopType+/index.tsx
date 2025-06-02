@@ -1,3 +1,4 @@
+import PenIcon from '@/components/icons/pen-icon'
 import {
 	Accordion,
 	AccordionContent,
@@ -12,7 +13,6 @@ import {
 	Delete02Icon,
 	Hexagon01Icon,
 	MoreVerticalCircle01Icon,
-	PencilEdit01Icon,
 	PlusSignSquareIcon,
 } from '@hugeicons/react'
 import {Link, Outlet, useFetcher} from 'react-router'
@@ -286,7 +286,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 																	to={`/events/${event.id}/${workshopType}/${workshop.id}/edit?workshop=${workshop.id}`}
 																	className="w-full flex items-center gap-x-2"
 																>
-																	<PencilEdit01Icon className="size-4" />
+																	<PenIcon className="size-4" />
 																	<span>Edit</span>
 																</Link>
 															</DropdownMenuItem>

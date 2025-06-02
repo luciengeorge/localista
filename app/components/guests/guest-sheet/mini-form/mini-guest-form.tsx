@@ -1,8 +1,8 @@
+import PenIcon from '@/components/icons/pen-icon'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {type action as ratingAction} from '@/routes/api+/guests+/$id+/rating'
 import {type loader as guestViewLoader} from '@/routes/api+/mini_guest_forms+/$id'
 import {cn} from '@/utils/misc/misc'
-import {PencilEdit02Icon} from '@hugeicons/react'
 import {motion} from 'motion/react'
 import {useQueryState} from 'nuqs'
 import {useCallback, useEffect, useState} from 'react'
@@ -167,7 +167,7 @@ export function MiniGuestForm({
 				className="absolute z-10 top-1 right-1 text-muted-foreground hover:text-primary"
 			>
 				<span>Edit Form</span>
-				<PencilEdit02Icon className="size-4" />
+				<PenIcon className="size-4" />
 			</Button>
 			<ScrollArea className="mt-10">
 				{showRating ? (
