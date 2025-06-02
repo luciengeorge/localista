@@ -131,12 +131,8 @@ export function RegistrationFormField({
 						<>
 							{isHydrated ? (
 								<div className="w-full [&>div]:!w-full [&>div]:mt-2 mb-4">
-									<Label
-										{...labelProps}
-										hidden={field.labelHidden}
-										required={field.required}
-									>
-										{field.label}
+									<Label {...labelProps} required={field.required}>
+										{field.label ?? capitalCase(field.name)}
 									</Label>
 									<IntlTelInput
 										initialValue={inputProps?.defaultValue as string}
@@ -175,8 +171,7 @@ export function RegistrationFormField({
 								<Field
 									className="grow"
 									labelProps={{
-										hidden: field.labelHidden,
-										children: field.label,
+										children: field.label ?? capitalCase(field.name),
 										...labelProps,
 									}}
 									inputProps={{
@@ -193,12 +188,8 @@ export function RegistrationFormField({
 						</>
 					) : customFieldMetaData ? (
 						<div className="flex flex-col w-full">
-							<Label
-								{...labelProps}
-								hidden={field.labelHidden}
-								required={field.required}
-							>
-								{field.label}
+							<Label {...labelProps} required={field.required}>
+								{field.label ?? capitalCase(field.name)}
 							</Label>
 							<ContactCustomFieldFieldset
 								fieldMetaData={customFieldMetaData}
@@ -213,8 +204,7 @@ export function RegistrationFormField({
 						<Field
 							className="grow"
 							labelProps={{
-								hidden: field.labelHidden,
-								children: field.label,
+								children: field.label ?? capitalCase(field.name),
 								...labelProps,
 							}}
 							inputProps={{

@@ -678,7 +678,6 @@ model FormField {
   name            String
   label           String?
   base            Boolean              @default(false)
-  labelHidden     Boolean              @default(false)
   required        Boolean              @default(true)
   placeholder     String?
   customFieldType CustomFieldDataType?

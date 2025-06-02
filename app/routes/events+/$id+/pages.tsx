@@ -100,7 +100,6 @@ export async function loader({
 									placeholder: true,
 									label: true,
 									base: true,
-									labelHidden: true,
 									required: true,
 									customFieldId: true,
 									customFieldType: true,
