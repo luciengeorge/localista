@@ -1,3 +1,4 @@
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
@@ -13,7 +14,7 @@ import {Label} from '@/components/ui/label'
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {cn} from '@/utils/misc/misc'
-import {LockedIcon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {LockedIcon, UnfoldMoreIcon} from '@hugeicons/react'
 import {capitalCase} from 'change-case'
 import pluralize from 'pluralize'
 import {useRef, useState} from 'react'
@@ -345,7 +346,9 @@ export default function ComboBoxInput({
 																		{option.locked ? (
 																			<LockedIcon className={'mr-2 h-4 w-4'} />
 																		) : value === option.value ? (
-																			<Tick02Icon className={'mr-2 h-4 w-4'} />
+																			<TickMarkIcon
+																				className={'mr-2 h-4 w-4'}
+																			/>
 																		) : null}
 																		{option.badge ? (
 																			<Badge
@@ -393,7 +396,7 @@ export default function ComboBoxInput({
 															{option.locked ? (
 																<LockedIcon className={'mr-2 h-4 w-4'} />
 															) : value === option.value ? (
-																<Tick02Icon className={'mr-2 h-4 w-4'} />
+																<TickMarkIcon className={'mr-2 h-4 w-4'} />
 															) : null}
 															{option.badge ? (
 																<Badge

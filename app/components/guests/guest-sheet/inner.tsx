@@ -1,4 +1,4 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {ContactAvatar} from '@/components/contacts/contact-avatar'
 import {EmptyState} from '@/components/empty-state'
 import {GuestSheetAbout} from '@/components/guests/guest-sheet/about'
@@ -13,7 +13,9 @@ import {ChecklistIcon} from '@/components/icons/checklist-icon'
 import {CloudIcon} from '@/components/icons/cloud-icon'
 import {FlameIcon} from '@/components/icons/flame-icon'
 import {MicrophoneIcon} from '@/components/icons/microphone-icon'
+import PenIcon from '@/components/icons/pen-icon'
 import {UserCrownIcon} from '@/components/icons/user_crown_icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {ReviewRegistrationForm} from '@/components/review-registration-form'
 import {Button} from '@/components/ui/button'
 import {
@@ -45,8 +47,6 @@ import {
 	Calendar03Icon,
 	CorporateIcon,
 	DocumentValidationIcon,
-	PencilEdit02Icon,
-	Tick02Icon,
 	UserGroupIcon,
 	Video02Icon,
 } from '@hugeicons/react'
@@ -202,7 +202,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 										size="icon"
 									>
 										<span className="sr-only">Edit guest contact</span>
-										<PencilEdit02Icon className="size-4" />
+										<PenIcon className="size-4" />
 									</Link>
 								) : null}
 							</div>
@@ -380,7 +380,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 									{guest.reviewStatus === ReviewStatus.PENDING ? (
 										<AlertCircleIcon className="size-4 text-warning" />
 									) : guest.reviewStatus === ReviewStatus.APPROVED ? (
-										<Tick02Icon className="size-4 text-success" />
+										<TickMarkIcon className="size-4 text-success" />
 									) : (
 										<XMarkIcon className="size-4 text-destructive" />
 									)}
@@ -473,7 +473,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 								{guest.reviewStatus === ReviewStatus.PENDING ? (
 									<AlertCircleIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
-									<Tick02Icon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+									<TickMarkIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								) : (
 									<XMarkIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
 								)}

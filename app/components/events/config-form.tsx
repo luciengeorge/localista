@@ -1,6 +1,7 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import ColorInput from '@/components/color-input'
 import {ErrorList, Form} from '@/components/forms'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {type action as createEditAction} from '@/routes/api+/events+/$id+/eventConfig'
 import {type action as resetAction} from '@/routes/api+/events+/$id+/eventConfig.reset'
@@ -27,7 +28,7 @@ import {
 	shiftHexColor,
 } from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
-import {Alert01Icon, RefreshIcon, Tick01Icon} from '@hugeicons/react'
+import {Alert01Icon, RefreshIcon} from '@hugeicons/react'
 import {type Address, type FontInfo} from '@prisma/client'
 import {EyeIcon} from 'lucide-react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
@@ -271,7 +272,7 @@ export function EventConfigForm({
 						className="rounded-full"
 					>
 						<span className="sr-only">Save Changes</span>
-						<Tick01Icon className="size-4" />
+						<TickMarkIcon className="size-4" />
 					</Button>
 
 					<Button

@@ -1,4 +1,3 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
 import {EventDetails} from '@/components/events/details/index.tsx'
 import MobileEventToolbox from '@/components/events/mobile-toolbox.tsx'
 import {RegistrationFormBuilder} from '@/components/events/registration-form-builder/index.tsx'

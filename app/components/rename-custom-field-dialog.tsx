@@ -1,8 +1,8 @@
+import PenIcon from "@/components/icons/pen-icon";
 import {type action as customFieldEditAction} from '@/routes/api+/customFields+/$id'
 import {CustomFieldEditSchema} from '@/utils/custom-field/schema'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint} from '@conform-to/zod'
-import {Edit01Icon} from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useEffect} from 'react'
@@ -49,7 +49,7 @@ export function RenameCustomFieldDialog({
 			<ResponsiveDialogContent>
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
-						<Edit01Icon className="size-6 text-primary" aria-hidden="true" />
+						<PenIcon className="size-6 text-primary" aria-hidden="true" />
 					</div>
 					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
 						<DialogHeader>

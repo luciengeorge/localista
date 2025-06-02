@@ -1,3 +1,4 @@
+import PenIcon from "@/components/icons/pen-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
 import {GroupMemberCard} from '@/components/group_member_card'
 import {Button, buttonVariants} from '@/components/ui/button'
@@ -8,7 +9,7 @@ import {prisma} from '@/utils/data/db.server'
 import {validatePostRequest} from '@/utils/forms/forms.server'
 import {cn} from '@/utils/misc/misc'
 import {invariantResponse} from '@epic-web/invariant'
-import {Delete02Icon, PencilEdit01Icon, UserGroupIcon} from '@hugeicons/react'
+import {Delete02Icon, UserGroupIcon} from '@hugeicons/react'
 import {
 	type Contact,
 	type ContactImage,
@@ -156,7 +157,7 @@ export default function Group({loaderData}: Route.ComponentProps) {
 								'px-0 bg-accent text-accent-foreground hover:text-primary',
 							)}
 						>
-							<PencilEdit01Icon className="size-6" />
+							<PenIcon className="size-6" />
 						</Link>
 						<Button
 							type="button"

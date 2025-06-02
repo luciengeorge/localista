@@ -1,3 +1,4 @@
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {
 	Command,
 	CommandGroup,
@@ -7,7 +8,7 @@ import {
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
 import {type RelativeFontSizeValues} from '@/routes/events+/p.$id+'
 import {cn} from '@/utils/misc/misc'
-import {RulerIcon, Tick02Icon} from '@hugeicons/react'
+import {RulerIcon} from '@hugeicons/react'
 import {useState} from 'react'
 
 interface Props {
@@ -39,7 +40,7 @@ export default function FontSizeSelect({
 									value={size}
 									onSelect={() => onValueChange(size)}
 								>
-									<Tick02Icon
+									<TickMarkIcon
 										className={cn(
 											'mr-2 h-4 w-4',
 											value === size ? 'opacity-100' : 'opacity-0',

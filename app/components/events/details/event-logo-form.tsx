@@ -1,4 +1,5 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import PenIcon from "@/components/icons/pen-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher.ts'
@@ -7,7 +8,6 @@ import {
 	type action as logoAction,
 } from '@/routes/api+/events+/$id+/logo.tsx'
 import {cn} from '@/utils/misc/misc'
-import {Edit01Icon} from '@hugeicons/react'
 import {useEffect, useRef} from 'react'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
@@ -118,7 +118,7 @@ export default function EventLogoForm({
 										className="gap-x-1"
 									>
 										<span>Edit</span>
-										<Edit01Icon className="size-4" />
+										<PenIcon className="size-4" />
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>Edit Logo</TooltipContent>

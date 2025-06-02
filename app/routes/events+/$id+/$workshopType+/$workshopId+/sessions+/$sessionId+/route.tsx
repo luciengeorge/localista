@@ -1,5 +1,7 @@
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {GuestCheckInScanner} from '@/components/guests/guests-list/guest-checkin-scanner'
+import PenIcon from '@/components/icons/pen-icon'
 import {SearchForm} from '@/components/search-form'
 import {Button} from '@/components/ui/button'
 import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card'
@@ -37,11 +39,9 @@ import {
 	Delete02Icon,
 	GridIcon,
 	MoreVerticalCircle01Icon,
-	PencilEdit01Icon,
 	PlayIcon,
 	QrCodeIcon,
 	StopIcon,
-	Tick01Icon,
 	UserIcon,
 } from '@hugeicons/react'
 import {EventType, ReviewStatus} from '@prisma/client'
@@ -439,7 +439,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 									to={`/events/${session.workshop.event.id}/${type}/${session.workshop.id}/sessions/${session.id}/edit?tab=${tab ?? 'guests'}`}
 								>
 									<span>Edit</span>
-									<PencilEdit01Icon className="size-4" />
+									<PenIcon className="size-4" />
 								</Link>
 							</DropdownMenuItem>
 							<DropdownMenuItem asChild>
@@ -556,7 +556,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 						className="w-full max-w-md"
 					>
 						<span>Session Ended</span>
-						<Tick01Icon />
+						<TickMarkIcon />
 					</Button>
 				)}
 			</div>

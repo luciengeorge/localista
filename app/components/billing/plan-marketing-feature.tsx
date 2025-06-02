@@ -1,4 +1,4 @@
-import {Tick02Icon} from '@hugeicons/react'
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import type Stripe from 'stripe'
 
 export function PlanMarketingFeature({
@@ -8,7 +8,7 @@ export function PlanMarketingFeature({
 }) {
 	return (
 		<li key={feature.name} className="flex items-center gap-x-3">
-			<Tick02Icon
+			<TickMarkIcon
 				variant="solid"
 				aria-hidden="true"
 				className="h-6 w-5 flex-none text-primary"

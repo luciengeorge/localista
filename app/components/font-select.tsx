@@ -1,3 +1,4 @@
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {
 	Command,
 	CommandEmpty,
@@ -10,7 +11,7 @@ import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
 import {type action as fontAction} from '@/routes/api+/fonts+/searchMany'
 import {updateTemporaryFontStyleTags} from '@/utils/misc/fonts'
 import {cn} from '@/utils/misc/misc'
-import {TextFontIcon, Tick02Icon} from '@hugeicons/react'
+import {TextFontIcon} from '@hugeicons/react'
 import {type FontInfo} from '@prisma/client'
 import {useCallback, useEffect, useState} from 'react'
 import {useFetcher} from 'react-router'
@@ -147,7 +148,7 @@ export default function FontSelect({
 												onFontSelectionChange(`${font.family}#${font.category}`)
 											}
 										>
-											<Tick02Icon
+											<TickMarkIcon
 												className={cn(
 													'mr-2 h-4 w-4',
 													fontSelectionInfo.name === font.family
@@ -189,7 +190,9 @@ export default function FontSelect({
 												)
 											}
 										>
-											<Tick02Icon className={cn('mr-2 h-4 w-4 opacity-100')} />
+											<TickMarkIcon
+												className={cn('mr-2 h-4 w-4 opacity-100')}
+											/>
 											<span
 												style={{
 													fontFamily: `'${fontSelectionInfo.name}', ${fontSelectionInfo.style}`,
@@ -216,7 +219,7 @@ export default function FontSelect({
 														)
 													}
 												>
-													<Tick02Icon
+													<TickMarkIcon
 														className={cn(
 															'mr-2 h-4 w-4',
 															fontSelectionInfo.name === font.family

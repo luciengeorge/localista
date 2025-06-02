@@ -1,4 +1,5 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {cn} from '@/utils/misc/misc'
 import * as React from 'react'
 
@@ -13,7 +14,7 @@ import {
 	CommandList,
 } from '@/components/ui/command'
 import {Popover, PopoverContent, PopoverTrigger} from '@/components/ui/popover'
-import {Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {UnfoldMoreIcon} from '@hugeicons/react'
 
 export type OptionType = {
 	label: string
@@ -101,7 +102,7 @@ function MultiSelect({
 										setOpen(true)
 									}}
 								>
-									<Tick02Icon
+									<TickMarkIcon
 										className={cn(
 											'mr-2 h-4 w-4',
 											selected.includes(option.value)

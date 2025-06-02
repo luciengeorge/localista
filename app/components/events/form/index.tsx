@@ -1,4 +1,4 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import PenIcon from "@/components/icons/pen-icon";
 import {ConnectStripeAccountForm} from '@/components/billing/connect-stripe-account-form'
 import {
 	ComboboxField,
@@ -9,6 +9,7 @@ import {
 	TipTapEditorField,
 	type ComboboxRecord,
 } from '@/components/forms.tsx'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {InputErrorWrapper} from '@/components/input_error_wrapper'
 import {Button, buttonVariants} from '@/components/ui/button.tsx'
 import {Label} from '@/components/ui/label'
@@ -28,7 +29,7 @@ import {
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {TZDate} from '@date-fns/tz'
-import {InformationCircleIcon, PencilEdit01Icon} from '@hugeicons/react'
+import {InformationCircleIcon} from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
 	EventType,
@@ -950,7 +951,7 @@ export function EventForm({
 																					imageInputRef.current?.click()
 																				}
 																			>
-																				<PencilEdit01Icon className="size-4" />
+																				<PenIcon className="size-4" />
 																			</Button>
 																			<Button
 																				type="button"

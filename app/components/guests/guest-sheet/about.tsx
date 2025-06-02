@@ -1,6 +1,7 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 import {ScrollArea} from '@/components/ui/scroll-area'
@@ -15,12 +16,7 @@ import {formatDate} from '@/utils/date-time/date-time'
 import {type getGuestlistFieldInfos} from '@/utils/guests/guests.server'
 import {cn} from '@/utils/misc/misc'
 import {removeProtocolFromLink} from '@/utils/web-http/web'
-import {
-	Logout01Icon,
-	MinusSignIcon,
-	Tick02Icon,
-	UserCheck02Icon,
-} from '@hugeicons/react'
+import {Logout01Icon, MinusSignIcon, UserCheck02Icon} from '@hugeicons/react'
 import {EventType} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
@@ -107,7 +103,7 @@ export function GuestSheetAbout({
 										</dt>
 										<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
 											{guest?.consentedToTermsAt ? (
-												<Tick02Icon className="size-5 text-green-600" />
+												<TickMarkIcon className="size-5 text-green-600" />
 											) : (
 												<XMarkIcon className="size-5 text-destructive" />
 											)}
@@ -125,7 +121,7 @@ export function GuestSheetAbout({
 										</dt>
 										<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
 											{guest?.consentedToMarketingAt ? (
-												<Tick02Icon className="size-5 text-green-600" />
+												<TickMarkIcon className="size-5 text-green-600" />
 											) : (
 												<XMarkIcon className="size-5 text-destructive" />
 											)}

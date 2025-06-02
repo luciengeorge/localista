@@ -1,5 +1,6 @@
 import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
 import {Field} from '@/components/forms'
+import PenIcon from '@/components/icons/pen-icon'
 import RsvpField from '@/components/rsvp_field'
 import {TruncatedText} from '@/components/truncated_text'
 import {Button} from '@/components/ui/button'
@@ -16,19 +17,13 @@ import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {useHydrated} from '@/hooks/use-hydrated'
 import {type action as deleteFieldAction} from '@/routes/api+/registration_forms+/$id.steps+/$stepId.fields.$fieldId'
 import {type loader} from '@/routes/events+/$id+/pages'
-import {getCoreFieldDecoratorProps} from '@/utils/contacts/contacts'
-import {getCustomFieldTypeDecoratorProps} from '@/utils/custom-field/custom_field'
 import {type CustomFieldFormFieldSchema} from '@/utils/custom-field/schema'
 import {shiftHexColor} from '@/utils/misc/colors'
 import {cn, getParsedPhoneNumber} from '@/utils/misc/misc'
 import {type FieldMetadata} from '@conform-to/react'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
-import {
-	MoreVerticalCircle01Icon,
-	MoveIcon,
-	PencilEdit01Icon,
-} from '@hugeicons/react'
+import {MoreVerticalCircle01Icon} from '@hugeicons/react'
 import {FieldType, type Rsvp} from '@prisma/client'
 import IntlTelInput from 'intl-tel-input/react'
 import {
@@ -39,6 +34,7 @@ import {
 } from 'react'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {type z} from 'zod'
+import DragIcon from '../../icons/drag-icon'
 import XMarkIcon from '../../icons/x-mark-icon'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 type FormFieldType = NonNullable<
@@ -112,10 +108,6 @@ export function RegistrationFormField({
 		transform: CSS.Transform.toString(transform),
 		transition,
 	}
-
-	const typeBadgeDecoratorProps = field.customFieldType
-		? getCustomFieldTypeDecoratorProps(field.customFieldType)
-		: getCoreFieldDecoratorProps(field.name)
 
 	async function deleteField() {
 		if (deleteFieldFetcher.state === 'idle' && !field.base) {
@@ -326,7 +318,7 @@ export function RegistrationFormField({
 										className="w-full flex items-center justify-start gap-x-3 h-auto"
 										onClick={() => setEditField(field.id)}
 									>
-										<PencilEdit01Icon className="size-4" />
+										<PenIcon className="size-4" />
 										<span>Edit question</span>
 									</Button>
 								</DropdownMenuItem>
@@ -354,7 +346,7 @@ export function RegistrationFormField({
 									{...listeners}
 								>
 									<span className="sr-only">Reposition question</span>
-									<MoveIcon className="size-4" />
+									<DragIcon className="size-5" />
 								</Button>
 							</TooltipTrigger>
 							<TooltipContent>Reposition question</TooltipContent>

@@ -1,9 +1,10 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {useCssSafeId} from '@/hooks/use-css-safe-id.ts'
 import {booleanToString} from '@/utils/forms/forms.ts'
 import {cn, isTargetInSelection} from '@/utils/misc/misc.ts'
 import {useInputControl} from '@conform-to/react'
-import {Calendar02Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {Calendar02Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {format} from 'date-fns'
 import {fromZonedTime, toZonedTime} from 'date-fns-tz'
 import {LoaderCircle} from 'lucide-react'
@@ -687,7 +688,7 @@ export function ComboboxField({
 									>
 										{record.name}
 										{selectedValue === record.value && (
-											<Tick02Icon className="size-4 text-primary shrink-0" />
+											<TickMarkIcon className="size-4 text-primary shrink-0" />
 										)}
 									</CommandItem>
 								))}

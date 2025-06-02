@@ -1,3 +1,4 @@
+import PenIcon from "@/components/icons/pen-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
 import {CellHeaderSortable, DataTable} from '@/components/data_table'
 import {Avatar, AvatarFallback} from '@/components/ui/avatar'
@@ -16,7 +17,6 @@ import {
 	CancelCircleIcon,
 	CheckmarkCircle01Icon,
 	Clock01Icon,
-	PencilEdit02Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
 import {
@@ -313,7 +313,7 @@ export function GuestsTable({
 							prefetch="intent"
 							preventScrollReset
 						>
-							<PencilEdit02Icon className="size-5" />
+							<PenIcon className="size-5" />
 							<span className="sr-only">Edit guest</span>
 						</Link>
 						<Button

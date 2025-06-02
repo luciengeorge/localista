@@ -1,4 +1,5 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {
 	ContactSchema,
 	type RowSchema,
@@ -9,7 +10,6 @@ import {
 	ArrowDown01Icon,
 	ArrowRight02Icon,
 	MinusSignIcon,
-	Tick02Icon,
 } from '@hugeicons/react'
 import {CustomFieldDataType, type CustomField} from '@prisma/client'
 import {
@@ -340,7 +340,7 @@ function Header({
 									{field}
 									{(headerId && matches[headerId] === field) ||
 									usedColumns.includes(field) ? (
-										<Tick02Icon className="size-4 text-primary" />
+										<TickMarkIcon className="size-4 text-primary" />
 									) : null}
 								</Button>
 							))}
@@ -363,7 +363,7 @@ function Header({
 										>
 											{capitalCase(customField.name)}
 											{headerId && matchesValues.has(customField.name) ? (
-												<Tick02Icon className="size-4 text-primary" />
+												<TickMarkIcon className="size-4 text-primary" />
 											) : null}
 										</Button>
 									))}
@@ -383,7 +383,7 @@ function Header({
 								>
 									{capitalCase(customDataType)}
 									{headerId && matches[headerId] === customDataType ? (
-										<Tick02Icon className="size-4 text-primary" />
+										<TickMarkIcon className="size-4 text-primary" />
 									) : null}
 								</Button>
 							))}

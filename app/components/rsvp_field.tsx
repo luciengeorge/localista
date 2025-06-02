@@ -1,8 +1,9 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {Label} from '@/components/ui/label'
 import {cn} from '@/utils/misc/misc'
-import {Tick02Icon, UserQuestion02Icon} from '@hugeicons/react'
+import {UserQuestion02Icon} from '@hugeicons/react'
 import {Rsvp} from '@prisma/client'
 import {type LabelHTMLAttributes, useState} from 'react'
 import {ErrorList} from './forms'
@@ -53,7 +54,7 @@ export default function RsvpField({
 					)}
 					style={buttonStyle}
 				>
-					Going <Tick02Icon className="size-4" />
+					Going <TickMarkIcon className="size-4" />
 				</Button>
 				<Button
 					type="button"

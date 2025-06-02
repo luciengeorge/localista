@@ -2,6 +2,7 @@ import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomFieldFormDialog} from '@/components/custom-field-form-dialog'
 import {EmptyState} from '@/components/empty-state'
 import {Field, SwitchField} from '@/components/forms'
+import PenIcon from '@/components/icons/pen-icon'
 import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import ArticleContainer from '@/components/ui/article-container'
 import {Button} from '@/components/ui/button'
@@ -36,13 +37,7 @@ import {
 	sortableKeyboardCoordinates,
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import {
-	Delete02Icon,
-	Edit01Icon,
-	LockedIcon,
-	PencilEdit01Icon,
-	QuestionIcon,
-} from '@hugeicons/react'
+import {Delete02Icon, LockedIcon, QuestionIcon} from '@hugeicons/react'
 import {FieldType, type CustomField} from '@prisma/client'
 import {Fragment, useEffect, useRef, useState} from 'react'
 import {
@@ -430,7 +425,7 @@ export function RegistrationFormBuilder({
 													color: eventConfig?.accentColor ?? '',
 												}}
 											>
-												<PencilEdit01Icon className="size-6" />
+												<PenIcon className="size-6" />
 												<span>Edit</span>
 											</Button>
 										</div>
@@ -546,7 +541,7 @@ export function RegistrationFormBuilder({
 											>
 												<p className="relative flex items-center gap-x-1 font-heading !normal-case ">
 													{form.marketingConsentUrl ? (
-														<Edit01Icon className="size-4" />
+														<PenIcon className="size-4" />
 													) : (
 														<PlusSignIcon className="size-4" />
 													)}
@@ -570,7 +565,7 @@ export function RegistrationFormBuilder({
 											>
 												<p className="relative flex items-center gap-x-1 font-heading !normal-case ">
 													{form.termsConsentUrl ? (
-														<Edit01Icon className="size-4" />
+														<PenIcon className="size-4" />
 													) : (
 														<PlusSignIcon className="size-4" />
 													)}
@@ -640,7 +635,7 @@ export function RegistrationFormBuilder({
 															<span className="sr-only">
 																Change submit button text
 															</span>
-															<PencilEdit01Icon className="size-4" />
+															<PenIcon className="size-4" />
 														</Button>
 													</TooltipTrigger>
 													<TooltipContent>

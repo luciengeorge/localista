@@ -1,3 +1,4 @@
+import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {
 	ComboboxField,
 	type ComboboxRecord,
@@ -25,7 +26,7 @@ import {type action as placeDetailsAction} from '@/routes/api+/address+/place'
 import {type action as addressAction} from '@/routes/api+/address+/search'
 import {formatAddress} from '@/utils/events/events'
 import {cn} from '@/utils/misc/misc'
-import {Alert01Icon, Tick02Icon, UnfoldMoreIcon} from '@hugeicons/react'
+import {Alert01Icon, UnfoldMoreIcon} from '@hugeicons/react'
 import {
 	type Address,
 	type Event,
@@ -292,7 +293,7 @@ export function EventAddressSelect({
 												value={prediction.value}
 												onSelect={onSelectValue}
 											>
-												<Tick02Icon
+												<TickMarkIcon
 													className={cn(
 														'mr-2 h-4 w-4',
 														placeId.value === prediction.value
