@@ -117,11 +117,9 @@ export function CustomFieldFormDialog({
 					</div>
 					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<ResponsiveDialogHeader>
-							<ResponsiveDialogTitle>
-								Add a column to your contacts
-							</ResponsiveDialogTitle>
+							<ResponsiveDialogTitle>Add a new question</ResponsiveDialogTitle>
 							<ResponsiveDialogDescription>
-								Add a new column to your contacts to capture more information.
+								Add a new question to your CRM to be able to use in your forms.
 							</ResponsiveDialogDescription>
 						</ResponsiveDialogHeader>
 					</div>
@@ -134,11 +132,14 @@ export function CustomFieldFormDialog({
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
 					<Field
-						inputProps={{...getInputProps(fields.name, {type: 'text'})}}
-						labelProps={{children: 'Name', htmlFor: fields.name.id}}
+						inputProps={{
+							...getInputProps(fields.name, {type: 'text'}),
+							placeholder: 'Question Name',
+						}}
+						labelProps={{children: '', htmlFor: fields.name.id}}
 						errors={fields.name.errors}
 					/>
-					<Label required>Field Type</Label>
+					<Label required>Question Type</Label>
 					<input
 						{...getInputProps(fields.datatype, {type: 'hidden'})}
 						value={datatypeField.value}

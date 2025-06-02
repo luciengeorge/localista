@@ -269,15 +269,17 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 		return (
 			<div className={className}>
 				<div className={cn('text-left', labelWrapperClassName)}>
-					<Label
-						htmlFor={id}
-						required={
-							required === true &&
-							type !== 'hidden' &&
-							labelProps.children !== undefined
-						}
-						{...labelProps}
-					/>
+					{labelProps.children ? (
+						<Label
+							htmlFor={id}
+							required={
+								required === true &&
+								type !== 'hidden' &&
+								labelProps.children !== undefined
+							}
+							{...labelProps}
+						/>
+					) : null}
 					{badgeCrmSync && badgeCrmSync.length ? (
 						<Badge variant="primary">{badgeCrmSync}</Badge>
 					) : null}
