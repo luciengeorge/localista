@@ -2,7 +2,6 @@ import {type LoaderReturnType} from '@/routes/events+/index.tsx'
 import {formatTime, getAbbreviation} from '@/utils/date-time/date-time.ts'
 import {formatAddress} from '@/utils/events/events.ts'
 import {cn} from '@/utils/misc/misc.ts'
-import {PinLocation03Icon} from '@hugeicons/react'
 import {formatDistance, isAfter, isBefore} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
 import {useEffect, useState} from 'react'
@@ -10,6 +9,7 @@ import {Link} from 'react-router'
 import {getEventPlaceholderImageUrl} from '../utils/events/events.client.ts'
 import {Calendar} from './calendar.tsx'
 import {LocalistaEnvelope} from './icons/localista-envelope.tsx'
+import LocationPinIcon from './icons/location-pin-icon.tsx'
 import {AspectRatio} from './ui/aspect-ratio.tsx'
 import {Badge} from './ui/badge.tsx'
 import {Card, CardContent, CardHeader, CardTitle} from './ui/card.tsx'
@@ -135,10 +135,7 @@ export function EventCard({
 				<CardContent>
 					{address ? (
 						<div className="flex items-center gap-2 text-ellipsis overflow-hidden text-nowrap">
-							<PinLocation03Icon
-								className="size-5 text-primary shrink-0"
-								variant="solid"
-							/>
+							<LocationPinIcon className="size-5 text-primary shrink-0" />
 							<span className="text-xs sm:text-base text-ellipsis overflow-hidden text-nowrap">
 								{address}
 							</span>

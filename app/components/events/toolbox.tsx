@@ -13,10 +13,10 @@ import {type Route as PagesRoute} from '@/routes/events+/$id+/pages'
 import {type PreviewEventConfig} from '@/routes/events+/p.$id+'
 import {getEventPublicUrl} from '@/utils/events/events.ts'
 import {cn} from '@/utils/misc/misc.ts'
-import {ArrowDownDoubleIcon} from '@hugeicons/react'
 import {convert} from 'html-to-text'
 import {useState} from 'react'
 import {toast} from 'sonner'
+import DoubleChevronLeftIcon from '../icons/double-chevron-left-icon'
 
 type PagesLoaderData = PagesRoute.ComponentProps['loaderData']
 
@@ -81,11 +81,8 @@ export default function EventToolbox({
 				)}
 				onClick={() => setOpen(!open)}
 			>
-				<ArrowDownDoubleIcon
-					className={cn(
-						'size-4 transition-transform',
-						open ? '-rotate-90' : 'rotate-90',
-					)}
+				<DoubleChevronLeftIcon
+					className={cn('size-4 transition-transform', {'-rotate-180': open})}
 				/>
 			</Button>
 			<ScrollArea className="h-full mt-10">

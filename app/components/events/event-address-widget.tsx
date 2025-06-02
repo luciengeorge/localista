@@ -1,6 +1,7 @@
 import {lightenHexColor, shiftHexColor} from '@/utils/misc/colors'
 import {cn} from '@/utils/misc/misc'
-import {PinLocation03Icon, SquareArrowUpRightIcon} from '@hugeicons/react'
+import {SquareArrowUpRightIcon} from '@hugeicons/react'
+import LocationPinIcon from '../icons/location-pin-icon'
 import {buttonVariants} from '../ui/button'
 
 interface EventAddressWidgetProps {
@@ -34,9 +35,8 @@ export default function EventAddressWidget({
 				}}
 				suppressHydrationWarning
 			>
-				<PinLocation03Icon
+				<LocationPinIcon
 					className="size-5 text-primary"
-					variant="solid"
 					style={{color: color ?? ''}}
 					suppressHydrationWarning
 				/>
