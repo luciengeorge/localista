@@ -184,14 +184,6 @@ export async function createRegistrationForm(
 			label: 'Last Name',
 			base: true,
 		},
-		{
-			stepId: step.id,
-			order: 4,
-			type: FieldType.RSVP,
-			name: 'rsvp',
-			label: 'RSVP',
-			base: true,
-		},
 	]
 
 	for (const field of formFields) {

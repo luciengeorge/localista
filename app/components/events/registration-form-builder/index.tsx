@@ -37,7 +37,7 @@ import {
 	sortableKeyboardCoordinates,
 	verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import {Delete02Icon, LockedIcon, QuestionIcon} from '@hugeicons/react'
+import {Delete02Icon, QuestionIcon} from '@hugeicons/react'
 import {FieldType, type CustomField} from '@prisma/client'
 import {Fragment, useEffect, useRef, useState} from 'react'
 import {
@@ -46,6 +46,8 @@ import {
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
+import RsvpField from '../../rsvp-field'
+import EventLogo from '../logo'
 import {RegistrationFormField} from './field'
 import {FieldForm} from './field-form'
 type LoaderReturnType = Awaited<ReturnType<typeof loader>>
@@ -105,9 +107,15 @@ export function RegistrationFormBuilder({
 	setFormStepNumber,
 	eventConfig,
 	customFields,
+	eventLogoAdded,
+	eventLogoUrl,
+	isEventAdmin,
 }: {
 	form: FormType
-	event: {client: {name: string}}
+	event: {id: string; client: {name: string}}
+	eventLogoAdded: boolean
+	eventLogoUrl?: string
+	isEventAdmin?: boolean
 	formStepNumber: number
 	setFormStepNumber: React.Dispatch<React.SetStateAction<number>>
 	eventConfig?: PreviewEventConfig | null
@@ -224,6 +232,7 @@ export function RegistrationFormBuilder({
 	const editStepFormRef = useRef<HTMLFormElement | null>(null)
 
 	const stepTitleInputRef = useRef<HTMLInputElement>(null)
+	const submitButtonTextInputRef = useRef<HTMLInputElement>(null)
 
 	async function editStepSubmit(manualData?: {
 		stepId: string
@@ -377,10 +386,17 @@ export function RegistrationFormBuilder({
 									</editStepFetcher.Form>
 								</DialogContent>
 							</Dialog>
+							<EventLogo
+								eventId={event.id}
+								eventLogoAdded={eventLogoAdded}
+								eventConfig={eventConfig}
+								eventLogoUrl={eventLogoUrl}
+								isEventAdmin={isEventAdmin}
+							/>
 							<TabsContent
 								key={`step-${step.id}`}
 								value={`${step.number}`}
-								className="relative"
+								className="relative mt-4"
 							>
 								<div className="flex justify-between items-center flex-row-reverse">
 									{step.number !== 1 ? (
@@ -468,7 +484,10 @@ export function RegistrationFormBuilder({
 									)}
 								</div>
 								<h2
-									className={cn(titleEventConfigProps.className)}
+									className={
+										(cn(titleEventConfigProps.className),
+										'font-heading text-lg !font-normal normal-case')
+									}
 									{...titleEventConfigProps.props}
 								>
 									<span>Hosted by {event?.client.name ?? 'Localista'}</span>
@@ -585,82 +604,88 @@ export function RegistrationFormBuilder({
 									<Button
 										type="button"
 										variant="unset"
-										className="w-full mt-2 bg-black text-white hover:text-white rounded-xl h-10 px-3 hover:opacity-85 transition-all max-w-[500px]"
+										className="w-full mt-2 bg-black text-white hover:text-white rounded-xl h-10 px-3 hover:opacity-85 transition-all max-w-[500px] font-heading normal-case"
 										onClick={() => setCreateFieldOpen(true)}
 									>
 										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
-										Add Question
+										add a question
 									</Button>
 									{step.number === form.steps.length ? (
-										<div className="w-full flex items-center gap-x-3">
+										<>
 											<Tooltip>
-												<TooltipTrigger asChild>
-													<Button
-														type="button"
-														className={cn(
-															buttonEventConfigProps.className,
-															'w-full',
-														)}
-														{...{
-															...buttonEventConfigProps.props,
-															style: {
-																...buttonEventConfigProps.props.style,
+												<TooltipTrigger>
+													<div className="w-full pointer-events-none touch-none">
+														<RsvpField
+															value="YES"
+															buttonStyle={{
+																backgroundColor: eventConfig?.btnColor,
 																color: eventConfig?.btnColor
 																	? getContrastingColor(
 																			eventConfig.btnColor,
 																			'very high',
 																		)
 																	: '',
-															},
-														}}
-													>
-														{form.submitButtonText ?? 'Submit'}
-													</Button>
+															}}
+														/>
+													</div>
 												</TooltipTrigger>
-												<TooltipContent>
-													This is a preview button
+												<TooltipContent align="start">
+													Just a preview, these buttons won't work
 												</TooltipContent>
 											</Tooltip>
+											<div className="w-full flex items-center gap-x-3">
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															type="button"
+															className={cn(
+																buttonEventConfigProps.className,
+																'w-full',
+															)}
+															{...{
+																...buttonEventConfigProps.props,
+																style: {
+																	...buttonEventConfigProps.props.style,
+																	color: eventConfig?.btnColor
+																		? getContrastingColor(
+																				eventConfig.btnColor,
+																				'very high',
+																			)
+																		: '',
+																},
+															}}
+														>
+															{form.submitButtonText ?? 'Submit'}
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent align="start">
+														Just a preview, this button won't work
+													</TooltipContent>
+												</Tooltip>
 
-											<div className="flex items-center gap-x-2">
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<Button
-															type="button"
-															variant="link"
-															size="icon"
-															className="hover:bg-secondary-100"
-															onClick={() => setUpdateFormOpen(true)}
-														>
-															<span className="sr-only">
-																Change submit button text
-															</span>
-															<PenIcon className="size-4" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>
-														Change submit button text
-													</TooltipContent>
-												</Tooltip>
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<Button
-															type="button"
-															variant="ghost"
-															className="hover:bg-secondary-100"
-															size="icon"
-															disabled={true}
-														>
-															<span className="sr-only">Move is locked</span>
-															<LockedIcon className="size-4" />
-														</Button>
-													</TooltipTrigger>
-													<TooltipContent>
-														Can't reposition the submit button
-													</TooltipContent>
-												</Tooltip>
+												<div className="flex items-center gap-x-2">
+													<Tooltip>
+														<TooltipTrigger asChild>
+															<Button
+																type="button"
+																variant="link"
+																size="icon"
+																className="hover:bg-secondary-100"
+																onClick={() => setUpdateFormOpen(true)}
+															>
+																<span className="sr-only">
+																	Change submit button text
+																</span>
+																<PenIcon className="size-5" />
+															</Button>
+														</TooltipTrigger>
+														<TooltipContent>
+															Change submit button text
+														</TooltipContent>
+													</Tooltip>
+												</div>
 											</div>
-										</div>
+										</>
 									) : null}
 								</div>
 							</TabsContent>
@@ -696,6 +721,21 @@ export function RegistrationFormBuilder({
 					/>
 					<Dialog open={updateFormOpen} onOpenChange={setUpdateFormOpen}>
 						<DialogContent>
+							{form.submitButtonText ? (
+								<Button
+									type="button"
+									variant="link-destructive"
+									className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+									onClick={() => {
+										if (submitButtonTextInputRef.current) {
+											submitButtonTextInputRef.current.value = ''
+											updateForm()
+										}
+									}}
+								>
+									Back to default
+								</Button>
+							) : null}
 							<DialogTitle>Edit Registration Form</DialogTitle>
 							<updateFormFetcher.Form
 								ref={updateFormFormRef}
@@ -704,14 +744,15 @@ export function RegistrationFormBuilder({
 							>
 								<AuthenticityTokenInput />
 								<HoneypotInputs />
-								<Field
+								{/* <Field
 									labelProps={{children: 'Redirect To'}}
 									inputProps={{
 										name: 'redirectTo',
 										defaultValue: form.redirectTo ?? '',
 									}}
-								/>
+								/> */}
 								<Field
+									ref={submitButtonTextInputRef}
 									labelProps={{children: 'Submit Button Text'}}
 									inputProps={{
 										name: 'submitButtonText',

@@ -1,4 +1,4 @@
-import PenIcon from "@/components/icons/pen-icon";
+import PenIcon from '@/components/icons/pen-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
@@ -104,7 +104,7 @@ export default function EventLogoForm({
 						<img
 							src={eventLogoUrl}
 							alt="Custom event logo"
-							className="object-contain rounded-md border-1 bg-muted overflow-hidden h-full"
+							className="object-contain rounded-md overflow-hidden h-full border border-dashed border-muted"
 							style={{maxHeight: `${size}px`}}
 						/>
 						<div className="flex flex-col gap-y-2 justify-between">

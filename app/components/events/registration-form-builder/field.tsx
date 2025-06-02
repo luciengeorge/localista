@@ -1,7 +1,6 @@
 import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
 import {Field} from '@/components/forms'
 import PenIcon from '@/components/icons/pen-icon'
-import RsvpField from '@/components/rsvp_field'
 import {TruncatedText} from '@/components/truncated_text'
 import {Button} from '@/components/ui/button'
 import {
@@ -24,7 +23,6 @@ import {type FieldMetadata} from '@conform-to/react'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
 import {MoreVerticalCircle01Icon} from '@hugeicons/react'
-import {FieldType, type Rsvp} from '@prisma/client'
 import IntlTelInput from 'intl-tel-input/react'
 import {
 	useState,
@@ -85,16 +83,12 @@ export function RegistrationFormField({
 	setEditField,
 	color,
 	inputStyle,
-	buttonStyle,
 	formBgColor,
 	onChange,
 	...props
 }: RegistrationFormFieldProps) {
 	const isHydrated = useHydrated()
-	const isRSVP = field.type === FieldType.RSVP
 	const isPhone = field.name === 'phone'
-
-	const [rsvpValue, setRsvpValue] = useState<Rsvp | undefined>(undefined)
 	const [phoneValue, setPhoneValue] = useState<string | undefined>(undefined)
 	const phone = getParsedPhoneNumber(phoneValue)
 
@@ -132,21 +126,7 @@ export function RegistrationFormField({
 		>
 			{mode !== 'edit' ? (
 				<>
-					{isRSVP ? (
-						<RsvpField
-							inputProps={inputProps}
-							value={rsvpValue}
-							label={!field.labelHidden ? field.label : ''}
-							labelProps={labelProps}
-							onValueChange={v => {
-								setRsvpValue(v)
-								onChange?.()
-							}}
-							required={field.required}
-							buttonStyle={buttonStyle}
-							errors={errors}
-						/>
-					) : isPhone ? (
+					{isPhone ? (
 						<>
 							{isHydrated ? (
 								<div className="w-full [&>div]:!w-full [&>div]:mt-2 mb-4">

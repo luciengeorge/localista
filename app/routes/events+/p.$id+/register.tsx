@@ -74,6 +74,8 @@ import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
 import {z, type ZodTypeAny} from 'zod'
+import RsvpField from '~/app/components/rsvp-field'
+import {TruncatedText} from '~/app/components/truncated_text'
 import {type Route} from './+types/register'
 
 export const links: Route.LinksFunction = () => {
@@ -1297,27 +1299,29 @@ export default function Register({
 	return form ? (
 		<>
 			<ArticleContainer>
-				<BackLink
-					to={`/events/p/${event.id}`}
-					className={cn('mb-3', {'hover:opacity-85': eventConfig?.bgColor})}
-					style={{
-						color: eventConfig?.bgColor
-							? getContrastingColor(eventConfig.bgColor)
-							: '',
-					}}
-				>
-					Back to Event Page
-				</BackLink>
-				<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-y-2 mb-2">
-					<p
-						className="sm:text-center font-heading text-sm text-secondary"
+				<div className="flex w-full justify-between">
+					<BackLink
+						to={`/events/p/${event.id}`}
+						className={cn('mb-3', {
+							'hover:opacity-85': eventConfig?.bgColor,
+						})}
 						style={{
 							color: eventConfig?.bgColor
-								? getContrastingColor(eventConfig.bgColor)
+								? getContrastingColor(eventConfig.bgColor, 'high')
 								: '',
 						}}
 					>
-						{event.title} - Registration
+						Back to Event Page
+					</BackLink>
+					<p
+						className="font-heading text-sm"
+						style={{
+							color: eventConfig?.bgColor
+								? getContrastingColor(eventConfig.bgColor, 'high')
+								: '',
+						}}
+					>
+						<TruncatedText text={event.title} maxLength={30} />
 					</p>
 				</div>
 				<EventLogo
@@ -1392,10 +1396,13 @@ export default function Register({
 								{step.title}
 							</h1>
 							<h2
-								className="text-lg font-unbounded"
+								className={
+									(cn(titleEventConfigProps.className),
+									'font-heading text-lg !font-normal normal-case')
+								}
 								{...titleEventConfigProps.props}
 							>
-								{step.subTitle}
+								<span>Hosted by {event?.client.name ?? 'Localista'}</span>
 							</h2>
 							<div id={`step-${step.number}-fields`}>
 								{step.fields
@@ -1457,7 +1464,11 @@ export default function Register({
 										)
 									})}
 							</div>
-							<div className="mt-6">
+							<div
+								className={cn({
+									'mt-6': form.marketingConsentUrl || form.termsConsentUrl,
+								})}
+							>
 								{step.number < form.steps.length ? (
 									<Button
 										type="button"
@@ -1586,6 +1597,20 @@ export default function Register({
 												<ErrorList errors={conformFields.consent.errors} />
 											</div>
 										) : null}
+										<RsvpField
+											inputProps={getInputProps(conformFields.rsvp, {
+												type: 'hidden',
+											})}
+											buttonStyle={{
+												backgroundColor: eventConfig?.btnColor,
+												color: eventConfig?.btnColor
+													? getContrastingColor(
+															eventConfig.btnColor,
+															'very high',
+														)
+													: '',
+											}}
+										/>
 										<div className="flex flex-col sm:flex-row sm:items-center gap-2">
 											<Button
 												type="submit"
@@ -1599,7 +1624,10 @@ export default function Register({
 													style: {
 														...buttonEventConfigProps.props.style,
 														color: eventConfig?.btnColor
-															? getContrastingColor(eventConfig.btnColor)
+															? getContrastingColor(
+																	eventConfig.btnColor,
+																	'very high',
+																)
 															: '',
 													},
 												}}
