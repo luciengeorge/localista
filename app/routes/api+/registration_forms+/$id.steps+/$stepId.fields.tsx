@@ -13,7 +13,7 @@ import type {Route} from './+types/$stepId.fields'
 export const FieldSchema = z.object({
 	name: string(),
 	type: z.nativeEnum(FieldType),
-	label: z.string(),
+	label: z.string().optional(),
 	placeholder: z
 		.string()
 		.optional()
@@ -25,11 +25,6 @@ export const FieldSchema = z.object({
 		.default('off')
 		.transform(value => value === 'on')
 		.pipe(z.boolean()), // Ensures type is strictly boolean
-	labelHidden: z
-		.union([z.literal('on'), z.literal('off')])
-		.default('off')
-		.transform(value => value === 'on')
-		.pipe(z.boolean()),
 })
 
 export async function action({request, params}: Route.ActionArgs) {

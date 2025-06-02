@@ -676,7 +676,7 @@ model FormField {
   order           Int
   type            FieldType
   name            String
-  label           String
+  label           String?
   base            Boolean              @default(false)
   labelHidden     Boolean              @default(false)
   required        Boolean              @default(true)

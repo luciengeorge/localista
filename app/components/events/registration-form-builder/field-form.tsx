@@ -124,7 +124,6 @@ export function FieldForm({
 			type: field?.type || FieldType.CONTACT,
 			label: field?.label || '',
 			required: field?.required ? 'on' : 'off',
-			labelHidden: field?.labelHidden ? 'on' : 'off',
 			placeholder: field?.placeholder || '',
 			customFieldId: field?.customFieldId,
 			customFieldType: field?.customFieldType,
@@ -141,7 +140,6 @@ export function FieldForm({
 	const labelControl = useInputControl(fieldFormFields.label)
 	const placeholderControl = useInputControl(fieldFormFields.placeholder)
 	const requiredControl = useInputControl(fieldFormFields.required)
-	const labelHiddenControl = useInputControl(fieldFormFields.labelHidden)
 	const customFieldIdControl = useInputControl(fieldFormFields.customFieldId)
 	const customFieldTypeControl = useInputControl(
 		fieldFormFields.customFieldType,
@@ -151,10 +149,9 @@ export function FieldForm({
 		if (field) {
 			nameControl.change(field.name)
 			typeControl.change(field.type)
-			labelControl.change(field.label)
+			labelControl.change(field.label ?? undefined)
 			placeholderControl.change(field.placeholder ?? undefined)
 			requiredControl.change(field.required ? 'on' : 'off')
-			labelHiddenControl.change(field.labelHidden ? 'on' : 'off')
 			customFieldIdControl.change(field.customFieldId ?? undefined)
 			customFieldTypeControl.change(field.customFieldType ?? undefined)
 		}
@@ -186,7 +183,6 @@ export function FieldForm({
 		labelControl.change('')
 		placeholderControl.change('')
 		requiredControl.change('off')
-		labelHiddenControl.change('off')
 		customFieldIdControl.change(undefined)
 		customFieldTypeControl.change(undefined)
 	}
@@ -308,12 +304,7 @@ export function FieldForm({
 							inputProps={{
 								name: 'label',
 								value: labelControl.value,
-								onChange: e => {
-									labelControl.change(e.target.value)
-									if (e.target.value !== '') {
-										labelHiddenControl.change('off')
-									}
-								},
+								onChange: e => labelControl.change(e.target.value),
 							}}
 							errors={fieldFormFields.label.errors}
 						/>
@@ -326,12 +317,7 @@ export function FieldForm({
 							inputProps={{
 								name: 'placeholder',
 								value: placeholderControl.value,
-								onChange: e => {
-									placeholderControl.change(e.target.value)
-									if (e.target.value === '') {
-										labelHiddenControl.change('off')
-									}
-								},
+								onChange: e => placeholderControl.change(e.target.value),
 							}}
 							errors={fieldFormFields.placeholder.errors}
 						/>

@@ -23,6 +23,7 @@ import {type FieldMetadata} from '@conform-to/react'
 import {useSortable} from '@dnd-kit/sortable'
 import {CSS} from '@dnd-kit/utilities'
 import {MoreVerticalCircle01Icon} from '@hugeicons/react'
+import {capitalCase} from 'change-case'
 import IntlTelInput from 'intl-tel-input/react'
 import {
 	useState,
@@ -246,7 +247,7 @@ export function RegistrationFormField({
 							<div className="flex items-center gap-x-2">
 								<p className="relative">
 									<TruncatedText
-										text={field.label}
+										text={field.label ?? capitalCase(field.name)}
 										maxLength={40}
 										className="!font-heading !normal-case"
 									/>
