@@ -1,5 +1,5 @@
-import PlusSignIcon from "@/components/icons/plus-sign-icon";
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button} from '@/components/ui/button'
 import {Label} from '@/components/ui/label'
 import {cn} from '@/utils/misc/misc'

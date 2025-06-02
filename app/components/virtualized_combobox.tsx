@@ -1,4 +1,4 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import {Button} from '@/components/ui/button'
 import {
 	Command,

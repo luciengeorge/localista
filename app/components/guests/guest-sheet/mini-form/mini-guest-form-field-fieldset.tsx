@@ -1,4 +1,4 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Label} from '@/components/ui/label'
 import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
 import {

@@ -1,4 +1,3 @@
-import PenIcon from "@/components/icons/pen-icon";
 import {ConnectStripeAccountForm} from '@/components/billing/connect-stripe-account-form'
 import {
 	ComboboxField,
@@ -9,6 +8,7 @@ import {
 	TipTapEditorField,
 	type ComboboxRecord,
 } from '@/components/forms.tsx'
+import PenIcon from '@/components/icons/pen-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {InputErrorWrapper} from '@/components/input_error_wrapper'
 import {Button, buttonVariants} from '@/components/ui/button.tsx'

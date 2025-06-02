@@ -1,6 +1,6 @@
-import PenIcon from "@/components/icons/pen-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
 import {GroupMemberCard} from '@/components/group_member_card'
+import PenIcon from '@/components/icons/pen-icon'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '@/components/ui/card'
 import {requireUser} from '@/utils/auth/auth.server'

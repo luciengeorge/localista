@@ -1,9 +1,9 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
 import {
 	ContactImportForm,
 	ImportContactSchema,
 } from '@/components/contacts/contact_import_form'
 import {ErrorList} from '@/components/forms'
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {
 	UPLOAD_FILE_INTENT,

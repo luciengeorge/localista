@@ -1,4 +1,4 @@
-import XMarkIcon from "@/components/icons/x-mark-icon";
+import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type enrichTask} from '@/tasks/enrich-task'
 import {CheckmarkBadge01Icon} from '@hugeicons/react'
 import {useRealtimeRun} from '@trigger.dev/react-hooks'

@@ -1,6 +1,6 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {ConfirmDialog} from '@/components/confirm_dialog'
 import {CustomContactPanelData} from '@/components/custom_contact_panel_data'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'

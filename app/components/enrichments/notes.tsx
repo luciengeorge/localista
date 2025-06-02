@@ -1,4 +1,4 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
 import {type action as enrichmentAction} from '@/routes/events+/$id+/guests+/enrichments.$enrichmentId'
 import {type EnrichmentFormSchema} from '@/utils/enrichment/schemas'

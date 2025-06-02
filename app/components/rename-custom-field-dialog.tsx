@@ -1,4 +1,4 @@
-import PenIcon from "@/components/icons/pen-icon";
+import PenIcon from '@/components/icons/pen-icon'
 import {type action as customFieldEditAction} from '@/routes/api+/customFields+/$id'
 import {CustomFieldEditSchema} from '@/utils/custom-field/schema'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'

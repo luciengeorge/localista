@@ -1,6 +1,6 @@
-import PenIcon from "@/components/icons/pen-icon";
 import {ConfirmDeleteDialog} from '@/components/confirm_delete_dialog'
 import {CellHeaderSortable, DataTable} from '@/components/data_table'
+import PenIcon from '@/components/icons/pen-icon'
 import {Avatar, AvatarFallback} from '@/components/ui/avatar'
 import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'

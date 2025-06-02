@@ -1,10 +1,10 @@
-import TickMarkIcon from "@/components/icons/tick-mark-icon";
 import {
 	ComboboxField,
 	type ComboboxRecord,
 	ErrorList,
 	Field,
 } from '@/components/forms'
+import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import {
 	Command,
 	CommandEmpty,
