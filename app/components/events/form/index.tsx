@@ -78,11 +78,7 @@ import {useBreakpoint} from '~/app/hooks/use-breakpoint'
 import AddImageIcon from '../../icons/add-image-icon'
 import LightBulbIcon from '../../icons/light-bulb-icon'
 import ShuffleIcon from '../../icons/shuffle-icon'
-import {
-	HybridTooltip,
-	HybridTooltipContent,
-	HybridTooltipTrigger,
-} from '../../ui/hybrid-tooltip'
+import {Popover, PopoverContent, PopoverTrigger} from '../../ui/popover'
 import {ScrollArea} from '../../ui/scroll-area'
 import {EventAddressSelect} from './address-select'
 import EventDateSelect from './date-select'
@@ -861,8 +857,8 @@ export function EventForm({
 										errors={fields.description.errors}
 										field={description}
 									/>
-									<HybridTooltip>
-										<HybridTooltipTrigger asChild>
+									<Popover>
+										<PopoverTrigger asChild>
 											<Button
 												type="button"
 												variant="default"
@@ -874,18 +870,20 @@ export function EventForm({
 												</span>
 												<LightBulbIcon className="size-6 md:size-4 text-inherit" />
 											</Button>
-										</HybridTooltipTrigger>
-										<HybridTooltipContent>
-											<div className="flex flex-col gap-y-2">
+										</PopoverTrigger>
+										<PopoverContent
+											align="start"
+											side="bottom"
+											avoidCollisions={false}
+										>
+											<div className="flex flex-col gap-y-2 p-4">
 												<span className="text-xs italic">
 													Need help getting started? Here’s what you might want
 													to include
 												</span>
 
 												<div>
-													<strong className="text-primary">
-														What the event is about
-													</strong>
+													<strong>What the event is about</strong>
 													<div>
 														A quick intro to set the context. Who’s it for?
 														What’s the purpose?
@@ -893,7 +891,7 @@ export function EventForm({
 												</div>
 
 												<div>
-													<strong className="text-primary">Why attend</strong>
+													<strong>Why attend</strong>
 													<div>
 														Any highlights worth mentioning – a product reveal?
 														A great speaker? A great chef? Intimate setting?
@@ -902,9 +900,7 @@ export function EventForm({
 												</div>
 
 												<div>
-													<strong className="text-primary">
-														What to expect{' '}
-													</strong>
+													<strong>What to expect </strong>
 													<div>
 														{' '}
 														Give people a sense of the flow or format (casual?
@@ -913,22 +909,20 @@ export function EventForm({
 												</div>
 
 												<div>
-													<strong className="text-primary">Key details</strong>
+													<strong>Key details</strong>
 													<div>RSVP deadline</div>
 												</div>
 
 												<div>
-													<strong className="text-primary">
-														Optional extras
-													</strong>
+													<strong>Optional extras</strong>
 													<div>
 														Agenda, dress code, partners, anything you think
 														matters
 													</div>
 												</div>
 											</div>
-										</HybridTooltipContent>
-									</HybridTooltip>
+										</PopoverContent>
+									</Popover>
 									{!description.value || description.value === '<p></p>' ? (
 										<Button
 											type="button"
@@ -1231,14 +1225,6 @@ export function EventForm({
 											<div className="flex items-center justify-between">
 												<Label className="flex items-center gap-1">
 													Want to add a waitlist?{' '}
-													<Tooltip>
-														<TooltipTrigger>
-															<InformationCircleIcon className="size-4" />
-														</TooltipTrigger>
-														<TooltipContent type="warning">
-															Third party events do not support waitlists
-														</TooltipContent>
-													</Tooltip>
 												</Label>
 												<Switch
 													checked={waitlistEnabled.value === 'true'}
@@ -1250,7 +1236,8 @@ export function EventForm({
 												/>
 											</div>
 											<span className="text-xs text-muted-foreground font-body !normal-case">
-												Add a waitlist to your event.
+												Review and approve each guest before confirming their
+												spot
 											</span>
 										</div>
 
