@@ -422,15 +422,7 @@ export const TipTapEditorField = React.forwardRef<
 	}
 >(
 	(
-		{
-			labelProps,
-			textareaProps,
-			errors,
-			className,
-			wrapperClassName,
-			field,
-			prefill,
-		},
+		{labelProps, textareaProps, errors, className, wrapperClassName, field},
 		ref,
 	) => {
 		const fallbackId = useCssSafeId()
@@ -458,12 +450,9 @@ export const TipTapEditorField = React.forwardRef<
 						textareaProps={{...textareaProps, id}}
 						ref={ref}
 						field={field}
-						prefill={prefill}
 					/>
 				</div>
-				<InputErrorWrapper>
-					{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
-				</InputErrorWrapper>
+				{errorId ? <ErrorList id={errorId} errors={errors} /> : null}
 			</div>
 		)
 	},
