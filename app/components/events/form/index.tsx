@@ -1225,14 +1225,6 @@ export function EventForm({
 											<div className="flex items-center justify-between">
 												<Label className="flex items-center gap-1">
 													Want to add a waitlist?{' '}
-													<Tooltip>
-														<TooltipTrigger>
-															<InformationCircleIcon className="size-4" />
-														</TooltipTrigger>
-														<TooltipContent type="warning">
-															Third party events do not support waitlists
-														</TooltipContent>
-													</Tooltip>
 												</Label>
 												<Switch
 													checked={waitlistEnabled.value === 'true'}
@@ -1244,7 +1236,8 @@ export function EventForm({
 												/>
 											</div>
 											<span className="text-xs text-muted-foreground font-body !normal-case">
-												Add a waitlist to your event.
+												Review and approve each guest before confirming their
+												spot
 											</span>
 										</div>
 
