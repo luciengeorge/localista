@@ -74,6 +74,7 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
+import {useBreakpoint} from '~/app/hooks/use-breakpoint'
 import AddImageIcon from '../../icons/add-image-icon'
 import LightBulbIcon from '../../icons/light-bulb-icon'
 import ShuffleIcon from '../../icons/shuffle-icon'
@@ -450,6 +451,7 @@ export function EventForm({
 }) {
 	const actionData = useActionData<typeof action>()
 	const navigate = useNavigate()
+	const breakpoint = useBreakpoint()
 
 	const formRef = useRef<HTMLFormElement>(null)
 	const submitRef = useRef<HTMLButtonElement>(null)
@@ -864,11 +866,13 @@ export function EventForm({
 											<Button
 												type="button"
 												variant="default"
-												size="icon"
+												size={breakpoint.md ? 'sm' : 'icon'}
 												className="absolute bottom-1 left-1 hover:text-primary focus:text-primary"
 											>
-												<span className="sr-only">View Tips</span>
-												<LightBulbIcon className="size-6 text-inherit" />
+												<span className="max-md:sr-only">
+													Guide me with Tips
+												</span>
+												<LightBulbIcon className="size-6 md:size-4 text-inherit" />
 											</Button>
 										</HybridTooltipTrigger>
 										<HybridTooltipContent>
