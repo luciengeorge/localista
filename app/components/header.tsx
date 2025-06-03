@@ -6,6 +6,7 @@ import {type ReactNode, useEffect, useState} from 'react'
 import {useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
+import SupportWidget from './support-widget'
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -237,6 +238,7 @@ export function Header() {
 			) : null}
 			<div className="flex items-center gap-x-2">
 				{!isMobile && right ? <>{right}</> : null}
+				<SupportWidget />
 			</div>
 		</header>
 	)
