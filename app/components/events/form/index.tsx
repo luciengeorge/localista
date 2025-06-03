@@ -74,14 +74,21 @@ import {uploadToCloudflare} from '@/utils/providers/cloudflare.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseStringifiedFormData, stringifyFormData} from '@/utils/web-http/web'
+import {useBreakpoint} from '~/app/hooks/use-breakpoint'
 import AddImageIcon from '../../icons/add-image-icon'
+import LightBulbIcon from '../../icons/light-bulb-icon'
 import ShuffleIcon from '../../icons/shuffle-icon'
+import {
+	HybridTooltip,
+	HybridTooltipContent,
+	HybridTooltipTrigger,
+} from '../../ui/hybrid-tooltip'
 import {ScrollArea} from '../../ui/scroll-area'
 import {EventAddressSelect} from './address-select'
 import EventDateSelect from './date-select'
 export const DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
 const DEFAULT_DESCRIPTION =
-	'<p>Secure your spot by <strong>[[RSVP deadline]]</strong> to ensure you receive personalized event details and further information about our agenda. Don’t miss out on this exclusive opportunity to be part of <strong>[[Event Name]].</strong></p><p></p><h4>Insightful Sessions</h4><p>Hear from leading experts on <strong>[[relevant topics]],</strong> offering fresh perspectives and actionable strategies tailored to <strong>[industry or focus area]</strong>. Participate in interactive sessions, from <strong>[[mention key activities, e.g., roundtable discussions, live demos, or team-building exercises]]</strong>, designed to deepen your connection with fellow attendees.</p><p></p><h4>Personalized Networking</h4><p>Connect with peers and influencers in a relaxed atmosphere. Our team ensures personalized introductions to make every interaction meaningful.</p><p></p><h4>Drinks and Bites</h4><p>Savor a curated selection of drinks and bites throughout the event, giving you the perfect opportunity to unwind and enjoy casual conversations with fellow attendees. From refreshing beverages to delicious appetizers, every moment is designed to elevate your experience.</p>'
+	'<p>Something’s brewing—and you’re on the list. We’re still putting the final touches on the plan, but expect a cozy, curious, and creative space to mingle, learn, and have a little fun along the way. Come solo or bring a friend. Either way, you’re in good company.</p>'
 
 export const ImageFieldsetSchema = z.object({
 	id: z.string().optional(),
@@ -444,6 +451,7 @@ export function EventForm({
 }) {
 	const actionData = useActionData<typeof action>()
 	const navigate = useNavigate()
+	const breakpoint = useBreakpoint()
 
 	const formRef = useRef<HTMLFormElement>(null)
 	const submitRef = useRef<HTMLButtonElement>(null)
@@ -840,17 +848,113 @@ export function EventForm({
 								>
 									About the event
 								</Label>
-								<TipTapEditorField
-									textareaProps={{
-										...getTextareaProps(fields.description),
-										defaultValue: description.value,
-										placeholder: 'Add details about your event here...',
-									}}
-									labelProps={{}}
-									prefill={DEFAULT_DESCRIPTION}
-									errors={fields.description.errors}
-									field={description}
-								/>
+								<div className="w-full relative">
+									<TipTapEditorField
+										textareaProps={{
+											...getTextareaProps(fields.description),
+											value: description.value,
+											onChange: e => description.change(e.target.value),
+											placeholder: 'Add details about your event here...',
+										}}
+										labelProps={{}}
+										prefill={DEFAULT_DESCRIPTION}
+										errors={fields.description.errors}
+										field={description}
+									/>
+									<HybridTooltip>
+										<HybridTooltipTrigger asChild>
+											<Button
+												type="button"
+												variant="default"
+												size={breakpoint.md ? 'sm' : 'icon'}
+												className="absolute bottom-1 left-1 hover:text-primary focus:text-primary"
+											>
+												<span className="max-md:sr-only">
+													Guide me with Tips
+												</span>
+												<LightBulbIcon className="size-6 md:size-4 text-inherit" />
+											</Button>
+										</HybridTooltipTrigger>
+										<HybridTooltipContent>
+											<div className="flex flex-col gap-y-2">
+												<span className="text-xs italic">
+													Need help getting started? Here’s what you might want
+													to include
+												</span>
+
+												<div>
+													<strong className="text-primary">
+														What the event is about
+													</strong>
+													<div>
+														A quick intro to set the context. Who’s it for?
+														What’s the purpose?
+													</div>
+												</div>
+
+												<div>
+													<strong className="text-primary">Why attend</strong>
+													<div>
+														Any highlights worth mentioning – a product reveal?
+														A great speaker? A great chef? Intimate setting?
+														Curated crowd?
+													</div>
+												</div>
+
+												<div>
+													<strong className="text-primary">
+														What to expect{' '}
+													</strong>
+													<div>
+														{' '}
+														Give people a sense of the flow or format (casual?
+														structured? interactive?)
+													</div>
+												</div>
+
+												<div>
+													<strong className="text-primary">Key details</strong>
+													<div>RSVP deadline</div>
+												</div>
+
+												<div>
+													<strong className="text-primary">
+														Optional extras
+													</strong>
+													<div>
+														Agenda, dress code, partners, anything you think
+														matters
+													</div>
+												</div>
+											</div>
+										</HybridTooltipContent>
+									</HybridTooltip>
+									{!description.value || description.value === '<p></p>' ? (
+										<Button
+											type="button"
+											variant="link"
+											size="sm"
+											className="absolute bottom-1 right-1 outline-none ring-0 !text-xs bg-accent border"
+											onClick={() => {
+												description.change(DEFAULT_DESCRIPTION)
+											}}
+										>
+											Prefill with template
+										</Button>
+									) : description.value ? (
+										<Button
+											type="button"
+											variant="link"
+											size="sm"
+											className="absolute bottom-1 right-1 outline-none ring-0 !text-xs bg-accent border"
+											onClick={() => {
+												description.change('')
+											}}
+										>
+											Clear
+										</Button>
+									) : null}
+								</div>
 								<div className="hidden lg:block">
 									<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
 										Location
@@ -864,7 +968,7 @@ export function EventForm({
 									<ErrorList errors={form.errors} />
 								) : null}
 							</div>
-							<div className="lg:col-span-2 xl:col-span-1">
+							<div className="lg:col-span-2 xl:col-span-1 mt-4 lg:mt-0">
 								<fieldset {...getFieldsetProps(fields.image)}>
 									<div className="flex flex-col h-full">
 										<div className="w-full h-full">

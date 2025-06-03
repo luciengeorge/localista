@@ -23,7 +23,7 @@ import UnderlineExtension from '@tiptap/extension-underline'
 import {type Editor, EditorContent, useEditor} from '@tiptap/react'
 import StarterKitExtension from '@tiptap/starter-kit'
 import * as linkify from 'linkifyjs'
-import React, {useCallback, useState} from 'react'
+import React, {useCallback, useEffect, useState} from 'react'
 import {toast} from 'sonner'
 import {Button, buttonVariants} from './ui/button'
 import {
@@ -46,7 +46,6 @@ export interface EditorProps extends React.ComponentProps<'div'> {
 		focus: () => void
 		blur: () => void
 	}
-	prefill?: string
 }
 
 const extensions = [
@@ -413,7 +412,8 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 }
 
 export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
-	({className, textareaProps, field, prefill, ...props}, ref) => {
+	({className, textareaProps, field, ...props}, ref) => {
+		const {value} = textareaProps
 		const hydrated = useHydrated()
 		const nonce = useNonce()
 		const editor = useEditor({
@@ -435,6 +435,10 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 				field?.focus()
 			},
 		})
+
+		useEffect(() => {
+			editor?.commands.setContent((value as string) ?? '')
+		}, [editor, value])
 
 		if (!hydrated || !editor) {
 			return <Skeleton className="w-full h-60" />
@@ -471,35 +475,8 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 						id={textareaProps.id}
 						name={textareaProps.name}
 						ref={ref}
-						className={cn('w-full')}
+						className={cn('w-full pb-10')}
 					/>
-					{(!field.value || field.value === '<p></p>') && prefill ? (
-						<Button
-							type="button"
-							variant="link"
-							size="sm"
-							className="absolute bottom-1 right-1 outline-none ring-0 !text-xxs bg-accent border"
-							onClick={() => {
-								editor.commands.setContent(prefill)
-								field.change(prefill)
-							}}
-						>
-							Prefill with our template
-						</Button>
-					) : field.value ? (
-						<Button
-							type="button"
-							variant="link"
-							size="sm"
-							className="absolute bottom-1 right-1 outline-none ring-0 !text-xxs bg-accent border"
-							onClick={() => {
-								editor.commands.setContent('')
-								field.change('')
-							}}
-						>
-							Clear
-						</Button>
-					) : null}
 				</div>
 			</>
 		)

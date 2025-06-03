@@ -1,6 +1,4 @@
 import EventCancel from '@/components/events/details/cancel'
-import EventStatusBadge from '@/components/events/details/status-badge'
-import {TruncatedText} from '@/components/truncated_text'
 import {Link} from '@/components/ui/link'
 import {requireUser} from '@/utils/auth/auth.server'
 import {redirectWithToast} from '@/utils/cookies/toast.server'
@@ -43,14 +41,9 @@ type LoaderReturnType = Exclude<Awaited<ReturnType<typeof loader>>, Response>
 
 export const handle = {
 	breadcrumb: ({event}: LoaderReturnType) => event.title,
-	actions: (data: LoaderReturnType) => [
+	actions: [
 		{
-			to: `/events/${data.event.id}/edit`,
-			label: 'edit event',
-			variant: 'link',
-		},
-		{
-			to: `/events/${data.event.id}/pages?confirmCancelOpen=true`,
+			to: `?confirmCancelOpen=true`,
 			label: 'cancel event',
 			variant: 'link-destructive',
 		},
@@ -90,14 +83,6 @@ export const handle = {
 			<LinkBackwardIcon className="size-3 fill-inherit" />
 			All Events
 		</Link>
-	),
-	right: ({event}: LoaderReturnType) => (
-		<div className="flex flex-row items-center gap-x-2">
-			<EventStatusBadge event={event} />
-			<h2 className="!my-0 text-xs md:text-sm whitespace-nowrap">
-				<TruncatedText maxLength={15} text={event.title} />
-			</h2>
-		</div>
 	),
 }
 
