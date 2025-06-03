@@ -1,8 +1,8 @@
 import {useIsMobile} from '@/hooks/use-mobile'
 import {cn} from '@/utils/misc/misc'
-import {type HugeiconsProps} from '@hugeicons/react'
+import {MoreVerticalCircle01Icon, type HugeiconsProps} from '@hugeicons/react'
 import type React from 'react'
-import {type ReactNode, useEffect, useState} from 'react'
+import {useEffect, useState, type ReactNode} from 'react'
 import {useLocation, useMatches} from 'react-router'
 import {Fragment} from 'react/jsx-runtime'
 import {z} from 'zod'
@@ -15,6 +15,12 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from './ui/breadcrumb'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from './ui/dropdown-menu'
 import {Link} from './ui/link'
 import {ScrollArea} from './ui/scroll-area'
 import {Separator} from './ui/separator'
@@ -166,6 +172,11 @@ export function Header() {
 			...breadcrumbs.slice(-2),
 		]
 
+	const actionsMatches = matchesData
+		.filter(match => match.actions.length > 0)
+		.map(match => match.actions)
+	const actions = actionsMatches.at(-1) ?? []
+
 	const menuLinksMatches = matchesData
 		.filter(match => match.menuLinks.length > 0)
 		.map(match => match.menuLinks)
@@ -239,6 +250,30 @@ export function Header() {
 			<div className="flex items-center gap-x-2">
 				{!isMobile && right ? <>{right}</> : null}
 				<SupportWidget />
+				{actions.length > 0 ? (
+					<DropdownMenu>
+						<DropdownMenuTrigger
+							id="header-dropdown-menu-trigger"
+							className="data-[state=open]:text-primary hover:text-foreground hover:opacity-85"
+						>
+							<MoreVerticalCircle01Icon />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent className="mt-2 mr-2">
+							{actions.map(action => (
+								<DropdownMenuItem key={action.to} asChild>
+									<Link
+										to={action.to}
+										variant={action.variant ?? 'unset'}
+										size="sm"
+										className="!block !focus-visible:ring-0"
+									>
+										{action.label}
+									</Link>
+								</DropdownMenuItem>
+							))}
+						</DropdownMenuContent>
+					</DropdownMenu>
+				) : null}
 			</div>
 		</header>
 	)

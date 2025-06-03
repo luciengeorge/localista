@@ -18,7 +18,7 @@ export default function SupportWidget() {
 
 	const handleOutsideClick = useCallback(
 		function (event: MouseEvent) {
-			if (!isMobile) return
+			if (isMobile) return
 			const target = event.target as HTMLElement
 			if (
 				target.id !== 'support-widget-card' &&
