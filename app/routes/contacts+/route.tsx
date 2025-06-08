@@ -50,7 +50,7 @@ import {
 } from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {type Route} from './+types/contacts'
+import {type Route} from './+types/route'
 
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 

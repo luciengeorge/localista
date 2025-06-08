@@ -18,12 +18,12 @@ import {z} from 'zod'
 
 import {useIsPending} from '@/hooks/use-is-pending'
 import {type action as contactsAction} from '@/routes/api+/contacts+/route'
-import {serialize} from '@/routes/contacts'
 import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/route'
 import {cn} from '@/utils/misc/misc'
 import {ScanLineIcon} from 'lucide-react'
 import {parseAsInteger, parseAsString, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
+import {serialize} from '~/app/routes/contacts+/route'
 import {EventMenuBarItem} from '../events/add-to-event-button'
 import {
 	Menubar,

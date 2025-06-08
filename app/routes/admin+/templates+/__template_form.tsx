@@ -47,7 +47,7 @@ import {data, useActionData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import type {Route} from './+types/new'
+import {type Route} from './+types/$id_.edit'
 
 const TemplateSchema = z.object({
 	name: z.string(),

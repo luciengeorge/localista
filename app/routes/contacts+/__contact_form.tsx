@@ -83,14 +83,14 @@ import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import {serialize} from '../contacts'
 import {serialize as serializeGuests} from '../events+/$id+/guests'
-import type {Route} from './+types/new'
+import {type Route} from './+types/new'
+import {serialize} from './route'
 
 export const action = serverOnly$(async function ({
 	request,
 	params,
-}: Route.ActionArgs) {
+}: Route.ActionArgs & {params: {id?: string}}) {
 	const {client, user} = await requireUser(request)
 	const formData = await validatePostRequest(request)
 

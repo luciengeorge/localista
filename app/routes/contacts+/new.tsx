@@ -4,7 +4,6 @@ import {prisma} from '@/utils/data/db.server'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import type {Route} from './+types/new'
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
-
 export const handle = {
 	breadcrumb: 'new',
 }

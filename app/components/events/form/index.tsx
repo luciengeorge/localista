@@ -99,7 +99,7 @@ export const ImageFieldsetSchema = z.object({
 export const action = serverOnly$(async function ({
 	request,
 	params,
-}: Route.ActionArgs) {
+}: Route.ActionArgs & {params: {id?: string}}) {
 	const {client, user} = await requireUser(request)
 	const eventId = params.id
 
