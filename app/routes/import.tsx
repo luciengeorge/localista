@@ -44,7 +44,7 @@ import {captureException} from '@sentry/react-router'
 import {LoaderCircle} from 'lucide-react'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
-import {data, useActionData, useFetcher} from 'react-router'
+import {data, useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
@@ -499,7 +499,7 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function ContactImport() {
-	const actionData = useActionData<typeof parseAction>()
+	// const actionData = useActionData<typeof parseAction>()
 	const fetcher = useFetcher<typeof parseAction>()
 	const formRef = useRef<HTMLFormElement>(null)
 	const fileInputRef = useRef<HTMLInputElement>(null)
