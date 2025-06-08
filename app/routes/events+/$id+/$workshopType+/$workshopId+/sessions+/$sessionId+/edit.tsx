@@ -238,7 +238,7 @@ export default function SessionEdit({loaderData}: Route.ComponentProps) {
 							<SelectContent>
 								{clientUsers.map(user => (
 									<SelectItem
-										className="text-secondary-950 group"
+										className="group text-secondary-950"
 										value={user.id}
 										key={`client-user-${user.id}`}
 									>

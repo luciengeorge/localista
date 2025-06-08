@@ -36,7 +36,7 @@ const MenubarTrigger = React.forwardRef<
 	<MenubarPrimitive.Trigger
 		ref={ref}
 		className={cn(
-			'flex cursor-default select-none items-center rounded-sm px-3 py-1 font-heading text-sm uppercase font-medium outline-none focus:bg-white focus:text-accent-foreground hover:bg-white data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
+			'flex cursor-default select-none items-center rounded-sm px-3 py-1 font-heading text-sm font-medium uppercase outline-none hover:bg-white focus:bg-white focus:text-accent-foreground data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
 			className,
 		)}
 		{...props}
@@ -115,7 +115,7 @@ const MenubarItem = React.forwardRef<
 	<MenubarPrimitive.Item
 		ref={ref}
 		className={cn(
-			'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 font-heading text-sm uppercase outline-none hover:!bg-secondary-100 hover:text-primary focus:bg-white  data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+			'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 font-heading text-sm uppercase outline-none hover:!bg-secondary-100 hover:text-primary focus:bg-white data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
 			inset && 'pl-8',
 			className,
 		)}
@@ -178,7 +178,7 @@ const MenubarLabel = React.forwardRef<
 	<MenubarPrimitive.Label
 		ref={ref}
 		className={cn(
-			'px-2 py-1.5 font-heading text-sm uppercase font-semibold',
+			'px-2 py-1.5 font-heading text-sm font-semibold uppercase',
 			inset && 'pl-8',
 			className,
 		)}

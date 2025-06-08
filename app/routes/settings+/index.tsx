@@ -247,7 +247,7 @@ export default function AccountSettings({
 	return (
 		<div>
 			<h1>Account Settings</h1>
-			<h3 className="text-sm text-muted-foreground font-semibold">Profile</h3>
+			<h3 className="text-sm font-semibold text-muted-foreground">Profile</h3>
 			<Form method="POST" {...getFormProps(form)} className="mb-6">
 				<div className="grid grid-cols-2 gap-3">
 					<Field
@@ -267,7 +267,7 @@ export default function AccountSettings({
 					errors={fields.role.errors}
 				/>
 				<Separator className="my-6" />
-				<h3 className="text-sm text-muted-foreground font-semibold">
+				<h3 className="text-sm font-semibold text-muted-foreground">
 					Workspace
 				</h3>
 				<ClientFieldset config={fields.client} />
@@ -278,9 +278,9 @@ export default function AccountSettings({
 				</div>
 			</Form>
 
-			<div className="border p-6 border-destructive rounded-xl">
+			<div className="rounded-xl border border-destructive p-6">
 				<h2 className="mb-3">Danger zone</h2>
-				<div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div>
 						<p className="font-semibold">Delete my account</p>
 						<p>
@@ -302,13 +302,13 @@ export default function AccountSettings({
 						variant="destructive-outline"
 						onClick={() => setAccountOpen(true)}
 						type="button"
-						className="w-fit ml-auto"
+						className="ml-auto w-fit"
 					>
 						Delete account
 					</Button>
 				</div>
 				<Separator className="my-6" />
-				<div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+				<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 					<div>
 						<p className="font-semibold">Delete this workspace</p>
 						<p>
@@ -330,7 +330,7 @@ export default function AccountSettings({
 						variant="destructive-outline"
 						onClick={() => setClientOpen(true)}
 						type="button"
-						className="w-fit ml-auto"
+						className="ml-auto w-fit"
 					>
 						Delete workspace
 					</Button>

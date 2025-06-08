@@ -189,7 +189,7 @@ export function Header() {
 	const right = rightMatches.at(-1) ?? null
 
 	return (
-		<header className="w-full h-[--header-height] flex sticky bg-background top-0 shrink-0 items-center justify-between gap-2 border-b px-4 z-50">
+		<header className="sticky top-0 z-50 flex h-[--header-height] w-full shrink-0 items-center justify-between gap-2 border-b bg-background px-4">
 			<div className="flex items-center gap-2">
 				<SidebarTrigger id="sidebar-trigger" className="-ml-1" />
 				<Separator orientation="vertical" className="mr-2 h-4" />
@@ -234,7 +234,7 @@ export function Header() {
 								variant="unset"
 								size="unset"
 								className={cn(
-									'!inline-block text-xs md:text-base whitespace-nowrap px-2 lg:px-4 py-1 md:py-2 !rounded-2xl bg-accent border !text-foreground hover:opacity-75',
+									'!inline-block whitespace-nowrap !rounded-2xl border bg-accent px-2 py-1 text-xs !text-foreground hover:opacity-75 md:py-2 md:text-base lg:px-4',
 									{
 										'bg-black !text-white':
 											link.active?.(pathname) || pathname.includes(link.to),
@@ -254,18 +254,18 @@ export function Header() {
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							id="header-dropdown-menu-trigger"
-							className="data-[state=open]:text-primary hover:text-foreground hover:opacity-85"
+							className="hover:text-foreground hover:opacity-85 data-[state=open]:text-primary"
 						>
 							<MoreVerticalCircle01Icon />
 						</DropdownMenuTrigger>
-						<DropdownMenuContent className="mt-2 mr-2">
+						<DropdownMenuContent className="mr-2 mt-2">
 							{actions.map(action => (
 								<DropdownMenuItem key={action.to} asChild>
 									<Link
 										to={action.to}
 										variant={action.variant ?? 'unset'}
 										size="sm"
-										className="!block !focus-visible:ring-0"
+										className="!focus-visible:ring-0 !block"
 									>
 										{action.label}
 									</Link>

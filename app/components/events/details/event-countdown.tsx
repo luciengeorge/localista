@@ -52,15 +52,15 @@ export function EventCountdown({
 	}
 
 	return (
-		<div className={cn('space-y-2 w-full', className)}>
-			<div className="max-w-3xl mx-auto overflow-hidden">
-				<div className="grid grid-cols-2 gap-8 relative">
+		<div className={cn('w-full space-y-2', className)}>
+			<div className="mx-auto max-w-3xl overflow-hidden">
+				<div className="relative grid grid-cols-2 gap-8">
 					<div className="grid grid-cols-2 gap-x-2 gap-y-1">
 						{days.split('').map((day, index) => (
 							<div key={`${day}-${index}`} className="col-span-1">
 								<AspectRatio ratio={1 / 1.35}>
 									<div
-										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
+										className="flex h-full items-center justify-center rounded-md bg-secondary-100"
 										key={`${day}-${index}`}
 										style={{
 											backgroundColor: bgColor ? shiftHexColor(bgColor) : '',
@@ -68,7 +68,7 @@ export function EventCountdown({
 										suppressHydrationWarning
 									>
 										<span
-											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
+											className="text-5xl tabular-nums sm:text-7xl md:text-mega"
 											style={{
 												color: textColor
 													? textColor
@@ -85,9 +85,9 @@ export function EventCountdown({
 							</div>
 						))}
 						<div className="col-span-2">
-							<div className="flex items-center justify-center h-full">
+							<div className="flex h-full items-center justify-center">
 								<span
-									className="text-lg sm:text-2xl md:text-3xl font-heading uppercase"
+									className="font-heading text-lg uppercase sm:text-2xl md:text-3xl"
 									style={{
 										color: textColor
 											? textColor
@@ -107,7 +107,7 @@ export function EventCountdown({
 							<div key={`${hour}-${index}`} className="col-span-1">
 								<AspectRatio ratio={1 / 1.35}>
 									<div
-										className="bg-secondary-100 h-full rounded-md flex items-center justify-center"
+										className="flex h-full items-center justify-center rounded-md bg-secondary-100"
 										key={`${hour}-${index}`}
 										style={{
 											backgroundColor: bgColor ? shiftHexColor(bgColor) : '',
@@ -115,7 +115,7 @@ export function EventCountdown({
 										suppressHydrationWarning
 									>
 										<span
-											className="text-5xl sm:text-7xl md:text-mega tabular-nums"
+											className="text-5xl tabular-nums sm:text-7xl md:text-mega"
 											style={{
 												color: textColor
 													? textColor
@@ -132,9 +132,9 @@ export function EventCountdown({
 							</div>
 						))}
 						<div className="col-span-2">
-							<div className="flex items-center justify-center h-full">
+							<div className="flex h-full items-center justify-center">
 								<span
-									className="text-lg sm:text-2xl md:text-3xl font-heading uppercase"
+									className="font-heading text-lg uppercase sm:text-2xl md:text-3xl"
 									style={{
 										color: textColor
 											? textColor

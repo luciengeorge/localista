@@ -133,7 +133,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 	)
 
 	if (!editor) {
-		return <Skeleton className="w-full h-20" />
+		return <Skeleton className="h-20 w-full" />
 	}
 
 	return (
@@ -176,7 +176,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 					</form>
 				</DialogContent>
 			</Dialog>
-			<div className="w-full mx-auto">
+			<div className="mx-auto w-full">
 				<ToggleGroup type="multiple">
 					<ToggleGroupItem
 						type="button"
@@ -441,7 +441,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 		}, [editor, value])
 
 		if (!hydrated || !editor) {
-			return <Skeleton className="w-full h-60" />
+			return <Skeleton className="h-60 w-full" />
 		}
 
 		return (
@@ -451,7 +451,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 					tabIndex={0}
 					aria-label="Focus editor"
 					className={cn(
-						'relative flex flex-col gap-4 min-h-[240px] rounded-md border border-border bg-accent text-sm shadow-sm placeholder:text-muted-foreground has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring disabled:cursor-not-allowed disabled:opacity-50 px-3 py-2',
+						'relative flex min-h-[240px] flex-col gap-4 rounded-md border border-border bg-accent px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 has-[.ProseMirror-focused]:!border-input has-[.ProseMirror-focused]:!outline-none has-[.ProseMirror-focused]:!ring-1 has-[.ProseMirror-focused]:!ring-ring',
 						className,
 					)}
 					onClick={() => editor?.chain().focus()}

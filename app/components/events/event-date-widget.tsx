@@ -38,7 +38,7 @@ export default function EventDateWidget({
 		<div
 			className={cn(
 				buttonVariants({variant: 'ghost'}),
-				'flex items-center w-max gap-3 h-auto px-0',
+				'flex h-auto w-max items-center gap-3 px-0',
 				{'hover:bg-transparent hover:opacity-85': bgColor},
 			)}
 		>
@@ -53,7 +53,7 @@ export default function EventDateWidget({
 				{sameDay ? (
 					<>
 						<p
-							className="text-base font-heading uppercase font-semibold text-left"
+							className="text-left font-heading text-base font-semibold uppercase"
 							style={{color: color ?? ''}}
 							suppressHydrationWarning
 						>
@@ -61,7 +61,7 @@ export default function EventDateWidget({
 						</p>
 						<div className="flex items-center gap-1">
 							<p
-								className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
+								className="text-left font-heading text-sm font-semibold uppercase text-muted-foreground"
 								style={{color: color ? lightenHexColor(color, 30) : ''}}
 								suppressHydrationWarning
 							>{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(timezone)}`}</p>
@@ -79,7 +79,7 @@ export default function EventDateWidget({
 				) : (
 					<>
 						<p
-							className="text-base font-heading uppercase font-semibold text-left"
+							className="text-left font-heading text-base font-semibold uppercase"
 							style={{color: color ?? ''}}
 							suppressHydrationWarning
 						>
@@ -87,7 +87,7 @@ export default function EventDateWidget({
 						</p>
 						<div className="flex items-center gap-1">
 							<p
-								className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
+								className="text-left font-heading text-sm font-semibold uppercase text-muted-foreground"
 								style={{color: color ? lightenHexColor(color, 10) : ''}}
 								suppressHydrationWarning
 							>{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(timezone)}`}</p>

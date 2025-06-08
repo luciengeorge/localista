@@ -205,7 +205,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 	return (
 		<>
 			<div className="space-y-3">
-				<div className="w-full sm:flex items-center justify-between">
+				<div className="w-full items-center justify-between sm:flex">
 					<h2 className="mb-0">Your Workshops</h2>
 				</div>
 				<p>
@@ -213,13 +213,13 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 						? "Manage your event's workshops"
 						: 'Add workshops to your event'}
 				</p>
-				<nav className="flex gap-x-8 w-full items-center relative mb-3 overflow-x-auto">
+				<nav className="relative mb-3 flex w-full items-center gap-x-8 overflow-x-auto">
 					{tabs.map(tab => (
 						<Link
 							key={tab.value}
 							to={`/events/${event.id}/${tab.value}`}
 							className={cn(
-								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10 gap-3',
+								'group z-10 inline-flex shrink-0 items-center gap-3 border-b-2 px-1 py-4 text-sm font-medium',
 								tab.value === workshopType
 									? 'border-primary text-primary'
 									: 'border-transparent text-muted-foreground hover:text-primary',
@@ -231,7 +231,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 				</nav>
 				<Link
 					to={`/events/${event.id}/${workshopType}/new`}
-					className="flex items-center gap-x-2 justify-start px-0 hover:text-primary hover:bg-transparent"
+					className="flex items-center justify-start gap-x-2 px-0 hover:bg-transparent hover:text-primary"
 					onClick={() => false}
 				>
 					<PlusSignSquareIcon className="size-4" />
@@ -252,10 +252,10 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 									<AccordionTrigger className="px-0">
 										<div className="flex w-full items-center justify-between">
 											<div className="!text-left">
-												<p className="md:text-lg font-heading !text-left">
+												<p className="!text-left font-heading md:text-lg">
 													{workshop.title}
 												</p>
-												<span className="text-muted-foreground text-sm">
+												<span className="text-sm text-muted-foreground">
 													{workshop.sessions.length === 0
 														? 'No sessions'
 														: pluralize(
@@ -274,7 +274,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 																type="button"
 																variant="ghost"
 																size="icon"
-																className="p-0 hover:bg-accent group focus:outline-none text-xs mr-2"
+																className="group mr-2 p-0 text-xs hover:bg-accent focus:outline-none"
 															>
 																<span className="sr-only">more options</span>
 																<MoreVerticalCircle01Icon className="size-4" />
@@ -284,7 +284,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 															<DropdownMenuItem asChild>
 																<Link
 																	to={`/events/${event.id}/${workshopType}/${workshop.id}/edit?workshop=${workshop.id}`}
-																	className="w-full flex items-center gap-x-2"
+																	className="flex w-full items-center gap-x-2"
 																>
 																	<PenIcon className="size-4" />
 																	<span>Edit</span>
@@ -302,7 +302,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 																	<Button
 																		type="button"
 																		variant="link-destructive"
-																		className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
+																		className="group flex h-auto w-full items-center justify-start px-2 py-1.5 text-xs text-destructive hover:bg-secondary-100 focus:outline-none"
 																	>
 																		<Delete02Icon className="size-4" />
 																		<span>Delete</span>
@@ -316,9 +316,9 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 											</Tooltip>
 										</div>
 									</AccordionTrigger>
-									<AccordionContent className="bg-accent p-4 rounded-lg">
+									<AccordionContent className="rounded-lg bg-accent p-4">
 										{workshop.description ? (
-											<p className="w-full text-xs text-secondary pb-2 border-b mb-2">
+											<p className="mb-2 w-full border-b pb-2 text-xs text-secondary">
 												{workshop.description}
 											</p>
 										) : null}
@@ -327,7 +327,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 												<Link
 													key={session.id}
 													to={`/events/${workshop.eventId}/${workshopType}/${workshop.id}/sessions/${session.id}`}
-													className="w-full flex items-center justify-start gap-x-2 font-medium font-heading text-gray-900 "
+													className="flex w-full items-center justify-start gap-x-2 font-heading font-medium text-gray-900"
 												>
 													<Hexagon01Icon className="size-4 fill-primary" />
 													<span className="text-base">Session {index + 1}</span>
@@ -335,7 +335,7 @@ export default function Workshops({loaderData}: Route.ComponentProps) {
 											))}
 											<Link
 												to={`/events/${workshop.eventId}/${workshopType}/${workshop.id}/sessions/new${focusedWorkshop ? `?workshop=${focusedWorkshop}` : ''}`}
-												className="flex items-center gap-x-2 justify-start hover:text-primary hover:bg-transparent"
+												className="flex items-center justify-start gap-x-2 hover:bg-transparent hover:text-primary"
 												onClick={() => false}
 											>
 												<PlusSignSquareIcon className="size-4" />

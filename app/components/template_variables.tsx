@@ -18,24 +18,24 @@ export function TemplateVariables({
 			<PopoverTrigger asChild className="flex items-center gap-1">
 				<button type="button" onClick={handleOnClick}>
 					Personalise with variables
-					<InformationCircleIcon className="text-gray-400 size-4 transition-colors hover:text-primary" />
+					<InformationCircleIcon className="size-4 text-gray-400 transition-colors hover:text-primary" />
 				</button>
 			</PopoverTrigger>
-			<PopoverContent className="pb-3 !max-w-full max-h-[500px] overflow-y-auto">
-				<h6 className="text-sm font-bold bg-gray-100 p-3 rounded-t">
+			<PopoverContent className="max-h-[500px] !max-w-full overflow-y-auto pb-3">
+				<h6 className="rounded-t bg-gray-100 p-3 text-sm font-bold">
 					Variables (e.g. {`@firstName`})
 				</h6>
-				<ul className="list-disc list-inside mt-2 space-y-1 px-3">
+				<ul className="mt-2 list-inside list-disc space-y-1 px-3">
 					{Object.entries(variables).map(([key, value]) => (
 						<li
 							key={key}
-							className="text-sm text-gray-700 grid grid-cols-3 gap-3 align-middle"
+							className="grid grid-cols-3 gap-3 align-middle text-sm text-gray-700"
 						>
 							<code>{key}</code>
 							<div className="flex items-center justify-center">
 								<ArrowRight02Icon className="w-3" />
 							</div>
-							<span className="[&_img]:size-10 [&_div]:!justify-start">
+							<span className="[&_div]:!justify-start [&_img]:size-10">
 								{value}
 							</span>
 						</li>

@@ -97,12 +97,12 @@ export default function EventAnalyticsRoute({
 		<div className="flex flex-col">
 			<div className="mb-2">
 				<h1 className="font-unbounded">Analytics</h1>
-				<h2 className="text-base font-heading uppercase">
+				<h2 className="font-heading text-base uppercase">
 					See how your event is performing
 				</h2>
 			</div>
 			<ScrollArea className="my-2" dir="ltr">
-				<div className="w-full flex items-center gap-x-2">
+				<div className="flex w-full items-center gap-x-2">
 					{routes.map(route => (
 						<Link
 							key={route.to}
@@ -110,7 +110,7 @@ export default function EventAnalyticsRoute({
 							to={route.to}
 							variant="default"
 							className={cn('!rounded-xl', {
-								'!bg-accent text-accent-foreground !border-foreground':
+								'!border-foreground !bg-accent text-accent-foreground':
 									pathname === route.to,
 							})}
 						>

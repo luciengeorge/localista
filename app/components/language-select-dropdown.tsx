@@ -42,17 +42,17 @@ export function LanguageSelectDropdown({
 				</TooltipTrigger>
 				<TooltipContent hidden={!tooltipText}>{tooltipText}</TooltipContent>
 			</Tooltip>
-			<SelectContent className="p-2 min-w-0" viewportClassName="p-0 min-w-0">
+			<SelectContent className="min-w-0 p-2" viewportClassName="p-0 min-w-0">
 				{countryCodes.map(codeOption => {
 					const optionCountryCode = convertLangToCountryCode(codeOption)
 					return (
 						<SelectItem
 							key={codeOption}
 							value={codeOption}
-							className="!w-[50px] data-[state=checked]:bg-primary-200 !min-w-0 p-2 !m-0 [&>span]:w-full"
+							className="!m-0 !w-[50px] !min-w-0 p-2 data-[state=checked]:bg-primary-200 [&>span]:w-full"
 							indicator={false}
 						>
-							<div className="flex items-center justify-between w-full min-w-0">
+							<div className="flex w-full min-w-0 items-center justify-between">
 								{optionCountryCode ? (
 									<>
 										<ReactCountryFlagComponent

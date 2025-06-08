@@ -25,7 +25,7 @@ export const Link = forwardRef<
 					size: props.size ?? 'default',
 					shape: props.shape ?? 'rounded',
 				}),
-				{'opacity-50 pointer-events-none touch-none': disabled},
+				{'pointer-events-none touch-none opacity-50': disabled},
 			)}
 		>
 			{props.children}

@@ -18,63 +18,63 @@ export function InstagramScreen({
 	const formattedTime = format(now, 'H:mm')
 
 	return (
-		<div className="flex flex-col h-full w-full">
-			<div className="shrink-0 flex items-center w-full justify-between px-4 h-11 border-b border-b-[#DBDBDB]">
+		<div className="flex h-full w-full flex-col">
+			<div className="flex h-11 w-full shrink-0 items-center justify-between border-b border-b-[#DBDBDB] px-4">
 				<div className="flex items-center">
-					<ArrowLeft02Icon className="size-6 mr-3" />
+					<ArrowLeft02Icon className="mr-3 size-6" />
 					<div className="p-[6px]">
 						<img
 							src={instagramAvatarAssetUrl}
 							alt="Instagram Avatar"
-							className="size-6 shrink-0 rounded-full bg-gray-300  flex items-center justify-center"
+							className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gray-300"
 							loading="lazy"
 						/>
 					</div>
-					<span className="text-base text-black p-[6px]">Austin Evans</span>
+					<span className="p-[6px] text-base text-black">Austin Evans</span>
 				</div>
 			</div>
 			<div
-				className={cn('grow overflow-scroll flex flex-col', {
+				className={cn('flex grow flex-col overflow-scroll', {
 					'scroll-snap-end': message,
 				})}
 			>
-				<div className="flex flex-col gap-2 items-center justify-center mt-5 w-full">
+				<div className="mt-5 flex w-full flex-col items-center justify-center gap-2">
 					<img
 						src={instagramAvatarAssetUrl}
 						alt="Instagram Avatar"
-						className="size-14 shrink-0 rounded-full bg-gray-300 my-4 flex items-center justify-center"
+						className="my-4 flex size-14 shrink-0 items-center justify-center rounded-full bg-gray-300"
 						loading="lazy"
 					/>
-					<div className="grow flex flex-col items-center justify-center">
-						<div className="text-base text-center">Austin Evans</div>
-						<div className="text-sm text-center text-[#888]">@austinevans</div>
-						<div className="text-sm text-center text-[#888]">
+					<div className="flex grow flex-col items-center justify-center">
+						<div className="text-center text-base">Austin Evans</div>
+						<div className="text-center text-sm text-[#888]">@austinevans</div>
+						<div className="text-center text-sm text-[#888]">
 							236 followers • 72 posts
 						</div>
-						<div className="text-xs text-center text-[#888]">
+						<div className="text-center text-xs text-[#888]">
 							You follow each other on instagram
 						</div>
 					</div>
 					<button
 						type="button"
-						className="mt-6 mb-8 text-black bg-[#EFEFEF] h-8 px-4 rounded-lg"
+						className="mb-8 mt-6 h-8 rounded-lg bg-[#EFEFEF] px-4 text-black"
 					>
 						View Profile
 					</button>
 				</div>
-				<div className="py-4 px-5 w-full flex items-center justify-center">
+				<div className="flex w-full items-center justify-center px-5 py-4">
 					{message ? (
 						<span className="text-sm text-[#65686C]">{formattedTime}</span>
 					) : null}
 				</div>
-				<div className="flex flex-col items-end pr-4 pl-20 gap-1">
+				<div className="flex flex-col items-end gap-1 pl-20 pr-4">
 					{links.map(link => (
 						<InstagramMessageLink key={link.href} link={link} />
 					))}
 					<div className="flex items-end justify-end gap-3">
 						{message ? (
-							<div className="bg-[#3797F0] py-[7px] px-3 rounded-[18px] max-w-fit">
-								<span className="text-white text-[0.9375rem] break-all whitespace-pre-line">
+							<div className="max-w-fit rounded-[18px] bg-[#3797F0] px-3 py-[7px]">
+								<span className="whitespace-pre-line break-all text-[0.9375rem] text-white">
 									{message}
 								</span>
 							</div>
@@ -82,17 +82,17 @@ export function InstagramScreen({
 					</div>
 				</div>{' '}
 			</div>
-			<div className="m-4 shrink-0 mb-8">
+			<div className="m-4 mb-8 shrink-0">
 				<label htmlFor="message" className="sr-only">
 					message
 				</label>
-				<div className="flex items-center justify-between border border-[#f6f6f6] bg-[#f6f6f6] rounded-full pr-4 gap-2">
+				<div className="flex items-center justify-between gap-2 rounded-full border border-[#f6f6f6] bg-[#f6f6f6] pr-4">
 					<input
 						type="text"
 						name="message"
 						id="message"
 						placeholder="Message..."
-						className="grow rounded-full bg-transparent border-0 placeholder:font-normal placeholder:text-sm px-4 focus:ring-0"
+						className="grow rounded-full border-0 bg-transparent px-4 placeholder:text-sm placeholder:font-normal focus:ring-0"
 					/>
 					<div className="flex items-center justify-end gap-4">
 						<InstagramPictureIcon />

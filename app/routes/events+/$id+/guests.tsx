@@ -633,7 +633,7 @@ function GuestsInner({
 	return (
 		<>
 			{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
-				<div className="relative flex items-center gap-x-2 mb-2">
+				<div className="relative mb-2 flex items-center gap-x-2">
 					<Switch
 						checked={Boolean(showAllLeads)}
 						onCheckedChange={() => toggleShowAllLeads()}
@@ -646,7 +646,7 @@ function GuestsInner({
 				<div className="flex flex-col gap-3">
 					<Suspense
 						fallback={Array.from({length: 5}).map((_, index) => (
-							<Skeleton className="w-full h-40" key={index} />
+							<Skeleton className="h-40 w-full" key={index} />
 						))}
 					>
 						<Await resolve={meetings}>
@@ -678,7 +678,7 @@ function GuestsInner({
 							<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
 						</>
 					) : (
-						<div className="relative !grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+						<div className="relative !grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 							{enrichments.map(enrichment => (
 								<EnrichmentCard
 									key={`enrichment-${enrichment.id}`}
@@ -700,12 +700,12 @@ function GuestsInner({
 			) : (currentTab === TabsSchema.Values.invited ||
 					currentTab === TabsSchema.Values.recentlyScanned) &&
 			  !query ? (
-				<div className="flex flex-col items-center justify-center gap-10 grow">
+				<div className="flex grow flex-col items-center justify-center gap-10">
 					<h2 className="text-center">
 						Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people to
 						your guest list
 					</h2>
-					<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
 						{emptyListAddGuestFlows.map(flow => (
 							<Card key={flow.id}>
 								<CardHeader className="items-center">
@@ -716,7 +716,7 @@ function GuestsInner({
 										/>
 									</div>
 								</CardHeader>
-								<CardContent className="flex flex-col gap-10 items-center justify-center">
+								<CardContent className="flex flex-col items-center justify-center gap-10">
 									<span>{flow.title}</span>
 								</CardContent>
 								<CardFooter>
@@ -738,7 +738,7 @@ function GuestsInner({
 					currentTab === TabsSchema.Values.recentlyScanned) &&
 			  query ? (
 				<div>
-					<h2 className="text-center text-muted-foreground mb-2">
+					<h2 className="mb-2 text-center text-muted-foreground">
 						No Guests Found
 					</h2>
 					<div className="grid grid-cols-1 xl:grid-cols-12">
@@ -753,7 +753,7 @@ function GuestsInner({
 					</div>
 				</div>
 			) : (
-				<div className="flex flex-col items-center justify-center gap-10 grow">
+				<div className="flex grow flex-col items-center justify-center gap-10">
 					<h2 className="text-center text-muted-foreground">No Guests Found</h2>
 					<div className="grid grid-cols-1">
 						<Card className="aspect-square">
@@ -765,7 +765,7 @@ function GuestsInner({
 									/>
 								</div>
 							</CardHeader>
-							<CardContent className="flex flex-col gap-10 items-center justify-center">
+							<CardContent className="flex flex-col items-center justify-center gap-10">
 								<span>Add a guest</span>
 							</CardContent>
 							<CardFooter>
@@ -939,16 +939,16 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 		<div className="flex flex-col">
 			<div className="mb-2">
 				<h1 className="font-unbounded">Your guests</h1>
-				<h2 className="text-base font-heading uppercase">
+				<h2 className="font-heading text-base uppercase">
 					Your guests will automatically be added once they’ve RSVP’d. Or you
 					can send out Invitations
 				</h2>
 			</div>
-			<div className="flex flex-col h-full grow">
-				<div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-2">
+			<div className="flex h-full grow flex-col">
+				<div className="mb-2 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 					<SearchForm showClearButton className="max-w-lg grow" />
 
-					<div className="flex items-center justify-between gap-3 grow">
+					<div className="flex grow items-center justify-between gap-3">
 						<GuestsBulkActions
 							user={user}
 							connection={connections}
@@ -972,7 +972,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 										}}
 										className="w-fit"
 									>
-										<ScanIcon className="size-5 text-primary stroke-[5px]" />
+										<ScanIcon className="size-5 stroke-[5px] text-primary" />
 										Scan {ownedEvent ? 'Pass' : 'Lead'}
 									</Button>
 								</TooltipTrigger>
@@ -1000,11 +1000,11 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 									type="button"
 									variant="ghost"
 									onClick={() => setQrScannerOpen(true)}
-									className={cn('p-0 h-auto', {
+									className={cn('h-auto p-0', {
 										hidden: !ownedEvent || isMobile,
 									})}
 								>
-									<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+									<QrCodeIcon className="aspect-square h-auto w-[32px] text-primary" />
 								</Button>
 							</TooltipTrigger>
 							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
@@ -1025,7 +1025,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 						)}
 					</div>
 				</div>
-				<div className="relative flex flex-col grow">
+				<div className="relative flex grow flex-col">
 					{isMobile ? (
 						<>
 							<Select
@@ -1033,7 +1033,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 								onValueChange={newTab => updateSearchParams({tab: newTab})}
 							>
 								<SelectTrigger
-									className="w-full mb-2 bg-transparent border-none shadow-none [&>span]:text-3xl h-auto !outline-none !ring-0"
+									className="mb-2 h-auto w-full border-none bg-transparent shadow-none !outline-none !ring-0 [&>span]:text-3xl"
 									icon={
 										<ArrowDown01Icon
 											type="standard"
@@ -1065,8 +1065,8 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 						</>
 					) : (
 						<>
-							<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-								<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
+							<div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+								<nav className="relative flex grow items-center gap-x-8 overflow-x-auto">
 									{tabs.map(tab => (
 										<TabsLink
 											key={tab.value}
@@ -1079,7 +1079,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 										</TabsLink>
 									))}
 								</nav>
-								<div className="flex items-center justify-end gap-3 shrink-0">
+								<div className="flex shrink-0 items-center justify-end gap-3">
 									<DropdownMenu>
 										<Tooltip>
 											<TooltipTrigger asChild>
@@ -1099,12 +1099,12 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 
 										<DropdownMenuContent
 											align="end"
-											className="max-h-96 overflow-y-auto max-w-xs"
+											className="max-h-96 max-w-xs overflow-y-auto"
 										>
 											<DropdownMenuLabel>
 												Toggle field visibility
 											</DropdownMenuLabel>
-											<p className="text-xs text-muted-foreground px-2">
+											<p className="px-2 text-xs text-muted-foreground">
 												Control which fields appear when viewing a guest
 											</p>
 											<DropdownMenuSeparator />
@@ -1112,7 +1112,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 												<DropdownMenuItem
 													asChild
 													key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-													className="flex items-center gap-x-3 w-full gap-3"
+													className="flex w-full items-center gap-3 gap-x-3"
 													onSelect={e => {
 														e.preventDefault()
 														handleFieldToggle(field.name)
@@ -1167,7 +1167,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 				}}
 			>
 				<ResponsiveSheetContent
-					className="height-95 md:!h-auto flex flex-col overflow-hidden"
+					className="height-95 flex flex-col overflow-hidden md:!h-auto"
 					forceMount
 				>
 					<Outlet />

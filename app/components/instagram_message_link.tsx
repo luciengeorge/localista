@@ -41,27 +41,27 @@ export function InstagramMessageLink({link}: {link: LinkType}) {
 			to={debouncedLink.href}
 			target="_blank"
 			rel="noreferrer"
-			className="rounded-[18px] w-[300px] min-h-[157px] bg-gray-200 flex flex-col"
+			className="flex min-h-[157px] w-[300px] flex-col rounded-[18px] bg-gray-200"
 		>
 			{imageUrl ? (
 				<img
 					src={imageUrl}
 					alt="link"
-					className="rounded-t-[18px] grow"
+					className="grow rounded-t-[18px]"
 					loading="lazy"
 				/>
 			) : (
-				<div className="rounded-t-[18px] grow flex items-center justify-center">
+				<div className="flex grow items-center justify-center rounded-t-[18px]">
 					<CameraOff01Icon className="size-12 text-gray-700" />
 				</div>
 			)}
-			<div className="p-3 border-t border-gray-300">
-				<p className="text-black text-xs font-semibold">
+			<div className="border-t border-gray-300 p-3">
+				<p className="text-xs font-semibold text-black">
 					{fetcher.data.result.ogDescription
 						? fetcher.data.result.ogTitle
 						: debouncedLink.href}
 				</p>
-				<p className="text-[#65686C] text-xs">
+				<p className="text-xs text-[#65686C]">
 					{fetcher.data.result.ogDescription}
 				</p>
 			</div>

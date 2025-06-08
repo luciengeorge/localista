@@ -21,7 +21,7 @@ export function GroupMemberCard({
 				<ContactAvatar contact={contact} />
 				{contact.firstName} {contact.lastName}
 			</CardHeader>
-			<CardFooter className="justify-between bg-secondary-50 rounded-b-xl p-3">
+			<CardFooter className="justify-between rounded-b-xl bg-secondary-50 p-3">
 				<Badge variant="default">{contact.preferredCommunicationChannel}</Badge>
 				<Button
 					type="button"

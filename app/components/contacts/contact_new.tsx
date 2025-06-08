@@ -19,7 +19,7 @@ export function ContactNew({
 
 	return (
 		<>
-			<ResponsiveSheetHeader className="px-0 flex items-center gap-3">
+			<ResponsiveSheetHeader className="flex items-center gap-3 px-0">
 				<div className="flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 					<UserAdd01Icon className="size-6 text-primary" aria-hidden="true" />
 				</div>

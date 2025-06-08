@@ -33,7 +33,7 @@ export default function NumericalMetricCard({
 	return (
 		<Card
 			className={cn(
-				'flex flex-col justify-between rounded-md bg-background flex-1',
+				'flex flex-1 flex-col justify-between rounded-md bg-background',
 				className,
 			)}
 		>
@@ -43,7 +43,7 @@ export default function NumericalMetricCard({
 				})}
 			>
 				<CardTitle
-					className={cn('text-sm font-medium min-w-0', {
+					className={cn('min-w-0 text-sm font-medium', {
 						'min-h-[2.5rem]': variant !== 'compact',
 					})}
 				>
@@ -69,7 +69,7 @@ export default function NumericalMetricCard({
 						</span>
 					) : null}
 				</div>
-				<div className="w-full flex items-center px-2 absolute bottom-2 left-0 justify-end gap-x-3">
+				<div className="absolute bottom-2 left-0 flex w-full items-center justify-end gap-x-3 px-2">
 					{onViewMore ? (
 						<Button type="button" variant="link" size="xs" onClick={onViewMore}>
 							{viewMoreText ?? 'View more'}

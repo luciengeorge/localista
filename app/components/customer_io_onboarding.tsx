@@ -68,7 +68,7 @@ export function CustomerIoOnboarding() {
 			<DialogTrigger className={buttonVariants({variant: 'default'})}>
 				connect your account
 			</DialogTrigger>
-			<DialogContent className="max-w-screen-xl max-h-[90dvh] flex flex-col gap-2 overflow-visible">
+			<DialogContent className="flex max-h-[90dvh] max-w-screen-xl flex-col gap-2 overflow-visible">
 				<div className="sm:flex sm:items-center">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<CustomerIoIcon
@@ -87,7 +87,7 @@ export function CustomerIoOnboarding() {
 					account.
 				</p>
 				<ScrollArea className="overflow-auto overflow-x-visible">
-					<ol className="list-decimal space-y-2 ml-4">
+					<ol className="ml-4 list-decimal space-y-2">
 						<li>
 							<Link
 								to="https://fly.customer.io/workspaces"
@@ -100,7 +100,7 @@ export function CustomerIoOnboarding() {
 							</Link>
 							<Accordion type="multiple">
 								<AccordionItem value="item-1" className="border-b-0">
-									<AccordionTrigger className="justify-start gap-2 items-center outline-none">
+									<AccordionTrigger className="items-center justify-start gap-2 outline-none">
 										View onboarding video
 									</AccordionTrigger>
 									<AccordionContent>
@@ -117,7 +117,7 @@ export function CustomerIoOnboarding() {
 						<li>
 							<span className="flex items-center gap-1 text-base">
 								In the left navigation bar, click on{' '}
-								<span className="font-semibold flex items-center gap-1">
+								<span className="flex items-center gap-1 font-semibold">
 									Data & Integrations <ArrowRight01Icon className="size-4" />{' '}
 									Integrations
 								</span>
@@ -125,9 +125,9 @@ export function CustomerIoOnboarding() {
 						</li>
 						<li className="text-base">
 							In the{' '}
-							<span className="font-semibold text-base">All integrations</span>{' '}
+							<span className="text-base font-semibold">All integrations</span>{' '}
 							section, search for{' '}
-							<code className="bg-secondary-100 p-2 border rounded-lg">
+							<code className="rounded-lg border bg-secondary-100 p-2">
 								Customer.io API
 							</code>{' '}
 							and select it
@@ -135,7 +135,7 @@ export function CustomerIoOnboarding() {
 						<li>
 							<Accordion type="multiple">
 								<AccordionItem value="item-1" className="border-b-0">
-									<AccordionTrigger className="justify-start gap-2 items-center outline-none">
+									<AccordionTrigger className="items-center justify-start gap-2 outline-none">
 										You will need to copy the <code>SITE ID</code> and{' '}
 										<code>API KEY</code> and fill them in the form below.
 									</AccordionTrigger>
@@ -143,7 +143,7 @@ export function CustomerIoOnboarding() {
 										<img
 											src="https://res.cloudinary.com/dkslekzyh/image/upload/v1731419529/customerio-integration_khz4qm.png"
 											loading="lazy"
-											className="w-full rounded-lg border border-secondary-200 shadow-lg object-cover mt-2"
+											className="mt-2 w-full rounded-lg border border-secondary-200 object-cover shadow-lg"
 											alt="Customer.io API"
 										/>
 									</AccordionContent>
@@ -163,14 +163,14 @@ export function CustomerIoOnboarding() {
 							</Link>
 							<Accordion type="multiple">
 								<AccordionItem value="item-1" className="border-b-0">
-									<AccordionTrigger className="justify-start gap-2 items-center outline-none">
+									<AccordionTrigger className="items-center justify-start gap-2 outline-none">
 										View screenshot
 									</AccordionTrigger>
 									<AccordionContent>
 										<img
 											src="https://res.cloudinary.com/dkslekzyh/image/upload/v1731420227/customerio-region_kqecmf.png"
 											alt="Customer.io region"
-											className="w-full rounded-lg border border-secondary-200 shadow-lg object-cover mt-2"
+											className="mt-2 w-full rounded-lg border border-secondary-200 object-cover shadow-lg"
 											loading="lazy"
 										/>
 									</AccordionContent>
@@ -201,7 +201,7 @@ export function CustomerIoOnboarding() {
 							defaultValue={region.value}
 						/>
 						<Label htmlFor={fields.region.id}>
-							Region <span className="text-primary text-lg">*</span>
+							Region <span className="text-lg text-primary">*</span>
 						</Label>
 						<Select value={region.value} onValueChange={region.change}>
 							<SelectTrigger className="my-2">
@@ -221,7 +221,7 @@ export function CustomerIoOnboarding() {
 						<ErrorList errors={form.errors} />
 						<Button
 							disabled={isPending}
-							className="gap-3 items-center"
+							className="items-center gap-3"
 							loading={isLoading}
 						>
 							Save

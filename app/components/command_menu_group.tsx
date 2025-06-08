@@ -36,7 +36,7 @@ export function CommandMenuGroup({
 				>
 					<Link
 						to={item.to}
-						className="w-full h-full px-2 py-3 !text-inherit flex items-center gap-4 hover:bg-secondary-100 rounded-lg"
+						className="flex h-full w-full items-center gap-4 rounded-lg px-2 py-3 !text-inherit hover:bg-secondary-100"
 						prefetch="intent"
 					>
 						<item.Icon className="size-4" />

@@ -51,14 +51,14 @@ export function EventCard({
 
 	return (
 		<Link
-			className="text-left hover:shadow rounded-xl transition-transform transform-gpu"
+			className="transform-gpu rounded-xl text-left transition-transform hover:shadow"
 			to={`/events/${event.id}`}
 		>
 			<Card>
 				<AspectRatio ratio={1 / 1} className="relative">
-					<div className="absolute inset-0 bg-black/10 rounded-t-xl sm:hidden" />
+					<div className="absolute inset-0 rounded-t-xl bg-black/10 sm:hidden" />
 					<Badge
-						className="absolute top-2 right-2 gap-2"
+						className="absolute right-2 top-2 gap-2"
 						variant={
 							event.cancelledAt
 								? 'destructive'
@@ -74,8 +74,8 @@ export function EventCard({
 						) : isRunning ? (
 							<>
 								<span className="relative flex size-2">
-									<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-									<span className="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
+									<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+									<span className="relative inline-flex size-2 rounded-full bg-emerald-500"></span>
 								</span>
 								Running
 							</>
@@ -95,28 +95,28 @@ export function EventCard({
 							onLoad={() => setImageLoaded(true)}
 							loading="lazy"
 							className={cn(
-								'w-full h-full object-cover object-center rounded-t-xl',
+								'h-full w-full rounded-t-xl object-cover object-center',
 								{
 									'animate-bg-pulse': !imageLoaded,
 								},
 							)}
 						/>
 					) : (
-						<div className="w-full h-full bg-secondary-100 rounded-t-xl flex items-center justify-center">
+						<div className="flex h-full w-full items-center justify-center rounded-t-xl bg-secondary-100">
 							<LocalistaEnvelope className="size-1/4" />
 						</div>
 					)}
 					<Calendar
 						date={event.startDate}
 						tz={event.timezone}
-						className="!mt-0 shrink-0 sm:hidden absolute top-2 left-2"
+						className="absolute left-2 top-2 !mt-0 shrink-0 sm:hidden"
 						size="sm"
 					/>
 				</AspectRatio>
 				<CardHeader>
-					<div className="flex justify-between items-center gap-2">
-						<div className="flex flex-col grow-0 text-ellipsis overflow-hidden text-nowrap">
-							<CardTitle className="text-ellipsis overflow-hidden text-nowrap text-sm font-bold sm:text-lg">
+					<div className="flex items-center justify-between gap-2">
+						<div className="flex grow-0 flex-col overflow-hidden text-ellipsis text-nowrap">
+							<CardTitle className="overflow-hidden text-ellipsis text-nowrap text-sm font-bold sm:text-lg">
 								{event.title}
 							</CardTitle>
 							<p className="text-xs sm:text-base">
@@ -127,16 +127,16 @@ export function EventCard({
 						<Calendar
 							date={event.startDate}
 							tz={event.timezone}
-							className="!mt-0 shrink-0 hidden sm:block"
+							className="!mt-0 hidden shrink-0 sm:block"
 							size="sm"
 						/>
 					</div>
 				</CardHeader>
 				<CardContent>
 					{address ? (
-						<div className="flex items-center gap-2 text-ellipsis overflow-hidden text-nowrap">
-							<LocationPinIcon className="size-5 text-primary shrink-0" />
-							<span className="text-xs sm:text-base text-ellipsis overflow-hidden text-nowrap">
+						<div className="flex items-center gap-2 overflow-hidden text-ellipsis text-nowrap">
+							<LocationPinIcon className="size-5 shrink-0 text-primary" />
+							<span className="overflow-hidden text-ellipsis text-nowrap text-xs sm:text-base">
 								{address}
 							</span>
 						</div>

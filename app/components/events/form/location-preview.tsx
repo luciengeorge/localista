@@ -1,22 +1,16 @@
 import {AspectRatio} from '@/components/ui/aspect-ratio'
-
-type useInputControlType = {
-	value: string | undefined
-	change: React.Dispatch<React.SetStateAction<string | undefined>>
-	focus: () => void
-	blur: () => void
-}
+import {type InputControlType} from '~/app/types/conform'
 
 interface LocationPreviewProps {
 	addressControl: {
-		street: useInputControlType
-		street2: useInputControlType
-		city: useInputControlType
-		state: useInputControlType
-		postalCode: useInputControlType
-		country: useInputControlType
-		latitude: useInputControlType
-		longitude: useInputControlType
+		street: InputControlType
+		street2: InputControlType
+		city: InputControlType
+		state: InputControlType
+		postalCode: InputControlType
+		country: InputControlType
+		latitude: InputControlType
+		longitude: InputControlType
 	}
 	googleMapsAPIKey?: string
 }
@@ -56,11 +50,11 @@ export function LocationPreview({
 	return (
 		<AspectRatio
 			ratio={16 / 9}
-			className="relative w-full h-full rounded-lg overflow-hidden border bg-accent mt-2"
+			className="relative mt-2 h-full w-full overflow-hidden rounded-lg border bg-accent"
 		>
 			{!addressPresent ? (
-				<div className="absolute top-0 left-0 w-full h-full bg-black/50">
-					<div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-4 bg-accent rounded-lg font-heading normal-case text-center">
+				<div className="absolute left-0 top-0 h-full w-full bg-black/50">
+					<div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-accent p-4 text-center font-heading normal-case">
 						Will load when you add an address :) !
 					</div>
 				</div>

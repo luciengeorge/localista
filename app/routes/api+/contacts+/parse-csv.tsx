@@ -11,12 +11,9 @@ import {parseFormData} from '@mjackson/form-data-parser'
 import {CsvError} from 'csv-parse'
 import {data, redirect} from 'react-router'
 import {z} from 'zod'
-import type {Route} from './+types/parse'
-
-export const UPLOAD_FILE_INTENT = 'UPLOAD_FILE'
+import type {Route} from './+types/parse-csv'
 
 export const UploadFileSchema = z.object({
-	intent: z.literal(UPLOAD_FILE_INTENT),
 	file: z.instanceof(File).refine(file => {
 		return !file || file.size <= MAX_FILE_SIZE
 	}, 'File size must be less than 5MB'),

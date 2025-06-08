@@ -173,15 +173,15 @@ export default function Events({loaderData}: Route.ComponentProps) {
 	}))
 
 	return (
-		<div className="flex flex-col grow">
+		<div className="flex grow flex-col">
 			<h1>Events</h1>
-			<nav className="flex gap-x-8 w-full items-center relative mb-3 overflow-x-auto">
+			<nav className="relative mb-3 flex w-full items-center gap-x-8 overflow-x-auto">
 				{tabs.map(tab => (
 					<Link
 						key={tab.name}
 						to={`?tab=${tab.name}`}
 						className={cn(
-							'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10 gap-3',
+							'group z-10 inline-flex shrink-0 items-center gap-3 border-b-2 px-1 py-4 text-sm font-medium',
 							tab.name === currentTab
 								? 'border-primary text-primary'
 								: 'border-transparent text-muted-foreground hover:text-primary',
@@ -207,18 +207,18 @@ export default function Events({loaderData}: Route.ComponentProps) {
 					/>
 				</div>
 			) : (
-				<div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-fr gap-3 sm:gap-6">
+				<div className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
 					<Link
 						to="/events/new"
-						className="text-left rounded-xl hover:shadow group transition-all transform-gpu"
+						className="group transform-gpu rounded-xl text-left transition-all hover:shadow"
 					>
 						<Card className="h-full">
-							<div className="w-full h-full rounded-xl flex flex-col items-center justify-center transition-all transform-gpu">
-								<EnvelopePlusIcon className="size-1/4 fill-secondary-500 group-hover:fill-primary transition-all transform-gpu" />
+							<div className="flex h-full w-full transform-gpu flex-col items-center justify-center rounded-xl transition-all">
+								<EnvelopePlusIcon className="size-1/4 transform-gpu fill-secondary-500 transition-all group-hover:fill-primary" />
 								<span
 									className={cn(
 										buttonVariants({variant: 'link'}),
-										'text-xl font-semibold !p-0 text-muted-foreground group-hover:text-primary transition-all transform-gpu',
+										'transform-gpu !p-0 text-xl font-semibold text-muted-foreground transition-all group-hover:text-primary',
 									)}
 								>
 									Create event

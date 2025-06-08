@@ -17,7 +17,7 @@ export function MeetingLink({
 
 	return (
 		<Card className="flex flex-col !p-3" key={meetingLink.id}>
-			<CardHeader className="font-heading uppercase !p-0">
+			<CardHeader className="!p-0 font-heading uppercase">
 				<Link
 					to={meetingLink.link}
 					target="_blank"
@@ -27,8 +27,8 @@ export function MeetingLink({
 					{meetingLink.name} <ExternalLinkIcon className="size-[13px]" />
 				</Link>
 			</CardHeader>
-			<CardContent className="!p-0 flex items-center justify-between w-full">
-				<span className="leading-normal text-muted-foreground font-heading !text-xs !font-normal relative -top-px">
+			<CardContent className="flex w-full items-center justify-between !p-0">
+				<span className="relative -top-px font-heading !text-xs !font-normal leading-normal text-muted-foreground">
 					{meetingLink.event.title}
 				</span>
 				<Form

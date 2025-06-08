@@ -26,25 +26,25 @@ export function EnrichmentCard({
 	return (
 		<Card
 			className={cn(
-				'cursor-pointer hover:ring-1 hover:border-border hover:ring-border transition-all relative isolate',
+				'relative isolate cursor-pointer transition-all hover:border-border hover:ring-1 hover:ring-border',
 				{'bg-white': isMobile},
 			)}
 		>
 			{enrichment.status === EnrichmentStatus.PENDING ? (
-				<div className="absolute top-3 right-3 text-muted-foreground text-xs italic flex items-center gap-x-2">
+				<div className="absolute right-3 top-3 flex items-center gap-x-2 text-xs italic text-muted-foreground">
 					enriching...{' '}
-					<LoaderCircle className="size-5 text-primary animate-spin" />
+					<LoaderCircle className="size-5 animate-spin text-primary" />
 				</div>
 			) : (
-				<div className="absolute top-3 right-3 text-muted-foreground flex items-center gap-x-2">
+				<div className="absolute right-3 top-3 flex items-center gap-x-2 text-muted-foreground">
 					<Badge variant="destructive" size="sm">
 						enrichment failed
 					</Badge>
 				</div>
 			)}
-			<div className="flex flex-col justify-between h-full gap-y-2 p-3">
+			<div className="flex h-full flex-col justify-between gap-y-2 p-3">
 				<div className="flex items-center gap-x-2">
-					<div className="flex items-center justify-center rounded-full bg-secondary-100 shrink-0 size-10">
+					<div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-100">
 						{enrichment.firstName?.[0]}
 						{enrichment.lastName?.[0]}
 					</div>
@@ -54,21 +54,21 @@ export function EnrichmentCard({
 								to={`/events/${enrichment.eventId}/guests/enrichments/${enrichment.id}`}
 								prefetch="intent"
 								preventScrollReset
-								className="!text-foreground text-lg"
+								className="text-lg !text-foreground"
 							>
 								<span className="absolute inset-0" />
 								{`${enrichment.firstName} ${enrichment.lastName}`}
 							</Link>
 						</p>
 						{enrichment.companyName ? (
-							<p className="flex items-center gap-x-2 text-sm font-medium font-heading text-foreground/90 uppercase">
+							<p className="flex items-center gap-x-2 font-heading text-sm font-medium uppercase text-foreground/90">
 								<CorporateIcon className="size-4" strokeWidth={2} />
-								<span className="text-inherit font-heading">
+								<span className="font-heading text-inherit">
 									{enrichment.companyName}
 								</span>
 							</p>
 						) : null}
-						<p className="text-xs text-muted-foreground font-heading uppercase">
+						<p className="font-heading text-xs uppercase text-muted-foreground">
 							{enrichment.companyPosition}
 						</p>
 					</div>

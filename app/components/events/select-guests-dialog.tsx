@@ -219,7 +219,7 @@ export function SelectGuestsDialog({
 			<div className="flex items-end gap-4">
 				<AnimatedTooltip items={selectedGuests.slice(0, 10)} />
 				{selectedGuests.length > 10 ? (
-					<span className="text-muted-foreground text-xs">
+					<span className="text-xs text-muted-foreground">
 						+ {selectedGuests.length - 10} more
 					</span>
 				) : null}
@@ -234,7 +234,7 @@ export function SelectGuestsDialog({
 							Select guests
 						</Button>
 					</DialogTrigger>
-					<DialogContent className="data-[state=open]:max-w-6xl overflow-hidden">
+					<DialogContent className="overflow-hidden data-[state=open]:max-w-6xl">
 						<DialogHeader>
 							<DialogClose />
 							<DialogTitle>Select guests</DialogTitle>
@@ -251,7 +251,7 @@ export function SelectGuestsDialog({
 								deferredSearch(e.target.value)
 							}}
 						/>
-						<div className="overflow-y-auto max-h-[80dvh]">
+						<div className="max-h-[80dvh] overflow-y-auto">
 							<DataTable
 								isFetching={isPending}
 								columns={columns}

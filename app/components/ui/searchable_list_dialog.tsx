@@ -50,7 +50,7 @@ function ListOptionItem({option}: {option: ListOption}) {
 		<CommandItem
 			value={option.value}
 			onSelect={() => null}
-			className="w-full flex items-center justify-between gap-x-3 grow border border-transparent hover:shadow-md hover:border-border cursor-pointer"
+			className="flex w-full grow cursor-pointer items-center justify-between gap-x-3 border border-transparent hover:border-border hover:shadow-md"
 			asChild
 		>
 			<Link
@@ -74,7 +74,7 @@ function ListOptionItem({option}: {option: ListOption}) {
 		<CommandItem
 			value={option.value}
 			onSelect={() => null}
-			className="w-full flex items-center justify-between gap-x-3 grow border border-transparent hover:shadow-md hover:border-border"
+			className="flex w-full grow items-center justify-between gap-x-3 border border-transparent hover:border-border hover:shadow-md"
 		>
 			<span className={option.labelClassName}>
 				{option.label || option.value}
@@ -127,7 +127,7 @@ export default function SearchableListDialog({
 						{description}
 					</ResponsiveDialogDescription>
 				) : null}
-				<Command shouldFilter={false} className="p-0 shadow-md border">
+				<Command shouldFilter={false} className="border p-0 shadow-md">
 					<CommandInput
 						placeholder={
 							searchPlaceholder ||
@@ -136,7 +136,7 @@ export default function SearchableListDialog({
 						onValueChange={value => setQueryValue(value)}
 						className="bg-transparent"
 					/>
-					<CommandList className="p-0 overflow-auto">
+					<CommandList className="overflow-auto p-0">
 						<ScrollArea viewPortClassName="max-h-[400px]" equalizePadding>
 							{filteredOptions.length === 0 ? (
 								<CommandEmpty>
@@ -166,7 +166,7 @@ export default function SearchableListDialog({
 														className={cn({'border-t': index !== 0})}
 													>
 														{group !== 'Ungrouped' ? (
-															<p className="text-xs text-border w-full text-center">
+															<p className="w-full text-center text-xs text-border">
 																{group}
 															</p>
 														) : null}

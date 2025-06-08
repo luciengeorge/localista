@@ -398,13 +398,6 @@ export const action = serverOnly$(async function ({
 	}
 })
 
-export type useInputControlType = {
-	value: string | undefined
-	change: React.Dispatch<React.SetStateAction<string | undefined>>
-	focus: () => void
-	blur: () => void
-}
-
 export function EventForm({
 	event,
 	localTimezone,
@@ -686,9 +679,9 @@ export function EventForm({
 				ref={formRef}
 				method="POST"
 				encType="multipart/form-data"
-				className="flex flex-col lg:border lg:rounded-xl lg:overflow-hidden pb-20 lg:pb-0 h-full max-w-screen-xl mx-auto"
+				className="mx-auto flex h-full max-w-screen-xl flex-col pb-20 lg:overflow-hidden lg:rounded-xl lg:border lg:pb-0"
 			>
-				<div className="fixed bottom-0 left-0 lg:relative w-full flex flex-row-reverse justify-start items-center gap-x-3 border-t lg:border-t-0 lg:border-b p-4 bg-accent z-20">
+				<div className="fixed bottom-0 left-0 z-20 flex w-full flex-row-reverse items-center justify-start gap-x-3 border-t bg-accent p-4 lg:relative lg:border-b lg:border-t-0">
 					<Button
 						ref={submitRef}
 						type="submit"
@@ -801,7 +794,7 @@ export function EventForm({
 							{...getInputProps(addressFieldset.longitude, {type: 'hidden'})}
 							value={addressControl.longitude.value}
 						/>
-						<div className="grid grid-cols-1 lg:grid-cols-5 xl:grid-cols-2 gap-x-10">
+						<div className="grid grid-cols-1 gap-x-10 lg:grid-cols-5 xl:grid-cols-2">
 							<div className="lg:col-span-3 xl:col-span-1">
 								<div className="mb-2">
 									<EmbeddedField
@@ -814,7 +807,7 @@ export function EventForm({
 										errors={fields.title.errors}
 										inputWrapperClassName="my-0"
 									/>
-									<h2 className="text-base my-0">
+									<h2 className="my-0 text-base">
 										Hosted by {client?.name ?? '[your company name]'}
 									</h2>
 								</div>
@@ -840,11 +833,11 @@ export function EventForm({
 
 								<Label
 									htmlFor={fields.description.id}
-									className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+									className="flex items-center justify-between font-heading text-lg font-semibold normal-case"
 								>
 									About the event
 								</Label>
-								<div className="w-full relative">
+								<div className="relative w-full">
 									<TipTapEditorField
 										textareaProps={{
 											...getTextareaProps(fields.description),
@@ -868,7 +861,7 @@ export function EventForm({
 												<span className="max-md:sr-only">
 													Guide me with Tips
 												</span>
-												<LightBulbIcon className="size-6 md:size-4 text-inherit" />
+												<LightBulbIcon className="size-6 text-inherit md:size-4" />
 											</Button>
 										</PopoverTrigger>
 										<PopoverContent
@@ -928,7 +921,7 @@ export function EventForm({
 											type="button"
 											variant="link"
 											size="sm"
-											className="absolute bottom-1 right-1 outline-none ring-0 !text-xs bg-accent border"
+											className="absolute bottom-1 right-1 border bg-accent !text-xs outline-none ring-0"
 											onClick={() => {
 												description.change(DEFAULT_DESCRIPTION)
 											}}
@@ -940,7 +933,7 @@ export function EventForm({
 											type="button"
 											variant="link"
 											size="sm"
-											className="absolute bottom-1 right-1 outline-none ring-0 !text-xs bg-accent border"
+											className="absolute bottom-1 right-1 border bg-accent !text-xs outline-none ring-0"
 											onClick={() => {
 												description.change('')
 											}}
@@ -950,7 +943,7 @@ export function EventForm({
 									) : null}
 								</div>
 								<div className="hidden lg:block">
-									<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
+									<Label className="flex items-center justify-between font-heading text-lg font-semibold normal-case text-accent-foreground">
 										Location
 									</Label>
 									<LocationPreview
@@ -962,17 +955,17 @@ export function EventForm({
 									<ErrorList errors={form.errors} />
 								) : null}
 							</div>
-							<div className="lg:col-span-2 xl:col-span-1 mt-4 lg:mt-0">
+							<div className="mt-4 lg:col-span-2 lg:mt-0 xl:col-span-1">
 								<fieldset {...getFieldsetProps(fields.image)}>
-									<div className="flex flex-col h-full">
-										<div className="w-full h-full">
-											<div className="relative w-full h-full sm:mx-auto">
+									<div className="flex h-full flex-col">
+										<div className="h-full w-full">
+											<div className="relative h-full w-full sm:mx-auto">
 												<label
 													htmlFor={fields.image.id}
 													className={cn(
-														'group absolute w-full md:mx-auto rounded-lg focus-within:!ring-primary',
+														'group absolute w-full rounded-lg focus-within:!ring-primary md:mx-auto',
 														{
-															'bg-secondary-100 hover:bg-secondary-200 opacity-80 focus-within:opacity-100 hover:opacity-100':
+															'bg-secondary-100 opacity-80 focus-within:opacity-100 hover:bg-secondary-200 hover:opacity-100':
 																!previewImage,
 															'focus-within:ring-4': !existingImage,
 														},
@@ -1021,10 +1014,10 @@ export function EventForm({
 														}
 													}}
 												/>
-												<div className="w-full h-fit bg-muted/25 p-4 rounded-xl">
-													<div className="relative mx-auto w-auto h-auto aspect-[2/3] max-h-[600px] focus:ring-primary bg-accent">
+												<div className="h-fit w-full rounded-xl bg-muted/25 p-4">
+													<div className="relative mx-auto aspect-[2/3] h-auto max-h-[600px] w-auto bg-accent focus:ring-primary">
 														{previewImage || placeholderImageUrl ? (
-															<div className="relative w-full h-full focus:ring-primary">
+															<div className="relative h-full w-full focus:ring-primary">
 																{!existingImage && previewImage ? (
 																	<div className="pointer-events-none absolute -left-1 top-0 -translate-y-1/3 -rotate-12 rounded-sm bg-secondary-100 px-2 py-1 text-sm text-secondary-foreground shadow-md">
 																		new
@@ -1035,10 +1028,10 @@ export function EventForm({
 																	src={previewImage || placeholderImageUrl!}
 																	alt={event?.title ?? 'Event Image'}
 																	loading="lazy"
-																	className="size-full object-contain md:mx-auto rounded-lg object-center border"
+																	className="size-full rounded-lg border object-contain object-center md:mx-auto"
 																/>
 
-																<div className="absolute top-0 -right-3 -translate-y-1/3 z-10 flex items-center gap-x-2">
+																<div className="absolute -right-3 top-0 z-10 flex -translate-y-1/3 items-center gap-x-2">
 																	{existingImage || previewImage ? (
 																		<>
 																			<Button
@@ -1125,7 +1118,7 @@ export function EventForm({
 																	<>
 																		<button
 																			type="button"
-																			className="absolute top-0 left-0 w-full h-full opacity-0"
+																			className="absolute left-0 top-0 h-full w-full opacity-0"
 																			onClick={() =>
 																				imageInputRef.current?.click()
 																			}
@@ -1139,7 +1132,7 @@ export function EventForm({
 																			variant="default"
 																			size="lg"
 																			className={cn(
-																				'absolute left-1/2 bottom-10 -translate-x-1/2 text-xs bg-accent max-w-[90%] shadow',
+																				'absolute bottom-10 left-1/2 max-w-[90%] -translate-x-1/2 bg-accent text-xs shadow',
 																				fields.image.errors?.length
 																					? 'border-destructive-600'
 																					: 'border-foreground-muted',
@@ -1156,7 +1149,7 @@ export function EventForm({
 															</div>
 														) : (
 															<>
-																<div className="absolute top-0 -right-3 -translate-y-1/2 z-10 flex items-center gap-x-2">
+																<div className="absolute -right-3 top-0 z-10 flex -translate-y-1/2 items-center gap-x-2">
 																	<Tooltip>
 																		<TooltipTrigger asChild>
 																			<Button
@@ -1182,7 +1175,7 @@ export function EventForm({
 																<button
 																	type="button"
 																	className={cn(
-																		'flex flex-col gap-10 h-full w-full md:w-full md:mx-auto items-center justify-center rounded-lg border text-4xl text-muted-foreground',
+																		'flex h-full w-full flex-col items-center justify-center gap-10 rounded-lg border text-4xl text-muted-foreground md:mx-auto md:w-full',
 																		fields.image.errors?.length
 																			? 'border-destructive-600'
 																			: 'border-foreground-muted',
@@ -1190,7 +1183,7 @@ export function EventForm({
 																	onClick={() => imageInputRef.current?.click()}
 																>
 																	<AddImageIcon className="size-1/4 saturate-0" />
-																	<span className="flex flex-col items-center font-heading uppercase text-lg">
+																	<span className="flex flex-col items-center font-heading text-lg uppercase">
 																		Click anywhere to upload your image
 																	</span>
 																</button>
@@ -1212,11 +1205,11 @@ export function EventForm({
 								<div className="flex flex-col">
 									<Label
 										htmlFor={fields.description.id}
-										className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+										className="flex items-center justify-between font-heading text-lg font-semibold normal-case"
 									>
 										Event Settings
 									</Label>
-									<div className="p-4 bg-accent rounded-lg mt-4 border">
+									<div className="mt-4 rounded-lg border bg-accent p-4">
 										<div
 											className={cn('flex flex-col', {
 												'opacity-50': type.value === EventType.THIRD_PARTY,
@@ -1235,7 +1228,7 @@ export function EventForm({
 													disabled={type.value === EventType.THIRD_PARTY}
 												/>
 											</div>
-											<span className="text-xs text-muted-foreground font-body !normal-case">
+											<span className="font-body text-xs !normal-case text-muted-foreground">
 												Review and approve each guest before confirming their
 												spot
 											</span>
@@ -1273,14 +1266,14 @@ export function EventForm({
 													className="!opacity-100"
 												/>
 											</div>
-											<span className="text-xs text-muted-foreground font-body !normal-case">
+											<span className="font-body text-xs !normal-case text-muted-foreground">
 												Add tickets to your event.
 											</span>
 										</div>
 
 										{paidTicketsEnabled ? (
 											<>
-												<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10 mb-3">
+												<div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-10">
 													<Field
 														inputProps={{
 															...getInputProps(fields.ticketPrice, {
@@ -1299,7 +1292,7 @@ export function EventForm({
 														}
 														errorWrapperClassName="!min-h-0 !p-0"
 													/>
-													<div className="flex items-center gap-x-1 mt-2 md:mt-0">
+													<div className="mt-2 flex items-center gap-x-1 md:mt-0">
 														<ComboboxField
 															records={currencies.map(curr => ({
 																id: curr.code,
@@ -1362,7 +1355,7 @@ export function EventForm({
 									</div>
 								</div>
 								<div className="lg:hidden">
-									<Label className="flex items-center justify-between text-lg font-heading normal-case font-semibold text-accent-foreground">
+									<Label className="flex items-center justify-between font-heading text-lg font-semibold normal-case text-accent-foreground">
 										Location
 									</Label>
 									<LocationPreview

@@ -117,14 +117,14 @@ export function EditGuestCommunicationForm({
 						children: 'Subject',
 						htmlFor: fields.subject.id,
 					}}
-					className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
+					className="col-span-full mb-1 grid grid-cols-subgrid justify-start gap-x-3 align-baseline"
 					labelWrapperClassName="flex items-baseline"
 					inputWrapperClassName="flex mt-0"
 					errorWrapperClassName="!min-h-0 !p-0"
 					errors={fields.subject.errors}
 				/>
 
-				<div className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline">
+				<div className="col-span-full grid grid-cols-subgrid justify-start gap-3 align-baseline">
 					<Label>
 						From <abbr className="text-lg text-primary">*</abbr>
 					</Label>
@@ -155,7 +155,7 @@ export function EditGuestCommunicationForm({
 							}
 						/>
 					}
-					className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
+					className="col-span-full grid grid-cols-subgrid justify-start gap-3 border-b border-t py-2 align-baseline"
 					labelWrapperClassName="flex items-baseline"
 					inputWrapperClassName="flex mt-0"
 					errors={fields.previewText.errors}
@@ -201,8 +201,8 @@ export function EditGuestCommunicationForm({
 						'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
 				}}
 			/>
-			{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
-			<div className="flex items-center justify-end gap-2 my-4">
+			{!editor ? <Skeleton className="mt-4 h-20 w-full" /> : null}
+			<div className="my-4 flex items-center justify-end gap-2">
 				<Button type="submit" disabled={isSubmitting} loading={isLoading}>
 					Save
 				</Button>

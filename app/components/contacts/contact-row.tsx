@@ -75,12 +75,12 @@ export function ContactRow({
 			year: 'numeric',
 		})
 	) : (
-		<MinusSignIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="h-auto w-4 text-gray-500" />
 	)
 	const phoneNumber = contact.phone ? (
 		parsePhoneNumber(contact.phone)?.formatInternational() || contact.phone
 	) : (
-		<MinusSignIcon className="w-4 h-auto text-gray-500" />
+		<MinusSignIcon className="h-auto w-4 text-gray-500" />
 	)
 	const fullName = capitalCase(`${contact.firstName} ${contact.lastName}`)
 	const contactTags = useOptimisticTags({contact})
@@ -145,7 +145,7 @@ export function ContactRow({
 									{contact.instagramHandle}
 								</Link>
 							) : (
-								<MinusSignIcon className="w-4 h-auto text-gray-500" />
+								<MinusSignIcon className="h-auto w-4 text-gray-500" />
 							),
 						)
 						.with('tags', () =>
@@ -160,8 +160,8 @@ export function ContactRow({
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							) : (
-								<div className="flex w-full h-full items-center justify-start gap-1">
-									<MinusSignIcon className="w-6 h-auto text-gray-400 order-2 md:order-1" />
+								<div className="flex h-full w-full items-center justify-start gap-1">
+									<MinusSignIcon className="order-2 h-auto w-6 text-gray-400 md:order-1" />
 									<CreateContactTagForm contactId={contact.id} />
 								</div>
 							),
@@ -174,7 +174,7 @@ export function ContactRow({
 									)}
 								</span>
 							) : (
-								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
+								<MinusSignIcon className="ml:auto h-auto w-6 text-gray-400 md:mx-auto" />
 							),
 						)
 						.with('company', () =>
@@ -210,7 +210,7 @@ export function ContactRow({
 									</div>
 								</div>
 							) : (
-								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
+								<MinusSignIcon className="ml:auto h-auto w-6 text-gray-400 md:mx-auto" />
 							),
 						)
 						.with('linkedinProfileUrl', () =>
@@ -223,7 +223,7 @@ export function ContactRow({
 									{contact.linkedinProfileUrl}
 								</Link>
 							) : (
-								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
+								<MinusSignIcon className="ml:auto h-auto w-6 text-gray-400 md:mx-auto" />
 							),
 						)
 						.otherwise(() =>
@@ -231,7 +231,7 @@ export function ContactRow({
 								// @ts-expect-error - contact is of type EditableContact
 								contact[column]
 							) : (
-								<MinusSignIcon className="w-6 h-auto text-gray-400 ml:auto md:mx-auto" />
+								<MinusSignIcon className="ml:auto h-auto w-6 text-gray-400 md:mx-auto" />
 							),
 						)}
 				</TableCell>
@@ -256,14 +256,14 @@ export function ContactRow({
 					<Link
 						className={cn(
 							buttonVariants({variant: 'link'}),
-							'size-5 !p-0 text-accent-foreground hover:text-primary justify-center',
+							'size-5 justify-center !p-0 text-accent-foreground hover:text-primary',
 						)}
 						prefetch="intent"
 						to={`/contacts/${contact.id}${serialize({page, q: query})}`}
 						preventScrollReset
 					>
 						<span className="sr-only">View</span>
-						<ArrowExpandIcon className="w-full h-full" />
+						<ArrowExpandIcon className="h-full w-full" />
 					</Link>
 					<Link
 						to={`/contacts/${contact.id}/edit${serialize({page, q: query})}`}
@@ -277,9 +277,9 @@ export function ContactRow({
 						type="button"
 						variant="link"
 						onClick={() => setOpen(true)}
-						className="size-5 !p-0 justify-center text-destructive group focus:outline-none"
+						className="group size-5 justify-center !p-0 text-destructive focus:outline-none"
 					>
-						<Delete02Icon className="w-full h-full group-hover:text-destructive/90" />
+						<Delete02Icon className="h-full w-full group-hover:text-destructive/90" />
 						<span className="sr-only">Delete</span>
 					</Button>
 					<ConfirmDeleteDialog

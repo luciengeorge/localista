@@ -36,13 +36,13 @@ export function WorkshopGuestCard({
 	return (
 		<Card
 			key={guest.id}
-			className="relative w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-3 cursor-pointer hover:ring-1 hover:border-primary hover:ring-ring transition-all"
+			className="relative flex w-full cursor-pointer flex-col gap-x-3 transition-all hover:border-primary hover:ring-1 hover:ring-ring sm:flex-row sm:items-center sm:justify-between"
 		>
 			<Link
 				to={`/events/${eventId}/${workshopType}/${workshopId}/sessions/${sessionId}/guests/${guest.id}`}
 				key={guest.id}
 				preventScrollReset
-				className="absolute w-full h-full"
+				className="absolute h-full w-full"
 			>
 				<span className="sr-only">View</span>
 			</Link>
@@ -50,14 +50,14 @@ export function WorkshopGuestCard({
 				<ContactAvatar contact={guest.contact} className="max-sm:size-10" />
 				<p className="text-lg">{`${guest.contact.firstName} ${guest.contact.lastName}`}</p>
 			</CardHeader>
-			<CardContent className="flex flex-col items-end sm:flex-row sm:items-center gap-x-1 !p-3">
+			<CardContent className="flex flex-col items-end gap-x-1 !p-3 sm:flex-row sm:items-center">
 				<Button
 					variant={attending ? 'success' : 'default'}
 					type="button"
 					disabled={disabled}
 					onClick={() => toggleGuestAttendance(guest.id)}
 					className={cn(
-						'relative z-10 group flex items-center gap-x-2 !text-xs',
+						'group relative z-10 flex items-center gap-x-2 !text-xs',
 						{'hover:!text-white': attending},
 					)}
 				>

@@ -35,19 +35,19 @@ export default function VisitsByBreakdown({
 		useState<PieChartBreakdown>('os')
 
 	return (
-		<Card className={cn(className, 'relative bg-white rounded-lg')}>
+		<Card className={cn(className, 'relative rounded-lg bg-white')}>
 			<CardHeader className="!pb-2">
 				<CardTitle>Total Visit Breakdowns</CardTitle>
 				<CardDescription>Compare visits by property</CardDescription>
-				<PieChartIcon className="size-6 absolute top-3 right-3 text-muted-foreground" />
-				<div className="grid w-full grid-cols-3 gap-2 mt-2">
+				<PieChartIcon className="absolute right-3 top-3 size-6 text-muted-foreground" />
+				<div className="mt-2 grid w-full grid-cols-3 gap-2">
 					<Button
 						type="button"
 						variant="default"
 						size="sm"
 						onClick={() => setPieChartBreakdown('os')}
 						className={cn({
-							'bg-accent text-accent-foreground !border-foreground':
+							'!border-foreground bg-accent text-accent-foreground':
 								pieChartBreakdown === 'os',
 						})}
 					>
@@ -59,7 +59,7 @@ export default function VisitsByBreakdown({
 						size="sm"
 						onClick={() => setPieChartBreakdown('browser')}
 						className={cn({
-							'bg-accent text-accent-foreground !border-foreground':
+							'!border-foreground bg-accent text-accent-foreground':
 								pieChartBreakdown === 'browser',
 						})}
 					>
@@ -71,7 +71,7 @@ export default function VisitsByBreakdown({
 						size="sm"
 						onClick={() => setPieChartBreakdown('device')}
 						className={cn({
-							'bg-accent text-accent-foreground !border-foreground':
+							'!border-foreground bg-accent text-accent-foreground':
 								pieChartBreakdown === 'device',
 						})}
 					>
@@ -83,21 +83,21 @@ export default function VisitsByBreakdown({
 				{pieChartBreakdown === 'os' ? (
 					<PieChartCard
 						data={osChartData}
-						className="bg-accent col-span-1 md:col-span-2"
+						className="col-span-1 bg-accent md:col-span-2"
 						showLegend
 						legendLimit={5}
 					/>
 				) : pieChartBreakdown === 'browser' ? (
 					<PieChartCard
 						data={browserChartData}
-						className="bg-accent col-span-1 md:col-span-2"
+						className="col-span-1 bg-accent md:col-span-2"
 						showLegend
 						legendLimit={5}
 					/>
 				) : (
 					<PieChartCard
 						data={deviceChartData}
-						className="bg-accent col-span-1 md:col-span-2"
+						className="col-span-1 bg-accent md:col-span-2"
 						showLegend
 						legendLimit={5}
 					/>

@@ -72,7 +72,7 @@ export function InstagramTemplateFieldset({
 			<input {...typeProps} key={typeProps.key} />
 			<input {...channelProps} key={channelProps.key} />
 			<input {...eventIdProps} key={eventIdProps.key} />
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-10 align-top">
+			<div className="grid grid-cols-1 gap-10 align-top md:grid-cols-2">
 				<TextAreaField
 					textareaProps={{
 						...getTextareaProps(fields.body),
@@ -92,7 +92,7 @@ export function InstagramTemplateFieldset({
 				/>
 				<div
 					ref={containerRef}
-					className="w-full flex items-center justify-center"
+					className="flex w-full items-center justify-center"
 				>
 					<Phone containerRef={containerRef} className="items-start">
 						<InstagramScreen message={message} links={links} />

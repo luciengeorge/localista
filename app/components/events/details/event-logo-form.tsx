@@ -97,17 +97,17 @@ export default function EventLogoForm({
 							<span className="sr-only">Add Logo</span>
 							<AddImageIcon className="size-6" />
 						</Button>
-						<p className=" text-xs !text-muted-foreground">Add your logo</p>
+						<p className="text-xs !text-muted-foreground">Add your logo</p>
 					</>
 				) : (
 					<>
 						<img
 							src={eventLogoUrl}
 							alt="Custom event logo"
-							className="object-contain rounded-md overflow-hidden h-full border border-dashed border-muted"
+							className="h-full overflow-hidden rounded-md border border-dashed border-muted object-contain"
 							style={{maxHeight: `${size}px`}}
 						/>
-						<div className="flex flex-col gap-y-2 justify-between">
+						<div className="flex flex-col justify-between gap-y-2">
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<Button
@@ -137,7 +137,7 @@ export default function EventLogoForm({
 											type="submit"
 											variant="destructive"
 											size="icon-sm"
-											className="bg-white text-destructive border"
+											className="border bg-white text-destructive"
 										>
 											<span className="sr-only">Remove Logo</span>
 											<XMarkIcon className="size-4" />

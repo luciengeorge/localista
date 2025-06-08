@@ -56,15 +56,15 @@ export function EmailTemplate({type}: {type: TemplateType}) {
 		: 'Email'
 
 	return (
-		<div className="relative w-full h-full flex flex-col">
-			<span className="text-xl font-semibold mb-4">
+		<div className="relative flex h-full w-full flex-col">
+			<span className="mb-4 text-xl font-semibold">
 				{!template ? 'Use ' : ''}
 				{label}
 			</span>
-			<div className="flex flex-col h-px flex-grow">
+			<div className="flex h-px flex-grow flex-col">
 				{template?.id || templates.length === 0 || skippedTemplateSelection ? (
 					<Form {...getFormProps(form)} method="POST" className="h-full">
-						<div className="flex flex-col gap-6 w-full h-full">
+						<div className="flex h-full w-full flex-col gap-6">
 							<EmailTemplateFieldset
 								fields={fields}
 								form={form}

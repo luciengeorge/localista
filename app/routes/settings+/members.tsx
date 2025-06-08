@@ -237,9 +237,9 @@ export default function MembersSettings({
 				<ErrorList errors={form.errors} />
 			</Form>
 
-			<div className="my-8 relative flex flex-col">
+			<div className="relative my-8 flex flex-col">
 				<div className="flow-root">
-					<div className="inline-block min-w-full align-middle table-wrapper">
+					<div className="table-wrapper inline-block min-w-full align-middle">
 						<Table>
 							<TableHeader>
 								<TableRow>
@@ -273,9 +273,9 @@ export default function MembersSettings({
 			{verifications.length > 0 ? (
 				<>
 					<h2>Pending Invitations</h2>
-					<div className="my-8 relative flex flex-col">
+					<div className="relative my-8 flex flex-col">
 						<div className="flow-root">
-							<div className="inline-block min-w-full align-middle table-wrapper">
+							<div className="table-wrapper inline-block min-w-full align-middle">
 								<Table>
 									<TableHeader>
 										<TableRow>

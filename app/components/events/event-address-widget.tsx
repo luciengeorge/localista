@@ -23,12 +23,12 @@ export default function EventAddressWidget({
 		<div
 			className={cn(
 				buttonVariants({variant: 'ghost'}),
-				'w-max flex-1 md:flex-none h-auto flex items-center gap-3 px-0',
+				'flex h-auto w-max flex-1 items-center gap-3 px-0 md:flex-none',
 				{'hover:bg-transparent hover:opacity-85': bgColor},
 			)}
 		>
 			<div
-				className="flex items-center justify-center size-11 shrink-0 bg-accent border border-primary rounded-lg"
+				className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-primary bg-accent"
 				style={{
 					backgroundColor: bgColor ? shiftHexColor(bgColor, 10) : '',
 					borderColor: bgColor ? shiftHexColor(bgColor, 30) : '',
@@ -44,7 +44,7 @@ export default function EventAddressWidget({
 			<div className="flex flex-col">
 				{noAddressSet ? (
 					<span
-						className="font-semibold text-base !text-muted-foreground"
+						className="text-base font-semibold !text-muted-foreground"
 						style={{color: color ?? ''}}
 						suppressHydrationWarning
 					>
@@ -54,7 +54,7 @@ export default function EventAddressWidget({
 					<>
 						<div className="flex items-center gap-3">
 							<span
-								className="font-semibold text-base"
+								className="text-base font-semibold"
 								style={{color: color ?? ''}}
 								suppressHydrationWarning
 							>
@@ -62,13 +62,13 @@ export default function EventAddressWidget({
 							</span>
 						</div>
 						<span
-							className="font-semibold text-sm text-muted-foreground"
+							className="text-sm font-semibold text-muted-foreground"
 							style={{color: color ? lightenHexColor(color, 30) : ''}}
 							suppressHydrationWarning
 						>
 							{cityAndCountry}{' '}
 							<SquareArrowUpRightIcon
-								className="size-4 inline-block"
+								className="inline-block size-4"
 								style={{color: color ? lightenHexColor(color, 30) : ''}}
 								suppressHydrationWarning
 							/>

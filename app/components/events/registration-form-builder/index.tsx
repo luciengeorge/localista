@@ -331,7 +331,7 @@ export function RegistrationFormBuilder({
 			<Tabs
 				value={`${formStepNumber}`}
 				onValueChange={newValue => setFormStepNumber(Number(newValue))}
-				className="w-full flex flex-col items-center"
+				className="flex w-full flex-col items-center"
 			>
 				<ArticleContainer>
 					{form.steps.map(step => (
@@ -349,7 +349,7 @@ export function RegistrationFormBuilder({
 										<Button
 											type="button"
 											variant="link-destructive"
-											className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+											className="absolute bottom-2 right-2 transition-all hover:opacity-85"
 											onClick={() => {
 												if (stepTitleInputRef.current) {
 													stepTitleInputRef.current.value = ''
@@ -398,7 +398,7 @@ export function RegistrationFormBuilder({
 								value={`${step.number}`}
 								className="relative mt-4"
 							>
-								<div className="flex justify-between items-center flex-row-reverse">
+								<div className="flex flex-row-reverse items-center justify-between">
 									{step.number !== 1 ? (
 										<ConfirmDialog
 											variant="destructive"
@@ -410,7 +410,7 @@ export function RegistrationFormBuilder({
 											<Button
 												type="button"
 												variant="link-destructive"
-												className="hover:bg-secondary-100 flex items-center justify-center text-muted-foreground hover:text-destructive group focus:outline-hidden text-xs"
+												className="focus:outline-hidden group flex items-center justify-center text-xs text-muted-foreground hover:bg-secondary-100 hover:text-destructive"
 											>
 												Remove Step
 												<Delete02Icon className="size-4" />
@@ -418,7 +418,7 @@ export function RegistrationFormBuilder({
 										</ConfirmDialog>
 									) : null}
 									{step.title ? (
-										<div className="flex items-center gap-x-3 w-full">
+										<div className="flex w-full items-center gap-x-3">
 											<h1
 												className={cn(
 													titleEventConfigProps.className,
@@ -446,11 +446,11 @@ export function RegistrationFormBuilder({
 											</Button>
 										</div>
 									) : (
-										<div className="flex items-center gap-x-3 w-full">
+										<div className="flex w-full items-center gap-x-3">
 											<h1
 												className={cn(
 													titleEventConfigProps.className,
-													'text-muted-foreground font-unbounded opacity-25 flex-grow-1',
+													'flex-grow-1 font-unbounded text-muted-foreground opacity-25',
 												)}
 												{...titleEventConfigProps.props}
 											>
@@ -463,7 +463,7 @@ export function RegistrationFormBuilder({
 														variant="link"
 														size="icon"
 														className={cn(
-															'text-muted-foreground hover:text-primary hover:bg-secondary-100',
+															'text-muted-foreground hover:bg-secondary-100 hover:text-primary',
 															{
 																'hover:bg-transparent hover:opacity-85':
 																	eventConfig?.accentColor,
@@ -492,7 +492,7 @@ export function RegistrationFormBuilder({
 								>
 									<span>Hosted by {event?.client.name ?? 'Localista'}</span>
 								</h2>
-								<div className="flex flex-col gap-y-2 my-4 overflow-x-hidden">
+								<div className="my-4 flex flex-col gap-y-2 overflow-x-hidden">
 									<DndContext
 										onDragStart={handleDragStart}
 										sensors={sensors}
@@ -556,9 +556,9 @@ export function RegistrationFormBuilder({
 												type="button"
 												variant="default"
 												onClick={() => setUpdateMarketingConsentOpen(true)}
-												className="flex items-center justify-center gap-x-2 h-10 w-full rounded-xl px-3 shadow-sm bg-gray-100 border max-w-[500px]"
+												className="flex h-10 w-full max-w-[500px] items-center justify-center gap-x-2 rounded-xl border bg-gray-100 px-3 shadow-sm"
 											>
-												<p className="relative flex items-center gap-x-1 font-heading !normal-case ">
+												<p className="relative flex items-center gap-x-1 font-heading !normal-case">
 													{form.marketingConsentUrl ? (
 														<PenIcon className="size-4" />
 													) : (
@@ -568,7 +568,7 @@ export function RegistrationFormBuilder({
 													{form.marketingConsentRequired ? (
 														<abbr
 															title="required"
-															className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary text-base"
+															className="absolute right-0 top-1/2 ml-1 -translate-y-1/2 translate-x-2 text-base text-primary no-underline"
 														>
 															*
 														</abbr>
@@ -580,9 +580,9 @@ export function RegistrationFormBuilder({
 												type="button"
 												variant="default"
 												onClick={() => setUpdateConsentOpen(true)}
-												className="flex items-center justify-center gap-x-2 h-10 w-full rounded-xl px-3 shadow-sm bg-gray-100 border max-w-[500px]"
+												className="flex h-10 w-full max-w-[500px] items-center justify-center gap-x-2 rounded-xl border bg-gray-100 px-3 shadow-sm"
 											>
-												<p className="relative flex items-center gap-x-1 font-heading !normal-case ">
+												<p className="relative flex items-center gap-x-1 font-heading !normal-case">
 													{form.termsConsentUrl ? (
 														<PenIcon className="size-4" />
 													) : (
@@ -592,7 +592,7 @@ export function RegistrationFormBuilder({
 													{form.termsConsentRequired ? (
 														<abbr
 															title="required"
-															className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary text-base"
+															className="absolute right-0 top-1/2 ml-1 -translate-y-1/2 translate-x-2 text-base text-primary no-underline"
 														>
 															*
 														</abbr>
@@ -604,17 +604,17 @@ export function RegistrationFormBuilder({
 									<Button
 										type="button"
 										variant="unset"
-										className="w-full mt-2 bg-black text-white hover:text-white rounded-xl h-10 px-3 hover:opacity-85 transition-all max-w-[500px] font-heading normal-case"
+										className="mt-2 h-10 w-full max-w-[500px] rounded-xl bg-black px-3 font-heading normal-case text-white transition-all hover:text-white hover:opacity-85"
 										onClick={() => setCreateFieldOpen(true)}
 									>
-										<PlusSignIcon className="size-4 group-hover:text-primary transition-colors" />
+										<PlusSignIcon className="size-4 transition-colors group-hover:text-primary" />
 										add a question
 									</Button>
 									{step.number === form.steps.length ? (
 										<>
 											<Tooltip>
 												<TooltipTrigger>
-													<div className="w-full pointer-events-none touch-none">
+													<div className="pointer-events-none w-full touch-none">
 														<RsvpField
 															value="YES"
 															buttonStyle={{
@@ -633,7 +633,7 @@ export function RegistrationFormBuilder({
 													Just a preview, these buttons won't work
 												</TooltipContent>
 											</Tooltip>
-											<div className="w-full flex items-center gap-x-3">
+											<div className="flex w-full items-center gap-x-3">
 												<Tooltip>
 													<TooltipTrigger asChild>
 														<Button
@@ -725,7 +725,7 @@ export function RegistrationFormBuilder({
 								<Button
 									type="button"
 									variant="link-destructive"
-									className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+									className="absolute bottom-2 right-2 transition-all hover:opacity-85"
 									onClick={() => {
 										if (submitButtonTextInputRef.current) {
 											submitButtonTextInputRef.current.value = ''
@@ -776,7 +776,7 @@ export function RegistrationFormBuilder({
 								<Button
 									type="button"
 									variant="link-destructive"
-									className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+									className="absolute bottom-2 right-2 transition-all hover:opacity-85"
 									onClick={() => {
 										deleteConsent()
 										setUpdateConsentOpen(false)
@@ -834,7 +834,7 @@ export function RegistrationFormBuilder({
 								<Button
 									type="button"
 									variant="link-destructive"
-									className="absolute right-2 bottom-2 hover:opacity-85 transition-all"
+									className="absolute bottom-2 right-2 transition-all hover:opacity-85"
 									onClick={() => {
 										deleteMarketingConsent()
 										setUpdateMarketingConsentOpen(false)

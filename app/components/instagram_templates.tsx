@@ -63,14 +63,14 @@ export function InstagramTemplates({
 		<fetcher.Form {...getFormProps(form)} method="POST" className="w-full">
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
-			<div className="flex flex-col gap-6 w-ful">
+			<div className="w-ful flex flex-col gap-6">
 				<InstagramTemplateFieldset fields={fields} />
 			</div>
-			<div className="flex items-center justify-end w-full">
+			<div className="flex w-full items-center justify-end">
 				<Button
 					type="submit"
 					disabled={isPending}
-					className="flex items-center justify-center gap-3 mt-4"
+					className="mt-4 flex items-center justify-center gap-3"
 					loading={isLoading}
 				>
 					Save

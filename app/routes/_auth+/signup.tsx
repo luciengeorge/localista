@@ -137,7 +137,7 @@ export default function Signup({actionData}: Route.ComponentProps) {
 			<div className="w-full p-5">
 				<div className="flex w-full flex-col items-center gap-6">
 					<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
-					<div className="flex flex-col gap-3 items-center justify-center">
+					<div className="flex flex-col items-center justify-center gap-3">
 						<h2 className="text-center leading-9 tracking-tight text-gray-900">
 							Welcome to Localista
 						</h2>
@@ -163,7 +163,7 @@ export default function Signup({actionData}: Route.ComponentProps) {
 						<ErrorList errors={form.errors} />
 						<Button
 							type="submit"
-							className="w-full relative"
+							className="relative w-full"
 							disabled={isPending}
 							variant={
 								Boolean(form.errors?.length) ||
@@ -183,7 +183,7 @@ export default function Signup({actionData}: Route.ComponentProps) {
 										? `/login?redirectTo=${encodeURIComponent(redirectTo)}`
 										: '/login'
 								}
-								className="underline-offset-4 text-sm font-medium"
+								className="text-sm font-medium underline-offset-4"
 							>
 								Login
 							</Link>

@@ -85,8 +85,8 @@ export function ReviewRegistrationForm({
 
 	return (
 		<>
-			<ScrollArea className="relative w-full h-1/2 flex-grow p-2 border rounded-md bg-accent">
-				<div className="absolute top-2 right-4 flex items-center gap-x-2 z-10 bg-white/30 backdrop-blur rounded border p-1">
+			<ScrollArea className="relative h-1/2 w-full flex-grow rounded-md border bg-accent p-2">
+				<div className="absolute right-4 top-2 z-10 flex items-center gap-x-2 rounded border bg-white/30 p-1 backdrop-blur">
 					<p className="text-xs text-muted-foreground">Status:</p>
 					<p
 						className={cn(
@@ -113,7 +113,7 @@ export function ReviewRegistrationForm({
 										<Badge
 											size="large"
 											className={cn(
-												'block w-fit mt-1',
+												'mt-1 block w-fit',
 												guest.rsvp === Rsvp.YES
 													? 'bg-emerald-100 text-success'
 													: guest.rsvp === Rsvp.NO
@@ -140,7 +140,7 @@ export function ReviewRegistrationForm({
 													}
 													readOnly
 													type="text"
-													className="!text-foreground mt-2"
+													className="mt-2 !text-foreground"
 												/>
 											</div>
 										) : null}
@@ -160,7 +160,7 @@ export function ReviewRegistrationForm({
 						{...getFormProps(form)}
 						method="post"
 						action={`/api/guests/${guest.id}/review`}
-						className="flex items-center gap-x-3 w-full"
+						className="flex w-full items-center gap-x-3"
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />

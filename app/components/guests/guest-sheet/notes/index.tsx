@@ -58,17 +58,17 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 	const debouncedEditSubmit = useDebouncedCallback(editSubmit, 1000)
 
 	return (
-		<div className="w-full h-1/2 flex-grow">
+		<div className="h-1/2 w-full flex-grow">
 			<Form
 				ref={editFormRef}
 				action={`/api/guests/${guestId}/notes`}
 				method="POST"
-				className="w-full h-full"
+				className="h-full w-full"
 			>
 				<ScrollArea
 					scrollbarClassName="!pr-0 opacity-50"
 					className={cn(
-						'relative w-full h-full z-10 !pr-0 border rounded-md bg-accent',
+						'relative z-10 h-full w-full rounded-md border bg-accent !pr-0',
 						focused ? 'border-primary' : 'border-border',
 					)}
 					onClick={() => textAreaRef.current?.focus()}
@@ -76,7 +76,7 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 					<TextArea
 						ref={textAreaRef}
 						id={`${guestId}-note`}
-						className="py-4 !shadow-none bg-transparent !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent !resize-none"
+						className="!resize-none !border-transparent bg-transparent py-4 !shadow-none !outline-none !ring-0 focus:!border-transparent focus:!outline-none focus:!ring-0"
 						name="body"
 						placeholder="Add some notes here..."
 						defaultValue={notes ?? ''}
@@ -88,13 +88,13 @@ export function GuestSheetNotes({guest, isAdmin}: GuestNotesProps) {
 						}}
 					/>
 
-					<div className="absolute top-0 right-0 p-1 flex items-center gap-2">
+					<div className="absolute right-0 top-0 flex items-center gap-2 p-1">
 						{editSubmitQueued || editFetcher.state === 'submitting' ? (
-							<LoaderCircle className="size-5 bg-primary border border-secondary-200 rounded-full p-1 text-white animate-spin" />
+							<LoaderCircle className="size-5 animate-spin rounded-full border border-secondary-200 bg-primary p-1 text-white" />
 						) : lastSubmissionStatus === 'success' ? (
-							<TickMarkIcon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
+							<TickMarkIcon className="size-6 rounded-full border border-secondary-200 bg-primary p-1 text-white" />
 						) : lastSubmissionStatus === 'error' ? (
-							<XMarkIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
+							<XMarkIcon className="size-6 rounded-full border border-secondary-200 bg-destructive p-1 text-white" />
 						) : null}
 						<NoteTranscriber
 							onResult={onTranscriptionResult}

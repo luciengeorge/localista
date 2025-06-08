@@ -25,7 +25,7 @@ interface CommandDialogProps extends DialogProps {}
 const CommandDialog = ({children, ...props}: CommandDialogProps) => {
 	return (
 		<Dialog {...props}>
-			<DialogContent className="outline-0 p-0 rounded-xl max-w-xl">
+			<DialogContent className="max-w-xl rounded-xl p-0 outline-0">
 				<Command className="rounded-xl [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-group]]:px-2 [&_[cmdk-input-wrapper]_svg]:size-5 [&_[cmdk-input]]:h-9 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:size-5">
 					{children}
 				</Command>
@@ -38,12 +38,12 @@ const CommandInput = React.forwardRef<
 	React.ElementRef<typeof CommandPrimitive.Input>,
 	React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({className, ...props}, ref) => (
-	<div className="flex items-center border-b rounded-t-md h-12 px-3">
+	<div className="flex h-12 items-center rounded-t-md border-b px-3">
 		<MagnifyingGlassIcon className="!size-6 shrink-0 text-muted-foreground" />
 		<CommandPrimitive.Input
 			ref={ref}
 			className={cn(
-				'flex h-9 w-full border-0 bg-white rounded-t-md px-2 py-1 text-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus:!border-input focus:!outline-none focus:!ring-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+				'flex h-9 w-full rounded-t-md border-0 bg-white px-2 py-1 text-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium focus:!border-input focus:!outline-none focus:!ring-0 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
 				className,
 			)}
 			{...props}
@@ -122,7 +122,7 @@ const CommandItem = React.forwardRef<
 	<CommandPrimitive.Item
 		ref={ref}
 		className={cn(
-			'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-3 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected=true]:bg-secondary-100 data-[selected=true]:text-primary data-[disabled=true]:opacity-50 hover:!bg-secondary-100',
+			'relative flex cursor-pointer select-none items-center rounded-sm px-2 py-3 text-sm outline-none hover:!bg-secondary-100 data-[disabled=true]:pointer-events-none data-[selected=true]:bg-secondary-100 data-[selected=true]:text-primary data-[disabled=true]:opacity-50',
 			className,
 		)}
 		{...props}

@@ -22,7 +22,7 @@ const SheetOverlay = React.forwardRef<
 >(({className, ...props}, ref) => (
 	<SheetPrimitive.Overlay
 		className={cn(
-			'fixed bg-transparent inset-0 z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+			'fixed inset-0 z-50 bg-transparent data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
 			className,
 		)}
 		{...props}
@@ -70,7 +70,7 @@ const SheetContent = React.forwardRef<
 			<SheetPrimitive.Close
 				{...closeProps}
 				className={cn(
-					'absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 !outline-none !ring-0 disabled:pointer-events-none data-[state=open]:bg-secondary',
+					'absolute right-4 top-4 z-50 rounded-sm opacity-70 !outline-none !ring-0 ring-offset-background transition-opacity hover:opacity-100 disabled:pointer-events-none data-[state=open]:bg-secondary',
 					'after:absolute after:-inset-2 after:md:hidden',
 				)}
 			>

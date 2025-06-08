@@ -60,7 +60,7 @@ export function MemberRow({
 			</td>
 			<td
 				className={cn(
-					'py-4 px-3 text-right text-sm font-medium sm:pr-8 lg:pr-8',
+					'px-3 py-4 text-right text-sm font-medium sm:pr-8 lg:pr-8',
 					index !== total - 1 ? 'border-b border-gray-200' : '',
 				)}
 				data-label="Actions"
@@ -73,7 +73,7 @@ export function MemberRow({
 					<button
 						type="button"
 						onClick={() => setOpen(true)}
-						className="p-0 flex items-center justify-center text-destructive group focus:outline-none"
+						className="group flex items-center justify-center p-0 text-destructive focus:outline-none"
 					>
 						<Delete02Icon className="size-5 group-hover:text-red-700" />
 						<span className="sr-only">Delete</span>

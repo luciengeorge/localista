@@ -78,7 +78,7 @@ export const handle = {
 		<Link
 			to={`/events`}
 			size="xs"
-			className="flex items-center !gap-x-1 group text-xs text-muted-foreground fill-muted-foreground hover:fill-primary"
+			className="group flex items-center !gap-x-1 fill-muted-foreground text-xs text-muted-foreground hover:fill-primary"
 		>
 			<LinkBackwardIcon className="size-3 fill-inherit" />
 			All Events
@@ -123,7 +123,7 @@ export default function EventRoute({loaderData}: Route.ComponentProps) {
 	)
 
 	return (
-		<div className="flex flex-col h-full">
+		<div className="flex h-full flex-col">
 			<EventCancel
 				open={confirmCancelOpen ?? false}
 				setOpen={(open: boolean) => setConfirmCancelOpen(open ?? null)}

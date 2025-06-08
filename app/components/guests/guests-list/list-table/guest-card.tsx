@@ -84,7 +84,7 @@ export function GuestCard({
 		<Card
 			key={`guest-${guest.id}`}
 			className={cn(
-				'cursor-pointer hover:ring-1 hover:border-border hover:ring-border transition-all relative isolate',
+				'relative isolate cursor-pointer transition-all hover:border-border hover:ring-1 hover:ring-border',
 				{'bg-white': isMobile},
 			)}
 		>
@@ -98,7 +98,7 @@ export function GuestCard({
 							type="button"
 							variant="link-destructive"
 							onClick={() => setOpen(true)}
-							className="w-full hover:bg-secondary-100 flex items-center text-destructive group focus:outline-none text-xs h-auto justify-start px-2 py-1.5"
+							className="group flex h-auto w-full items-center justify-start px-2 py-1.5 text-xs text-destructive hover:bg-secondary-100 focus:outline-none"
 						>
 							<UserMinus01Icon className="size-4" />
 							<span>Remove Guest</span>
@@ -116,11 +116,11 @@ export function GuestCard({
 				resource="guest"
 				path={`/api/guests/${guest.id}`}
 			/>
-			<div className="flex flex-col justify-between h-full gap-y-2 p-3">
+			<div className="flex h-full flex-col justify-between gap-y-2 p-3">
 				<div className="flex items-center gap-x-2">
 					<ContactAvatar
 						contact={guest.contact}
-						className="text-foreground border"
+						className="border text-foreground"
 						fallbackClassName="bg-secondary-100"
 					/>
 					<div>
@@ -129,36 +129,36 @@ export function GuestCard({
 								to={`/events/${guest.eventId}/guests/${guest.id}?${mergeSearchParams(searchParams, {detailsTab: waitlistEnabled && guest.reviewStatus === ReviewStatus.PENDING ? 'registration-review' : null}).toString()}`}
 								prefetch="intent"
 								preventScrollReset
-								className="!text-foreground text-lg"
+								className="text-lg !text-foreground"
 							>
 								<span className="absolute inset-0" />
 								{`${guest.contact.firstName} ${guest.contact.lastName}`}
 							</Link>
 						</p>
 						{guest.contact.company?.name ? (
-							<p className="flex items-center gap-x-2 text-sm font-medium font-heading text-foreground/90 uppercase">
+							<p className="flex items-center gap-x-2 font-heading text-sm font-medium uppercase text-foreground/90">
 								<CorporateIcon className="size-4" strokeWidth={2} />
-								<span className="text-inherit font-heading">
+								<span className="font-heading text-inherit">
 									{guest.contact.company?.name}
 								</span>
 							</p>
 						) : null}
-						<p className="text-xs text-muted-foreground font-heading uppercase">
+						<p className="font-heading text-xs uppercase text-muted-foreground">
 							{guest.contact.companyPosition}
 						</p>
 					</div>
 				</div>
 
 				<div className="flex items-end justify-between">
-					<div className="flex items-center gap-x-2 overflow-x-scroll scrollbar-none">
+					<div className="scrollbar-none flex items-center gap-x-2 overflow-x-scroll">
 						{guestContactLeadType ? (
 							<HybridTooltip>
 								<HybridTooltipTrigger asChild>
-									<div className="relative flex flex-col justify-end border bg-gray-200 rounded-md size-5">
+									<div className="relative flex size-5 flex-col justify-end rounded-md border bg-gray-200">
 										{guestContactLeadType === ContactLeadType.HOT ? (
-											<FlameIcon className="absolute-center shrink-0 h-full" />
+											<FlameIcon className="absolute-center h-full shrink-0" />
 										) : (
-											<CloudIcon className="absolute-center shrink-0 h-full" />
+											<CloudIcon className="absolute-center h-full shrink-0" />
 										)}
 									</div>
 								</HybridTooltipTrigger>
@@ -207,7 +207,7 @@ export function GuestCard({
 						) : null}
 					</div>
 
-					<p className="text-muted-foreground text-xs font-heading uppercase">
+					<p className="font-heading text-xs uppercase text-muted-foreground">
 						{formatTimeDuration(
 							new Date().getTime() -
 								(lastScan?.scannedAt ?? guest.createdAt).getTime(),
@@ -221,7 +221,7 @@ export function GuestCard({
 					{...getFormProps(form)}
 					method="post"
 					action={`/api/guests/${guest.id}/review`}
-					className="flex items-center gap-x-3 absolute right-3 bottom-3 z-10"
+					className="absolute bottom-3 right-3 z-10 flex items-center gap-x-3"
 				>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />

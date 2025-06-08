@@ -56,8 +56,8 @@ export default function MobileEventToolbox({
 
 	function renderMainMenu() {
 		return (
-			<div className="w-full h-20 grid grid-cols-4 grid-rows-1 gap-2 py-2">
-				<div className="relative flex items-center h-full">
+			<div className="grid h-20 w-full grid-cols-4 grid-rows-1 gap-2 py-2">
+				<div className="relative flex h-full items-center">
 					<Link
 						to={`/events/p/${event.id}`}
 						target="_blank"
@@ -65,21 +65,21 @@ export default function MobileEventToolbox({
 						type="button"
 						variant="unset"
 						size="default"
-						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+						className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 					>
-						<PageIcon className="size-11 shrink-0 -mb-1" />
+						<PageIcon className="-mb-1 size-11 shrink-0" />
 						<span className="text-inherit">See event page</span>
 					</Link>
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 				</div>
 
-				<div className="relative flex items-center h-full">
+				<div className="relative flex h-full items-center">
 					<Link
 						to={`/events/${event.id}/edit`}
 						type="button"
 						variant="unset"
 						size="default"
-						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+						className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 					>
 						<PenIcon className="size-10 shrink-0" />
 						<span className="text-inherit">Edit event details</span>
@@ -87,10 +87,10 @@ export default function MobileEventToolbox({
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 				</div>
 
-				<div className="relative flex items-center h-full">
+				<div className="relative flex h-full items-center">
 					<Button
 						variant="ghost"
-						className="w-full h-full !text-xxs !p-0 !border-transparent"
+						className="h-full w-full !border-transparent !p-0 !text-xxs"
 						spanClassName="!flex flex-col justify-center !gap-0"
 						onClick={() => setMenuState('share')}
 					>
@@ -100,10 +100,10 @@ export default function MobileEventToolbox({
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 				</div>
 
-				<div className="flex items-center h-full">
+				<div className="flex h-full items-center">
 					<Button
 						variant="ghost"
-						className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+						className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 						spanClassName="!flex flex-col justify-center !gap-0"
 						onClick={() => setMenuState('customize')}
 					>
@@ -122,17 +122,17 @@ export default function MobileEventToolbox({
 					variant="default"
 					size="icon"
 					onClick={() => setMenuState('main')}
-					className="absolute top-0 right-3 -translate-y-1/2 flex items-center justify-center rounded-full"
+					className="absolute right-3 top-0 flex -translate-y-1/2 items-center justify-center rounded-full"
 				>
 					<XMarkIcon className="size-4" />
 					<span className="sr-only">Back</span>
 				</Button>
-				<div className="w-full h-20 grid grid-cols-4 gap-2 py-2 ">
-					<div className="relative flex items-center h-full">
+				<div className="grid h-20 w-full grid-cols-4 gap-2 py-2">
+					<div className="relative flex h-full items-center">
 						<Button
 							type="button"
 							variant="unset"
-							className="w-full h-full !text-xxs !p-0 !border-transparent"
+							className="h-full w-full !border-transparent !p-0 !text-xxs"
 							spanClassName="!flex flex-col justify-center !gap-0 whitespace-break-spaces leading-none"
 							onClick={() => {
 								navigator.clipboard.writeText(
@@ -149,25 +149,25 @@ export default function MobileEventToolbox({
 						<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 					</div>
 
-					<div className="relative flex items-center h-full">
+					<div className="relative flex h-full items-center">
 						<Link
 							to={`/events/${event.id}/communication`}
 							variant="unset"
-							className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+							className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 						>
-							<EnvelopePlusIcon className="fill-black size-6 shrink-0" />
+							<EnvelopePlusIcon className="size-6 shrink-0 fill-black" />
 							Email
 						</Link>
 						<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 					</div>
 
-					<div className="relative flex items-center h-full">
+					<div className="relative flex h-full items-center">
 						<Link
 							to={`sms:?body=${prefilledShareText}`}
 							target="_blank"
 							rel="noreferrer"
 							variant="unset"
-							className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+							className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 							onClick={() => {
 								navigator.clipboard.writeText(
 									`${window.location.origin}/events/p/${event.id}`,
@@ -182,13 +182,13 @@ export default function MobileEventToolbox({
 						<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 					</div>
 
-					<div className="relative flex items-center h-full">
+					<div className="relative flex h-full items-center">
 						<Link
 							to={`https://wa.me/?text=${prefilledShareText}`}
 							target="_blank"
 							rel="noreferrer"
 							variant="unset"
-							className="w-full h-full !text-xxs !flex flex-col justify-center !gap-0 !p-0 !border-transparent"
+							className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 							onClick={() => {
 								navigator.clipboard.writeText(
 									`${window.location.origin}/events/p/${event.id}`,
@@ -207,7 +207,7 @@ export default function MobileEventToolbox({
 	}
 	function renderCustomizeMenu() {
 		return (
-			<div className="w-full h-fit">
+			<div className="h-fit w-full">
 				<EventConfigForm
 					event={event}
 					recommendedFonts={recommendedFonts}
@@ -231,8 +231,8 @@ export default function MobileEventToolbox({
 	}
 
 	return (
-		<div className="fixed bottom-0 left-0 right-0 bg-background border-t z-50 md:hidden">
-			<p className="absolute left-3 top-0 -translate-y-full border tracking-wide bg-background rounded-t-md px-4 uppercase text-xs py-1 font-unbounded">
+		<div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background md:hidden">
+			<p className="absolute left-3 top-0 -translate-y-full rounded-t-md border bg-background px-4 py-1 font-unbounded text-xs uppercase tracking-wide">
 				Toolbox
 			</p>
 			<div className="w-full bg-transparent">{renderCurrentMenu()}</div>

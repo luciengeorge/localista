@@ -104,7 +104,7 @@ export function DocumentScanner({
 							className="px-0"
 							onClick={() => setOpen(true)}
 						>
-							<ScanLineIcon className="size-8 h-auto aspect-square text-primary" />
+							<ScanLineIcon className="aspect-square size-8 h-auto text-primary" />
 						</Button>
 					</TooltipTrigger>
 					<TooltipContent>Scan a document</TooltipContent>
@@ -119,37 +119,37 @@ export function DocumentScanner({
 				}}
 			>
 				<DrawerContent className="flex flex-col bg-white" forceMount>
-					<DrawerHeader className="flex flex-col justify-center items-center gap-x-2">
+					<DrawerHeader className="flex flex-col items-center justify-center gap-x-2">
 						<DrawerTitle>{title ?? 'Document Scanner'}</DrawerTitle>
 						<DrawerDescription>
 							{description ?? 'Scan any document to extract text'}
 						</DrawerDescription>
 					</DrawerHeader>
 					<div
-						className="relative w-auto h-auto grow max-w-[300px] mt-4 mx-auto rounded-3xl overflow-hidden"
+						className="relative mx-auto mt-4 h-auto w-auto max-w-[300px] grow overflow-hidden rounded-3xl"
 						style={{aspectRatio: '3/4'}}
 					>
 						{imageUrl ? (
 							<div className="relative h-full w-full">
 								{scanning ? (
-									<div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-										<div className="absolute top-0 left-0 w-full h-10 animate-scan">
-											<div className="w-full h-full bg-primary/40 blur-xl"></div>
-											<div className="absolute top-1/2 -translate-y-1/2 left-0 w-full h-[2px] blur-sm bg-primary"></div>
+									<div className="pointer-events-none absolute left-0 top-0 h-full w-full">
+										<div className="absolute left-0 top-0 h-10 w-full animate-scan">
+											<div className="h-full w-full bg-primary/40 blur-xl"></div>
+											<div className="absolute left-0 top-1/2 h-[2px] w-full -translate-y-1/2 bg-primary blur-sm"></div>
 										</div>
 									</div>
 								) : null}
 								<img
 									src={imageUrl}
 									alt="preview"
-									className="w-full h-full object-cover animate-bg-pulse z-0"
+									className="z-0 h-full w-full animate-bg-pulse object-cover"
 								/>
 							</div>
 						) : (
 							<>
-								<div className="absolute left-0 top-0 w-full h-full p-4 opacity-75 z-10">
+								<div className="absolute left-0 top-0 z-10 h-full w-full p-4 opacity-75">
 									<FocusPointIcon
-										className="w-full h-full [&>path]:!stroke-[0.5px] [&>path:last-child]:stroke-transparent animate-focus-point-pulse"
+										className="h-full w-full animate-focus-point-pulse [&>path:last-child]:stroke-transparent [&>path]:!stroke-[0.5px]"
 										type="sharp"
 										variant="stroke"
 										preserveAspectRatio="none"
@@ -162,14 +162,14 @@ export function DocumentScanner({
 									forceScreenshotSourceSize
 									screenshotQuality={1}
 									videoConstraints={videoConstraints}
-									className="w-full h-full object-cover animate-bg-pulse z-0"
+									className="z-0 h-full w-full animate-bg-pulse object-cover"
 									style={{aspectRatio: '3/4'}}
 								/>
 							</>
 						)}
 					</div>
 
-					<DrawerFooter className="max-w-md mx-auto grid grid-cols-2 gap-2 mt-6">
+					<DrawerFooter className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2">
 						{imageUrl ? (
 							<>
 								<Button
@@ -195,7 +195,7 @@ export function DocumentScanner({
 								type="button"
 								variant="primary"
 								onClick={captureImage}
-								className="w-full col-span-2"
+								className="col-span-2 w-full"
 							>
 								<span className="sr-only">Capture Image</span>
 								<Camera01Icon className="size-6" />

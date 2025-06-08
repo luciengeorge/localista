@@ -100,11 +100,11 @@ export function Navbar() {
 								tooltip="Home"
 								asChild
 								size="lg"
-								className="aspect-square w-12 shrink-0 flex items-center justify-center group/logo"
+								className="group/logo flex aspect-square w-12 shrink-0 items-center justify-center"
 							>
 								<NavLink
 									to="/"
-									className="size-full inline-block"
+									className="inline-block size-full"
 									onClick={() => isMobile && setOpenMobile(false)}
 								>
 									<Logo className="!size-full shrink-0" />
@@ -115,18 +115,18 @@ export function Navbar() {
 									<DropdownMenuTrigger asChild>
 										<SidebarMenuButton
 											id="account"
-											className="gap-2 mr-1"
+											className="mr-1 gap-2"
 											tooltip="Account"
 										>
 											{client.id !== user.client.id ? (
 												<span className="relative flex size-2">
-													<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
-													<span className="relative inline-flex rounded-full size-2 bg-destructive"></span>
+													<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75"></span>
+													<span className="relative inline-flex size-2 rounded-full bg-destructive"></span>
 												</span>
 											) : (
 												<UserAccountIcon />
 											)}
-											<span className="text-ellipsis overflow-hidden text-nowrap font-heading uppercase">
+											<span className="overflow-hidden text-ellipsis text-nowrap font-heading uppercase">
 												{client.name}
 											</span>
 											<ChevronDown className="ml-auto" />
@@ -134,7 +134,7 @@ export function Navbar() {
 									</DropdownMenuTrigger>
 									<DropdownMenuContent
 										side="top"
-										className="min-w-[--radix-popper-anchor-width] max-h-96 overflow-y-auto"
+										className="max-h-96 min-w-[--radix-popper-anchor-width] overflow-y-auto"
 									>
 										<Suspense fallback={<div>Loading...</div>}>
 											<Await resolve={clients}>
@@ -173,7 +173,7 @@ export function Navbar() {
 							) : (
 								<div className="flex flex-col justify-center gap-0.5">
 									<span className="font-semibold">
-										<Localista className="w-2/3 h-5" />
+										<Localista className="h-5 w-2/3" />
 									</span>
 									<span className="h-5 font-heading uppercase">
 										{client.name}
@@ -224,12 +224,12 @@ export function Navbar() {
 													onClick={() => setOpen(prev => !prev)}
 													tooltip="Search anything ⌘K"
 													className={cn(
-														'bg-secondary-100 text-secondary-500 uppercase',
+														'bg-secondary-100 uppercase text-secondary-500',
 														item.className,
 													)}
 												>
 													<item.Icon />
-													<div className="flex items-center justify-between grow">
+													<div className="flex grow items-center justify-between">
 														<span className="font-heading">{item.text}</span>
 														<span className="text-heading">
 															{item.secondaryText}
@@ -288,7 +288,7 @@ export function Navbar() {
 										tooltip="Account"
 									>
 										<UserIcon />
-										<span className="text-ellipsis overflow-hidden text-nowrap font-heading uppercase">
+										<span className="overflow-hidden text-ellipsis text-nowrap font-heading uppercase">
 											{user.firstName}
 											{user.firstName[user.firstName.length - 1] === 's'
 												? "'"

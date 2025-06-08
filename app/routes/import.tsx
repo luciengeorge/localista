@@ -1,15 +1,7 @@
-import {
-	ContactImportForm,
-	ImportContactSchema,
-} from '@/components/contacts/contact_import_form'
+import {ContactImportForm} from '@/components/contacts/contact_import_form'
 import {ErrorList} from '@/components/forms'
 import XMarkIcon from '@/components/icons/x-mark-icon'
-import {Button, buttonVariants} from '@/components/ui/button'
-import {
-	UPLOAD_FILE_INTENT,
-	UploadFileSchema,
-	type action as parseAction,
-} from '@/routes/api+/contacts+/parse'
+import {Button} from '@/components/ui/button'
 import {
 	batchUploadCloudflareImagesTask,
 	type ImageToUploadSchema,
@@ -52,13 +44,18 @@ import {captureException} from '@sentry/react-router'
 import {LoaderCircle} from 'lucide-react'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
-import {data, Link, useFetcher} from 'react-router'
+import {data, useActionData, useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import stringSimilarity from 'string-similarity'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
+import {
+	UploadFileSchema,
+	type action as parseAction,
+} from '~/app/routes/api+/contacts+/parse-csv'
+import {Link} from '../components/ui/link'
 import {type Route} from './+types/import'
 
 const convertRowKeys = serverOnly$(
@@ -155,6 +152,31 @@ export async function loader({request}: Route.LoaderArgs) {
 
 	return {}
 }
+
+export const ImportContactSchema = z.object({
+	rows: z.string().refine(value => {
+		try {
+			const rows = JSON.parse(value)
+			const parsedRows = RowsSchema.safeParse(rows)
+			return parsedRows.success
+		} catch {
+			return false
+		}
+	}, 'Invalid rows'),
+	matches: z.string().refine(value => {
+		try {
+			const matches = JSON.parse(value)
+			const parsedMatches = MatchesSchema.safeParse(matches)
+			return parsedMatches.success
+		} catch {
+			return false
+		}
+	}, 'Invalid match between rows and fields'),
+	redirectTo: z.string().optional().nullable(),
+	eventId: z.string().optional(),
+	ignoredColumns: z.array(z.string()),
+	rsvpAuto: z.boolean().optional().default(false),
+})
 
 export async function action({request}: Route.ActionArgs) {
 	const {client, user} = await requireUser(request)
@@ -477,10 +499,14 @@ export async function action({request}: Route.ActionArgs) {
 }
 
 export default function ContactImport() {
-	const [files, setFiles] = useState<Array<File>>([])
+	const actionData = useActionData<typeof parseAction>()
 	const fetcher = useFetcher<typeof parseAction>()
-	const ref = useRef<HTMLFormElement>(null)
+	const formRef = useRef<HTMLFormElement>(null)
+	const fileInputRef = useRef<HTMLInputElement>(null)
+
+	const [files, setFiles] = useState<Array<File>>([])
 	const [ignoredColumns, setIgnoredColumns] = useState<string[]>([])
+
 	const [form, fields] = useForm({
 		id: 'upload-csv-file',
 		lastResult:
@@ -489,11 +515,10 @@ export default function ContactImport() {
 		onValidate({formData}) {
 			return parseWithZod(formData, {schema: UploadFileSchema})
 		},
-
-		defaultValue: {
-			intent: UPLOAD_FILE_INTENT,
-		},
 	})
+
+	console.log('fetcher.data', fetcher.data)
+
 	const columns = useMemo(() => {
 		if (fetcher.data?.status === 'error') {
 			return []
@@ -501,12 +526,14 @@ export default function ContactImport() {
 
 		return fetcher.data?.result.columns ?? []
 	}, [fetcher.data?.result, fetcher.data?.status])
+
 	const matches = useMemo(() => {
 		if (fetcher.data?.status === 'success') {
 			return fetcher.data.result.matches
 		}
 		return {}
 	}, [fetcher.data?.result, fetcher.data?.status])
+
 	const customFields = useMemo(() => {
 		if (fetcher.data?.status === 'success') {
 			return fetcher.data.result.customFields
@@ -518,26 +545,33 @@ export default function ContactImport() {
 	const rows =
 		fetcher.data?.status === 'success' ? fetcher.data?.result.records : []
 
-	const fileInputRef = useRef<HTMLInputElement>(null)
-
 	function handleDrop(acceptedFiles: Array<File>) {
 		setFiles(acceptedFiles)
-
 		const contactFile = acceptedFiles[0]
-		if (contactFile && ref.current && fileInputRef.current) {
+		submitFile(contactFile)
+	}
+
+	function submitFile(file: File | undefined) {
+		console.log('Submit file function called', {
+			file,
+			formRefCurrent: formRef.current,
+			fileInputRefCurrent: fileInputRef.current,
+		})
+		if (file && formRef.current && fileInputRef.current) {
 			const dataTransfer = new DataTransfer()
-			dataTransfer.items.add(contactFile)
+			dataTransfer.items.add(file)
 			fileInputRef.current.files = dataTransfer.files
 			form.validate({name: 'file'})
 			if (fields.file.errors?.length) return
 
-			fetcher.submit(ref.current, {
+			fetcher.submit(formRef.current, {
 				method: 'POST',
 				encType: 'multipart/form-data',
-				action: '/api/contacts/parse',
+				action: '/api/contacts/parse-csv',
 			})
 		}
 	}
+
 	const resetState = useCallback(() => {
 		setFiles([])
 		setIgnoredColumns([])
@@ -549,7 +583,6 @@ export default function ContactImport() {
 		getRootProps,
 		getInputProps,
 		isDragActive,
-		isFocused,
 		isDragAccept,
 		isDragReject,
 	} = useDropzone({
@@ -577,32 +610,24 @@ export default function ContactImport() {
 	)
 
 	return (
-		<div className="mt-3 sm:mt-0 text-left w-full gap-10">
-			<div className="flex w-full items-center justify-center">
-				<h3 className="text-center font-semibold leading-6 text-gray-900 flex items-center gap-3 mb-5 shrink-0">
-					Import Your Contacts
-				</h3>
-			</div>
-			<div className="flex flex-col gap-1">
+		<div className="flex flex-col gap-y-2">
+			<h1 className="text-center font-unbounded">Import your contacts</h1>
+			<div className="flex flex-col gap-y-2">
 				<fetcher.Form
+					ref={formRef}
 					method="POST"
 					encType="multipart/form-data"
-					ref={ref}
-					action="/api/contacts/parse"
+					action="/api/contacts/parse-csv"
 					{...getFormProps(form)}
 				>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
-					<input
-						{...getConformInputProps(fields.intent, {type: 'hidden'})}
-						key={getConformInputProps(fields.intent, {type: 'hidden'}).key}
-					/>
 					<div
 						{...getRootProps()}
 						className={cn(
-							'border-2 border-dashed border-secondary rounded-lg p-5 outline-none cursor-pointer w-3/4 mx-auto flex flex-col relative items-center justify-center h-52 has-[input[aria-invalid="true"]]:!border-destructive group',
+							`group relative mx-auto flex h-52 w-3/4 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-accent p-4 text-muted-foreground outline-none transition-opacity hover:opacity-85 has-[input[aria-invalid="true"]]:!border-destructive`,
 							{
-								'!border-primary': isFocused || isDragAccept,
+								'!border-green-500': isDragAccept,
 								'!border-destructive': isDragReject,
 							},
 						)}
@@ -612,24 +637,27 @@ export default function ContactImport() {
 							{...getConformInputProps(fields.file, {type: 'file'})}
 							key={getConformInputProps(fields.file, {type: 'file'}).key}
 							ref={fileInputRef}
+							onChange={e => {
+								if (e.target.files) handleDrop(Array.from(e.target.files))
+							}}
 						/>
 						{isNotEmpty(files) ? (
 							<>
 								<Button
-									variant="link"
 									type="reset"
-									className='absolute top-3 right-3 hover:text-primary-700 hover:no-underline items-center group-has-[input[aria-invalid="true"]]:!text-destructive'
 									onClick={clearFileUpload}
+									variant="link-destructive"
+									className="absolute right-1 top-1 items-center"
 								>
 									Clear <XMarkIcon className="size-4" />
 								</Button>
 								{files.map(file => (
 									<div
-										className="flex flex-col justify-center items-center gap-3 text-secondary-900"
+										className="flex flex-col items-center justify-center gap-3 text-muted-foreground"
 										key={file.name}
 									>
 										<File01Icon className='size-16 group-has-[input[aria-invalid="true"]]:!text-destructive' />
-										<p className='group-has-[input[aria-invalid="true"]]:!text-destructive'>
+										<p className='font-medium group-has-[input[aria-invalid="true"]]:!text-destructive'>
 											{file.name}
 										</p>
 									</div>
@@ -637,36 +665,41 @@ export default function ContactImport() {
 							</>
 						) : (
 							<>
+								<button
+									type="button"
+									onClick={() => fileInputRef.current?.click()}
+									className="absolute left-0 top-0 h-full w-full opacity-0"
+								>
+									<span className="sr-only">Click to select file</span>
+								</button>
 								<CloudUploadIcon className="size-20" />
-								<p className="text-3xl text-center">
+								<h3 className="text-center font-heading text-xl md:text-3xl">
 									{isDragActive
 										? 'Drop File Here'
 										: 'Drag & Drop or Select File'}
-								</p>
+								</h3>
 								<p className="text-center">
 									Drop file here or click to browse thorough your machine
 								</p>
 							</>
 						)}
 					</div>
-					<div className="w-3/4 mx-auto">
+					<div className="mx-auto w-3/4">
 						<ErrorList errors={fields.file.errors} />
 					</div>
-					<div className="w-3/4 mx-auto">
+					<div className="mx-auto w-3/4">
 						<ErrorList errors={form.errors} id={form.errorId} />
 					</div>
 					{isEmpty(files) ? (
-						<div className="flex items-center justify-center gap-10 flex-col mt-3">
-							<p className="text-primary text-center">
+						<div className="mt-4 flex flex-col items-center justify-center gap-2">
+							<p className="text-center italic text-muted-foreground">
 								All .CSV, .XLSX, .XLS file types are supported
 							</p>
 							<Link
 								to="/csv/download.csv"
 								reloadDocument
-								className={cn(
-									buttonVariants({variant: 'primary'}),
-									'flex gap-3 items-center',
-								)}
+								variant="default"
+								className="flex items-center gap-2"
 							>
 								<span>Download our template</span> <CloudDownloadIcon />
 							</Link>
@@ -676,13 +709,13 @@ export default function ContactImport() {
 			</div>
 
 			{isNotEmpty(files) && fetcher.state !== 'idle' ? (
-				<div className="flex items-center justify-center w-full mt-8">
-					<LoaderCircle className="!size-16 !text-primary animate-spin" />
+				<div className="mt-8 flex w-full items-center justify-center">
+					<LoaderCircle className="!size-16 animate-spin !text-primary" />
 				</div>
 			) : showRows ? (
 				<>
 					<div>
-						<div className="italic mt-8 mb-4 rounded-lg">
+						<div className="mb-4 mt-8 rounded-lg italic">
 							<p>
 								You can now match your columns by clicking on each dropdown.
 								Leave blank if it's an additional column you'd like to add

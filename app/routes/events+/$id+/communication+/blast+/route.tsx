@@ -373,11 +373,11 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 
 	return (
 		<div
-			className={cn('h-full border rounded-xl', {
+			className={cn('h-full rounded-xl border', {
 				'grid grid-cols-8': !isMobile,
 			})}
 		>
-			<div className="flex flex-col gap-2 col-span-2 max-sm:border-b sm:border-r p-6">
+			<div className="col-span-2 flex flex-col gap-2 p-6 max-sm:border-b sm:border-r">
 				<h3>Blast emails</h3>
 				<Link
 					to={`/events/${event.id}/communication/blast/new`}
@@ -394,7 +394,7 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 								'border-primary': templateId === template.id,
 							})}
 						>
-							<CardHeader className="!pb-0 !px-3 !pt-3">
+							<CardHeader className="!px-3 !pb-0 !pt-3">
 								<CardTitle>
 									<Link
 										to={`/events/${event.id}/communication/blast/${template.id}`}
@@ -410,7 +410,7 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 							<CardContent className="!px-3 !py-0">
 								{template.previewText}
 							</CardContent>
-							<CardFooter className="!p-3 flex justify-end">
+							<CardFooter className="flex justify-end !p-3">
 								{template.blastSentAt ? (
 									<Badge className="gap-2" variant="success">
 										<SentIcon className="size-5" />
@@ -436,7 +436,7 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 								<Tooltip>
 									<TooltipTrigger asChild>
 										<CheckmarkBadge01Icon
-											className="size-6 text-emerald-600 absolute top-3 right-3"
+											className="absolute right-3 top-3 size-6 text-emerald-600"
 											variant="solid"
 										/>
 									</TooltipTrigger>
@@ -447,7 +447,7 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 					)
 				})}
 			</div>
-			<div className="flex flex-col col-span-6 p-4 h-full">
+			<div className="col-span-6 flex h-full flex-col p-4">
 				<Outlet />
 			</div>
 		</div>

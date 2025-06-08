@@ -137,13 +137,13 @@ export default function ColorInput({
 							{...inputProps}
 							id={id}
 							onChange={e => handleColorChange(e.target.value)}
-							className="w-full border-secondary-200 font-medium text-lg"
+							className="w-full border-secondary-200 text-lg font-medium"
 							style={{
 								backgroundColor: value || '#000000',
 								color: isHighLuminance(value) ? '#000000' : '#FFFFFF',
 							}}
 						/>
-						<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
+						<div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-x-1">
 							{!colorValid ? (
 								<HintTooltip text="Invalid color value" variant="destructive" />
 							) : null}
@@ -154,13 +154,13 @@ export default function ColorInput({
 									size="icon-sm"
 									id={`${id}-color-pallete-toggle`}
 									onClick={() => setColorPalleteOpen(!colorPalleteOpen)}
-									className="bg-transparent border-none"
+									className="border-none bg-transparent"
 									style={{
 										color: isHighLuminance(value) ? '#000000' : '#FFFFFF',
 									}}
 								>
 									<span className="sr-only">Toggle Color Preset List</span>
-									<PaintBoardIcon className="size-6 pointer-events-none touch-none" />
+									<PaintBoardIcon className="pointer-events-none size-6 touch-none" />
 								</Button>
 							) : null}
 						</div>
@@ -169,9 +169,9 @@ export default function ColorInput({
 						<ScrollArea
 							id={`${id}-color-pallete`}
 							className={cn(
-								'w-full h-[200px] overflow-y-auto flex flex-col bg-white rounded-lg border border-secondary-200 mt-2 transition-all',
+								'mt-2 flex h-[200px] w-full flex-col overflow-y-auto rounded-lg border border-secondary-200 bg-white transition-all',
 								{
-									'!h-0 !mt-0 opacity-0 pointer-events-none touch-none':
+									'pointer-events-none !mt-0 !h-0 touch-none opacity-0':
 										!colorPalleteOpen,
 								},
 							)}
@@ -181,7 +181,7 @@ export default function ColorInput({
 									key={`bg-color-option-${color}`}
 									type="button"
 									className={cn(
-										'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
+										'flex w-full select-none items-center justify-between border-secondary-200 p-2 px-4 transition-colors',
 										value === color ? 'bg-primary-200' : 'hover:bg-gray-200',
 									)}
 									onClick={() => {
@@ -190,7 +190,7 @@ export default function ColorInput({
 									}}
 								>
 									<div
-										className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
+										className="aspect-square h-auto w-[20px] rounded-sm border border-secondary-200"
 										style={{backgroundColor: color}}
 									/>
 									{color}
@@ -202,7 +202,7 @@ export default function ColorInput({
 			</ResponsiveDialogContent>
 		</ResponsiveDialog>
 	) : (
-		<div className="relative w-fit h-fit min-w-[100px] flex-shrink flex-grow">
+		<div className="relative h-fit w-fit min-w-[100px] flex-shrink flex-grow">
 			<Input
 				{...inputProps}
 				id={id}
@@ -213,7 +213,7 @@ export default function ColorInput({
 					color: isHighLuminance(value) ? '#000000' : '#FFFFFF',
 				}}
 			/>
-			<div className="flex items-center gap-x-1 absolute right-2 top-1/2 -translate-y-1/2">
+			<div className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-x-1">
 				{!colorValid ? (
 					<HintTooltip text="Invalid color value" variant="destructive" />
 				) : null}
@@ -222,11 +222,11 @@ export default function ColorInput({
 						type="button"
 						id={`${id}-color-pallete-toggle`}
 						onClick={() => setColorPalleteOpen(!colorPalleteOpen)}
-						className="p-1 !bg-transparent !border-none !outline-none"
+						className="!border-none !bg-transparent p-1 !outline-none"
 					>
 						<span className="sr-only">Toggle Color Preset List</span>
 						<PaintBoardIcon
-							className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+							className="pointer-events-none aspect-square h-auto w-[14px] touch-none"
 							color={isHighLuminance(value) ? '#000000' : '#FFFFFF'}
 						/>
 					</button>
@@ -235,11 +235,11 @@ export default function ColorInput({
 					type="button"
 					id={`${id}-color-picker-toggle`}
 					onClick={() => setColorPickerOpen(!colorPickerOpen)}
-					className="p-1 !bg-transparent !border-none !outline-none"
+					className="!border-none !bg-transparent p-1 !outline-none"
 				>
 					<span className="sr-only">Toggle Color Picker</span>
 					<ColorPickerIcon
-						className="w-[14px] h-auto aspect-square pointer-events-none touch-none"
+						className="pointer-events-none aspect-square h-auto w-[14px] touch-none"
 						color={isHighLuminance(value) ? '#000000' : '#FFFFFF'}
 					/>
 				</button>
@@ -248,9 +248,9 @@ export default function ColorInput({
 				<ScrollArea
 					id={`${id}-color-pallete`}
 					className={cn(
-						'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2] w-[125px] h-[200px] overflow-y-auto flex flex-col bg-white rounded-lg border border-secondary-200',
+						'!absolute bottom-0 right-0 z-[2] flex h-[200px] w-[125px] translate-y-[calc(100%+8px)] flex-col overflow-y-auto rounded-lg border border-secondary-200 bg-white',
 						{
-							'opacity-0 pointer-events-none touch-none': !colorPalleteOpen,
+							'pointer-events-none touch-none opacity-0': !colorPalleteOpen,
 						},
 					)}
 				>
@@ -259,7 +259,7 @@ export default function ColorInput({
 							key={`bg-color-option-${color}`}
 							type="button"
 							className={cn(
-								'select-none w-full flex items-center justify-between px-4 p-2 border-secondary-200 transition-colors',
+								'flex w-full select-none items-center justify-between border-secondary-200 p-2 px-4 transition-colors',
 								value === color ? 'bg-primary-200' : 'hover:bg-gray-200',
 							)}
 							onClick={() => {
@@ -268,7 +268,7 @@ export default function ColorInput({
 							}}
 						>
 							<div
-								className="w-[20px] h-auto aspect-square rounded-sm border border-secondary-200"
+								className="aspect-square h-auto w-[20px] rounded-sm border border-secondary-200"
 								style={{backgroundColor: color}}
 							/>
 							{color}
@@ -281,9 +281,9 @@ export default function ColorInput({
 				color={value}
 				onChange={handleColorChange}
 				className={cn(
-					'!absolute bottom-0 right-0 translate-y-[calc(100%+8px)] z-[2]',
+					'!absolute bottom-0 right-0 z-[2] translate-y-[calc(100%+8px)]',
 					{
-						'opacity-0 pointer-events-none touch-none': !colorPickerOpen,
+						'pointer-events-none touch-none opacity-0': !colorPickerOpen,
 					},
 				)}
 			/>

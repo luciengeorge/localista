@@ -60,7 +60,7 @@ export function EnrichmentNotes({
 		<button
 			type="button"
 			className={cn(
-				'border rounded-md bg-accent w-full relative grow',
+				'relative w-full grow rounded-md border bg-accent',
 				focused ? 'border-primary ring-primary' : 'border-border',
 			)}
 			onClick={() => textAreaRef.current?.focus()}
@@ -68,7 +68,7 @@ export function EnrichmentNotes({
 			<TextArea
 				ref={textAreaRef}
 				{...getTextareaProps(fields.notes)}
-				className="py-4 !shadow-none bg-transparent !border-transparent !ring-0 !outline-none focus:!outline-none focus:!ring-0 focus:!border-transparent !resize-none"
+				className="!resize-none !border-transparent bg-transparent py-4 !shadow-none !outline-none !ring-0 focus:!border-transparent focus:!outline-none focus:!ring-0"
 				placeholder="Add some notes here..."
 				onFocus={() => setFocused(true)}
 				onBlur={() => setFocused(false)}
@@ -79,13 +79,13 @@ export function EnrichmentNotes({
 				}}
 			/>
 
-			<div className="absolute top-0 right-0 p-1 flex items-center gap-2">
+			<div className="absolute right-0 top-0 flex items-center gap-2 p-1">
 				{editSubmitQueued || isPending ? (
-					<LoaderCircle className="size-5 bg-primary border border-secondary-200 rounded-full p-1 text-white animate-spin" />
+					<LoaderCircle className="size-5 animate-spin rounded-full border border-secondary-200 bg-primary p-1 text-white" />
 				) : fetcher.data?.status === 'success' ? (
-					<TickMarkIcon className="size-6 p-1 bg-primary border border-secondary-200  rounded-full text-white" />
+					<TickMarkIcon className="size-6 rounded-full border border-secondary-200 bg-primary p-1 text-white" />
 				) : fetcher.data?.status === 'error' ? (
-					<XMarkIcon className="size-6 p-1 bg-destructive border border-secondary-200  rounded-full text-white" />
+					<XMarkIcon className="size-6 rounded-full border border-secondary-200 bg-destructive p-1 text-white" />
 				) : null}
 				<NoteTranscriber
 					onResult={onTranscriptionResult}

@@ -70,12 +70,12 @@ export default function PreviewEmail({loaderData}: Route.ComponentProps) {
 	const {iframeHtml, slug} = loaderData
 
 	return (
-		<div className="space-y-4 container flex flex-col grow">
+		<div className="container flex grow flex-col space-y-4">
 			<h1>Email Preview for: {capitalCase(slug)}</h1>
 			<iframe
 				title="Email Preview"
 				srcDoc={iframeHtml}
-				className="grow w-full border rounded-lg overflow-y-auto"
+				className="w-full grow overflow-y-auto rounded-lg border"
 			/>
 		</div>
 	)

@@ -411,7 +411,7 @@ export function ImportContactFromCrm() {
 							Import Contact from {connections?.providerName}
 						</DialogTitle>
 					</DialogHeader>
-					<div className="max-w-[33.33%] mt-4">
+					<div className="mt-4 max-w-[33.33%]">
 						<Input
 							type="text"
 							placeholder="Search contact"
@@ -435,18 +435,18 @@ export function ImportContactFromCrm() {
 					/>
 					{fetcherDataTable.data?.status === 'success' &&
 					fetcherDataTable.data.list ? (
-						<div className="flex items-center justify-end space-x-2 py-">
+						<div className="py- flex items-center justify-end space-x-2">
 							<Button
 								disabled={isBtnGoBackDisabled || isDataFetching}
 								variant="ghost"
 								size="sm"
-								className="flex justify-between items-center"
+								className="flex items-center justify-between"
 								onClick={onClickPrevious}
 							>
 								{isDataFetching ? (
-									<Loader2 className="w-4 h-4 animate-spin" />
+									<Loader2 className="h-4 w-4 animate-spin" />
 								) : (
-									<ArrowLeft className="w-4 h-4" />
+									<ArrowLeft className="h-4 w-4" />
 								)}
 								Previous
 							</Button>
@@ -454,19 +454,19 @@ export function ImportContactFromCrm() {
 								disabled={isBtnNextDisabled || isDataFetching}
 								variant="ghost"
 								size="sm"
-								className="flex justify-between items-center"
+								className="flex items-center justify-between"
 								onClick={onClickNext}
 							>
 								Next
 								{isDataFetching ? (
-									<Loader2 className="w-4 h-4 animate-spin" />
+									<Loader2 className="h-4 w-4 animate-spin" />
 								) : (
-									<ArrowRight className="w-4 h-4" />
+									<ArrowRight className="h-4 w-4" />
 								)}
 							</Button>
 						</div>
 					) : null}
-					<DialogFooter className="flex justify-end items-center">
+					<DialogFooter className="flex items-center justify-end">
 						<fetcherCRMcontact.Form
 							method="POST"
 							action="/api/oauth/contact"
@@ -475,7 +475,7 @@ export function ImportContactFromCrm() {
 							<Button disabled={isBtnImportDisabled} type="submit">
 								Import{' '}
 								{fetcherCRMcontact.state !== 'idle' && (
-									<Loader2 className="animate-spin size-4 ml-4" />
+									<Loader2 className="ml-4 size-4 animate-spin" />
 								)}
 							</Button>
 						</fetcherCRMcontact.Form>
@@ -488,7 +488,7 @@ export function ImportContactFromCrm() {
 						to={{pathname: '/settings/integrations'}}
 						className={cn(
 							buttonVariants({variant: 'link'}),
-							'px-3 py-1 h-auto',
+							'h-auto px-3 py-1',
 						)}
 					>
 						<DashboardSquare01Icon className="size-4" />

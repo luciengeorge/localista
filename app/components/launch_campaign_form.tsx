@@ -56,12 +56,12 @@ export function LaunchCampaignForm({
 				<DialogDescription>
 					Are you sure you want to launch the campaign?
 				</DialogDescription>
-				<div className="flex flex-col p-2 bg-primary/10 text-primary rounded-lg">
-					<p className="font-medium mb-2 flex items-center gap-x-2">
+				<div className="flex flex-col rounded-lg bg-primary/10 p-2 text-primary">
+					<p className="mb-2 flex items-center gap-x-2 font-medium">
 						<Alert01Icon className="size-4" />
 						Please ensure that you:
 					</p>
-					<ol className="text-sm text-muted-foreground flex flex-col gap-2 list-decimal list-inside">
+					<ol className="flex list-inside list-decimal flex-col gap-2 text-sm text-muted-foreground">
 						<li>
 							Have included all necessary blocks (invitation, follow-up,
 							reminder, and/or additional follow-ups). While you can edit

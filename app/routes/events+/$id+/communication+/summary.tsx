@@ -318,14 +318,14 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 	const {guestId} = useParams()
 
 	return (
-		<div className="flex flex-col flex-grow gap-3 overflow-hidden h-full relative">
+		<div className="relative flex h-full flex-grow flex-col gap-3 overflow-hidden">
 			{accessToken && runId ? (
 				<TriggerAuthContext.Provider value={{accessToken}}>
 					<CampaignLaunchProgress runId={runId} />
 				</TriggerAuthContext.Provider>
 			) : null}
-			<div className="grid grid-cols-8 grid-flow-row grid-rows-1 h-full border rounded-lg">
-				<div className="hidden lg:flex lg:flex-col lg:col-span-2 p-2 bg-accent rounded-l-md border-r bg-white h-full">
+			<div className="grid h-full grid-flow-row grid-cols-8 grid-rows-1 rounded-lg border">
+				<div className="hidden h-full rounded-l-md border-r bg-accent bg-white p-2 lg:col-span-2 lg:flex lg:flex-col">
 					<div className="p-4">
 						<SearchForm />
 					</div>
@@ -352,11 +352,11 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 					</ScrollArea>
 				</div>
 
-				<div className="col-span-8 lg:col-span-6 bg-secondary-50 rounded-t-lg flex flex-col gap-2 h-full">
+				<div className="col-span-8 flex h-full flex-col gap-2 rounded-t-lg bg-secondary-50 lg:col-span-6">
 					<Outlet />
 					{guestId ? null : (
 						<>
-							<div className="hidden lg:flex flex-col items-center justify-start h-full gap-10 py-10">
+							<div className="hidden h-full flex-col items-center justify-start gap-10 py-10 lg:flex">
 								<EmptyState
 									title="Preview messages"
 									description="Select a guest to preview the messages you'll be sending"
@@ -376,7 +376,7 @@ export default function Campaign({loaderData}: Route.ComponentProps) {
 									/>
 								</div>
 							)}
-							<ul className="lg:hidden space-y-1 overflow-y-scroll max-h-full p-2 bg-accent rounded-l-md">
+							<ul className="max-h-full space-y-1 overflow-y-scroll rounded-l-md bg-accent p-2 lg:hidden">
 								{event?.guests.map(guest => (
 									<CampaignGuest
 										key={guest.id}

@@ -261,9 +261,9 @@ export function EmailTemplateFieldset({
 					) as Record<string, string>
 				}
 			/>
-			<div className="flex flex-col h-full">
-				<ScrollArea className="bg-accent border rounded-lg p-4 h-px flex-grow">
-					<div className="w-full h-px flex-grow relative z-10">
+			<div className="flex h-full flex-col">
+				<ScrollArea className="h-px flex-grow rounded-lg border bg-accent p-4">
+					<div className="relative z-10 h-px w-full flex-grow">
 						{templateType === TemplateType.BLAST && fields.id.initialValue ? (
 							<input {...getInputProps(fields.id, {type: 'hidden'})} />
 						) : null}
@@ -319,7 +319,7 @@ export function EmailTemplateFieldset({
 											onValueChange={segmentation.change}
 											disabled={locked}
 										>
-											<SelectTrigger className="w-max min-w-[180px] mt-2">
+											<SelectTrigger className="mt-2 w-max min-w-[180px]">
 												<SelectValue placeholder="Select audience" />
 											</SelectTrigger>
 											<SelectContent>
@@ -345,14 +345,14 @@ export function EmailTemplateFieldset({
 									</>
 								) : null}
 								<Label>Schedule email</Label>
-								<div className="flex items-start flex-wrap gap-3">
+								<div className="flex flex-wrap items-start gap-3">
 									<div className="w-min">
 										<Select
 											value={relativeness.value}
 											onValueChange={relativeness.change}
 											disabled={locked}
 										>
-											<SelectTrigger className="w-max min-w-[180px] mt-2">
+											<SelectTrigger className="mt-2 w-max min-w-[180px]">
 												<SelectValue placeholder="Select a time frame" />
 											</SelectTrigger>
 											<SelectContent>
@@ -459,7 +459,7 @@ export function EmailTemplateFieldset({
 															htmlFor: fields.sendAt.id,
 														}}
 													/>
-													<span className="h-9 flex items-center mt-2 text-muted-foreground">
+													<span className="mt-2 flex h-9 items-center text-muted-foreground">
 														{event.timezone}
 													</span>
 												</>
@@ -469,7 +469,7 @@ export function EmailTemplateFieldset({
 														{...getInputProps(fields.sendAt, {type: 'hidden'})}
 														disabled
 													/>
-													<Skeleton className="w-40 h-9 mt-2" />
+													<Skeleton className="mt-2 h-9 w-40" />
 												</>
 											),
 										)
@@ -482,9 +482,9 @@ export function EmailTemplateFieldset({
 							</div>
 						) : null}
 						<div
-							className={cn('grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 my-3')}
+							className={cn('my-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2')}
 						>
-							<div className="grid grid-cols-subgrid col-span-full justify-start align-baseline">
+							<div className="col-span-full grid grid-cols-subgrid justify-start align-baseline">
 								<Label>
 									From <abbr className="text-lg text-primary">*</abbr>
 								</Label>
@@ -534,7 +534,7 @@ export function EmailTemplateFieldset({
 									children: 'Subject',
 									htmlFor: fields.subject.id,
 								}}
-								className="grid grid-cols-subgrid col-span-full gap-x-3 justify-start align-baseline mb-1"
+								className="col-span-full mb-1 grid grid-cols-subgrid justify-start gap-x-3 align-baseline"
 								labelWrapperClassName="flex items-baseline"
 								inputWrapperClassName="flex mt-0"
 								errorWrapperClassName="!min-h-0 !p-0"
@@ -561,7 +561,7 @@ export function EmailTemplateFieldset({
 										}
 									/>
 								}
-								className="grid grid-cols-subgrid col-span-full gap-3 justify-start align-baseline border-t border-b py-2"
+								className="col-span-full grid grid-cols-subgrid justify-start gap-3 border-b border-t py-2 align-baseline"
 								labelWrapperClassName="flex items-baseline"
 								inputWrapperClassName="flex mt-0"
 								errors={fields.previewText.errors}
@@ -616,12 +616,12 @@ export function EmailTemplateFieldset({
 							]}
 						/>
 						{!editorRef.current ? (
-							<Skeleton className="w-full h-20 mt-4" />
+							<Skeleton className="mt-4 h-20 w-full" />
 						) : null}
 						{form.errors?.length ? <ErrorList errors={form.errors} /> : null}
 					</div>
 				</ScrollArea>
-				<div className="mt-3 flex gap-3 justify-end">
+				<div className="mt-3 flex justify-end gap-3">
 					{locked ? (
 						<LockedIcon className="size-6 text-muted-foreground" />
 					) : (
@@ -684,7 +684,7 @@ export function EmailTemplateFieldset({
 											Send test email
 											<Spinner
 												active={isLoading}
-												className="text-secondary size-4"
+												className="size-4 text-secondary"
 											/>
 										</Button>
 									</TooltipTrigger>

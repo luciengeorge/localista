@@ -320,9 +320,9 @@ export function GuestsTable({
 							type="button"
 							variant="link"
 							onClick={() => setOpen(true)}
-							className="size-5 !p-0 items-center justify-center text-destructive group focus:outline-none"
+							className="group size-5 items-center justify-center !p-0 text-destructive focus:outline-none"
 						>
-							<UserMinus01Icon className="w-full h-full group-hover:text-destructive" />
+							<UserMinus01Icon className="h-full w-full group-hover:text-destructive" />
 							<span className="sr-only">Remove guest</span>
 						</Button>
 						<ConfirmDeleteDialog

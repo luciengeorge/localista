@@ -64,9 +64,9 @@ export function OnboardingStep1({
 				<RadioGroup
 					defaultValue={usage.value}
 					onValueChange={usage.change}
-					className="flex mt-2"
+					className="mt-2 flex"
 				>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={Usage.TEAM}
 							id={Usage.TEAM}
@@ -74,12 +74,12 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={Usage.TEAM}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+							className="!ml-0 inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							with my team
 						</Label>
 					</div>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={Usage.PERSONAL}
 							id={Usage.PERSONAL}
@@ -87,7 +87,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={Usage.PERSONAL}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							personal use
 						</Label>
@@ -100,9 +100,9 @@ export function OnboardingStep1({
 				<RadioGroup
 					defaultValue={teamSize.value}
 					onValueChange={teamSize.change}
-					className="flex mt-2"
+					className="mt-2 flex"
 				>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={TeamSizeSchema.Values['1-3']}
 							id={TeamSizeSchema.Values['1-3']}
@@ -110,12 +110,12 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={TeamSizeSchema.Values['1-3']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+							className="!ml-0 inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							{TeamSizeSchema.Values['1-3']}
 						</Label>
 					</div>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={TeamSizeSchema.Values['4-10']}
 							id={TeamSizeSchema.Values['4-10']}
@@ -123,12 +123,12 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={TeamSizeSchema.Values['4-10']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							{TeamSizeSchema.Values['4-10']}
 						</Label>
 					</div>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={TeamSizeSchema.Values['More than 10']}
 							id={TeamSizeSchema.Values['More than 10']}
@@ -136,7 +136,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={TeamSizeSchema.Values['More than 10']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							{TeamSizeSchema.Values['More than 10']}
 						</Label>
@@ -154,9 +154,9 @@ export function OnboardingStep1({
 				<RadioGroup
 					defaultValue={numberOfEvents.value}
 					onValueChange={numberOfEvents.change}
-					className="flex mt-2"
+					className="mt-2 flex"
 				>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={NumberOfEventsSchema.Values['1-5']}
 							id={NumberOfEventsSchema.Values['1-5']}
@@ -164,12 +164,12 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['1-5']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary !ml-0 cursor-pointer"
+							className="!ml-0 inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							{NumberOfEventsSchema.Values['1-5']}
 						</Label>
 					</div>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={NumberOfEventsSchema.Values['6-10']}
 							id={NumberOfEventsSchema.Values['6-10']}
@@ -177,12 +177,12 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['6-10']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							{NumberOfEventsSchema.Values['6-10']}
 						</Label>
 					</div>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={NumberOfEventsSchema.Values['11-20']}
 							id={NumberOfEventsSchema.Values['11-20']}
@@ -190,12 +190,12 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['11-20']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							{NumberOfEventsSchema.Values['11-20']}
 						</Label>
 					</div>
-					<div className="flex items-center space-x-2 group">
+					<div className="group flex items-center space-x-2">
 						<RadioGroupItem
 							value={NumberOfEventsSchema.Values['More than 20']}
 							id={NumberOfEventsSchema.Values['More than 20']}
@@ -203,7 +203,7 @@ export function OnboardingStep1({
 						/>
 						<Label
 							htmlFor={NumberOfEventsSchema.Values['More than 20']}
-							className="capitalize inline-flex items-center justify-center px-4 py-2 h-9 border border-primary whitespace-nowrap rounded-md text-sm font-medium transition-colors text-primary bg-accent group-has-[:checked]:text-white group-has-[:checked]:bg-primary cursor-pointer"
+							className="inline-flex h-9 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-primary bg-accent px-4 py-2 text-sm font-medium capitalize text-primary transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-white"
 						>
 							{NumberOfEventsSchema.Values['More than 20']}
 						</Label>

@@ -215,14 +215,14 @@ export default function Login({actionData}: Route.ComponentProps) {
 										Password{' '}
 										<abbr
 											title="required"
-											className="no-underline text-primary text-lg"
+											className="text-lg text-primary no-underline"
 										>
 											*
 										</abbr>
 									</span>
 									<Link
 										to="/forgot-password"
-										className="underline-offset-4 text-sm font-medium focus-visible:outline-primary"
+										className="text-sm font-medium underline-offset-4 focus-visible:outline-primary"
 									>
 										Forgot your password?
 									</Link>
@@ -242,7 +242,7 @@ export default function Login({actionData}: Route.ComponentProps) {
 					<ErrorList errors={form.errors} />
 					<Button
 						type="submit"
-						className="w-full relative"
+						className="relative w-full"
 						disabled={isPending}
 						loading={isLoading}
 						variant={
@@ -263,7 +263,7 @@ export default function Login({actionData}: Route.ComponentProps) {
 									? `/signup?redirectTo=${encodeURIComponent(redirectTo)}`
 									: '/signup'
 							}
-							className="underline-offset-4 text-sm font-medium"
+							className="text-sm font-medium underline-offset-4"
 						>
 							Sign up
 						</Link>

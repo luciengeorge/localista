@@ -42,7 +42,7 @@ export default function Templates({loaderData}: Route.ComponentProps) {
 					</AlertDescription>
 				</Alert>
 			) : (
-				<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
 					{templates.map(template => (
 						<TemplateCard key={template.id} template={template} user={user} />
 					))}

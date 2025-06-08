@@ -253,7 +253,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 					{required ? (
 						<abbr
 							title="required"
-							className="no-underline text-lg text-primary ml-1"
+							className="ml-1 text-lg text-primary no-underline"
 						>
 							*
 						</abbr>
@@ -265,7 +265,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							id="date"
 							variant={'outline'}
 							className={cn(
-								'justify-start text-left font-normal bg-accent !text-foreground overflow-hidden',
+								'justify-start overflow-hidden bg-accent text-left font-normal !text-foreground',
 								{'text-muted-foreground': !startDateValue},
 								{'mt-2': props.label},
 							)}
@@ -298,7 +298,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 							)}
 						</Button>
 					</PopoverTrigger>
-					<PopoverContent className="w-auto p-0 max-w-none" align="start">
+					<PopoverContent className="w-auto max-w-none p-0" align="start">
 						{setIsSingleDay ? (
 							<div className="flex items-center gap-2 p-3">
 								<span

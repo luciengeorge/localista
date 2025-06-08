@@ -38,7 +38,7 @@ export default function EventImage({
 			alt={event.title}
 			onLoad={() => setLoaded(true)}
 			loading="lazy"
-			className={cn('mx-auto border rounded-lg w-full', {
+			className={cn('mx-auto w-full rounded-lg border', {
 				'animate-bg-pulse': !loaded,
 			})}
 			style={{
@@ -48,8 +48,8 @@ export default function EventImage({
 			}}
 		/>
 	) : showPlaceholder ? (
-		<AspectRatio ratio={16 / 9} className="w-full h-full">
-			<div className="flex items-center justify-center w-full h-full border border-muted rounded-lg bg-accent">
+		<AspectRatio ratio={16 / 9} className="h-full w-full">
+			<div className="flex h-full w-full items-center justify-center rounded-lg border border-muted bg-accent">
 				<LocalistaEnvelope className="size-1/4" />
 			</div>
 		</AspectRatio>

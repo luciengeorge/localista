@@ -251,8 +251,8 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 	const context = 'automated'
 
 	return (
-		<div className="relative w-full h-full flex flex-col">
-			<span className="text-xl font-semibold mb-4">Email</span>
+		<div className="relative flex h-full w-full flex-col">
+			<span className="mb-4 text-xl font-semibold">Email</span>
 			<Form {...getFormProps(form)} method="POST" className="h-full">
 				<EmailTemplateFieldset
 					fields={fields}

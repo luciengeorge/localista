@@ -62,7 +62,7 @@ export function ConnectStripeAccountForm({
 				</div>
 
 				<ResponsiveDialogFooter className="!flex-col">
-					<div className="flex flex-col gap-2 sm:flex-row justify-end">
+					<div className="flex flex-col justify-end gap-2 sm:flex-row">
 						<ResponsiveDialogTrigger asChild>
 							<Button type="button" variant="default">
 								Cancel

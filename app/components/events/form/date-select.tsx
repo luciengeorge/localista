@@ -20,15 +20,15 @@ import {cn} from '@/utils/misc/misc'
 import {toZonedTime} from 'date-fns-tz'
 import pluralize from 'pluralize'
 import {useCallback, useState} from 'react'
-import {type useInputControlType} from '.'
+import {type InputControlType} from '~/app/types/conform'
 import {Tooltip, TooltipContent, TooltipTrigger} from '../../ui/tooltip'
 import EventDateWidget from '../event-date-widget'
 
 interface EventDateSelectProps {
 	dateState: {
-		startDate: useInputControlType
-		endDate: useInputControlType
-		timezone: useInputControlType
+		startDate: InputControlType
+		endDate: InputControlType
+		timezone: InputControlType
 	}
 	dateErrors: {
 		startDate?: string[]
@@ -81,7 +81,7 @@ export default function EventDateSelect({
 	return (
 		<ResponsiveDialog>
 			<ResponsiveDialogTrigger
-				className={cn('p-2 px-4 bg-accent border rounded-lg hover:opacity-75', {
+				className={cn('rounded-lg border bg-accent p-2 px-4 hover:opacity-75', {
 					'border-red-500': aggregatedErrors.length > 0,
 				})}
 			>
@@ -94,7 +94,7 @@ export default function EventDateSelect({
 						bgColor="#FFFFFF"
 					/>
 					{aggregatedErrors.length > 0 ? (
-						<p className="flex items-center gap-x-2 text-left text-destructive font-medium text-xs">
+						<p className="flex items-center gap-x-2 text-left text-xs font-medium text-destructive">
 							<Alert01Icon className="size-4" />
 							{aggregatedErrors.length}{' '}
 							{pluralize('error', aggregatedErrors.length)}
@@ -109,7 +109,7 @@ export default function EventDateSelect({
 						<div className="relative flex size-6 flex-none items-center justify-center bg-accent">
 							<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
 						</div>
-						<div className="grow flex w-6 justify-center">
+						<div className="flex w-6 grow justify-center">
 							<div className="w-px bg-secondary-200" />
 						</div>
 
@@ -117,7 +117,7 @@ export default function EventDateSelect({
 							<div className="size-1.5 rounded-full bg-secondary-100 ring-1 ring-secondary-300" />
 						</div>
 					</div>
-					<div className="grow grid grid-cols-[auto_1fr]">
+					<div className="grid grow grid-cols-[auto_1fr]">
 						<CalendarField
 							inputProps={{
 								name: 'startDate',
@@ -177,7 +177,7 @@ export default function EventDateSelect({
 						/>
 					</div>
 				</div>
-				<div className="items-start justify-end grow flex">
+				<div className="flex grow items-start justify-end">
 					<div className="flex items-center justify-end gap-2">
 						<Tooltip>
 							<TooltipTrigger asChild>

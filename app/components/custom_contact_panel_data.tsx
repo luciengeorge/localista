@@ -24,17 +24,17 @@ export function CustomContactPanelData({
 }) {
 	return (
 		<div
-			className="flex flex-col sm:flex-row w-full px-2 sm:px-6 py-2 sm:py-5  sm:items-center"
+			className="flex w-full flex-col px-2 py-2 sm:flex-row sm:items-center sm:px-6 sm:py-5"
 			key={customField.id}
 		>
-			<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48 font-medium text-gray-500">
+			<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 				{customField.label}
 			</dt>
-			<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+			<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 				{loading ? (
 					<Skeleton className="h-3 grow rounded-full" />
 				) : (
-					<div className="flex items-center sm:justify-end gap-2">
+					<div className="flex items-center gap-2 sm:justify-end">
 						<CustomField
 							customField={customField}
 							contactCustomFields={contactCustomFields}

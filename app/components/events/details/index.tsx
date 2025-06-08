@@ -115,7 +115,7 @@ export function EventDetails({
 				showLocation={eventConfig?.showLocation}
 			/>
 			<div
-				className={cn('w-full grid grid-cols-1 gap-8', {
+				className={cn('grid w-full grid-cols-1 gap-8', {
 					'md:grid-cols-2': mode === 'public',
 					'lg:grid-cols-2': mode === 'preview',
 				})}
@@ -129,12 +129,12 @@ export function EventDetails({
 							eventLogoUrl={eventLogoUrl}
 							isEventAdmin={isEventAdmin}
 						/>
-						<div className="flex items-start justify-between max-w-full overflow-hidden text-ellipsis gap-3">
+						<div className="flex max-w-full items-start justify-between gap-3 overflow-hidden text-ellipsis">
 							<div>
 								<h1
 									className={cn(
 										titleEventConfigProps.className,
-										'mb-0 font-unbounded text-3xl sm:text-4xl md:text-5xl text-ellipsis overflow-hidden text-wrap',
+										'mb-0 overflow-hidden text-ellipsis text-wrap font-unbounded text-3xl sm:text-4xl md:text-5xl',
 									)}
 									{...titleEventConfigProps.props}
 								>
@@ -181,7 +181,7 @@ export function EventDetails({
 							) : null}
 							<h2
 								className={cn(
-									'hidden sm:flex flex-col',
+									'hidden flex-col sm:flex',
 									titleEventConfigProps.className,
 								)}
 								{...titleEventConfigProps.props}
@@ -222,7 +222,7 @@ export function EventDetails({
 					{eventConfig?.showAttendance !== false ? (
 						<div className="flex flex-col">
 							<p
-								className="flex items-center justify-between text-lg font-heading normal-case font-semibold"
+								className="flex items-center justify-between font-heading text-lg font-semibold normal-case"
 								style={{color: eventConfig?.accentColor}}
 							>
 								{guests.length} {pluralize('guest', guests.length)} attending
@@ -234,7 +234,7 @@ export function EventDetails({
 											<div
 												key={guest.id}
 												className={cn(
-													'size-12 rounded-full bg-accent border flex items-center justify-center',
+													'flex size-12 items-center justify-center rounded-full border bg-accent',
 													{'-ml-[20px]': index > 0},
 												)}
 												style={{
@@ -266,7 +266,7 @@ export function EventDetails({
 								))}
 								{guests.length > 5 ? (
 									<div
-										className="size-12 pl-2 rounded-full bg-accent border flex items-center justify-center -ml-[20px] z-0"
+										className="z-0 -ml-[20px] flex size-12 items-center justify-center rounded-full border bg-accent pl-2"
 										style={{
 											backgroundColor: eventConfig?.bgColor
 												? shiftHexColor(eventConfig.bgColor)
@@ -296,7 +296,7 @@ export function EventDetails({
 					googleMapsAPIKey ? (
 						<AspectRatio
 							ratio={16 / 9}
-							className="relative w-full h-full rounded-lg overflow-hidden border"
+							className="relative h-full w-full overflow-hidden rounded-lg border"
 						>
 							<iframe
 								width="100%"

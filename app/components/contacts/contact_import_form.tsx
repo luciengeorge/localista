@@ -1,6 +1,6 @@
 import {useIsPending} from '@/hooks/use-is-pending'
-import {type action} from '@/routes/import'
-import {MatchesSchema, RowsSchema} from '@/utils/contacts/schemas'
+import {ImportContactSchema, type action} from '@/routes/import'
+import {type MatchesSchema} from '@/utils/contacts/schemas'
 import {type CsvParserResult} from '@/utils/csv/schemas'
 import {
 	getFormProps,
@@ -14,43 +14,11 @@ import {Form, useActionData, useSearchParams} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
-import {z} from 'zod'
+import {type z} from 'zod'
 import {CheckboxField, ErrorList, Field} from '../forms'
 import {ImportContactTable} from '../import_contact_table'
 import {InputErrorWrapper} from '../input_error_wrapper'
 import {Button} from '../ui/button'
-
-export const ImportContactSchema = z.object({
-	rows: z.string().refine(value => {
-		try {
-			const rows = JSON.parse(value)
-			const parsedRows = RowsSchema.safeParse(rows)
-			return parsedRows.success
-		} catch {
-			return false
-		}
-	}, 'Invalid rows'),
-	matches: z.string().refine(value => {
-		try {
-			const matches = JSON.parse(value)
-			const parsedMatches = MatchesSchema.safeParse(matches)
-			return parsedMatches.success
-		} catch {
-			return false
-		}
-	}, 'Invalid match between rows and fields'),
-	redirectTo: z.string().optional().nullable(),
-	eventId: z.string().optional(),
-	ignoredColumns: z.array(z.string()),
-	rsvpAuto: z.boolean().optional().default(false),
-})
-
-export type MatchesControl = {
-	value: string | undefined
-	change: React.Dispatch<React.SetStateAction<string | undefined>>
-	focus: () => void
-	blur: () => void
-}
 
 export function ContactImportForm({
 	records,
@@ -85,6 +53,8 @@ export function ContactImportForm({
 			return parseWithZod(formData, {schema: ImportContactSchema})
 		},
 	})
+
+	console.log(actionData?.result)
 	const matchesControl = useInputControl(fields.matches)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -145,7 +115,7 @@ export function ContactImportForm({
 				<InputErrorWrapper>
 					<ErrorList errors={form.errors} />
 				</InputErrorWrapper>
-				<div className="flex justify-end w-full">
+				<div className="flex w-full justify-end">
 					<Button type="submit" disabled={isPending} loading={isLoading}>
 						Import
 					</Button>

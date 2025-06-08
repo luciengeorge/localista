@@ -99,7 +99,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 					className={cn(
 						spanClassName,
 						loading && 'invisible',
-						'flex items-center gap-3 [grid-area:stack] text-inherit',
+						'flex items-center gap-3 text-inherit [grid-area:stack]',
 					)}
 				>
 					{children}
@@ -115,7 +115,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 							<LoaderCircle
 								aria-label="Loading"
 								className={cn(
-									'size-5 mx-auto my-auto animate-spin',
+									'mx-auto my-auto size-5 animate-spin',
 									loading ? 'visible' : 'invisible',
 								)}
 							/>

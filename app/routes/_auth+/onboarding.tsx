@@ -321,7 +321,7 @@ export default function Onboarding({
 				<Form
 					method="POST"
 					{...getFormProps(form)}
-					className="overflow-visible flex flex-col gap-6"
+					className="flex flex-col gap-6 overflow-visible"
 				>
 					<input {...getInputProps(fields.email, {type: 'hidden'})} />
 					{fields.redirectTo.initialValue ? (
@@ -348,7 +348,7 @@ export default function Onboarding({
 							<div className="flex w-full flex-col items-center gap-6">
 								<Logo className="size-20 [&>path.fill-secondary-300]:fill-primary" />
 								<div className="flex flex-col items-center justify-center gap-3">
-									<h2 className="text-center leading-9 tracking-tight text-gray-900 capitalize">
+									<h2 className="text-center capitalize leading-9 tracking-tight text-gray-900">
 										Let's set you up!
 									</h2>
 									<p className="capitalize">first let's get to know you</p>

@@ -79,9 +79,9 @@ export function ContactsTable({
 	}
 
 	return (
-		<div className="mt-8 relative flex flex-col">
+		<div className="relative mt-8 flex flex-col">
 			<div className="flow-root">
-				<div className="inline-block min-w-full align-middle table-wrapper">
+				<div className="table-wrapper inline-block min-w-full align-middle">
 					<Table>
 						<TableHeader>
 							<TableRow>
@@ -159,7 +159,7 @@ export function ContactsTable({
 					</Table>
 				</div>
 			</div>
-			<div className="flex items-center justify-between w-full py-8">
+			<div className="flex w-full items-center justify-between py-8">
 				<span className="shrink-0">
 					{selectedContactIds.length > 0
 						? `${selectedContactIds.length} contact${selectedContactIds.length === 1 ? '' : 's'} selected`
@@ -176,7 +176,7 @@ export function ContactsTable({
 
 export function EmptyState({children}: {children: React.ReactNode}) {
 	return (
-		<div className="grow flex flex-col items-center justify-center gap-10">
+		<div className="flex grow flex-col items-center justify-center gap-10">
 			{children}
 		</div>
 	)

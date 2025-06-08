@@ -26,7 +26,7 @@ export default function EventCancel({
 				<Button
 					type="button"
 					variant="ghost"
-					className="text-destructive hover:text-destructive group focus:outline-none text-xs shrink-0"
+					className="group shrink-0 text-xs text-destructive hover:text-destructive focus:outline-none"
 					onClick={() => setOpen(true)}
 				>
 					<span className="sr-only">Cancel event</span>

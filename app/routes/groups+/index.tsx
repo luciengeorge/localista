@@ -90,17 +90,17 @@ export default function Groups({loaderData}: Route.ComponentProps) {
 
 	return (
 		<>
-			<div className="flex flex-col h-full grow">
+			<div className="flex h-full grow flex-col">
 				<h1>Groups</h1>
 
 				{groups.length > 0 ? (
-					<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{groups.map(group => (
 							<Group group={group} key={group.id} />
 						))}
 					</div>
 				) : (
-					<div className="size-full grow flex flex-col items-center justify-center gap-3">
+					<div className="flex size-full grow flex-col items-center justify-center gap-3">
 						<Card>
 							<CardHeader className="items-center">
 								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:mx-0">
@@ -110,7 +110,7 @@ export default function Groups({loaderData}: Route.ComponentProps) {
 									/>
 								</div>
 							</CardHeader>
-							<CardContent className="flex flex-col gap-10 items-center justify-center">
+							<CardContent className="flex flex-col items-center justify-center gap-10">
 								<span>You don't have any groups yet</span>
 							</CardContent>
 							<CardFooter>

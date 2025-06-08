@@ -4,7 +4,7 @@ interface BreakpointDebuggerProps {
 
 export function BreakpointDebugger({breakpoint}: BreakpointDebuggerProps) {
 	return (
-		<div className="fixed z-[100] bottom-2 right-2 size-8 text-white bg-secondary-800 rounded-full flex items-center justify-center text-xs uppercase">
+		<div className="fixed bottom-2 right-2 z-[100] flex size-8 items-center justify-center rounded-full bg-secondary-800 text-xs uppercase text-white">
 			{breakpoint}
 		</div>
 	)

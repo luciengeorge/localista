@@ -68,7 +68,7 @@ export default function NewValueForm({
 							}
 						}}
 						placeholder="New Option"
-						className="m-2 mt-0 grow bg-secondary-100 rounded-none !border-0 focus:!border-muted !ring-transparent focus:!ring-transparent !outline-none !ring-0"
+						className="m-2 mt-0 grow rounded-none !border-0 bg-secondary-100 !outline-none !ring-0 !ring-transparent focus:!border-muted focus:!ring-transparent"
 					/>
 					<Button
 						type="button"
@@ -92,7 +92,7 @@ export default function NewValueForm({
 						setOpen(true)
 						newValueInputRef.current?.focus()
 					}}
-					className="text-muted hover:text-foreground gap-x-2 text-sm w-full"
+					className="w-full gap-x-2 text-sm text-muted hover:text-foreground"
 					size="sm"
 				>
 					<PlusSignIcon className="size-4" />

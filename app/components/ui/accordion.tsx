@@ -29,7 +29,7 @@ const AccordionTrigger = React.forwardRef<
 		<AccordionPrimitive.Trigger
 			ref={ref}
 			className={cn(
-				'relative group flex flex-1 items-center justify-between py-4 text-sm font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
+				'group relative flex flex-1 items-center justify-between py-4 text-sm font-medium transition-all hover:underline [&[data-state=open]>svg]:rotate-180',
 				className,
 			)}
 			{...props}
@@ -39,14 +39,14 @@ const AccordionTrigger = React.forwardRef<
 					to={to}
 					preventScrollReset={true}
 					prefetch="intent"
-					className="absolute w-full h-full left-0 top-0"
+					className="absolute left-0 top-0 h-full w-full"
 				>
 					<span className="sr-only">Tab navigation link</span>
 				</Link>
 			) : null}
 			{children}
 			{hideIcon ? null : (
-				<ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-transform duration-200" />
+				<ChevronDownIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:text-primary" />
 			)}
 		</AccordionPrimitive.Trigger>
 	</AccordionPrimitive.Header>

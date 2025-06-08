@@ -345,7 +345,7 @@ export function DialogMappingCrmFields({
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent className="w-11/12 sm:max-w-2xl">
 				{!isMappingAvailable ? (
-					<div className="text-lg text-muted-foreground flex justify-center items-center h-full max-h-[500px]">
+					<div className="flex h-full max-h-[500px] items-center justify-center text-lg text-muted-foreground">
 						Connect to CRM provider
 					</div>
 				) : (
@@ -377,7 +377,7 @@ export function DialogMappingCrmFields({
 									/>
 								))}
 								{map.length === 0 ? (
-									<div className="text-lg text-muted-foreground flex justify-center items-center h-full">
+									<div className="flex h-full items-center justify-center text-lg text-muted-foreground">
 										<EmptyState
 											title="Start by adding a mapping"
 											description={
@@ -398,7 +398,7 @@ export function DialogMappingCrmFields({
 										return (
 											<fieldset
 												key={`${item.id}-${index}`}
-												className="p-2 sm:p-3 md:p-4 lg:p-6 rounded-xl border bg-card text-card-foreground mb-4 flex items-center space-x-2"
+												className="mb-4 flex items-center space-x-2 rounded-xl border bg-card p-2 text-card-foreground sm:p-3 md:p-4 lg:p-6"
 											>
 												<Input
 													type="hidden"
@@ -450,10 +450,10 @@ export function DialogMappingCrmFields({
 													name={`item[${index}].toValue`}
 													value={item.toValue}
 												/>
-												<div className="space-y-2 flex basis-1/2 flex-col">
+												<div className="flex basis-1/2 flex-col space-y-2">
 													<Label>Crm fields</Label>
-													<div className="flex items-center w-full">
-														<div className="max-w-64 w-full">
+													<div className="flex w-full items-center">
+														<div className="w-full max-w-64">
 															<InfiniteScrollList
 																list={fromFields.flat()}
 																listFiltered={listFilteredCrm}
@@ -482,12 +482,12 @@ export function DialogMappingCrmFields({
 														<span className="ml-3">→</span>
 													</div>
 												</div>
-												<div className="space-y-2 flex basis-1/2 flex-col">
+												<div className="flex basis-1/2 flex-col space-y-2">
 													<Label htmlFor={`source-field-localista-${index}`}>
 														Localista fields
 													</Label>
-													<div className="flex items-center w-full">
-														<div className="max-w-64 w-full">
+													<div className="flex w-full items-center">
+														<div className="w-full max-w-64">
 															<InfiniteScrollList
 																list={toFields.flat()}
 																listFiltered={listFileredLocalista}
@@ -521,7 +521,7 @@ export function DialogMappingCrmFields({
 															className="ml-2"
 														>
 															<Trash2
-																className="w-4 h-4"
+																className="h-4 w-4"
 																onClick={() => onDeleteMapp(index)}
 															/>
 														</Button>

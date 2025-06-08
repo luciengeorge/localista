@@ -30,7 +30,7 @@ export function PriceForm({price}: {price: Stripe.Price}) {
 		<fetcher.Form
 			{...getFormProps(form)}
 			method="POST"
-			className="w-full flex flex-col gap-6"
+			className="flex w-full flex-col gap-6"
 		>
 			<AuthenticityTokenInput />
 			<HoneypotInputs />

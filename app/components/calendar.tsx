@@ -24,7 +24,7 @@ export function Calendar({
 	return (
 		<div
 			className={cn(
-				'size-11 rounded-lg border border-primary flex flex-col',
+				'flex size-11 flex-col rounded-lg border border-primary',
 				{
 					'size-9': size === 'sm',
 					'size-11': size === 'md',
@@ -37,7 +37,7 @@ export function Calendar({
 			{...props}
 		>
 			<div
-				className="w-full bg-primary rounded-t-md flex items-center justify-center"
+				className="flex w-full items-center justify-center rounded-t-md bg-primary"
 				style={{backgroundColor: bgColor ? shiftHexColor(bgColor, 30) : ''}}
 				suppressHydrationWarning
 			>
@@ -53,12 +53,12 @@ export function Calendar({
 				</span>
 			</div>
 			<div
-				className="flex items-center justify-center grow bg-accent rounded-b-lg"
+				className="flex grow items-center justify-center rounded-b-lg bg-accent"
 				style={{backgroundColor: bgColor ? shiftHexColor(bgColor, 10) : ''}}
 				suppressHydrationWarning
 			>
 				<span
-					className={cn('text-primary font-semibold', {
+					className={cn('font-semibold text-primary', {
 						'!text-xs': size === 'sm',
 						'!text-base': size === 'md',
 						'!text-lg': size === 'lg',

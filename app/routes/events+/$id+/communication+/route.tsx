@@ -190,10 +190,10 @@ export default function EventCommunicationRoute({
 
 	return (
 		<div className="flex flex-col">
-			<div className="flex flex-col sm:flex-row items-start sm:justify-between mb-2">
+			<div className="mb-2 flex flex-col items-start sm:flex-row sm:justify-between">
 				<div>
 					<h1 className="font-unbounded">Communications</h1>
-					<h2 className="text-base font-heading uppercase">
+					<h2 className="font-heading text-base uppercase">
 						Manage your event communications
 					</h2>
 				</div>
@@ -270,7 +270,7 @@ export default function EventCommunicationRoute({
 				</Alert>
 			) : null}
 			<ScrollArea className="my-2" dir="ltr">
-				<div className="w-full flex items-center gap-x-2">
+				<div className="flex w-full items-center gap-x-2">
 					{routes.map(route => (
 						<Link
 							key={route.to}
@@ -278,7 +278,7 @@ export default function EventCommunicationRoute({
 							to={route.to}
 							variant="default"
 							className={cn('!rounded-xl', {
-								'!bg-accent text-accent-foreground !border-foreground': (
+								'!border-foreground !bg-accent text-accent-foreground': (
 									pathname + search
 								).includes(route.to),
 							})}

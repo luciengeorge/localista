@@ -3,7 +3,7 @@ import {Await} from 'react-router'
 
 function CountFrame({count}: {count?: number}) {
 	return (
-		<div className="bg-secondary-100 min-w-5 px-1 py-1 rounded tabular-nums flex items-center justify-center">
+		<div className="flex min-w-5 items-center justify-center rounded bg-secondary-100 px-1 py-1 tabular-nums">
 			{count ?? '--'}
 		</div>
 	)

@@ -52,7 +52,7 @@ export function EmailPreviewDialog({
 				<Button
 					type="button"
 					variant="ghost"
-					className="absolute top-0 right-0 z-20"
+					className="absolute right-0 top-0 z-20"
 				>
 					<span>Preview</span>
 					<ViewIcon />
@@ -74,7 +74,7 @@ export function EmailPreviewDialog({
 				</div>
 				<iframe
 					srcDoc={previewHtml}
-					className="w-full h-full border rounded-lg min-h-[500px]"
+					className="h-full min-h-[500px] w-full rounded-lg border"
 					title="preview-html"
 				/>
 			</DialogContent>

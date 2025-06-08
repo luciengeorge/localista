@@ -149,7 +149,7 @@ export default function WorkshopForm({loaderData}: Route.ComponentProps) {
 			}}
 		>
 			<ResponsiveDialogContent>
-				<div className="sm:flex sm:items-center mt-3">
+				<div className="mt-3 sm:flex sm:items-center">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<TeacherIcon className="size-6 text-primary" aria-hidden="true" />
 					</div>

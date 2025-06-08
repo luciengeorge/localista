@@ -147,14 +147,14 @@ export default function Group({loaderData}: Route.ComponentProps) {
 	return (
 		<>
 			<div className="flex flex-col">
-				<div className="flex items-center justify-between mb-3 grow">
+				<div className="mb-3 flex grow items-center justify-between">
 					<h1>{group.name}</h1>
 					<div className="flex items-center justify-end gap-3">
 						<Link
 							to="./edit"
 							className={cn(
 								buttonVariants({variant: 'link', size: 'icon'}),
-								'px-0 bg-accent text-accent-foreground hover:text-primary',
+								'bg-accent px-0 text-accent-foreground hover:text-primary',
 							)}
 						>
 							<PenIcon className="size-6" />
@@ -164,7 +164,7 @@ export default function Group({loaderData}: Route.ComponentProps) {
 							variant="link-destructive"
 							size="icon"
 							onClick={() => setOpen(true)}
-							className="p-0 bg-accent flex items-center justify-center text-destructive group focus:outline-none text-xs"
+							className="group flex items-center justify-center bg-accent p-0 text-xs text-destructive focus:outline-none"
 						>
 							<span className="sr-only">delete group</span>
 							<Delete02Icon className="size-6" />
@@ -178,12 +178,12 @@ export default function Group({loaderData}: Route.ComponentProps) {
 					</div>
 				</div>
 				{group.members.length === 0 ? (
-					<div className="flex flex-col grow mx-auto items-center justify-center gap-10">
+					<div className="mx-auto flex grow flex-col items-center justify-center gap-10">
 						<h2>
 							Welcome {capitalCase(user.firstName)} 👋 Let's add contacts to
 							your group
 						</h2>
-						<div className="grid grid-cols-1 w-full gap-6">
+						<div className="grid w-full grid-cols-1 gap-6">
 							{flows.map(flow => (
 								<Card key={flow.id}>
 									<CardHeader className="items-center">
@@ -194,7 +194,7 @@ export default function Group({loaderData}: Route.ComponentProps) {
 											/>
 										</div>
 									</CardHeader>
-									<CardContent className="flex flex-col gap-10 items-center justify-center">
+									<CardContent className="flex flex-col items-center justify-center gap-10">
 										<span>{flow.title}</span>
 									</CardContent>
 									<CardFooter>
@@ -210,7 +210,7 @@ export default function Group({loaderData}: Route.ComponentProps) {
 						</div>
 					</div>
 				) : (
-					<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3">
+					<div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
 						{group.members.map(member => (
 							<GroupMemberCard key={member.id} member={member} />
 						))}

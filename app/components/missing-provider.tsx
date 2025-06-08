@@ -27,13 +27,13 @@ export function MissingProvider({provider}: {provider: string}) {
 
 					<div>
 						<h3 className="text-lg font-semibold">{providerName}</h3>
-						<p className="text-sm text-muted-foreground flex items-center gap-1">
+						<p className="flex items-center gap-1 text-sm text-muted-foreground">
 							Not Connected
 						</p>
 					</div>
 				</div>
 			</CardHeader>
-			<CardContent className="flex items-center justify-end h-full !p-2 sm:!p-6">
+			<CardContent className="flex h-full items-center justify-end !p-2 sm:!p-6">
 				{match(providerName)
 					.with(EMAIL_PROVIDER_NAME, () => (
 						<ProviderConnectionForm
@@ -56,7 +56,7 @@ export function MissingProvider({provider}: {provider: string}) {
 						/>
 					))
 					.otherwise(() => (
-						<div className="h-9 px-4 py-2 flex items-center justify-center">
+						<div className="flex h-9 items-center justify-center px-4 py-2">
 							<span className="italic text-muted-foreground">
 								Coming soon...
 							</span>

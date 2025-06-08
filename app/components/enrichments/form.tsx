@@ -80,7 +80,7 @@ export function EnrichmentForm({
 
 	return (
 		<div ref={updateFieldsWithEnrichmentResult}>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+			<div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
 				<Field
 					inputProps={{
 						...getInputProps(fields.firstName, {
@@ -106,7 +106,7 @@ export function EnrichmentForm({
 					errors={fields.lastName.errors}
 				/>
 			</div>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+			<div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
 				<Field
 					inputProps={{
 						...getInputProps(fields.email, {type: 'text'}),
@@ -165,7 +165,7 @@ export function EnrichmentForm({
 					</InputErrorWrapper>
 				</div>
 			</div>
-			<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+			<div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
 				<Field
 					inputProps={{
 						...getInputProps(fields.companyName, {type: 'text'}),

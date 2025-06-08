@@ -65,7 +65,7 @@ function Clock({live}: ClockProps): JSX.Element {
 	}
 
 	return (
-		<div className="absolute top-[59px] left-[66px] w-[88px] text-center text-[17px] font-medium tracking-[0.5px] font-sans">
+		<div className="absolute left-[66px] top-[59px] w-[88px] text-center font-sans text-[17px] font-medium tracking-[0.5px]">
 			{live ? formatTime(currentTime) : '9:41'}
 		</div>
 	)
@@ -80,7 +80,7 @@ interface StatusBarProps {
 function StatusBar({background, color, children}: StatusBarProps): JSX.Element {
 	return (
 		<div
-			className="w-[393px] h-[54px] bg-no-repeat bg-right"
+			className="h-[54px] w-[393px] bg-right bg-no-repeat"
 			style={{
 				backgroundImage: `url(${background})`,
 				backgroundSize: '143px 54px',
@@ -99,7 +99,7 @@ interface DynamicIslandProps {
 function DynamicIsland({background}: DynamicIslandProps): JSX.Element {
 	return (
 		<div
-			className="w-[127px] h-[37px] absolute top-[52px] left-1/2 transform -translate-x-1/2 bg-cover"
+			className="absolute left-1/2 top-[52px] h-[37px] w-[127px] -translate-x-1/2 transform bg-cover"
 			style={{backgroundImage: `url(${background})`}}
 		/>
 	)
@@ -112,7 +112,7 @@ interface HomeIndicatorProps {
 function HomeIndicator({color}: HomeIndicatorProps): JSX.Element {
 	return (
 		<div
-			className={`h-[5px] w-[138px] absolute bottom-[48px] left-1/2 transform -translate-x-1/2 rounded-[2.5px] ${color === 'white' ? 'bg-white' : 'bg-black'}`}
+			className={`absolute bottom-[48px] left-1/2 h-[5px] w-[138px] -translate-x-1/2 transform rounded-[2.5px] ${color === 'white' ? 'bg-white' : 'bg-black'}`}
 		/>
 	)
 }
@@ -125,7 +125,7 @@ interface ScreenProps {
 function Screen({contentBackgroundColor, children}: ScreenProps): JSX.Element {
 	return (
 		<div
-			className="w-[393px] h-[852px] rounded-[56px] flex flex-col overflow-scroll"
+			className="flex h-[852px] w-[393px] flex-col overflow-scroll rounded-[56px]"
 			style={{background: contentBackgroundColor}}
 		>
 			{children}
@@ -186,16 +186,16 @@ export function Phone({
 	return (
 		<div
 			className={cn(
-				'flex justify-center items-center w-full h-full',
+				'flex h-full w-full items-center justify-center',
 				className,
 			)}
 		>
 			<div
 				ref={phoneRef}
-				className="w-[473px] h-[932px] relative transform-origin-center flex justify-center items-start shrink-0 will-change-transform"
+				className="transform-origin-center relative flex h-[932px] w-[473px] shrink-0 items-start justify-center will-change-transform"
 			>
 				<div
-					className="w-full h-full flex justify-center items-center bg-cover bg-center"
+					className="flex h-full w-full items-center justify-center bg-cover bg-center"
 					style={{backgroundImage: `url(${DeviceImage})`}}
 				>
 					<Screen contentBackgroundColor={contentBackgroundColor}>

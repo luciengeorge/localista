@@ -90,26 +90,26 @@ export default function BarChartCard({
 	const isMobile = useIsMobile()
 
 	return (
-		<Card className={cn('flex flex-col bg-background rounded-md', className)}>
+		<Card className={cn('flex flex-col rounded-md bg-background', className)}>
 			<CardHeader>
 				<CardTitle>{title}</CardTitle>
 				{description ? <CardDescription>{description}</CardDescription> : null}
 			</CardHeader>
-			<CardContent className="grow grid grid-cols-1 lg:grid-cols-3 gap-y-4">
+			<CardContent className="grid grow grid-cols-1 gap-y-4 lg:grid-cols-3">
 				{data.length > 0 ? (
 					<>
-						<div className="space-y-2 max-h-96 overflow-y-auto col-span-1">
+						<div className="col-span-1 max-h-96 space-y-2 overflow-y-auto">
 							{data.slice(0, 3).map((item, index) => (
 								<div
 									key={item[nameKey as keyof typeof item] ?? item.name}
-									className="relative group flex items-center font-body bg-accent border !text-foreground hover:bg-secondary-100 rounded-md p-2"
+									className="group relative flex items-center rounded-md border bg-accent p-2 font-body !text-foreground hover:bg-secondary-100"
 								>
 									{item.linkTo ? (
 										<Link
 											to={item.linkTo}
 											target="_blank"
 											rel="noreferrer"
-											className="absolute w-full h-full top-0 left-0"
+											className="absolute left-0 top-0 h-full w-full"
 										>
 											<span className="sr-only">See more</span>
 										</Link>
@@ -117,12 +117,12 @@ export default function BarChartCard({
 									<div className="flex w-full items-center justify-between gap-x-2">
 										<div>
 											<TruncatedText
-												className="relative z-10 font-heading text-inherit !text-sm !font-medium leading-none"
+												className="relative z-10 font-heading !text-sm !font-medium leading-none text-inherit"
 												text={getItemLabel(item)}
 											/>
 
 											{item.description ? (
-												<p className="text-xs text-muted-foreground font-normal font-body !normal-case">
+												<p className="font-body text-xs font-normal !normal-case text-muted-foreground">
 													{item.description}
 												</p>
 											) : null}
@@ -140,7 +140,7 @@ export default function BarChartCard({
 								</div>
 							))}
 						</div>
-						<ScrollArea className="lg:col-span-2 w-full" dir="ltr">
+						<ScrollArea className="w-full lg:col-span-2" dir="ltr">
 							<ResponsiveContainer
 								width={isMobile ? '200%' : '100%'}
 								className="min-h-[300px]"
@@ -212,7 +212,7 @@ export default function BarChartCard({
 												<LabelList
 													dataKey={innerBarLabelKey}
 													position="center"
-													className="hidden xl:block fill-white/75"
+													className="hidden fill-white/75 xl:block"
 													fontSize={12}
 												/>
 											) : null}
@@ -247,7 +247,7 @@ export default function BarChartCard({
 						</ScrollArea>
 					</>
 				) : (
-					<div className="flex items-center justify-center w-full h-full col-span-3 min-h-[300px]">
+					<div className="col-span-3 flex h-full min-h-[300px] w-full items-center justify-center">
 						<p className="text-muted-foreground">No data available</p>
 					</div>
 				)}

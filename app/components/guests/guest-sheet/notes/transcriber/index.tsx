@@ -198,10 +198,10 @@ export default function NoteTranscriber({
 						size={'icon'}
 						className={cn(
 							buttonClassName,
-							'rounded-full hover:text-primary opacity-75 hover:opacity-100',
+							'rounded-full opacity-75 hover:text-primary hover:opacity-100',
 						)}
 					>
-						<Mic01Icon className="size-4 aspect-square" />
+						<Mic01Icon className="aspect-square size-4" />
 					</Button>
 				</TooltipTrigger>
 				<TooltipContent>Record Note</TooltipContent>
@@ -215,12 +215,12 @@ export default function NoteTranscriber({
 				}}
 			>
 				<ResponsiveDialogContent>
-					<div className="flex flex-col justify-end items-center grow py-10">
-						<ResponsiveDialogTitle className="text-sm text-center mt-8">
+					<div className="flex grow flex-col items-center justify-end py-10">
+						<ResponsiveDialogTitle className="mt-8 text-center text-sm">
 							{audioUrl ? 'Review Note Audio' : 'Record Note'}
 						</ResponsiveDialogTitle>
 						{!audioUrl && !isRecording ? (
-							<ResponsiveDialogDescription className="text-xs mb-4 text-center">
+							<ResponsiveDialogDescription className="mb-4 text-center text-xs">
 								For best results, minimize noise and speak clearly into the
 								microphone.
 							</ResponsiveDialogDescription>
@@ -230,7 +230,7 @@ export default function NoteTranscriber({
 								'items-center': !audioUrl,
 							})}
 						>
-							<div className="absolute top-2 left-2 flex items-center gap-x-2">
+							<div className="absolute left-2 top-2 flex items-center gap-x-2">
 								{isAdmin ? (
 									<ServiceSelectDropdown
 										services={TranscribeAudioServices.options}
@@ -264,7 +264,7 @@ export default function NoteTranscriber({
 							</div>
 
 							{isRecording ? (
-								<span className="flex items-center gap-x-2 text-red-400 uppercase text-lg font-semibold">
+								<span className="flex items-center gap-x-2 text-lg font-semibold uppercase text-red-400">
 									{formatSecondsToTimer(recordingSecondsElapsed)}
 								</span>
 							) : null}
@@ -280,7 +280,7 @@ export default function NoteTranscriber({
 										disabled={!isRecording}
 									>
 										Stop recording{' '}
-										<StopIcon className="mx-auto size-8 text-red-500 fill-red-500" />
+										<StopIcon className="mx-auto size-8 fill-red-500 text-red-500" />
 									</Button>
 								) : (
 									<Button
@@ -290,7 +290,7 @@ export default function NoteTranscriber({
 										disabled={isRecording}
 									>
 										Start recording{' '}
-										<RecordIcon className="mx-auto size-8 text-primary fill-primary" />
+										<RecordIcon className="mx-auto size-8 fill-primary text-primary" />
 									</Button>
 								)
 							) : (

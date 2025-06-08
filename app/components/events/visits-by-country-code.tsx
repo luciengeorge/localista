@@ -97,7 +97,7 @@ export default function VisitsByCountryCode({
 	return (
 		<Card
 			className={cn(
-				'flex flex-col relative bg-background rounded-md',
+				'relative flex flex-col rounded-md bg-background',
 				className,
 			)}
 		>
@@ -110,7 +110,7 @@ export default function VisitsByCountryCode({
 					)}{' '}
 					total
 				</CardDescription>
-				<Globe className="size-6 absolute top-3 right-3 text-muted-foreground" />
+				<Globe className="absolute right-3 top-3 size-6 text-muted-foreground" />
 				<div className="flex items-center gap-2">
 					<Input
 						placeholder="Search countries..."
@@ -125,7 +125,7 @@ export default function VisitsByCountryCode({
 							onClick={() => setViewMode('table')}
 							className={
 								viewMode === 'table'
-									? 'bg-accent text-accent-foreground !border-foreground'
+									? '!border-foreground bg-accent text-accent-foreground'
 									: ''
 							}
 						>
@@ -137,7 +137,7 @@ export default function VisitsByCountryCode({
 							onClick={() => setViewMode('chart')}
 							className={
 								viewMode === 'chart'
-									? 'bg-accent text-accent-foreground !border-foreground'
+									? '!border-foreground bg-accent text-accent-foreground'
 									: ''
 							}
 						>
@@ -146,9 +146,9 @@ export default function VisitsByCountryCode({
 					</div>
 				</div>
 			</CardHeader>
-			<CardContent className="flex flex-col grow">
+			<CardContent className="flex grow flex-col">
 				{viewMode === 'table' ? (
-					<div className="rounded-md border !flex-grow">
+					<div className="!flex-grow rounded-md border">
 						<Table>
 							<TableHeader>
 								<TableRow>
@@ -218,7 +218,7 @@ export default function VisitsByCountryCode({
 
 										return (
 											<div className="rounded-lg border bg-background p-2 shadow-sm">
-												<div className="flex items-center gap-2 mb-1">
+												<div className="mb-1 flex items-center gap-2">
 													<ReactCountryFlag
 														countryCode={data.code}
 														svg

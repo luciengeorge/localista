@@ -95,18 +95,18 @@ export default function PieChartCard({
 		{},
 	)
 	return (
-		<Card className={cn('flex flex-col bg-background rounded-md', className)}>
+		<Card className={cn('flex flex-col rounded-md bg-background', className)}>
 			<CardHeader>
 				{title ? <CardTitle>{title}</CardTitle> : null}
 				{description ? <CardDescription>{description}</CardDescription> : null}
 			</CardHeader>
-			<CardContent className="flex flex-col lg:flex-row lg:items-start grow pb-0">
+			<CardContent className="flex grow flex-col pb-0 lg:flex-row lg:items-start">
 				{showLegend ? (
 					<ScrollArea
-						className="self-center lg:self-end order-2 lg:order-first shrink-0 max-lg:my-4"
+						className="order-2 shrink-0 self-center max-lg:my-4 lg:order-first lg:self-end"
 						viewPortClassName="overflow-auto max-h-[200px] lg:max-h-[400px]"
 					>
-						<div className="flex flex-wrap lg:flex-nowrap lg:flex-col gap-2">
+						<div className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap">
 							{data
 								.sort((a, b) => {
 									const aCount = (
@@ -134,11 +134,11 @@ export default function PieChartCard({
 									return (
 										<div key={index} className="flex items-center gap-1">
 											<div
-												className="flex-shrink-0 size-2 rounded-[2px]"
+												className="size-2 flex-shrink-0 rounded-[2px]"
 												style={{backgroundColor: item.fill}}
 											/>
 											<TruncatedText
-												className="text-inherit !text-xs font-medium whitespace-nowrap"
+												className="whitespace-nowrap !text-xs font-medium text-inherit"
 												text={label}
 												maxLength={15}
 											/>
@@ -151,7 +151,7 @@ export default function PieChartCard({
 				<ResponsiveContainer width="100%">
 					<ChartContainer
 						config={chartConfig}
-						className="mx-auto aspect-square min-h-[250px] [&_.recharts-pie-label-text]:fill-foreground [&_.recharts-pie-label-line]:stroke-[2px]"
+						className="mx-auto aspect-square min-h-[250px] [&_.recharts-pie-label-line]:stroke-[2px] [&_.recharts-pie-label-text]:fill-foreground"
 					>
 						<PieChart className="flex flex-row items-center">
 							<ChartTooltip

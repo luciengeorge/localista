@@ -62,7 +62,7 @@ export function SearchForm({
 			)}
 			{...getFormProps(form)}
 		>
-			<div className="w-full relative">
+			<div className="relative w-full">
 				<Field
 					labelProps={{children: 'Search', className: 'sr-only'}}
 					inputProps={{
@@ -75,7 +75,7 @@ export function SearchForm({
 					prefix={<Search01Icon className="size-4 shrink-0" />}
 					suffix={
 						isLoading ? (
-							<LoaderCircle className="size-5 text-primary animate-spin" />
+							<LoaderCircle className="size-5 animate-spin text-primary" />
 						) : null
 					}
 					showClearButton={showClearButton}

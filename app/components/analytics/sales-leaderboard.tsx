@@ -91,10 +91,10 @@ export default function SalesLeaderboard({
 	}
 
 	return (
-		<Card className={cn('bg-white max-w-screen-lg', className)}>
+		<Card className={cn('max-w-screen-lg bg-white', className)}>
 			<CardHeader>
 				<CardTitle className="text-2xl font-bold">Sales Leaderboard</CardTitle>
-				<div className="flex flex-col sm:flex-row gap-2 sm:gap-4 mt-4">
+				<div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-4">
 					<div className="relative flex-1">
 						<Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
 						<Input
@@ -159,12 +159,12 @@ export default function SalesLeaderboard({
 			</CardHeader>
 			<CardContent>
 				<div className="space-y-1">
-					<div className="flex items-center justify-end px-2 sm:px-3 text-muted-foreground font-semibold">
+					<div className="flex items-center justify-end px-2 font-semibold text-muted-foreground sm:px-3">
 						<span>score</span>
 						<HintTooltip text="Lead Captured = 1 point. Meeting booked = 2 points." />
 					</div>
 					{sortedSalesPeople.length === 0 ? (
-						<p className="text-lg text-muted-foreground mx-auto p-6 rounded-lg border bg-accent">
+						<p className="mx-auto rounded-lg border bg-accent p-6 text-lg text-muted-foreground">
 							No {searchQuery ? 'one' : 'data'} found
 						</p>
 					) : (
@@ -173,17 +173,17 @@ export default function SalesLeaderboard({
 								<div
 									key={person.userId}
 									className={cn(
-										'relative flex items-center justify-between p-2 sm:p-3 my-2',
+										'relative my-2 flex items-center justify-between p-2 sm:p-3',
 									)}
 								>
-									<div className="flex items-end justify-between gap-x-2 sm:gap-x-8 flex-1">
-										<div className="flex items-center gap-x-2 font-heading text-center">
-											<span className="relative z-10 text-2xl font-bold w-6">
+									<div className="flex flex-1 items-end justify-between gap-x-2 sm:gap-x-8">
+										<div className="flex items-center gap-x-2 text-center font-heading">
+											<span className="relative z-10 w-6 text-2xl font-bold">
 												{person.rank}
 											</span>
 											{getRankIcon(person.rank, sortedSalesPeople.length)}
 											<div className="flex items-center gap-x-2">
-												<Avatar className="size-8 sm:size-12 rounded-full object-cover border">
+												<Avatar className="size-8 rounded-full border object-cover sm:size-12">
 													<AvatarImage
 														src={person.imageUrl}
 														alt={person.name}
@@ -191,7 +191,7 @@ export default function SalesLeaderboard({
 													/>
 													<AvatarFallback
 														className={cn(
-															'bg-accent shrink-0 rounded-none size-full font-heading',
+															'size-full shrink-0 rounded-none bg-accent font-heading',
 														)}
 													>
 														{person.name.split(' ')[0]?.[0]?.toUpperCase()}
@@ -223,7 +223,7 @@ export default function SalesLeaderboard({
 										</div>
 
 										<div>
-											<p className="text-muted-foreground text-right grow shrink-0">
+											<p className="shrink-0 grow text-right text-muted-foreground">
 												{person.totalScore}
 											</p>
 										</div>

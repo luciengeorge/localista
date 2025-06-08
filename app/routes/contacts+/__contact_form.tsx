@@ -713,7 +713,7 @@ export function ContactForm({
 			) : null}
 			<div
 				className={cn(
-					'flex w-full items-center mb-3',
+					'mb-3 flex w-full items-center',
 					postEnrichmentGuestId ? 'justify-between' : 'justify-end',
 				)}
 			>
@@ -731,7 +731,7 @@ export function ContactForm({
 				}
 				{...getFormProps(form)}
 				className={cn(
-					'flex flex-col grow',
+					'flex grow flex-col',
 					minimal ? 'overflow-visible' : 'overflow-y-auto',
 				)}
 			>
@@ -744,7 +744,7 @@ export function ContactForm({
 							<img
 								src={run.output.result.contact.image.variants[0].url}
 								alt={'Contact'}
-								className="size-[50px] sm:size-[100px] border rounded-2xl sm:rounded-3xl mb-4"
+								className="mb-4 size-[50px] rounded-2xl border sm:size-[100px] sm:rounded-3xl"
 							/>
 						) : null}
 						<div
@@ -784,7 +784,7 @@ export function ContactForm({
 									auto filled from scan
 								</p>
 							) : null}
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-x-10">
+							<div className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
 								<Field
 									inputProps={{
 										...getInputProps(fields.firstName, {
@@ -1046,7 +1046,7 @@ export function ContactForm({
 						</div>
 					</>
 				</ScrollArea>
-				<ResponsiveSheetFooter className="px-0 pb-0 pt-3 shrink-0">
+				<ResponsiveSheetFooter className="shrink-0 px-0 pb-0 pt-3">
 					<div className="flex justify-end gap-3">
 						{minimal ? null : (
 							<Link
