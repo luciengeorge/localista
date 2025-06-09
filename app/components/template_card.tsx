@@ -26,10 +26,10 @@ export function TemplateCard({
 	}, [template.rawBody])
 
 	return (
-		<Card className="relative w-full flex flex-col">
+		<Card className="relative flex w-full flex-col">
 			<CardHeader>
 				<Badge
-					className="absolute top-2 left-2 z-50"
+					className="absolute left-2 top-2 z-50"
 					variant="primary"
 					size="large"
 				>
@@ -41,16 +41,16 @@ export function TemplateCard({
 					<iframe
 						srcDoc={previewHtml ?? 'Loading...'}
 						title="template"
-						className="w-full h-full rounded-t-xl"
+						className="h-full w-full rounded-t-xl"
 					/>
 				</AspectRatio>
 			</CardContent>
 			{user?.admin ? (
-				<CardFooter className="pt-6 flex-col items-start grow justify-between gap-3 bg-white">
+				<CardFooter className="grow flex-col items-start justify-between gap-3 bg-white pt-6">
 					<div className="grow">
 						<h3>{template.name}</h3>
 					</div>
-					<div className="flex items-center w-full justify-end gap-3">
+					<div className="flex w-full items-center justify-end gap-3">
 						<Link
 							to={`/admin/templates/${template.id}/edit`}
 							className={buttonVariants({variant: 'primary'})}

@@ -88,13 +88,13 @@ export default function FontSelect({
 						type="button"
 						variant="default"
 						size="icon-xl"
-						className="relative bg-accent rounded-full"
+						className="relative rounded-full bg-accent"
 					>
 						<span className="sr-only">Select Font</span>
-						<TextFontIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-3/4 z-10" />
+						<TextFontIcon className="absolute left-1/2 top-1/2 z-10 size-3/4 -translate-x-1/2 -translate-y-1/2 text-border" />
 
 						<span
-							className="relative text-inherit !text-xxs z-20"
+							className="c-text-inherit relative z-20 !text-xxs"
 							style={
 								selectedFont
 									? {
@@ -108,11 +108,11 @@ export default function FontSelect({
 					</Button>
 				) : (
 					<Button variant="default" className="relative w-full bg-accent">
-						<TextFontIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-5" />
+						<TextFontIcon className="absolute left-3 top-1/2 size-5 -translate-y-1/2" />
 						<span className="sr-only">Select Font</span>
 						{selectedFont ? (
 							<span
-								className="text-inherit"
+								className="c-text-inherit"
 								style={{
 									fontFamily: `${selectedFont.family}, ${selectedFont.category}`,
 								}}
@@ -166,7 +166,7 @@ export default function FontSelect({
 										</CommandItem>
 									))}
 									{fontFetcher.data?.results?.length - 5 > 0 ? (
-										<p className="w-full py-3 px-2 text-black/40 text-center font-semibold border-2 border-black/20 rounded mb-2">
+										<p className="mb-2 w-full rounded border-2 border-black/20 px-2 py-3 text-center font-semibold text-black/40">
 											+ {fontFetcher.data?.results?.length - 5} more
 										</p>
 									) : (
@@ -206,7 +206,7 @@ export default function FontSelect({
 									)}
 									{recommendedFonts ? (
 										<>
-											<p className="w-full p-2 py-1 text-gray-400 text-center font-semibold border border-gray-400 rounded my-2">
+											<p className="my-2 w-full rounded border border-gray-400 p-2 py-1 text-center font-semibold text-gray-400">
 												Recommended
 											</p>
 											{recommendedFonts.map(font => (

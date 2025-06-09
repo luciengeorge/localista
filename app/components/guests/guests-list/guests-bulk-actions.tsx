@@ -122,16 +122,16 @@ export function GuestsBulkActions({
 
 	return isMobile ? null : (
 		<>
-			<div className="flex items-center sm:justify-center h-9">
+			<div className="flex h-9 items-center sm:justify-center">
 				<Menubar className="overflow-x-auto">
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<MenubarTrigger
 									disabled={selectedGuestIds.length === 0}
-									className="flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:!text-foreground shrink-0"
+									className="flex shrink-0 cursor-pointer items-center disabled:cursor-not-allowed disabled:!text-foreground disabled:opacity-50"
 								>
-									<UserEdit01Icon className="size-4 mr-2" />{' '}
+									<UserEdit01Icon className="mr-2 size-4" />{' '}
 									<span>Manage guests</span>
 								</MenubarTrigger>
 							</TooltipTrigger>
@@ -144,7 +144,7 @@ export function GuestsBulkActions({
 
 						<MenubarContent>
 							<Tooltip>
-								<TooltipTrigger className="w-full text-unset" asChild>
+								<TooltipTrigger className="text-unset w-full" asChild>
 									<MenubarSub>
 										<MenubarSubTrigger
 											disabled={
@@ -157,13 +157,13 @@ export function GuestsBulkActions({
 										</MenubarSubTrigger>
 										<MenubarSubContent>
 											<MenubarItem
-												className="w-full cursor-pointer disabled:opacity-50 disabled:!cursor-not-allowed"
+												className="w-full cursor-pointer disabled:!cursor-not-allowed disabled:opacity-50"
 												onClick={() => manageSelectedGuests('Approve')}
 											>
 												Approve
 											</MenubarItem>
 											<MenubarItem
-												className="cursor-pointer hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+												className="cursor-pointer hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
 												onClick={() => manageSelectedGuests('Reject')}
 											>
 												Reject
@@ -177,7 +177,7 @@ export function GuestsBulkActions({
 							</Tooltip>
 
 							<Tooltip>
-								<TooltipTrigger className="w-full text-unset" asChild>
+								<TooltipTrigger className="text-unset w-full" asChild>
 									<MenubarSub>
 										<MenubarSubTrigger
 											disabled={
@@ -194,7 +194,7 @@ export function GuestsBulkActions({
 													selectedGuestIds.length === 0 ||
 													fetcher.state !== 'idle'
 												}
-												className="w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+												className="w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
 												onClick={() => manageSelectedGuests('Going')}
 											>
 												Going
@@ -205,7 +205,7 @@ export function GuestsBulkActions({
 													fetcher.state !== 'idle'
 												}
 												onClick={() => manageSelectedGuests('Not-Going')}
-												className="w-full cursor-pointer hover:text-destructive disabled:opacity-50 disabled:cursor-not-allowed"
+												className="w-full cursor-pointer hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
 											>
 												Not Going
 											</MenubarItem>
@@ -219,8 +219,8 @@ export function GuestsBulkActions({
 						</MenubarContent>
 					</MenubarMenu>
 					<MenubarMenu>
-						<MenubarTrigger className="cursor-pointer shrink-0">
-							<UserAdd01Icon className="size-4 mr-2" /> <span>Add guests</span>
+						<MenubarTrigger className="shrink-0 cursor-pointer">
+							<UserAdd01Icon className="mr-2 size-4" /> <span>Add guests</span>
 						</MenubarTrigger>
 						<MenubarContent>
 							<MenubarItem className="!block cursor-pointer" asChild>
@@ -239,12 +239,12 @@ export function GuestsBulkActions({
 									Add from Scan
 								</Link>
 							</MenubarItem>
-							<MenubarItem className="!block  cursor-pointer" asChild>
+							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link to={contactsPath} className="!ring-0">
 									Add from contacts
 								</Link>
 							</MenubarItem>
-							<MenubarItem className="!block  cursor-pointer" asChild>
+							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link to={`/import?eventId=${event.id}`} className="!ring-0">
 									Add from CSV File
 								</Link>
@@ -279,11 +279,11 @@ export function GuestsBulkActions({
 												pushToCrmFetcher.state !== 'idle'
 											}
 											type="submit"
-											className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+											className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
 										>
-											<DatabaseSync01Icon className="size-4 mr-2" /> Push to CRM
+											<DatabaseSync01Icon className="mr-2 size-4" /> Push to CRM
 											{pushToCrmFetcher.state !== 'idle' ? (
-												<LoaderCircle className="text-primary ml-2" />
+												<LoaderCircle className="ml-2 text-primary" />
 											) : null}
 										</MenubarTrigger>
 									</TooltipTrigger>
@@ -301,7 +301,7 @@ export function GuestsBulkActions({
 									disabled={
 										selectedGuestIds.length === 0 || fetcher.state !== 'idle'
 									}
-									className="cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+									className="shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
 									asChild
 								>
 									<button
@@ -309,7 +309,7 @@ export function GuestsBulkActions({
 										onClick={() => setConfirmBulkRemoveOpen(true)}
 									>
 										<UserMinus01Icon
-											className={cn('size-4 mx-1', {
+											className={cn('mx-1 size-4', {
 												'text-destructive':
 													selectedGuestIds.length > 0 &&
 													fetcher.state === 'idle',
@@ -327,8 +327,8 @@ export function GuestsBulkActions({
 						</Tooltip>
 					</MenubarMenu>
 					<MenubarMenu>
-						<MenubarTrigger className="cursor-pointer shrink-0">
-							<Download04Icon className="size-4 mr-2" /> <span>Download</span>
+						<MenubarTrigger className="shrink-0 cursor-pointer">
+							<Download04Icon className="mr-2 size-4" /> <span>Download</span>
 						</MenubarTrigger>
 						<MenubarContent>
 							{tabOptions.map(option => (

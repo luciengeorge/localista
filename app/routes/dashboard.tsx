@@ -233,7 +233,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 	} = loaderData
 
 	return (
-		<div className="flex flex-col grow gap-4">
+		<div className="flex grow flex-col gap-4">
 			<h1>Dashboard</h1>
 			<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 				<Card>
@@ -275,8 +275,8 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 					</CardContent>
 				</Card>
 			</div>
-			<div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-8">
-				<Card className="col-span-1 md:col-span-2 lg:col-span-5 flex flex-col">
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-8">
+				<Card className="col-span-1 flex flex-col md:col-span-2 lg:col-span-5">
 					<CardHeader>
 						<CardTitle>Check-ins per month</CardTitle>
 					</CardHeader>
@@ -346,7 +346,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col">
+				<Card className="col-span-1 flex flex-col md:col-span-2 lg:col-span-3">
 					<CardHeader>
 						<CardTitle>RSVPs</CardTitle>
 					</CardHeader>
@@ -428,7 +428,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 						</ResponsiveContainer>
 					</CardContent>
 				</Card>
-				<Card className="col-span-1 md:col-span-2 lg:col-span-4 flex flex-col">
+				<Card className="col-span-1 flex flex-col md:col-span-2 lg:col-span-4">
 					<CardHeader>
 						<CardTitle>Upcoming Events</CardTitle>
 						<CardDescription>
@@ -440,19 +440,19 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="grow p-1 sm:p-4">
-						<div className="space-y-4 max-h-96 overflow-y-auto">
+						<div className="max-h-96 space-y-4 overflow-y-auto">
 							{events.map(event => (
 								<div
 									key={event.id}
-									className="relative group flex items-center font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
+									className="group relative flex items-center rounded-md p-2 font-body !text-foreground hover:bg-secondary-100"
 								>
 									<Link
 										to={`/events/${event.id}`}
-										className="absolute w-full h-full top-0 left-0"
+										className="absolute left-0 top-0 h-full w-full"
 									>
 										<span className="sr-only">See event page</span>
 									</Link>
-									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading text-foreground">
+									<div className="flex size-9 items-center justify-center rounded-full bg-secondary-100 font-heading text-sm text-foreground">
 										{event.user.firstName[0]}
 										{event.user.lastName[0]}
 									</div>
@@ -460,7 +460,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 										<p className="text-sm font-medium leading-none">
 											{event.title}
 										</p>
-										<p className="text-sm text-muted-foreground font-normal font-body !normal-case">
+										<p className="font-body text-sm font-normal !normal-case text-muted-foreground">
 											Created by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
@@ -468,7 +468,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 									<div className="relative z-20 ml-auto flex items-center gap-x-3">
 										<HybridTooltip>
 											<HybridTooltipTrigger asChild>
-												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
+												<div className="flex items-center gap-x-1 font-heading font-medium uppercase text-foreground">
 													{event._count.guests}{' '}
 													<UserGroupIcon className="size-4" />
 												</div>
@@ -480,7 +480,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 
 										<HybridTooltip>
 											<HybridTooltipTrigger asChild>
-												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
+												<div className="flex items-center gap-x-1 font-heading font-medium uppercase text-foreground">
 													{event.sessionsTotal}{' '}
 													<TeacherIcon className="size-4" />
 												</div>
@@ -498,7 +498,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 						<Link to="/events">View all events</Link>
 					</CardFooter>
 				</Card>
-				<Card className="col-span-1 md:col-span-2 lg:col-span-4 flex flex-col">
+				<Card className="col-span-1 flex flex-col md:col-span-2 lg:col-span-4">
 					<CardHeader>
 						<CardTitle>Past Events</CardTitle>
 						<CardDescription>
@@ -510,19 +510,19 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 						</CardDescription>
 					</CardHeader>
 					<CardContent className="grow p-1 sm:p-4">
-						<div className="space-y-4 max-h-96 overflow-y-auto">
+						<div className="max-h-96 space-y-4 overflow-y-auto">
 							{pastEvents.map(event => (
 								<div
 									key={event.id}
-									className="relative group flex items-center font-body !text-foreground hover:bg-secondary-100 rounded-md p-2"
+									className="group relative flex items-center rounded-md p-2 font-body !text-foreground hover:bg-secondary-100"
 								>
 									<Link
 										to={`/events/${event.id}`}
-										className="absolute w-full h-full top-0 left-0"
+										className="absolute left-0 top-0 h-full w-full"
 									>
 										<span className="sr-only">See event page</span>
 									</Link>
-									<div className="size-9 rounded-full bg-secondary-100 flex items-center justify-center text-sm font-heading text-foreground">
+									<div className="flex size-9 items-center justify-center rounded-full bg-secondary-100 font-heading text-sm text-foreground">
 										{event.user.firstName[0]}
 										{event.user.lastName[0]}
 									</div>
@@ -530,7 +530,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 										<p className="text-sm font-medium leading-none">
 											{event.title}
 										</p>
-										<p className="text-sm text-muted-foreground font-normal font-body !normal-case">
+										<p className="font-body text-sm font-normal !normal-case text-muted-foreground">
 											Created by {event.user.firstName} {event.user.lastName}
 										</p>
 									</div>
@@ -538,7 +538,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 									<div className="relative z-20 ml-auto flex items-center gap-x-3">
 										<HybridTooltip>
 											<HybridTooltipTrigger asChild>
-												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
+												<div className="flex items-center gap-x-1 font-heading font-medium uppercase text-foreground">
 													{event._count.guests}{' '}
 													<UserGroupIcon className="size-4" />
 												</div>
@@ -550,7 +550,7 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 
 										<HybridTooltip>
 											<HybridTooltipTrigger asChild>
-												<div className="flex items-center gap-x-1 font-medium text-foreground font-heading uppercase">
+												<div className="flex items-center gap-x-1 font-heading font-medium uppercase text-foreground">
 													{event.sessionsTotal}{' '}
 													<TeacherIcon className="size-4" />
 												</div>

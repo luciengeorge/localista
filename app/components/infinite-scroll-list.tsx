@@ -147,7 +147,7 @@ export function InfiniteScrollList({
 					variant="default"
 					role="combobox"
 					aria-expanded={open}
-					className="justify-between w-full"
+					className="w-full justify-between"
 				>
 					<span
 						className={cn(
@@ -160,7 +160,7 @@ export function InfiniteScrollList({
 							? defaultItemSelected
 							: btnPlaceholder}
 					</span>
-					<ChevronsUpDown className="opacity-50 h-4 w-4" />
+					<ChevronsUpDown className="h-4 w-4 opacity-50" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="w-full p-0" align="start">
@@ -173,7 +173,7 @@ export function InfiniteScrollList({
 					/>
 					<div
 						ref={containerRef}
-						className="max-h-60 overflow-auto relative"
+						className="relative max-h-60 overflow-auto"
 						onScroll={handleScroll}
 					>
 						<CommandList>
@@ -203,12 +203,12 @@ export function InfiniteScrollList({
 						</CommandList>
 					</div>
 					{isLoading ? (
-						<div className="absolute bottom-0 left-0 right-0 top-[3rem] flex inset-0 justify-center items-center bg-background/80 p-2">
-							<LoaderCircle className="size-5 text-foreground animate-spin" />
+						<div className="absolute inset-0 bottom-0 left-0 right-0 top-[3rem] flex items-center justify-center bg-background/80 p-2">
+							<LoaderCircle className="size-5 animate-spin text-foreground" />
 						</div>
 					) : null}
 					{!hasMoreItems && list.length > 0 && search.length === 0 && (
-						<div className="text-center py-2 text-sm text-muted-foreground">
+						<div className="py-2 text-center text-sm text-muted-foreground">
 							No more items to load
 						</div>
 					)}

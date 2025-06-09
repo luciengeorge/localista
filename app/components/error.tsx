@@ -8,7 +8,7 @@ export function Error({
 	children: React.ReactNode | React.ReactNode[]
 }) {
 	return (
-		<main className="grid h-full my-auto place-items-center px-6 py-24 sm:py-32 lg:px-8 mb-auto">
+		<main className="my-auto mb-auto grid h-full place-items-center px-6 py-24 sm:py-32 lg:px-8">
 			<div className="text-center">
 				<h3 className="font-semibold text-primary">{statusCode}</h3>
 				{children}

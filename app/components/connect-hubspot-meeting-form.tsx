@@ -93,7 +93,7 @@ export function ConnectHubspotMeetingForm({
 					<PopoverTrigger asChild>
 						<Button
 							variant="outline"
-							className="w-full justify-start mt-2"
+							className="mt-2 w-full justify-start"
 							onClick={() => setMeetingLinkOpen(true)}
 						>
 							{selectedMeetingLink
@@ -108,7 +108,7 @@ export function ConnectHubspotMeetingForm({
 					>
 						<Command>
 							<CommandInput placeholder="Find your meeting calendar" />
-							<CommandList className="p-1 max-h-96">
+							<CommandList className="max-h-96 p-1">
 								<CommandEmpty
 									className={cn({
 										'text-destructive':
@@ -142,10 +142,10 @@ export function ConnectHubspotMeetingForm({
 														to={meetingLink.link}
 														target="_blank"
 														rel="noreferrer"
-														className="text-muted-foreground flex items-baseline gap-1"
+														className="flex items-baseline gap-1 text-muted-foreground"
 														onClick={e => e.stopPropagation()}
 													>
-														<span className="leading-normal !text-xs !font-normal relative -top-px">
+														<span className="relative -top-px !text-xs !font-normal leading-normal">
 															{meetingLink.link}
 														</span>
 														<ExternalLinkIcon className="size-[13px]" />
@@ -170,7 +170,7 @@ export function ConnectHubspotMeetingForm({
 					<PopoverTrigger asChild>
 						<Button
 							variant="outline"
-							className="w-full justify-start mt-2"
+							className="mt-2 w-full justify-start"
 							onClick={() => setEventOpen(true)}
 						>
 							{selectedEvent ? selectedEvent.title : 'Select an event'}
@@ -183,7 +183,7 @@ export function ConnectHubspotMeetingForm({
 					>
 						<Command>
 							<CommandInput placeholder="Search for an event" />
-							<CommandList className="p-1 max-h-96">
+							<CommandList className="max-h-96 p-1">
 								<CommandEmpty
 									className={cn({
 										'text-destructive':

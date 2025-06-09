@@ -71,10 +71,11 @@ export const schema = z.object({
 	VERCEL_GIT_COMMIT_SHA: z.string(),
 })
 
+type EnvSchema = z.infer<typeof schema>
 declare global {
 	// eslint-disable-next-line @typescript-eslint/no-namespace
 	namespace NodeJS {
-		interface ProcessEnv extends z.infer<typeof schema> {}
+		interface ProcessEnv extends EnvSchema {}
 	}
 }
 

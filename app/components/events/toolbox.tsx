@@ -57,15 +57,15 @@ export default function EventToolbox({
 	return (
 		<div
 			className={cn(
-				'hidden md:block absolute right-0 top-0 h-full lg:relative lg:h-auto w-[45px] bg-accent/50 backdrop-blur transition-all border-l flex-shrink-0',
+				'absolute right-0 top-0 hidden h-full w-[45px] flex-shrink-0 border-l bg-accent/50 backdrop-blur transition-all md:block lg:relative lg:h-auto',
 				{
-					'w-[90%] md:w-[300px] xl:w-[375px] bg-accent/85': open,
+					'w-[90%] bg-accent/85 md:w-[300px] xl:w-[375px]': open,
 				},
 			)}
 		>
 			<p
 				className={cn(
-					'absolute top-20 left-1/2 -translate-x-1/2 [writing-mode:sideways-lr] font-heading text-2xl tracking-widest uppercase',
+					'absolute left-1/2 top-20 -translate-x-1/2 font-heading text-2xl uppercase tracking-widest [writing-mode:sideways-lr]',
 					{hidden: open},
 				)}
 			>
@@ -85,10 +85,10 @@ export default function EventToolbox({
 					className={cn('size-4 transition-transform', {'-rotate-180': open})}
 				/>
 			</Button>
-			<ScrollArea className="h-full mt-10">
+			<ScrollArea className="mt-10 h-full">
 				<div className={cn('p-4', {hidden: !open})}>
-					<h2 className="font-unbounded normal-case text-2xl">Your toolbox</h2>
-					<div className="flex flex-col xl:flex-row xl:items-center xl:justify-center gap-2 mt-4">
+					<h2 className="font-unbounded text-2xl normal-case">Your toolbox</h2>
+					<div className="mt-4 flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-center">
 						<Link
 							to={`/events/p/${event.id}`}
 							target="_blank"
@@ -113,14 +113,14 @@ export default function EventToolbox({
 							<span className="text-xs">Edit event details</span>
 						</Link>
 					</div>
-					<h3 className="font-unbounded font-medium text-base mt-4 mb-2">
+					<h3 className="mb-2 mt-4 font-unbounded text-base font-medium">
 						Share
 					</h3>
 					<div className="grid grid-cols-4 gap-2">
 						<Button
 							type="button"
 							variant="default"
-							className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !p-0"
+							className="!aspect-square !h-auto w-full !p-0 !text-xxs xl:!text-xs"
 							spanClassName="flex-col !gap-0 whitespace-break-spaces leading-none"
 							onClick={() => {
 								navigator.clipboard.writeText(
@@ -136,9 +136,9 @@ export default function EventToolbox({
 						<Link
 							to={`/events/${event.id}/communication`}
 							variant="default"
-							className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
+							className="!flex !aspect-square !h-auto w-full flex-col justify-center !gap-0 !p-0 !text-xxs xl:!text-xs"
 						>
-							<EnvelopePlusIcon className="fill-black size-6 shrink-0" />
+							<EnvelopePlusIcon className="size-6 shrink-0 fill-black" />
 							Email
 						</Link>
 						<Link
@@ -146,7 +146,7 @@ export default function EventToolbox({
 							target="_blank"
 							rel="noreferrer"
 							variant="default"
-							className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
+							className="!flex !aspect-square !h-auto w-full flex-col justify-center !gap-0 !p-0 !text-xxs xl:!text-xs"
 							onClick={() => {
 								navigator.clipboard.writeText(
 									`${window.location.origin}/events/p/${event.id}`,
@@ -163,7 +163,7 @@ export default function EventToolbox({
 							target="_blank"
 							rel="noreferrer"
 							variant="default"
-							className="w-full !aspect-square !h-auto !text-xxs xl:!text-xs !flex flex-col justify-center !gap-0 !p-0"
+							className="!flex !aspect-square !h-auto w-full flex-col justify-center !gap-0 !p-0 !text-xxs xl:!text-xs"
 							onClick={() => {
 								navigator.clipboard.writeText(
 									`${window.location.origin}/events/p/${event.id}`,
@@ -176,7 +176,7 @@ export default function EventToolbox({
 							WhatsApp
 						</Link>
 					</div>
-					<h3 className="font-unbounded font-medium text-base mt-4 mb-2">
+					<h3 className="mb-2 mt-4 font-unbounded text-base font-medium">
 						Customize
 					</h3>
 					<EventConfigForm

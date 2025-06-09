@@ -39,7 +39,7 @@ export function ContactEdit({
 
 	return (
 		<>
-			<ResponsiveSheetHeader className="px-0 flex flex-row items-center justify-between mt-3">
+			<ResponsiveSheetHeader className="mt-3 flex flex-row items-center justify-between px-0">
 				<ResponsiveSheetTitle className="flex items-center gap-3">
 					<div className="flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<UserEdit01Icon

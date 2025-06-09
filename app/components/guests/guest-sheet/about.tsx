@@ -91,17 +91,17 @@ export function GuestSheetAbout({
 
 	return (
 		<>
-			<ScrollArea className="w-full grow bg-accent border rounded-md px-2">
+			<ScrollArea className="w-full grow rounded-md border bg-accent px-2">
 				<div className="flex flex-col gap-y-2">
 					<dl className="divide-y divide-gray-200">
 						{eventType === EventType.OWNED ? (
 							<>
 								{showTermsConsent ? (
-									<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+									<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 										<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 											Consented to T&C's
 										</dt>
-										<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+										<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 											{guest?.consentedToTermsAt ? (
 												<TickMarkIcon className="size-5 text-green-600" />
 											) : (
@@ -115,11 +115,11 @@ export function GuestSheetAbout({
 								) : null}
 
 								{showMarketingConsent ? (
-									<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+									<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 										<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 											Consented to Marketing Agreement
 										</dt>
-										<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+										<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 											{guest?.consentedToMarketingAt ? (
 												<TickMarkIcon className="size-5 text-green-600" />
 											) : (
@@ -135,11 +135,11 @@ export function GuestSheetAbout({
 						) : null}
 
 						{isFieldVisible('email') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Email
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									{contact.email ? (
 										<Link
 											to={`mailto:${contact.email}`}
@@ -154,11 +154,11 @@ export function GuestSheetAbout({
 							</div>
 						) : null}
 						{isFieldVisible('phone') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Phone
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									<span>
 										{contact.phone ? (
 											<Link to={`tel:${contact.phone}`}>
@@ -175,11 +175,11 @@ export function GuestSheetAbout({
 						) : null}
 
 						{isFieldVisible('companyName') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Company
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									<p>
 										{contact.company?.name || (
 											<MinusSignIcon className="text-gray-400" />
@@ -190,11 +190,11 @@ export function GuestSheetAbout({
 						) : null}
 
 						{isFieldVisible('companyPosition') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Role
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									<p>
 										{contact.companyPosition || (
 											<MinusSignIcon className="text-gray-400" />
@@ -205,11 +205,11 @@ export function GuestSheetAbout({
 						) : null}
 
 						{isFieldVisible('linkedinProfileUrl') ? (
-							<div className="flex flex-col sm:flex-row w-full px-2 sm:px-6 py-2 sm:py-5 sm:items-center">
-								<dt className="text-sm sm:w-40 shrink-0 lg:w-48">
+							<div className="flex w-full flex-col px-2 py-2 sm:flex-row sm:items-center sm:px-6 sm:py-5">
+								<dt className="shrink-0 text-sm sm:w-40 lg:w-48">
 									LinkedIn Profile URL
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+								<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 									{contact.linkedinProfileUrl ? (
 										<Link
 											to={contact.linkedinProfileUrl}
@@ -217,7 +217,7 @@ export function GuestSheetAbout({
 											rel="noopener noreferrer"
 											className="text-sm text-gray-500"
 										>
-											<span className="w-full text-ellipsis overflow-hidden whitespace-nowrap">
+											<span className="w-full overflow-hidden text-ellipsis whitespace-nowrap">
 												{removeProtocolFromLink(contact.linkedinProfileUrl)}
 											</span>
 										</Link>
@@ -228,11 +228,11 @@ export function GuestSheetAbout({
 							</div>
 						) : null}
 
-						<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+						<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 							<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 								Contact Owner
 							</dt>
-							<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+							<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 								<p>
 									{contact.owner ? (
 										`${contact.owner.firstName} ${contact.owner.lastName}`
@@ -244,11 +244,11 @@ export function GuestSheetAbout({
 						</div>
 
 						{isFieldVisible('description') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Bio
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									<p>
 										{contact.description || (
 											<MinusSignIcon className="text-gray-400" />
@@ -258,11 +258,11 @@ export function GuestSheetAbout({
 							</div>
 						) : null}
 						{isFieldVisible('birthdate') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Birthday
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									<span>
 										{contact.birthdate ? (
 											<time dateTime={contact.birthdate}>
@@ -276,11 +276,11 @@ export function GuestSheetAbout({
 							</div>
 						) : null}
 						{isFieldVisible('instagramHandle') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Instagram Handle
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									<span>
 										{contact.instagramHandle || (
 											<MinusSignIcon className="text-gray-400" />
@@ -290,11 +290,11 @@ export function GuestSheetAbout({
 							</div>
 						) : null}
 						{isFieldVisible('contactTags') ? (
-							<div className="flex w-full px-2 sm:px-6 py-2 sm:py-5 items-center">
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
 								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
 									Tags
 								</dt>
-								<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center justify-end">
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
 									{contact.contactTags.length === 0 ? (
 										<MinusSignIcon className="text-gray-400" />
 									) : (
@@ -319,12 +319,12 @@ export function GuestSheetAbout({
 				</div>
 			</ScrollArea>
 			{!hideControls && eventType === EventType.OWNED ? (
-				<ResponsiveSheetFooter className="px-0 pb-0 flex-col gap-y-2 pt-3">
+				<ResponsiveSheetFooter className="flex-col gap-y-2 px-0 pb-0 pt-3">
 					{guest ? (
-						<div className="w-full flex flex-col sm:flex-row sm:items-center gap-2">
+						<div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
 							<div
 								className={cn(
-									'w-full !ml-0 grid gap-2 items-center',
+									'!ml-0 grid w-full items-center gap-2',
 									!guest.checkedIn && !guest.checkedOut
 										? 'grid-cols-2'
 										: 'grid-cols-1',
@@ -345,13 +345,13 @@ export function GuestSheetAbout({
 											variant="primary"
 											disabled={checkInFetcher.state !== 'idle'}
 											onClick={checkInSubmit}
-											className="flex items-center justify-center gap-x-2 w-full"
+											className="flex w-full items-center justify-center gap-x-2"
 										>
 											<span>
 												Check In
 												{guest.checkedOut ? ' Again' : ''}
 											</span>
-											<UserCheck02Icon className="w-4 h-auto aspect-square" />
+											<UserCheck02Icon className="aspect-square h-auto w-4" />
 										</Button>
 									) : (
 										<ConfirmDialog
@@ -366,10 +366,10 @@ export function GuestSheetAbout({
 												type="button"
 												variant="default"
 												disabled={checkInFetcher.state !== 'idle'}
-												className="flex items-center gap-x-2 w-full"
+												className="flex w-full items-center gap-x-2"
 											>
 												<span>Check Out</span>
-												<Logout01Icon className="w-4 h-auto aspect-square" />
+												<Logout01Icon className="aspect-square h-auto w-4" />
 											</Button>
 										</ConfirmDialog>
 									)}

@@ -248,9 +248,9 @@ export function EventConfigForm({
 				method="POST"
 				action={`/api/events/${event.id}/eventConfig`}
 				{...getFormProps(form)}
-				className="flex flex-col flex-grow gap-2"
+				className="flex flex-grow flex-col gap-2"
 			>
-				<div className="absolute top-0 right-3 -translate-y-1/2 flex items-center gap-x-2 bg-transparent z-50">
+				<div className="absolute right-3 top-0 z-50 flex -translate-y-1/2 items-center gap-x-2 bg-transparent">
 					{eventConfig ? (
 						<Button
 							type="button"
@@ -258,7 +258,7 @@ export function EventConfigForm({
 							onClick={() => setConfirmResetOpen(true)}
 							size="icon"
 							variant="default"
-							className="hover:opacity-85 text-destructive rounded-full"
+							className="rounded-full text-destructive hover:opacity-85"
 						>
 							<span className="sr-only">Reset</span>
 							<RefreshIcon className="size-4" />
@@ -290,7 +290,7 @@ export function EventConfigForm({
 				</div>
 
 				<ScrollArea dir="ltr">
-					<div className="flex items-center gap-x-4 p-4 pt-5 pb-3 w-fit">
+					<div className="flex w-fit items-center gap-x-4 p-4 pb-3 pt-5">
 						<div className="flex flex-col items-center">
 							<FontSelect
 								fontSelection={fontControl.value ?? ''}
@@ -381,8 +381,8 @@ export function EventConfigForm({
 						</div>
 
 						<div className="flex flex-col items-center gap-y-1">
-							<div className="relative flex items-center justify-center h-14 w-14 border-2 rounded-full">
-								<EyeIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-[95%] z-10" />
+							<div className="relative flex h-14 w-14 items-center justify-center rounded-full border-2">
+								<EyeIcon className="absolute left-1/2 top-1/2 z-10 size-[95%] -translate-x-1/2 -translate-y-1/2 text-border" />
 								<Switch
 									checked={showAttendanceControl.value === 'on'}
 									onCheckedChange={(checked: boolean) =>
@@ -400,8 +400,8 @@ export function EventConfigForm({
 						</div>
 
 						<div className="flex flex-col items-center gap-y-1">
-							<div className="relative flex items-center justify-center h-14 w-14 border-2 rounded-full">
-								<EyeIcon className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 text-border size-[95%] z-10" />
+							<div className="relative flex h-14 w-14 items-center justify-center rounded-full border-2">
+								<EyeIcon className="absolute left-1/2 top-1/2 z-10 size-[95%] -translate-x-1/2 -translate-y-1/2 text-border" />
 								<Switch
 									checked={showLocationControl.value === 'on'}
 									onCheckedChange={(checked: boolean) =>
@@ -453,7 +453,7 @@ export function EventConfigForm({
 				method="POST"
 				action={`/api/events/${event.id}/eventConfig`}
 				{...getFormProps(form)}
-				className="flex flex-col flex-grow gap-2"
+				className="flex flex-grow flex-col gap-2"
 			>
 				<div>
 					<h3 style={{color: contrastingTextColor ?? ''}} className="text-sm">
@@ -600,7 +600,7 @@ export function EventConfigForm({
 					</Alert>
 				) : null}
 
-				<div className="flex flex-col-reverse lg:flex-row lg:items-center justify-end gap-2">
+				<div className="flex flex-col-reverse justify-end gap-2 lg:flex-row lg:items-center">
 					{eventConfig ? (
 						<Button
 							type="button"
@@ -608,7 +608,7 @@ export function EventConfigForm({
 							variant="ghost"
 							onClick={() => setConfirmResetOpen(true)}
 							className={cn({
-								'hover:bg-transparent hover:opacity-85 text-destructive':
+								'text-destructive hover:bg-transparent hover:opacity-85':
 									contrastingTextColor,
 							})}
 							style={{color: contrastingTextColor ?? ''}}

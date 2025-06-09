@@ -25,12 +25,12 @@ export function Price({
 			className={cn(
 				'flex flex-col',
 				price.recurring?.interval === 'month'
-					? 'border-primary order-2'
+					? 'order-2 border-primary'
 					: 'order-1 bg-white',
 			)}
 		>
-			<CardHeader className="font-heading uppercase font-semibold text-white bg-primary !rounded-t-lg flex-row items-center justify-between">
-				<div className="flex gap-2 items-center font-heading">
+			<CardHeader className="flex-row items-center justify-between !rounded-t-lg bg-primary font-heading font-semibold uppercase text-white">
+				<div className="flex items-center gap-2 font-heading">
 					{price.nickname}
 					{price.recurring?.interval === 'month' ? (
 						<Badge variant="primary">most popular</Badge>
@@ -38,7 +38,7 @@ export function Price({
 				</div>
 				<div className="text-2xl font-bold">{amount.format()}</div>
 			</CardHeader>
-			<CardContent className="grow mt-6">
+			<CardContent className="mt-6 grow">
 				<ul className="space-y-3 text-sm/6">
 					{product.marketing_features.map(feature => (
 						<PlanMarketingFeature feature={feature} key={feature.name} />
@@ -48,7 +48,7 @@ export function Price({
 			<CardFooter>
 				<div
 					className={cn(
-						'flex flex-col gap-6 w-full',
+						'flex w-full flex-col gap-6',
 						price.recurring?.interval === 'month' ? 'order-4' : 'order-3',
 					)}
 				>

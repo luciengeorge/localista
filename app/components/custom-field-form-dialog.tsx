@@ -108,7 +108,7 @@ export function CustomFieldFormDialog({
 	return (
 		<ResponsiveDialog open={open} onOpenChange={setOpen}>
 			<ResponsiveDialogContent>
-				<div className="sm:flex sm:items-center mt-4">
+				<div className="mt-4 sm:flex sm:items-center">
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<ColumnInsertIcon
 							className="size-6 text-primary"
@@ -159,7 +159,7 @@ export function CustomFieldFormDialog({
 								CustomFieldDataType.MULTICHOICE,
 								() => (
 									<>
-										<span className="text-muted-foreground italic">
+										<span className="italic text-muted-foreground">
 											Enter all possible{' '}
 											{datatypeField.value === 'SELECT'
 												? 'dropdown'
@@ -264,7 +264,7 @@ export function CustomFieldFormDialog({
 							})
 							.with(CustomFieldDataType.MONEY, () => (
 								<>
-									<div className="grid grid-cols-2 gap-3 mb-2">
+									<div className="mb-2 grid grid-cols-2 gap-3">
 										<Field
 											inputProps={{
 												...getInputProps(customFieldFieldset.value, {

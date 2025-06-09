@@ -39,7 +39,7 @@ export const AnimatedTooltip = ({
 		<div className={cn('flex items-center gap-2', className)}>
 			{items.map(item => (
 				<div
-					className="-mr-4 relative group"
+					className="group relative -mr-4"
 					key={item.id}
 					onMouseEnter={() => setHoveredItem(item.id)}
 					onMouseLeave={() => setHoveredItem(null)}
@@ -64,11 +64,11 @@ export const AnimatedTooltip = ({
 									rotate: rotate,
 									whiteSpace: 'nowrap',
 								}}
-								className="absolute -top-12 -left-10 flex text-xs flex-col items-center justify-center rounded-md bg-foreground z-50 shadow-xl px-4 py-2"
+								className="absolute -left-10 -top-12 z-50 flex flex-col items-center justify-center rounded-md bg-foreground px-4 py-2 text-xs shadow-xl"
 							>
-								<div className="absolute inset-x-10 z-30 w-[20%] -bottom-px bg-gradient-to-r from-transparent via-primary-500 to-transparent h-px" />
-								<div className="absolute left-10 w-[40%] z-30 -bottom-px bg-gradient-to-r from-transparent via-primary-500 to-transparent h-px" />
-								<div className="font-bold text-background relative z-30 text-base">
+								<div className="absolute inset-x-10 -bottom-px z-30 h-px w-[20%] bg-gradient-to-r from-transparent via-primary-500 to-transparent" />
+								<div className="absolute -bottom-px left-10 z-30 h-px w-[40%] bg-gradient-to-r from-transparent via-primary-500 to-transparent" />
+								<div className="relative z-30 text-base font-bold text-background">
 									{item.firstName} {item.lastName}
 								</div>
 							</motion.div>
@@ -76,7 +76,7 @@ export const AnimatedTooltip = ({
 					</AnimatePresence>
 					<div
 						onMouseMove={handleMouseMove}
-						className="!m-0 !p-0 object-top rounded-full size-10 border-2 group-hover:scale-105 group-hover:z-30 border-background relative transition duration-500 flex items-center justify-center uppercase font-heading bg-secondary-100 text-xs"
+						className="relative !m-0 flex size-10 items-center justify-center rounded-full border-2 border-background bg-secondary-100 object-top !p-0 font-heading text-xs uppercase transition duration-500 group-hover:z-30 group-hover:scale-105"
 					>
 						{item.firstName.charAt(0)}
 						{item.lastName.charAt(0)}

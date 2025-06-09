@@ -58,7 +58,7 @@ export function ShareEventBanner({
 	return (
 		<Card className={cn('w-fit', className)}>
 			<CardContent
-				className="flex flex-col md:flex-row items-center gap-6"
+				className="flex flex-col items-center gap-6 md:flex-row"
 				noHeader
 			>
 				<div className="flex flex-col gap-2">
@@ -105,17 +105,17 @@ export function ShareEventBanner({
 				</div>
 
 				<Separator
-					className="hidden md:block h-12 w-px"
+					className="hidden h-12 w-px md:block"
 					orientation="vertical"
 				/>
 
-				<Separator className="md:hidden w-full h-px" />
+				<Separator className="h-px w-full md:hidden" />
 
 				<div className="flex flex-col">
 					<p className="text-sm font-medium text-muted-foreground">
 						Or share on
 					</p>
-					<div className="grow flex items-center gap-x-6 md:gap-x-12">
+					<div className="flex grow items-center gap-x-6 md:gap-x-12">
 						<Link
 							className="flex flex-col items-center"
 							to={`https://wa.me/?text=${prefilledText}`}
@@ -123,7 +123,7 @@ export function ShareEventBanner({
 							rel="noreferrer"
 						>
 							<WhatsAppIcon className="size-12" />
-							<span className="text-xs font-medium mt-1">Whatsapp</span>
+							<span className="mt-1 text-xs font-medium">Whatsapp</span>
 						</Link>
 
 						<Link
@@ -133,7 +133,7 @@ export function ShareEventBanner({
 							rel="noreferrer"
 						>
 							<SmsIcon className="size-10" />
-							<span className="text-xs font-medium mt-1">SMS</span>
+							<span className="mt-1 text-xs font-medium">SMS</span>
 						</Link>
 
 						<Link
@@ -141,7 +141,7 @@ export function ShareEventBanner({
 							to={`/events/${event.id}/communication`}
 						>
 							<EnvelopePlusIcon className="size-10" />
-							<span className="text-xs font-medium mt-1">Emails</span>
+							<span className="mt-1 text-xs font-medium">Emails</span>
 						</Link>
 					</div>
 				</div>

@@ -25,7 +25,7 @@ const Label = React.forwardRef<
 				/>
 				<abbr
 					title="required"
-					className={cn('no-underline ml-1', {
+					className={cn('ml-1 no-underline', {
 						'text-lg text-primary': required,
 						'text-xs text-muted-foreground': optional,
 					})}

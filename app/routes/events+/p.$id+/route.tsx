@@ -145,7 +145,7 @@ export async function loader({params}: Route.LoaderArgs) {
 
 export default function PublicEventPathBase() {
 	return (
-		<div className="w-full flex justify-center relative">
+		<div className="relative flex w-full justify-center">
 			<Outlet />
 		</div>
 	)

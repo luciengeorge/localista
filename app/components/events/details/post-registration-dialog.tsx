@@ -136,7 +136,7 @@ export function PostRegistrationDialog({
 						{sameDay ? (
 							<>
 								<p
-									className="text-base font-heading uppercase font-semibold text-left"
+									className="text-left font-heading text-base font-semibold uppercase"
 									style={{color: color ?? ''}}
 									suppressHydrationWarning
 								>
@@ -144,7 +144,7 @@ export function PostRegistrationDialog({
 								</p>
 								<div className="flex items-center gap-1">
 									<p
-										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
+										className="text-left font-heading text-sm font-semibold uppercase text-muted-foreground"
 										style={{color: color ? lightenHexColor(color, 30) : ''}}
 										suppressHydrationWarning
 									>{`${formattedStartTime} - ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
@@ -153,7 +153,7 @@ export function PostRegistrationDialog({
 						) : (
 							<>
 								<p
-									className="text-base font-heading uppercase font-semibold text-left"
+									className="text-left font-heading text-base font-semibold uppercase"
 									style={{color: color ?? ''}}
 									suppressHydrationWarning
 								>
@@ -161,7 +161,7 @@ export function PostRegistrationDialog({
 								</p>
 								<div className="flex items-center gap-1">
 									<p
-										className="text-sm text-muted-foreground font-heading uppercase font-semibold text-left"
+										className="text-left font-heading text-sm font-semibold uppercase text-muted-foreground"
 										style={{color: color ? lightenHexColor(color, 10) : ''}}
 										suppressHydrationWarning
 									>{`${formattedStartTime} - ${formattedEndDate}, ${formattedEndTime} ${getAbbreviation(event.timezone)}`}</p>
@@ -171,7 +171,7 @@ export function PostRegistrationDialog({
 					</div>
 				</div>
 				<div className="text-left">
-					<h3 className="text-base normal-case font-body font-medium">
+					<h3 className="font-body text-base font-medium normal-case">
 						Add to Calendar
 					</h3>
 					<p className="text-xs text-muted-foreground">Pick yours below.</p>
@@ -185,12 +185,12 @@ export function PostRegistrationDialog({
 							rel="noreferrer"
 							className={cn(
 								buttonVariants({variant: 'default'}),
-								'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-secondary-100 transition-all',
+								'group flex w-full items-center justify-start gap-3 text-left text-secondary-950 transition-all hover:bg-secondary-100',
 							)}
 							download={name === 'Apple'}
 						>
-							<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />
-							<span className="group-hover:text-primary transition-all">
+							<Icon className="size-4 transition-all group-hover:scale-110 group-hover:fill-primary" />
+							<span className="transition-all group-hover:text-primary">
 								{name}
 							</span>
 						</Link>

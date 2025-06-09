@@ -27,9 +27,9 @@ export default function RsvpField({
 	const setValue = externalSetValue ?? setLocalValue
 
 	return (
-		<div className="w-full mb-4">
+		<div className="mb-4 w-full">
 			<input {...inputProps} type="hidden" defaultValue={value ?? localValue} />
-			<div className="flex flex-wrap items-center gap-x-4 w-full">
+			<div className="flex w-full flex-wrap items-center gap-x-4">
 				<Button
 					type="button"
 					onClick={() => setValue(Rsvp.YES)}

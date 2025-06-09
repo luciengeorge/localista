@@ -129,12 +129,12 @@ export function GuestCheckInScanner({
 					/>
 					<Label>Enable Speed Mode for quick scanning</Label>
 				</div>
-				<div className="relative w-4/5 mt-4 mx-auto max-w-[300px] h-auto aspect-square rounded-3xl overflow-hidden mb-10">
+				<div className="relative mx-auto mb-10 mt-4 aspect-square h-auto w-4/5 max-w-[300px] overflow-hidden rounded-3xl">
 					<video
 						id={id}
 						autoPlay
 						playsInline
-						className="w-full h-full object-cover animate-bg-pulse z-0"
+						className="z-0 h-full w-full animate-bg-pulse object-cover"
 					>
 						<track kind="captions" />
 					</video>

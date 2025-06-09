@@ -43,7 +43,7 @@ export function Document({
 				))}
 			</head>
 			<body
-				className="min-height-100 flex flex-col justify-start relative isolate"
+				className="min-height-100 relative isolate flex flex-col justify-start"
 				style={bodyBgColor ? {backgroundColor: bodyBgColor} : {}}
 			>
 				<Analytics />

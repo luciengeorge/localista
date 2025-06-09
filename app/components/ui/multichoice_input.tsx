@@ -137,7 +137,7 @@ export default function MultiChoiceInput({
 								)
 									handleNewOption(newOptionInputRef.current.value)
 							}}
-							className="m-2 mt-0 grow bg-secondary-100 rounded-none !border-0 focus:!border-muted !ring-transparent focus:!ring-transparent !outline-none !ring-0"
+							className="m-2 mt-0 grow rounded-none !border-0 bg-secondary-100 !outline-none !ring-0 !ring-transparent focus:!border-muted focus:!ring-transparent"
 						/>
 						<button
 							type="button"
@@ -161,7 +161,7 @@ export default function MultiChoiceInput({
 							setNewOptionFormOpen(true)
 							newOptionInputRef.current?.focus()
 						}}
-						className="text-muted hover:text-primary gap-x-2 text-sm w-full"
+						className="w-full gap-x-2 text-sm text-muted hover:text-primary"
 						size="sm"
 					>
 						<PlusSignIcon className="size-4" />
@@ -186,7 +186,7 @@ export default function MultiChoiceInput({
 			<RadioGroup
 				defaultValue={inputProps?.defaultValue as string | undefined}
 				onValueChange={setValue}
-				className={cn('flex items-center gap-x-3 flex-wrap', {
+				className={cn('flex flex-wrap items-center gap-x-3', {
 					'mt-2': hideLabel,
 				})}
 			>

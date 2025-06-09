@@ -310,14 +310,14 @@ export default function SettingsIndex({loaderData}: Route.ComponentProps) {
 						to reconnect their account, or change the default email account{' '}
 						<Link
 							to="/settings"
-							className="lowercase underline font-body text-destructive hover:text-destructive-600"
+							className="font-body lowercase text-destructive underline hover:text-destructive-600"
 						>
 							here
 						</Link>
 					</AlertDescription>
 				</Alert>
 			) : null}
-			<div className="flex flex-col w-full gap-3">
+			<div className="flex w-full flex-col gap-3">
 				{connections.map(connection => (
 					<Connection
 						key={connection.id}

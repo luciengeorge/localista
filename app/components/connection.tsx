@@ -86,14 +86,14 @@ export function Connection({
 									</Badge>
 								) : null}
 							</h3>
-							<p className="text-sm text-success flex items-center gap-1">
+							<p className="flex items-center gap-1 text-sm text-success">
 								Connected
 								<CheckmarkBadge01Icon className="size-4 fill-success text-white" />
 							</p>
 						</div>
 					</div>
 				</CardHeader>
-				<CardContent className="flex flex-wrap items-center justify-end h-full !pt-2 sm:!pt-3 md:!pt-4 lg:!pt-6">
+				<CardContent className="flex h-full flex-wrap items-center justify-end !pt-2 sm:!pt-3 md:!pt-4 lg:!pt-6">
 					{isProviderOauth ? (
 						<>
 							<DialogMappingCrmFields
@@ -150,7 +150,7 @@ export function Connection({
 				</CardContent>
 			</div>
 			{connection.providerName === HUBSPOT_PROVIDER_NAME ? (
-				<CardFooter className="!pt-0 flex-col gap-y-1 items-start">
+				<CardFooter className="flex-col items-start gap-y-1 !pt-0">
 					<ResponsiveSheet>
 						<ResponsiveSheetTrigger>
 							Add meeting calendars
@@ -179,7 +179,7 @@ export function Connection({
 							<ConnectHubspotMeetingForm connectionId={connection.id} />
 							<Suspense
 								fallback={Array.from({length: 5}).map((_, index) => (
-									<Skeleton key={index} className="w-full h-16 mb-4" />
+									<Skeleton key={index} className="mb-4 h-16 w-full" />
 								))}
 							>
 								<Await resolve={meetingLinks}>

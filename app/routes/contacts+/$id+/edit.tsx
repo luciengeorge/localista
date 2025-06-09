@@ -89,7 +89,7 @@ export default function ContactEdit({loaderData}: Route.ComponentProps) {
 					<div className="flex items-center gap-3">
 						<ContactAvatar
 							contact={contact}
-							className={cn('font-semibold text-secondary size-20')}
+							className={cn('size-20 font-semibold text-secondary')}
 						/>
 						<div className="flex flex-col items-start">
 							<ResponsiveSheetTitle

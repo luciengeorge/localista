@@ -368,7 +368,7 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 			<PendingEventNotice visible={showPendingEventNotice} />
 			<div className="flex w-full flex-col items-center gap-6">
 				<MailIcon className="size-26" />
-				<div className="flex flex-col gap-3 items-center justify-center">
+				<div className="flex flex-col items-center justify-center gap-3">
 					<h2 className="text-center leading-9 tracking-tight text-gray-900">
 						You've got mail
 					</h2>
@@ -389,7 +389,7 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 							Enter your code
 						</Label>
 					</div>
-					<div className="flex items-center justify-center mt-2">
+					<div className="mt-2 flex items-center justify-center">
 						<InputOTP
 							autoFocus
 							maxLength={6}

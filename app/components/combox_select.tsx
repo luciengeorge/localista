@@ -101,12 +101,12 @@ export default function ComboboxSelect({
 			<input {...inputProps} value={value} />
 			{label ? <Label>{label}</Label> : null}
 			<Popover open={open} onOpenChange={setOpen}>
-				<PopoverTrigger className="w-full mt-2" asChild>
+				<PopoverTrigger className="mt-2 w-full" asChild>
 					<Button
 						type="button"
 						variant="default"
 						role="combobox"
-						className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 hover:text-primary text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
+						className="flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground hover:text-primary focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1"
 						onClick={() => setOpen(!open)}
 						loading={loading}
 					>
@@ -115,7 +115,7 @@ export default function ComboboxSelect({
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent
-					className="!max-w-none w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height]"
+					className="max-h-[--radix-popover-content-available-height] w-[--radix-popover-trigger-width] !max-w-none"
 					align="start"
 				>
 					<Command shouldFilter={false} value={value}>
@@ -131,7 +131,7 @@ export default function ComboboxSelect({
 								{filteredPossibleValues.map(possibleValue => (
 									<div
 										key={possibleValue}
-										className="w-full flex items-center justify-between gap-x-3"
+										className="flex w-full items-center justify-between gap-x-3"
 									>
 										<CommandItem
 											value={possibleValue}
@@ -162,7 +162,7 @@ export default function ComboboxSelect({
 								{newPossibleValues.map(newValue => (
 									<div
 										key={newValue}
-										className="w-full flex items-center justify-between gap-x-3"
+										className="flex w-full items-center justify-between gap-x-3"
 									>
 										<CommandItem
 											value={newValue}

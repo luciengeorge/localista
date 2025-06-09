@@ -158,7 +158,7 @@ export default function ForgotPassword({actionData}: Route.ComponentProps) {
 					/>
 					<ErrorList errors={form.errors} id={form.errorId} />
 					<Button
-						className="w-full relative"
+						className="relative w-full"
 						disabled={isPending}
 						variant={
 							Boolean(form.errors?.length) ||
@@ -174,7 +174,7 @@ export default function ForgotPassword({actionData}: Route.ComponentProps) {
 						Have an account?{' '}
 						<Link
 							to="/login"
-							className="underline-offset-4 text-sm font-medium"
+							className="text-sm font-medium underline-offset-4"
 						>
 							Login
 						</Link>

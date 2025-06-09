@@ -463,7 +463,7 @@ export default function Template({loaderData}: Route.ComponentProps) {
 
 	return (
 		<div
-			className={cn('h-full border rounded-xl', {
+			className={cn('h-full rounded-xl border', {
 				'grid grid-cols-8': !isMobile,
 			})}
 		>
@@ -474,11 +474,11 @@ export default function Template({loaderData}: Route.ComponentProps) {
 					event.templates.map(t => t.type).filter(Boolean) as TemplateType[]
 				}
 			/>
-			<div className="flex flex-col col-span-6 p-4 h-full">
+			<div className="col-span-6 flex h-full flex-col p-4">
 				{match(slug)
 					.with(SlugSchema.Enum.email, () => <EmailTemplate type={result} />)
 					.otherwise(slug => (
-						<div className="flex justify-center items-center h-full">
+						<div className="flex h-full items-center justify-center">
 							<h1>{slug} templates are not supported yet 🚧</h1>
 						</div>
 					))}

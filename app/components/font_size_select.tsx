@@ -25,7 +25,7 @@ export default function FontSizeSelect({
 	const [open, setOpen] = useState<boolean>(false)
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger className="w-[36px] h-auto aspect-square flex items-center justify-center rounded bg-white border border-secondary-200">
+			<PopoverTrigger className="flex aspect-square h-auto w-[36px] items-center justify-center rounded border border-secondary-200 bg-white">
 				<RulerIcon />
 			</PopoverTrigger>
 			<PopoverContent className="right-0 w-[250px]" align="end">
@@ -47,14 +47,14 @@ export default function FontSizeSelect({
 										)}
 									/>
 									<div
-										className={cn('flex items-center w-full justify-between', {
+										className={cn('flex w-full items-center justify-between', {
 											'text-xs': size === 'smaller',
 											'text-base': size === 'larger',
 											'text-sm': size !== 'smaller' && size !== 'larger',
 										})}
 									>
 										<span>{size[0]?.toUpperCase() + size.substring(1)}</span>
-										<span className="text-xs text-gray-500 mr-6">
+										<span className="mr-6 text-xs text-gray-500">
 											{valueOptions[size].toPX}px
 										</span>
 									</div>

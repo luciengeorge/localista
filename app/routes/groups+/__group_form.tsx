@@ -113,8 +113,8 @@ export function GroupForm({
 
 	return (
 		<div className="w-full">
-			<div className="sm:flex sm:items-start w-full">
-				<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left w-full">
+			<div className="w-full sm:flex sm:items-start">
+				<div className="mt-3 w-full text-center sm:ml-4 sm:mt-0 sm:text-left">
 					<div className="mt-2 w-full">
 						<Form
 							{...getFormProps(form)}
@@ -145,7 +145,7 @@ export function GroupForm({
 					</div>
 				</div>
 			</div>
-			<div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-3">
+			<div className="mt-5 gap-3 sm:mt-4 sm:flex sm:flex-row-reverse">
 				<Button
 					type="submit"
 					form={form.id}

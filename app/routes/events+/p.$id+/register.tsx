@@ -1330,22 +1330,22 @@ export default function Register({
 				/>
 				<Form {...getFormProps(conformForm)} method="POST">
 					{form.steps.length > 1 ? (
-						<div className="w-full flex items-center justify-center gap-x-6 mt-2">
+						<div className="mt-2 flex w-full items-center justify-center gap-x-6">
 							{form.steps.map(step => (
 								<Tooltip key={`form-step-button-${step.id}`}>
 									<TooltipTrigger asChild>
 										<button
 											type="button"
 											className={cn(
-												'relative size-6 rounded-full border-2 border-primary after:bg-inherit text-secondary',
+												'relative size-6 rounded-full border-2 border-primary text-secondary after:bg-inherit',
 												{
-													"after:content-[''] after:absolute after:w-7 after:h-[2px] after:right-0 after:top-1/2 after:-translate-y-1/2 after:translate-x-full":
+													"after:absolute after:right-0 after:top-1/2 after:h-[2px] after:w-7 after:-translate-y-1/2 after:translate-x-full after:content-['']":
 														step.number < form.steps.length,
-													'bg-inherit after:bg-inherit !border-transparent text-white':
+													'!border-transparent bg-inherit text-white after:bg-inherit':
 														step.number < (formStepNumber ?? 1),
 												},
 												(formStepNumber ?? 1) === step.number
-													? 'bg-primary !border-transparent text-white'
+													? '!border-transparent bg-primary text-white'
 													: '',
 											)}
 											onClick={() => setFormStepNumber(step.number)}
@@ -1380,7 +1380,7 @@ export default function Register({
 					{form.steps.map(step => (
 						<div
 							key={`step-fields-${step.id}`}
-							className={cn('flex flex-col gap-y-2 my-4', {
+							className={cn('my-4 flex flex-col gap-y-2', {
 								hidden: step.number !== (formStepNumber ?? 1),
 							})}
 						>
@@ -1472,7 +1472,7 @@ export default function Register({
 										type="button"
 										className={cn(
 											buttonEventConfigProps.className,
-											'w-full !mb-0',
+											'!mb-0 w-full',
 										)}
 										onClick={() => {
 											if ((formStepNumber ?? 1) + 1 <= form.steps.length) {
@@ -1501,7 +1501,7 @@ export default function Register({
 												>
 													Marketing agreement
 												</Label>
-												<div className="flex items-center gap-x-2 mt-2">
+												<div className="mt-2 flex items-center gap-x-2">
 													<Checkbox
 														required
 														{...getInputProps(conformFields.marketingConsent, {
@@ -1553,7 +1553,7 @@ export default function Register({
 												>
 													Terms & conditions
 												</Label>
-												<div className="flex items-center gap-x-2 mt-2">
+												<div className="mt-2 flex items-center gap-x-2">
 													<Checkbox
 														required
 														{...getInputProps(conformFields.consent, {
@@ -1609,7 +1609,7 @@ export default function Register({
 													: '',
 											}}
 										/>
-										<div className="flex flex-col sm:flex-row sm:items-center gap-2">
+										<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
 											<Button
 												type="submit"
 												disabled={isPending}

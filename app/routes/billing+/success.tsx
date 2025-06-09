@@ -101,9 +101,9 @@ export default function BillingSuccess({loaderData}: Route.ComponentProps) {
 	}, [successful])
 
 	return (
-		<div className="flex flex-col items-center justify-center mt-96">
+		<div className="mt-96 flex flex-col items-center justify-center">
 			<Card>
-				<CardHeader className="justify-center items-center">
+				<CardHeader className="items-center justify-center">
 					{successful ? (
 						<CheckmarkBadge02Icon
 							className="size-20 text-emerald-500"

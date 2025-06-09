@@ -145,15 +145,15 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 
 	return (
 		<>
-			<ResponsiveSheetHeader className="relative items-center gap-x-2 mt-4 !px-0">
+			<ResponsiveSheetHeader className="relative mt-4 items-center gap-x-2 !px-0">
 				{guestContactLeadType ? (
 					<HybridTooltip>
 						<HybridTooltipTrigger asChild>
-							<div className="absolute top-4 left-1 flex flex-col justify-end border rounded-md size-8">
+							<div className="absolute left-1 top-4 flex size-8 flex-col justify-end rounded-md border">
 								{guestContactLeadType === ContactLeadType.HOT ? (
-									<FlameIcon className="absolute-center shrink-0 h-full" />
+									<FlameIcon className="absolute-center h-full shrink-0" />
 								) : (
-									<CloudIcon className="absolute-center shrink-0 h-full" />
+									<CloudIcon className="absolute-center h-full shrink-0" />
 								)}
 							</div>
 						</HybridTooltipTrigger>
@@ -163,7 +163,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 						</HybridTooltipContent>
 					</HybridTooltip>
 				) : null}
-				<div className="flex md:flex-col items-center gap-x-2 justify-between w-full">
+				<div className="flex w-full items-center justify-between gap-x-2 md:flex-col">
 					<div
 						className={cn(
 							'mx-auto flex gap-2',
@@ -175,7 +175,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 						<ContactAvatar
 							contact={contact}
 							className={cn(
-								'border rounded-2xl sm:rounded-3xl transition-[width,height] size-[50px] sm:size-[100px]',
+								'size-[50px] rounded-2xl border transition-[width,height] sm:size-[100px] sm:rounded-3xl',
 							)}
 							fallbackClassName="text-2xl sm:text-3xl"
 						/>
@@ -186,7 +186,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 									collapseHeader ? 'justify-start' : 'justify-center',
 								)}
 							>
-								<ResponsiveSheetTitle className="font-medium font-heading text-xl sm:text-2xl">
+								<ResponsiveSheetTitle className="font-heading text-xl font-medium sm:text-2xl">
 									{`${contact.firstName} ${contact.lastName}`}
 								</ResponsiveSheetTitle>
 								{!collapseHeader ? (
@@ -215,9 +215,9 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 								{contact.company?.name ? (
 									<p
 										className={cn(
-											'flex items-center gap-x-2 text-lg text-foreground font-medium',
+											'flex items-center gap-x-2 text-lg font-medium text-foreground',
 											collapseHeader
-												? 'text-start text-sm max-w-[250px]'
+												? 'max-w-[250px] text-start text-sm'
 												: 'text-lg',
 										)}
 									>
@@ -237,7 +237,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 											/>
 										)}
 
-										<span className="text-inherit">
+										<span className="c-text-inherit">
 											{contact.company?.websiteUrl ? (
 												<Link
 													to={contact.company?.websiteUrl}
@@ -269,7 +269,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 									className={cn(
 										'text-muted-foreground',
 										collapseHeader
-											? 'text-start text-xs max-w-[200px]'
+											? 'max-w-[200px] text-start text-xs'
 											: 'text-center',
 									)}
 								>
@@ -281,7 +281,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 				</div>
 				{!guestContactLeadType && (!detailsTab || detailsTab === 'about') ? (
 					<div>
-						<div className="flex justify-center items-center gap-x-4 mt-2">
+						<div className="mt-2 flex items-center justify-center gap-x-4">
 							<Button
 								type="button"
 								disabled={updateLeadTypeFetcher.state !== 'idle'}
@@ -292,7 +292,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 							>
 								<FlameIcon
 									className={cn(
-										'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] shrink-0',
+										'absolute left-1/2 top-1/2 shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]',
 										isMobile ? 'size-6' : 'size-8',
 									)}
 								/>
@@ -308,7 +308,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 							>
 								<CloudIcon
 									className={cn(
-										'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] shrink-0',
+										'absolute left-1/2 top-1/2 shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]',
 										isMobile ? 'size-8' : 'size-10',
 									)}
 								/>
@@ -318,7 +318,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 					</div>
 				) : null}
 				{!isMobile ? (
-					<nav className="flex gap-x-8 grow items-center relative overflow-x-auto">
+					<nav className="relative flex grow items-center gap-x-8 overflow-x-auto">
 						{tabs.map(tab => (
 							<TabsLink
 								key={tab.value}
@@ -346,7 +346,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 										active={detailsTab?.split('-')[0] === miniGuestForm.title}
 									>
 										{miniGuestForm.title}
-										<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+										<div className="flex h-6 min-w-5 shrink-0 items-center justify-center rounded bg-secondary-100 px-1">
 											<DocumentValidationIcon className="size-4 text-gray-500" />
 										</div>
 									</TabsLink>
@@ -376,7 +376,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 								active={detailsTab === 'registration-review'}
 							>
 								<span>Registration</span>
-								<div className="bg-secondary-100 shrink-0 min-w-5 px-1 h-6 rounded flex items-center justify-center">
+								<div className="flex h-6 min-w-5 shrink-0 items-center justify-center rounded bg-secondary-100 px-1">
 									{guest.reviewStatus === ReviewStatus.PENDING ? (
 										<AlertCircleIcon className="size-4 text-warning" />
 									) : guest.reviewStatus === ReviewStatus.APPROVED ? (
@@ -389,20 +389,20 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 						) : null}
 					</nav>
 				) : (
-					<div className="flex items-center justify-center gap-x-3 mt-2">
+					<div className="mt-2 flex items-center justify-center gap-x-3">
 						<Button
 							type="button"
 							variant="default"
 							size="icon-lg"
 							onClick={() => setDetailsTab('about')}
 							className={cn(
-								'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
+								'relative flex flex-col justify-end rounded-full border bg-secondary-100',
 								!detailsTab || detailsTab === 'about'
 									? 'border-black'
 									: 'border-transparent hover:border-black',
 							)}
 						>
-							<UserCrownIcon className="[&>path]:fill-[#adadad] [&>path]:stroke-[5px] [&>path]:stroke-black absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+							<UserCrownIcon className="absolute left-1/2 top-1/2 size-6 !shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)] [&>path]:fill-[#adadad] [&>path]:stroke-black [&>path]:stroke-[5px]" />
 							<span className="text-xxs">About</span>
 						</Button>
 						<Button
@@ -411,13 +411,13 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 							size="icon-lg"
 							onClick={() => setDetailsTab('notes')}
 							className={cn(
-								'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
+								'relative flex flex-col justify-end rounded-full border bg-secondary-100',
 								detailsTab === 'notes'
 									? 'border-black'
 									: 'border-transparent hover:border-black',
 							)}
 						>
-							<MicrophoneIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
+							<MicrophoneIcon className="absolute left-1/2 top-1/2 size-8 !shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]" />
 							<span className="text-xxs">Notes</span>
 						</Button>
 						{miniGuestForms?.[0] ? (
@@ -430,13 +430,13 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 									setDetailsTab(miniGuestForms[0].title)
 								}
 								className={cn(
-									'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
+									'relative flex flex-col justify-end rounded-full border bg-secondary-100',
 									detailsTab?.split('-')[0] === miniGuestForms[0].title
 										? 'border-black'
 										: 'border-transparent hover:border-black',
 								)}
 							>
-								<ChecklistIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
+								<ChecklistIcon className="absolute left-1/2 top-1/2 size-8 !shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]" />
 								<span className="text-xxs">Form</span>
 							</Button>
 						) : null}
@@ -447,13 +447,13 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 								size="icon-lg"
 								onClick={() => setDetailsTab('bookedMeetings')}
 								className={cn(
-									'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
+									'relative flex flex-col justify-end rounded-full border bg-secondary-100',
 									detailsTab === 'bookedMeetings'
 										? 'border-black'
 										: 'border-transparent hover:border-black',
 								)}
 							>
-								<CalendarIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-8 !shrink-0" />
+								<CalendarIcon className="absolute left-1/2 top-1/2 size-8 !shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]" />
 								<span className="text-xxs">Meetings</span>
 							</Button>
 						) : null}
@@ -464,18 +464,18 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 								size="icon-lg"
 								onClick={() => setDetailsTab('registration-review')}
 								className={cn(
-									'relative rounded-full flex flex-col justify-end bg-secondary-100 border',
+									'relative flex flex-col justify-end rounded-full border bg-secondary-100',
 									detailsTab === 'registration-review'
 										? 'border-black'
 										: 'border-transparent hover:border-black',
 								)}
 							>
 								{guest.reviewStatus === ReviewStatus.PENDING ? (
-									<AlertCircleIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+									<AlertCircleIcon className="absolute left-1/2 top-1/2 size-6 !shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]" />
 								) : guest.reviewStatus === ReviewStatus.APPROVED ? (
-									<TickMarkIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+									<TickMarkIcon className="absolute left-1/2 top-1/2 size-6 !shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]" />
 								) : (
-									<XMarkIcon className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(50%+5px)] size-6 !shrink-0" />
+									<XMarkIcon className="absolute left-1/2 top-1/2 size-6 !shrink-0 -translate-x-1/2 -translate-y-[calc(50%+5px)]" />
 								)}
 								<span className="text-xxs">Review</span>
 							</Button>
@@ -489,7 +489,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 					initial={{opacity: 0}}
 					animate={{opacity: !detailsTab || detailsTab === 'about' ? 1 : 0}}
 					transition={{duration: 0.1, ease: 'easeInOut'}}
-					className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
+					className="mt-0 flex h-1/2 flex-grow flex-col outline-none"
 				>
 					<GuestSheetAbout
 						guest={guest}
@@ -509,7 +509,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 							initial={{opacity: 0}}
 							animate={{opacity: 1}}
 							transition={{duration: 0.1, ease: 'easeInOut'}}
-							className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
+							className="mt-0 flex h-1/2 flex-grow flex-col outline-none"
 						>
 							<GuestSheetNotes guest={guest} isAdmin={user.admin} />
 						</motion.div>
@@ -521,7 +521,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 							initial={{opacity: 0}}
 							animate={{opacity: 1}}
 							transition={{duration: 0.1, ease: 'easeInOut'}}
-							className="flex flex-col outline-none mt-0 h-1/2 flex-grow"
+							className="mt-0 flex h-1/2 flex-grow flex-col outline-none"
 						>
 							<ReviewRegistrationForm
 								registrationForm={registrationForm}
@@ -536,11 +536,11 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 							animate={{opacity: 1}}
 							transition={{duration: 0.1, ease: 'easeInOut'}}
 							className={cn(
-								'flex flex-col justify-between outline-none mt-0 grow',
+								'mt-0 flex grow flex-col justify-between outline-none',
 							)}
 						>
 							{meetingLinks?.length === 0 ? (
-								<div className="flex flex-col justify-start items-center h-full">
+								<div className="flex h-full flex-col items-center justify-start">
 									<EmptyState
 										title="No meeting calendars"
 										description="You haven't set any meeting calendars for this event"
@@ -553,7 +553,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 									/>
 								</div>
 							) : (
-								<div className="flex flex-col justify-start items-start h-full">
+								<div className="flex h-full flex-col items-start justify-start">
 									{meetingLinks?.length && meetingLinks.length > 1 ? (
 										<Select
 											value={selectedMeetingLink}
@@ -582,7 +582,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 										</Select>
 									) : null}
 									{selectedMeetingLink ? (
-										<div className="h-full w-full flex flex-col items-center">
+										<div className="flex h-full w-full flex-col items-center">
 											<div className="w-full text-left">
 												<Link
 													to={selectedMeetingLink}
@@ -597,7 +597,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 											<iframe
 												title="Hubspot Meeting"
 												src={`${selectedMeetingLink}?embed=true`}
-												className="w-full h-full"
+												className="h-full w-full"
 											/>
 										</div>
 									) : null}

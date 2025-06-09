@@ -49,11 +49,11 @@ function MultiSelect({
 					role="combobox"
 					aria-expanded={open}
 					className={cn(
-						'flex min-h-9 h-auto w-56 rounded-md border border-input bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 justify-between gap-2',
+						'flex h-auto min-h-9 w-56 justify-between gap-2 rounded-md border border-input bg-accent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:!border-input focus:!outline-none focus:!ring-1 focus:!ring-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
 					)}
 					onClick={() => setOpen(!open)}
 				>
-					<div className="flex gap-1 flex-wrap">
+					<div className="flex flex-wrap gap-1">
 						{selected.map(item => (
 							<Badge
 								variant="secondary"
@@ -63,7 +63,7 @@ function MultiSelect({
 								{item}
 								<button
 									type="button"
-									className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+									className="ml-1 rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
 									onKeyDown={e => {
 										if (e.key === 'Enter') {
 											handleUnselect(item)
@@ -81,10 +81,10 @@ function MultiSelect({
 							</Badge>
 						))}
 					</div>
-					<UnfoldMoreIcon className="h-4 w-4 text-muted-foreground shrink-0 opacity-50" />
+					<UnfoldMoreIcon className="h-4 w-4 shrink-0 text-muted-foreground opacity-50" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="p-0 w-[var(--radix-popover-trigger-width)]">
+			<PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
 				<Command className={className}>
 					<CommandInput placeholder="Search ..." />
 					<CommandList>

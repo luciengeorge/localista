@@ -186,11 +186,11 @@ export function MetricsGroup({
 	return (
 		<div
 			className={cn(
-				'border p-2 sm:p-6 sm:pt-4 rounded-xl bg-accent',
+				'rounded-xl border bg-accent p-2 sm:p-6 sm:pt-4',
 				className,
 			)}
 		>
-			<div className="flex justify-between items-center mb-2">
+			<div className="mb-2 flex items-center justify-between">
 				<h3>{title}</h3>
 				{icon
 					? React.createElement(icon, {
@@ -201,7 +201,7 @@ export function MetricsGroup({
 			<div
 				className={cn(
 					grid
-						? 'grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
+						? 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'
 						: 'flex flex-col',
 					'gap-4',
 					containerClassName,

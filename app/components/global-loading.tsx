@@ -50,8 +50,8 @@ export function GlobalLoading() {
 				/>
 			</div>
 			{delayedPending ? (
-				<div className="absolute top-3 right-3 flex items-center justify-center p-2 bg-accent rounded-md">
-					<LoaderCircle className="text-primary size-6 animate-spin" />
+				<div className="absolute right-3 top-3 flex items-center justify-center rounded-md bg-accent p-2">
+					<LoaderCircle className="size-6 animate-spin text-primary" />
 				</div>
 			) : null}
 		</>

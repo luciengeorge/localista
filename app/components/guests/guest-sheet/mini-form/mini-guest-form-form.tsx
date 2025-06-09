@@ -119,7 +119,7 @@ export function MiniGuestFormForm({
 				animate={{opacity: 1}}
 				transition={{duration: 0.1, ease: 'easeInOut'}}
 				className={cn(
-					'relative flex flex-col outline-none h-1/2 flex-grow bg-accent border rounded-md px-2 mt-0',
+					'relative mt-0 flex h-1/2 flex-grow flex-col rounded-md border bg-accent px-2 outline-none',
 				)}
 			>
 				<ScrollArea>
@@ -128,7 +128,7 @@ export function MiniGuestFormForm({
 						method="post"
 						action={formAction}
 						{...getFormProps(form)}
-						className="flex flex-col grow gap-3 justify-between overflow-y-auto px-1"
+						className="flex grow flex-col justify-between gap-3 overflow-y-auto px-1"
 					>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
@@ -172,7 +172,7 @@ export function MiniGuestFormForm({
 										})
 									}
 									variant="link"
-									className="group flex gap-3 items-center !outline-none !border-0 !ring-0"
+									className="group flex items-center gap-3 !border-0 !outline-none !ring-0"
 								>
 									<span>add a field</span>
 								</Button>
@@ -188,7 +188,7 @@ export function MiniGuestFormForm({
 			</motion.div>
 
 			{open ? (
-				<SheetFooter className="flex flex-row gap-3 items-center pt-3">
+				<SheetFooter className="flex flex-row items-center gap-3 pt-3">
 					<Button
 						type="button"
 						variant="default"
@@ -199,13 +199,13 @@ export function MiniGuestFormForm({
 					</Button>
 					<Button
 						type="button"
-						className="flex-1 relative"
+						className="relative flex-1"
 						disabled={isPending}
 						onClick={submit}
 						loading={isLoading}
 					>
 						{existingForm ? 'Update' : 'Add'}
-						<LoaderCircle className="size-5 absolute inset-y-0 h-full right-3 animate-spin" />
+						<LoaderCircle className="absolute inset-y-0 right-3 size-5 h-full animate-spin" />
 					</Button>
 				</SheetFooter>
 			) : null}

@@ -132,7 +132,7 @@ export default function GuestEdit({loaderData}: Route.ComponentProps) {
 			initial={{opacity: 0}}
 			animate={{opacity: 1}}
 			transition={{duration: 0.1, ease: 'easeInOut'}}
-			className="relative flex flex-col justify-between mt-0 !h-[0px] grow"
+			className="relative mt-0 flex !h-[0px] grow flex-col justify-between"
 		>
 			<ContactEdit
 				contact={contact}

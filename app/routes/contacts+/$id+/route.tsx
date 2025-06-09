@@ -1,10 +1,10 @@
 import {Error} from '@/components/error'
-import {serialize} from '@/routes/contacts'
 import {requireUser} from '@/utils/auth/auth.server'
 import {prisma} from '@/utils/data/db.server'
 import {invariantResponse} from '@epic-web/invariant'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {Outlet} from 'react-router'
+import {serialize} from '~/app/routes/contacts+/route'
 import type {Route} from './+types/route'
 
 export const ROUTE_ID = 'routes/contacts+/$id+/route'

@@ -51,7 +51,7 @@ export function RenameCustomFieldDialog({
 					<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<PenIcon className="size-6 text-primary" aria-hidden="true" />
 					</div>
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
+					<div className="mt-3 space-y-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<DialogHeader>
 							<DialogTitle>Rename column</DialogTitle>
 						</DialogHeader>

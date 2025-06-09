@@ -188,13 +188,13 @@ export function Communication({
 		<div className="space-y-4" key={communication.id}>
 			<div
 				className={cn(
-					'bg-white p-3 border-2 border-transparent rounded-lg flex flex-col gap-3 h-full',
+					'flex h-full flex-col gap-3 rounded-lg border-2 border-transparent bg-white p-3',
 					{
 						'border-emerald-500': fetcher.data?.email?.sentAt,
 					},
 				)}
 			>
-				<div className="flex items-start justify-between relative">
+				<div className="relative flex items-start justify-between">
 					<div className="space-y-2">
 						{communication.template.type ? (
 							<Badge variant="primary" className="gap-1">
@@ -224,7 +224,7 @@ export function Communication({
 				) : (
 					<>
 						<div className="grid grid-cols-[auto_1fr]">
-							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+							<div className="col-span-full mb-1 grid grid-cols-subgrid justify-start gap-x-3 align-baseline">
 								<div className="flex items-center gap-2">
 									<Mail02Icon className="size-5 text-gray-400" />
 									<span className="font-semibold">Subject</span>
@@ -233,7 +233,7 @@ export function Communication({
 									{communication.subject || communication.template.subject}
 								</span>
 							</div>
-							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+							<div className="col-span-full mb-1 grid grid-cols-subgrid justify-start gap-x-3 align-baseline">
 								<div className="flex items-center gap-2">
 									<SentIcon className="size-5 text-gray-400" />
 									<span className="font-semibold">from</span>
@@ -242,7 +242,7 @@ export function Communication({
 									{emailAccount?.email ? (
 										<>
 											<span className="shrink-0">{`${emailAccount.user.firstName} ${emailAccount.user.lastName}`}</span>
-											<div className="shrink-0 flex items-center text-sm">
+											<div className="flex shrink-0 items-center text-sm">
 												<ArrowLeft01Icon className="size-4" type="standard" />
 												{emailAccount.email}
 												<ArrowRight01Icon className="size-4" type="standard" />
@@ -255,12 +255,12 @@ export function Communication({
 									)}
 								</div>
 							</div>
-							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-1">
+							<div className="col-span-full mb-1 grid grid-cols-subgrid justify-start gap-x-3 align-baseline">
 								<div className="flex items-center gap-2">
 									<UserIcon className="size-5 text-gray-400" />
 									<span className="font-semibold">To</span>
 								</div>
-								<span className="flex items-center  overflow-scroll">
+								<span className="flex items-center overflow-scroll">
 									<span className="shrink-0">{`${contact.firstName} ${contact.lastName}`}</span>
 									<div className="flex items-center text-sm">
 										<ArrowLeft01Icon className="size-4" type="standard" />
@@ -269,7 +269,7 @@ export function Communication({
 									</div>
 								</span>
 							</div>
-							<div className="grid grid-cols-subgrid gap-x-3 col-span-full justify-start align-baseline mb-2">
+							<div className="col-span-full mb-2 grid grid-cols-subgrid justify-start gap-x-3 align-baseline">
 								<div className="flex items-center gap-2">
 									<EyeIcon className="size-5 text-gray-400" />
 									<span className="font-semibold">Preview</span>
@@ -279,7 +279,7 @@ export function Communication({
 										communication.template.previewText}
 								</span>
 							</div>
-							<div className="flex items-center space-x-2 min-h-6">
+							<div className="flex min-h-6 items-center space-x-2">
 								{isLoading ? (
 									<Skeleton className="h-6 w-48" />
 								) : fetcher.data ? (
@@ -312,7 +312,7 @@ export function Communication({
 							<iframe
 								title="Email Preview"
 								srcDoc={previewHtml}
-								className="grow shrink-0 mx-auto border rounded-lg bg-white w-full"
+								className="mx-auto w-full shrink-0 grow rounded-lg border bg-white"
 								sandbox="allow-same-origin allow-scripts"
 								ref={ref}
 								onLoad={adjustSize}

@@ -83,14 +83,14 @@ export default function AdminWidget({
 						onClick={() => setConfigFormOpen?.(true)}
 					>
 						<BrushIcon className="size-4 group-hover:!text-[#44BCFF]" />
-						<span className="group-hover:bg-gradient-to-r from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:text-transparent">
+						<span className="from-[#44BCFF] via-[#FF44EC] to-[#FF675E] bg-clip-text group-hover:bg-gradient-to-r group-hover:text-transparent">
 							Customise theme
 						</span>
 					</DropdownMenuItem>
 					<DropdownMenuItem asChild>
 						<Link
 							to={`/events/${event.id}/pages`}
-							className="w-full flex items-center gap-2"
+							className="flex w-full items-center gap-2"
 						>
 							<File01Icon className="size-4" />
 							<span>Manage pages</span>

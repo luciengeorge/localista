@@ -48,7 +48,7 @@ export function EventMenuBarItem({
 		<>
 			<MenubarItem
 				className={cn(
-					'cursor-pointer flex items-center gap-1 justify-between',
+					'flex cursor-pointer items-center justify-between gap-1',
 					{
 						'font-semibold': eventId === event.id,
 					},

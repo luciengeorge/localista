@@ -35,7 +35,7 @@ export default function EventDescription({
 				<article
 					className={cn(
 						textEventConfigProps.className,
-						'event-description prose prose-body lg:prose-xl [&>p]:leading-6 float-left',
+						'event-description prose-body prose float-left lg:prose-xl [&>p]:leading-6',
 					)}
 					dangerouslySetInnerHTML={{
 						__html: event.description,

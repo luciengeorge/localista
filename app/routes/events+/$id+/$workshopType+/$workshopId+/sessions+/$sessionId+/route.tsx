@@ -407,7 +407,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 								className="px-0"
 								onClick={() => setQrScannerOpen(true)}
 							>
-								<QrCodeIcon className="w-[32px] h-auto aspect-square text-primary" />
+								<QrCodeIcon className="aspect-square h-auto w-[32px] text-primary" />
 							</Button>
 						</TooltipTrigger>
 						<TooltipContent>Use Guest Pass Scanner</TooltipContent>
@@ -421,7 +421,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 										type="button"
 										variant="ghost"
 										size="icon"
-										className="p-0 hover:bg-accent group focus:outline-none text-xs"
+										className="group p-0 text-xs hover:bg-accent focus:outline-none"
 									>
 										<span className="sr-only">options</span>
 										<MoreVerticalCircle01Icon className="size-6" />
@@ -433,7 +433,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 						<DropdownMenuContent>
 							<DropdownMenuItem
 								asChild
-								className="w-full flex items-center justify-between"
+								className="flex w-full items-center justify-between"
 							>
 								<Link
 									to={`/events/${session.workshop.event.id}/${type}/${session.workshop.id}/sessions/${session.id}/edit?tab=${tab ?? 'guests'}`}
@@ -453,7 +453,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 									<Button
 										type="button"
 										variant="ghost"
-										className="!text-destructive hover:bg-destructive/10 w-full flex items-center justify-between px-2 py-1.5 h-auto"
+										className="flex h-auto w-full items-center justify-between px-2 py-1.5 !text-destructive hover:bg-destructive/10"
 									>
 										<span>Delete</span>
 										<Delete02Icon className="size-4" />
@@ -465,7 +465,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 				</div>
 			</div>
 
-			<div className="flex flex-col md:flex-row md:items-center gap-y-2 gap-x-4">
+			<div className="flex flex-col gap-x-4 gap-y-2 md:flex-row md:items-center">
 				<div className="flex items-center gap-x-2">
 					<UserIcon className="size-4 text-secondary" />
 					<p className="text-xs text-foreground">
@@ -475,9 +475,9 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 							: 'Not assigned'}
 					</p>
 				</div>
-				<div className="flex sm:items-center gap-x-2">
+				<div className="flex gap-x-2 sm:items-center">
 					<Clock01Icon className="size-4 text-secondary" />
-					<div className="flex flex-col sm:flex-row sm:items-center gap-x-2">
+					<div className="flex flex-col gap-x-2 sm:flex-row sm:items-center">
 						{sessionInProgress && session.startedAt ? (
 							<p className="text-xs text-foreground">
 								<span className="text-xs text-secondary">Started at: </span>
@@ -524,7 +524,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 				</div>
 			</div>
 
-			<div className="w-full py-4 border-b">
+			<div className="w-full border-b py-4">
 				<ConfirmDialog
 					open={startEndConfirmOpen}
 					setOpen={setStartEndConfirmOpen}
@@ -565,17 +565,17 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 				value={tab ?? 'guests'}
 				onValueChange={newTab => setTab(newTab || null)}
 			>
-				<TabsList className="bg-transparent flex items-center justify-start flex-nowrap h-auto">
+				<TabsList className="flex h-auto flex-nowrap items-center justify-start bg-transparent">
 					<TabsTrigger value="guests">Guests</TabsTrigger>
 					<TabsTrigger value="stats">Stats</TabsTrigger>
 				</TabsList>
-				<ScrollArea className="flex flex-col w-full flex-grow mt-2">
+				<ScrollArea className="mt-2 flex w-full flex-grow flex-col">
 					<TabsContent value="guests" className="px-2">
-						<div className="flex flex-col md:flex-row md:items-center gap-x-2">
-							<div className="flex-[2] mb-4">
+						<div className="flex flex-col gap-x-2 md:flex-row md:items-center">
+							<div className="mb-4 flex-[2]">
 								<SearchForm showClearButton placeholder="Search for a guest" />
 							</div>
-							<div className="flex-[1] flex flex-col sm:flex-row sm:items-center gap-y-2 gap-x-4 mb-4">
+							<div className="mb-4 flex flex-[1] flex-col gap-x-4 gap-y-2 sm:flex-row sm:items-center">
 								<Select
 									value={filter ?? 'all'}
 									onValueChange={newValue =>
@@ -595,7 +595,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 							</div>
 						</div>
 						{filteredGuests.length > 0 ? (
-							<div className="flex flex-col mb-1 gap-3">
+							<div className="mb-1 flex flex-col gap-3">
 								{filteredGuests.map(guest => (
 									<WorkshopGuestCard
 										key={guest.id}
@@ -624,11 +624,11 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 										: 'found'}
 								</p>
 								{filter === 'attending' ? (
-									<p className="text-center text-xs text-secondary mt-1">
+									<p className="mt-1 text-center text-xs text-secondary">
 										{searchQuery ? 'try adjusting your search or ' : ''}
 										<button
 											type="button"
-											className="outline-none text-xs inline text-primary hover:opacity-85 transition-opacity"
+											className="inline text-xs text-primary outline-none transition-opacity hover:opacity-85"
 											onClick={() => setFilter(null)}
 										>
 											mark some guests as{' '}
@@ -637,11 +637,11 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 										to see them here
 									</p>
 								) : (
-									<p className="text-center text-xs text-secondary mt-1">
+									<p className="mt-1 text-center text-xs text-secondary">
 										{searchQuery ? 'try adjusting your search or ' : ''}
 										<Link
 											to={`/events/${session.workshop.event.id}/guests`}
-											className="outline-none text-xs inline text-primary hover:opacity-85 transition-opacity"
+											className="inline text-xs text-primary outline-none transition-opacity hover:opacity-85"
 										>
 											add some guests to your event
 										</Link>{' '}
@@ -653,7 +653,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 					</TabsContent>
 					<TabsContent value="stats" className="px-2">
 						<div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
-							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
+							<Card className="flex flex-col justify-between lg:col-span-2 xl:col-span-1">
 								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 									<CardTitle className="text-sm font-medium">
 										Session Number
@@ -664,7 +664,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 									<div className="text-2xl font-bold">{session.number}</div>
 								</CardContent>
 							</Card>
-							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
+							<Card className="flex flex-col justify-between lg:col-span-2 xl:col-span-1">
 								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 									<CardTitle className="text-sm font-medium">
 										Session Duration
@@ -681,7 +681,7 @@ export default function SessionRoute({loaderData}: Route.ComponentProps) {
 									</div>
 								</CardContent>
 							</Card>
-							<Card className="lg:col-span-2 xl:col-span-1 flex flex-col justify-between">
+							<Card className="flex flex-col justify-between lg:col-span-2 xl:col-span-1">
 								<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
 									<CardTitle className="text-sm font-medium">
 										Attendance

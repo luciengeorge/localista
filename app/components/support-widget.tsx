@@ -43,7 +43,7 @@ export default function SupportWidget() {
 	function renderSupportInnerContent() {
 		return (
 			<>
-				<h3 className="text-xl font-heading w-full text-center normal-case">
+				<h3 className="w-full text-center font-heading text-xl normal-case">
 					How are we doing?
 				</h3>
 				<Link
@@ -81,7 +81,7 @@ export default function SupportWidget() {
 					<Link
 						to="http://wa.me/33610236783"
 						variant="unset"
-						className="text-green-500 hover:text-green-600 font-medium underline !inline-flex items-center gap-x-1 !px-0"
+						className="!inline-flex items-center gap-x-1 !px-0 font-medium text-green-500 underline hover:text-green-600"
 					>
 						<span>Whatsapp</span>
 						<WhatsAppIcon className="size-4" />
@@ -99,8 +99,8 @@ export default function SupportWidget() {
 				onClick={() => setIsOpen(true)}
 				variant="default"
 				size="icon"
-				className={cn('rounded-full hover:shadow-lg transition-shadow', {
-					'opacity-0 pointer-events-none touch-none': isOpen && !isMobile,
+				className={cn('rounded-full transition-shadow hover:shadow-lg', {
+					'pointer-events-none touch-none opacity-0': isOpen && !isMobile,
 				})}
 				aria-label="Open support widget"
 			>
@@ -117,14 +117,14 @@ export default function SupportWidget() {
 			) : isOpen ? (
 				<Card
 					id="support-widget-card"
-					className="absolute top-0 right-0 z-50 w-80 shadow-xl p-4"
+					className="absolute right-0 top-0 z-50 w-80 p-4 shadow-xl"
 				>
-					<CardContent className="!p-0 flex flex-col gap-y-3">
+					<CardContent className="flex flex-col gap-y-3 !p-0">
 						<Button
 							onClick={() => setIsOpen(false)}
 							size="icon"
 							variant="ghost-destructive"
-							className="absolute top-0 right-0 "
+							className="absolute right-0 top-0"
 							aria-label="Close support widget"
 						>
 							<XMarkIcon className="size-6" />

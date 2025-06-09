@@ -119,7 +119,7 @@ export function RegistrationFormField({
 	return (
 		<div
 			key={`field-${field.id}`}
-			className="w-full flex items-center gap-x-2"
+			className="flex w-full items-center gap-x-2"
 			ref={mode === 'default' ? undefined : setNodeRef}
 			style={mode === 'default' ? {} : style}
 			{...(mode === 'default' ? {} : attributes)}
@@ -130,7 +130,7 @@ export function RegistrationFormField({
 					{isPhone ? (
 						<>
 							{isHydrated ? (
-								<div className="w-full [&>div]:!w-full [&>div]:mt-2 mb-4">
+								<div className="mb-4 w-full [&>div]:mt-2 [&>div]:!w-full">
 									<Label {...labelProps} required={field.required}>
 										{field.label ?? capitalCase(field.name)}
 									</Label>
@@ -187,7 +187,7 @@ export function RegistrationFormField({
 							)}
 						</>
 					) : customFieldMetaData ? (
-						<div className="flex flex-col w-full">
+						<div className="flex w-full flex-col">
 							<Label {...labelProps} required={field.required}>
 								{field.label ?? capitalCase(field.name)}
 							</Label>
@@ -223,7 +223,7 @@ export function RegistrationFormField({
 				<>
 					<div
 						className={cn(
-							'flex items-center justify-between h-12 w-full rounded-xl px-3 text-sm shadow-sm border cursor-default bg-accent',
+							'flex h-12 w-full cursor-default items-center justify-between rounded-xl border bg-accent px-3 text-sm shadow-sm',
 							isDragging ? 'border-transparent' : 'border-border',
 						)}
 						style={{
@@ -244,7 +244,7 @@ export function RegistrationFormField({
 									{field.required ? (
 										<abbr
 											title="required"
-											className="absolute top-1/2 right-0 translate-x-2 -translate-y-1/2 no-underline ml-1 text-primary"
+											className="absolute right-0 top-1/2 ml-1 -translate-y-1/2 translate-x-2 text-primary no-underline"
 										>
 											*
 										</abbr>
@@ -267,7 +267,7 @@ export function RegistrationFormField({
 											variant="ghost"
 											size="icon-sm"
 											className={cn(
-												'p-0 hover:bg-accent group focus:outline-hidden text-xs',
+												'focus:outline-hidden group p-0 text-xs hover:bg-accent',
 												{
 													'hover:bg-transparent hover:opacity-85': color,
 												},
@@ -286,7 +286,7 @@ export function RegistrationFormField({
 								<DropdownMenuItem asChild>
 									<Button
 										variant="link"
-										className="w-full flex items-center justify-start gap-x-3 h-auto"
+										className="flex h-auto w-full items-center justify-start gap-x-3"
 										onClick={() => setEditField(field.id)}
 									>
 										<PenIcon className="size-4" />

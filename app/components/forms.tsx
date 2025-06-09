@@ -168,10 +168,10 @@ export const EmbeddedField = React.forwardRef<
 
 		return (
 			<>
-				<div className={cn('relative w-full mt-2', inputWrapperClassName)}>
+				<div className={cn('relative mt-2 w-full', inputWrapperClassName)}>
 					<abbr
 						title="required"
-						className={cn('no-underline mr-1', {
+						className={cn('mr-1 no-underline', {
 							'text-2xl text-primary': required,
 							'text-sm text-muted-foreground': !required && optional,
 						})}
@@ -200,7 +200,7 @@ export const EmbeddedField = React.forwardRef<
 						}}
 						className={cn(
 							inputClassName,
-							'max-w-full outline-none ring-0 focus:outline-none focus:ring-0 focus:border-transparent p-0 border-transparent text-foreground',
+							'max-w-full border-transparent p-0 text-foreground outline-none ring-0 focus:border-transparent focus:outline-none focus:ring-0',
 							{
 								'bg-accent': editing,
 								'!bg-destructive/10': hasErrors,
@@ -209,11 +209,11 @@ export const EmbeddedField = React.forwardRef<
 						)}
 					/>
 					{loading ? (
-						<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
-							<LoaderCircle className="size-4 text-primary animate-spin" />
+						<div className="absolute right-3 top-1/2 z-10 -translate-y-1/2">
+							<LoaderCircle className="size-4 animate-spin text-primary" />
 						</div>
 					) : suffix ? (
-						<div className="flex items-center pr-3 ml-2 z-10">
+						<div className="z-10 ml-2 flex items-center pr-3">
 							<span className="text-gray-500 sm:text-sm">{suffix}</span>
 						</div>
 					) : null}
@@ -285,7 +285,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 					) : null}
 				</div>
 				<div>
-					<div className={cn('mt-2 relative', inputWrapperClassName)}>
+					<div className={cn('relative mt-2', inputWrapperClassName)}>
 						{prefix ? (
 							<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
 								{prefix}
@@ -312,23 +312,23 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(
 								},
 								inputClassName,
 								{
-									'border-destructive-600 focus:!ring-destructive-600 focus:!border-destructive-600':
+									'border-destructive-600 focus:!border-destructive-600 focus:!ring-destructive-600':
 										errors && errors.length > 0,
 								},
 							)}
 						/>
 						{loading ? (
-							<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
-								<LoaderCircle className="size-4 text-primary animate-spin" />
+							<div className="absolute right-3 top-1/2 z-10 -translate-y-1/2">
+								<LoaderCircle className="size-4 animate-spin text-primary" />
 							</div>
 						) : suffix ? (
-							<div className="flex items-center pr-3 ml-2 z-10">
+							<div className="z-10 ml-2 flex items-center pr-3">
 								<span className="text-gray-500 sm:text-sm">{suffix}</span>
 							</div>
 						) : showClearButton && (inputProps?.value || valueControl) ? (
 							<button
 								type="button"
-								className="z-10 absolute right-3 inset-y-0 text-muted hover:text-destructive transition-colors"
+								className="absolute inset-y-0 right-3 z-10 text-muted transition-colors hover:text-destructive"
 								tabIndex={-1}
 								onClick={clearInput}
 							>
@@ -378,13 +378,13 @@ export const TextAreaField = React.forwardRef<
 					{required ? (
 						<abbr
 							title="required"
-							className="no-underline ml-1 text-primary text-lg"
+							className="ml-1 text-lg text-primary no-underline"
 						>
 							*
 						</abbr>
 					) : null}
 				</div>
-				<div className={cn('mt-2 relative', wrapperClassName)}>
+				<div className={cn('relative mt-2', wrapperClassName)}>
 					<TextArea
 						id={id}
 						aria-invalid={errorId ? true : undefined}
@@ -394,8 +394,8 @@ export const TextAreaField = React.forwardRef<
 						ref={ref}
 					/>
 					{loading ? (
-						<div className="absolute top-1/2 -translate-y-1/2 right-3 z-10">
-							<LoaderCircle className="size-4 text-primary animate-spin" />
+						<div className="absolute right-3 top-1/2 z-10 -translate-y-1/2">
+							<LoaderCircle className="size-4 animate-spin text-primary" />
 						</div>
 					) : null}
 				</div>
@@ -437,7 +437,7 @@ export const TipTapEditorField = React.forwardRef<
 					{required ? (
 						<abbr
 							title="required"
-							className="no-underline ml-1 text-primary text-lg"
+							className="ml-1 text-lg text-primary no-underline"
 						>
 							*
 						</abbr>
@@ -526,7 +526,7 @@ export function CheckboxField({
 					{required ? (
 						<abbr
 							title="required"
-							className="no-underline ml-1 text-primary text-lg"
+							className="ml-1 text-lg text-primary no-underline"
 						>
 							*
 						</abbr>
@@ -622,7 +622,7 @@ export function ComboboxField({
 				{required && labelProps.children ? (
 					<abbr
 						title="required"
-						className="no-underline ml-1 text-primary text-lg"
+						className="ml-1 text-lg text-primary no-underline"
 					>
 						*
 					</abbr>
@@ -648,7 +648,7 @@ export function ComboboxField({
 						aria-expanded={open}
 						className={cn(
 							INPUT_CLASSNAMES,
-							'[&>span]:justify-between [&>span]:w-full',
+							'[&>span]:w-full [&>span]:justify-between',
 							!selectedRecord && 'text-muted-foreground',
 							inputClassName,
 						)}
@@ -658,7 +658,7 @@ export function ComboboxField({
 						{selectedRecord
 							? selectedRecord.name
 							: props.placeholder || 'Select...'}
-						<UnfoldMoreIcon className="size-4 text-muted-foreground ml-2 shrink-0 opacity-50" />
+						<UnfoldMoreIcon className="ml-2 size-4 shrink-0 text-muted-foreground opacity-50" />
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent
@@ -679,7 +679,7 @@ export function ComboboxField({
 									>
 										{record.name}
 										{selectedValue === record.value && (
-											<TickMarkIcon className="size-4 text-primary shrink-0" />
+											<TickMarkIcon className="size-4 shrink-0 text-primary" />
 										)}
 									</CommandItem>
 								))}
@@ -742,7 +742,7 @@ export const SwitchField = forwardRef<HTMLInputElement, SwitchFieldProps>(
 		)
 
 		return (
-			<div className="flex flex-col gap-y-2 mb-6">
+			<div className="mb-6 flex flex-col gap-y-2">
 				<input
 					{...inputProps}
 					ref={ref}
@@ -801,7 +801,7 @@ export function CalendarField({
 			<Label {...labelProps} />
 			<input {...inputProps} />
 			<Popover>
-				<div className="w-fit flex items-center gap-x-2 my-2">
+				<div className="my-2 flex w-fit items-center gap-x-2">
 					<PopoverTrigger asChild>
 						<Button
 							id="date"
@@ -825,7 +825,7 @@ export function CalendarField({
 					{dateField.value && showClearButton ? (
 						<button type="button" onClick={() => dateField.change(undefined)}>
 							<span className="sr-only">clear date</span>
-							<XMarkIcon className="size-4 text-muted hover:text-destructive transition-colors" />
+							<XMarkIcon className="size-4 text-muted transition-colors hover:text-destructive" />
 						</button>
 					) : null}
 				</div>
@@ -844,7 +844,7 @@ export function CalendarField({
 						}}
 					/>
 					<Separator />
-					<div className="p-4 flex items-center justify-center">
+					<div className="flex items-center justify-center p-4">
 						<TimePicker
 							date={dateField.value}
 							setDate={dateField.change}

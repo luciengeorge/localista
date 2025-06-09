@@ -91,19 +91,19 @@ export function ChannelForm({
 			>
 				<SelectTrigger
 					className={cn({
-						'!bg-[#62b02f]/30 !border-[#62b02f] [&_svg]:fill-[#62b02f] [&_svg]:!opacity-100 !outline-none !ring-0':
+						'!border-[#62b02f] !bg-[#62b02f]/30 !outline-none !ring-0 [&_svg]:fill-[#62b02f] [&_svg]:!opacity-100':
 							preferredCommunicationChannelField.value === Channel.WHATSAPP,
-						'!bg-[#d25000]/30 !border-[#d25000] [&_path]:fill-[#d25000] [&_svg]:!opacity-100 !outline-none !ring-0':
+						'!border-[#d25000] !bg-[#d25000]/30 !outline-none !ring-0 [&_path]:fill-[#d25000] [&_svg]:!opacity-100':
 							preferredCommunicationChannelField.value === Channel.EMAIL,
-						'!bg-[#ca87b4]/30 !border-[#ca87b4] [&_path]:fill-[#ca87b4] [&_svg]:!opacity-100 !outline-none !ring-0':
+						'!border-[#ca87b4] !bg-[#ca87b4]/30 !outline-none !ring-0 [&_path]:fill-[#ca87b4] [&_svg]:!opacity-100':
 							preferredCommunicationChannelField.value === Channel.INSTAGRAM,
-						'!bg-[#2a54eb]/30 !border-[#2a54eb] [&_path]:fill-[#2a54eb] [&_svg]:!opacity-100 !outline-none !ring-0':
+						'!border-[#2a54eb] !bg-[#2a54eb]/30 !outline-none !ring-0 [&_path]:fill-[#2a54eb] [&_svg]:!opacity-100':
 							preferredCommunicationChannelField.value === Channel.TELEGRAM,
-						'!bg-[#0b66c2]/30 !border-[#0b66c2] [&_path]:fill-[#0b66c2] [&_svg]:!opacity-100  !outline-none !ring-0':
+						'!border-[#0b66c2] !bg-[#0b66c2]/30 !outline-none !ring-0 [&_path]:fill-[#0b66c2] [&_svg]:!opacity-100':
 							preferredCommunicationChannelField.value === Channel.LINKEDIN,
-						'!bg-black/30 !border-black [&_path]:fill-black [&_svg]:!opacity-100 !outline-none !ring-0':
+						'!border-black !bg-black/30 !outline-none !ring-0 [&_path]:fill-black [&_svg]:!opacity-100':
 							preferredCommunicationChannelField.value === Channel.TWITTER,
-						'!bg-red-600/30 !border-red-600 [&_path]:fill-red-600 [&_svg]:!opacity-100 !outline-none !ring-0':
+						'!border-red-600 !bg-red-600/30 !outline-none !ring-0 [&_path]:fill-red-600 [&_svg]:!opacity-100':
 							preferredCommunicationChannelField.value === Channel.SMS,
 					})}
 				>
@@ -112,7 +112,7 @@ export function ChannelForm({
 				<SelectContent>
 					{channelValues.map(channel => (
 						<SelectItem
-							className="text-secondary-950 group"
+							className="group text-secondary-950"
 							value={channel}
 							key={channel}
 						>
@@ -128,7 +128,7 @@ export function ChannelForm({
 										'bg-red-600': channel === Channel.SMS,
 									})}
 								/>{' '}
-								<span className="text-secondary-950 font-heading">
+								<span className="font-heading text-secondary-950">
 									{channel}
 								</span>
 							</div>

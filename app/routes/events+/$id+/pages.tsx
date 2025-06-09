@@ -235,8 +235,8 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 			/>
 
 			<div className="flex flex-col pb-[150px] md:pb-0">
-				<h1 className="font-unbounded mb-2">Design your event page</h1>
-				<div className="flex gap-x-8 grow items-center relative overflow-x-auto mb-2">
+				<h1 className="mb-2 font-unbounded">Design your event page</h1>
+				<div className="relative mb-2 flex grow items-center gap-x-8 overflow-x-auto">
 					<TabsLink
 						to="?tab=landing"
 						prefetch="intent"
@@ -249,7 +249,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 					</TabsLink>
 				</div>
 				<div
-					className="relative w-full rounded-xl border overflow-hidden"
+					className="relative w-full overflow-hidden rounded-xl border"
 					style={{
 						backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
 						borderColor: eventConfig?.bgColor
@@ -260,7 +260,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 				>
 					<div className="flex">
 						<ArticleContainer
-							className="max-sm:pt-10 flex-grow p-4 sm:p-10"
+							className="flex-grow p-4 max-sm:pt-10 sm:p-10"
 							size="lg"
 						>
 							{tab === 'landing' ? (

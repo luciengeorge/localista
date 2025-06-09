@@ -17,10 +17,10 @@ export function Group({
 	return (
 		<Link
 			to={`/groups/${group.id}`}
-			className="flex flex-col items-start justify-between gap-x-6 gap-y-4 py-2 sm:flex-nowrap bg-accent border rounded-lg px-3 mb-3 hover:bg-white"
+			className="mb-3 flex flex-col items-start justify-between gap-x-6 gap-y-4 rounded-lg border bg-accent px-3 py-2 hover:bg-white sm:flex-nowrap"
 		>
 			<div className="w-full">
-				<div className="flex items-center justify-between w-full">
+				<div className="flex w-full items-center justify-between">
 					<p className="text-sm font-semibold leading-6 text-gray-900">
 						{group.name}
 					</p>
@@ -41,8 +41,8 @@ export function Group({
 					) : null}
 				</dl>
 			</div>
-			<div className="flex items-center justify-between w-full">
-				<div className="flex items-center justify-between gap-x-2 w-full">
+			<div className="flex w-full items-center justify-between">
+				<div className="flex w-full items-center justify-between gap-x-2">
 					<p className="text-xs text-secondary-900">
 						{group.user.firstName} {group.user.lastName}
 					</p>

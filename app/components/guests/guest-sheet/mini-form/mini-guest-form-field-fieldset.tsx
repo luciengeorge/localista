@@ -70,7 +70,7 @@ export function MiniguestFormFieldFieldset({
 					className="group"
 				>
 					<div className="sr-only">Delete field number {index}</div>
-					<XMarkIcon className="text-secondary-950 group-hover:text-primary size-4" />
+					<XMarkIcon className="size-4 text-secondary-950 group-hover:text-primary" />
 				</button>
 			</div>
 

@@ -59,7 +59,7 @@ export function Meeting({meeting, eventId}: Props) {
 	return (
 		<Card>
 			<CardHeader>
-				<div className="flex items-center gap-2 justify-between">
+				<div className="flex items-center justify-between gap-2">
 					<CardTitle>{meeting.title}</CardTitle>
 					{meeting.outcome ? (
 						<Badge

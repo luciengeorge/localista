@@ -1,10 +1,10 @@
-import {type LoaderReturnType} from '@/routes/contacts'
 import {type ContactSchema} from '@/utils/contacts/schemas'
 import {cn} from '@/utils/misc/misc'
 import {FilterHorizontalIcon, ViewIcon, ViewOffIcon} from '@hugeicons/react'
 import {type CustomField} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useState} from 'react'
+import {type LoaderReturnType} from '~/app/routes/contacts+/route'
 import {CustomFieldFormDialog} from '../custom-field-form-dialog'
 import {type PaginationProps} from '../pagination'
 import {SearchForm} from '../search-form'
@@ -59,9 +59,9 @@ export function Contacts({
 
 	return (
 		<>
-			<div className="lg:flex lg:items-center justify-between my-2 gap-10 space-y-3 lg:space-y-0">
-				<div className="flex flex-col lg:flex-row items-start lg:items-center grow gap-3">
-					<div className="lg:max-w-md xl:max-w-lg w-full lg:w-auto grow shrink-0">
+			<div className="my-2 justify-between gap-10 space-y-3 lg:flex lg:items-center lg:space-y-0">
+				<div className="flex grow flex-col items-start gap-3 lg:flex-row lg:items-center">
+					<div className="w-full shrink-0 grow lg:w-auto lg:max-w-md xl:max-w-lg">
 						<SearchForm />
 					</div>
 
@@ -70,12 +70,12 @@ export function Contacts({
 						actions={actions}
 					/>
 				</div>
-				<div className="mt-4 lg:mt-0 flex gap-3 shrink-0 justify-end">
+				<div className="mt-4 flex shrink-0 justify-end gap-3 lg:mt-0">
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							className={cn(
 								buttonVariants({variant: 'default'}),
-								'gap-3 hidden md:flex',
+								'hidden gap-3 md:flex',
 							)}
 						>
 							<FilterHorizontalIcon className="size-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function Contacts({
 
 						<DropdownMenuContent align="end" className="max-w-xs">
 							<DropdownMenuLabel>Toggle column visibility</DropdownMenuLabel>
-							<p className="text-xs px-2">
+							<p className="px-2 text-xs">
 								Control which columns appear in your CRM
 							</p>
 							<DropdownMenuSeparator />
@@ -93,7 +93,7 @@ export function Contacts({
 									<DropdownMenuItem
 										asChild
 										key={column}
-										className="flex items-center gap-x-3 w-full gap-3"
+										className="flex w-full items-center gap-3 gap-x-3"
 									>
 										<VisibilityForm column={column}>
 											{hiddenColumns.includes(column) ? (
@@ -132,7 +132,7 @@ export function Contacts({
 
 export function EmptyState({children}: {children: React.ReactNode}) {
 	return (
-		<div className="grow flex flex-col items-center justify-center gap-10">
+		<div className="flex grow flex-col items-center justify-center gap-10">
 			{children}
 		</div>
 	)

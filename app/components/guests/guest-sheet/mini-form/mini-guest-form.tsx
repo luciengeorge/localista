@@ -148,7 +148,7 @@ export function MiniGuestForm({
 
 	return !contactId ? (
 		Array.from({length: 5}).map((_v, i) => (
-			<Skeleton className="rounded-md w-full h-9 mb-3" key={i} />
+			<Skeleton className="mb-3 h-9 w-full rounded-md" key={i} />
 		))
 	) : (
 		<motion.div
@@ -156,7 +156,7 @@ export function MiniGuestForm({
 			animate={{opacity: 1}}
 			transition={{duration: 0.1, ease: 'easeInOut'}}
 			className={cn(
-				'relative flex flex-col outline-none h-1/2 flex-grow bg-accent border rounded-md px-2 mt-0',
+				'relative mt-0 flex h-1/2 flex-grow flex-col rounded-md border bg-accent px-2 outline-none',
 			)}
 		>
 			<Button
@@ -164,7 +164,7 @@ export function MiniGuestForm({
 				variant="ghost"
 				size="sm"
 				onClick={() => setDetailsTab(title + '-edit')}
-				className="absolute z-10 top-1 right-1 text-muted-foreground hover:text-primary"
+				className="absolute right-1 top-1 z-10 text-muted-foreground hover:text-primary"
 			>
 				<span>Edit Form</span>
 				<PenIcon className="size-4" />

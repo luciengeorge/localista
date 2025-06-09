@@ -24,7 +24,7 @@ export default function HintTooltip({
 		<HybridTooltip onOpenChange={setOpen}>
 			<HybridTooltipTrigger
 				className={cn(
-					'p-2 rounded-md',
+					'rounded-md p-2',
 					{
 						'bg-muted/25': variant === 'info' && open,
 						'bg-warning-50': variant === 'warning' && open,
@@ -43,8 +43,8 @@ export default function HintTooltip({
 			</HybridTooltipTrigger>
 			<HybridTooltipContent
 				className={cn({
-					'text-warning-800 bg-warning-200': variant === 'warning',
-					'text-destructive-800 bg-destructive-200': variant === 'destructive',
+					'bg-warning-200 text-warning-800': variant === 'warning',
+					'bg-destructive-200 text-destructive-800': variant === 'destructive',
 				})}
 			>
 				{text}

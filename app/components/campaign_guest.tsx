@@ -38,7 +38,7 @@ export function CampaignGuest({
 			<Link
 				key={guest.id}
 				className={cn(
-					'flex flex-col relative items-start gap-2 !text-foreground rounded-lg border p-3 text-left text-sm transition-all hover:bg-accent',
+					'relative flex flex-col items-start gap-2 rounded-lg border p-3 text-left text-sm !text-foreground transition-all hover:bg-accent',
 					isSelected ? 'bg-secondary-100' : 'bg-white',
 					{'opacity-50': !guest.contact.email},
 				)}
@@ -46,7 +46,7 @@ export function CampaignGuest({
 			>
 				{guest.contact.email ? null : (
 					<HybridTooltip>
-						<HybridTooltipTrigger className="absolute top-3 right-3">
+						<HybridTooltipTrigger className="absolute right-3 top-3">
 							<Alert01Icon className="size-4" />
 						</HybridTooltipTrigger>
 						<HybridTooltipContent>

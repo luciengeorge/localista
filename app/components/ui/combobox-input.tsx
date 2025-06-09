@@ -189,7 +189,7 @@ export default function ComboBoxInput({
 								)
 									handleNewOption(newOptionInputRef.current.value)
 							}}
-							className="m-2 mt-0 grow bg-secondary-100 rounded-none !border-0 focus:!border-muted !ring-transparent focus:!ring-transparent !outline-none !ring-0"
+							className="m-2 mt-0 grow rounded-none !border-0 bg-secondary-100 !outline-none !ring-0 !ring-transparent focus:!border-muted focus:!ring-transparent"
 						/>
 						<button
 							type="button"
@@ -213,7 +213,7 @@ export default function ComboBoxInput({
 							setNewOptionFormOpen(true)
 							newOptionInputRef.current?.focus()
 						}}
-						className="text-muted hover:text-primary gap-x-2 text-sm w-full"
+						className="w-full gap-x-2 text-sm text-muted hover:text-primary"
 						size="sm"
 					>
 						<PlusSignIcon className="size-4" />
@@ -236,7 +236,7 @@ export default function ComboBoxInput({
 				/>
 			) : null}
 			<Popover open={open} onOpenChange={setOpen} modal={true}>
-				<PopoverTrigger className="w-full mt-2" asChild>
+				<PopoverTrigger className="mt-2 w-full" asChild>
 					<Button
 						type="button"
 						variant="default"
@@ -282,7 +282,7 @@ export default function ComboBoxInput({
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent
-					className="!max-w-none w-[--radix-popover-trigger-width] rounded-md overflow-hidden"
+					className="w-[--radix-popover-trigger-width] !max-w-none overflow-hidden rounded-md"
 					align="start"
 				>
 					<Command shouldFilter={false} value={value}>
@@ -293,7 +293,7 @@ export default function ComboBoxInput({
 							}
 							onValueChange={value => setQueryValue(value)}
 						/>
-						<CommandList className="pb-0 h-full">
+						<CommandList className="h-full pb-0">
 							<ScrollArea viewPortClassName="!max-h-[calc(var(--radix-popover-content-available-height)-100px)]">
 								{filteredOptions.length === 0 ? (
 									<CommandEmpty>
@@ -325,7 +325,7 @@ export default function ComboBoxInput({
 															})}
 														>
 															{group !== 'Ungrouped' ? (
-																<p className="text-xs text-border w-full text-center">
+																<p className="w-full text-center text-xs text-border">
 																	{group}
 																</p>
 															) : null}

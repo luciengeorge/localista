@@ -34,7 +34,7 @@ export function CRMViewSelect({view, onViewChange}: ViewSelectProps) {
 	return (
 		<ToggleGroup
 			type="single"
-			className="shrink-0 border rounded-lg"
+			className="shrink-0 rounded-lg border"
 			value={view}
 			onValueChange={handleViewChange}
 		>

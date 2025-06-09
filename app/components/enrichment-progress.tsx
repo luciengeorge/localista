@@ -145,11 +145,11 @@ export function EnrichmentProgress({
 			</AlertTitle>
 			<AlertDescription>
 				{inProgress ? (
-					<div className="relative h-12 overflow-hidden border border-gray-100 rounded-md bg-gray-50">
+					<div className="relative h-12 overflow-hidden rounded-md border border-gray-100 bg-gray-50">
 						{services.map((service, index) => (
 							<div
 								key={service.name}
-								className={`absolute inset-0 py-2 px-3 flex items-center transition-all duration-500 ease-in-out ${
+								className={`absolute inset-0 flex items-center px-3 py-2 transition-all duration-500 ease-in-out ${
 									index < activeIndex
 										? '-translate-y-full opacity-0'
 										: index > activeIndex
@@ -158,21 +158,21 @@ export function EnrichmentProgress({
 								}`}
 							>
 								<div
-									className="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-xs mr-3"
+									className="mr-3 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white"
 									style={{backgroundColor: service.color}}
 								>
 									{service.name.charAt(0)}
 								</div>
 
-								<span className="font-medium flex-1">{service.name}</span>
+								<span className="flex-1 font-medium">{service.name}</span>
 
 								<div className="ml-2">
 									{service.status === 'pending' && (
-										<span className="text-gray-400 text-xs">Waiting</span>
+										<span className="text-xs text-gray-400">Waiting</span>
 									)}
 
 									{service.status === 'processing' ? (
-										<LoaderCircle className="size-5 text-primary animate-spin" />
+										<LoaderCircle className="size-5 animate-spin text-primary" />
 									) : null}
 
 									{service.status === 'completed' && (
@@ -193,7 +193,7 @@ export function EnrichmentProgress({
 				) : null}
 
 				{!inProgress && run?.output?.status === 'success' && (
-					<div className="text-sm text-success mt-2">
+					<div className="mt-2 text-sm text-success">
 						Successfully enriched contact information.
 					</div>
 				)}

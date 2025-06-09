@@ -284,7 +284,7 @@ export function FieldForm({
 							<Button
 								type="button"
 								variant="unset"
-								className="block px-0 text-primary hover:opacity-85 mb-2 !-mt-4 underline"
+								className="!-mt-4 mb-2 block px-0 text-primary underline hover:opacity-85"
 								onClick={() => {
 									openNewcustomFieldForm()
 									setOpen(false)
@@ -294,7 +294,7 @@ export function FieldForm({
 							</Button>
 						) : null}
 					</div>
-					<div className="flex gap-x-4 items-start">
+					<div className="flex items-start gap-x-4">
 						<Field
 							className="flex-1"
 							labelProps={{
@@ -322,7 +322,7 @@ export function FieldForm({
 							errors={fieldFormFields.placeholder.errors}
 						/>
 					</div>
-					<div className="flex flex-1 flex-col mb-4">
+					<div className="mb-4 flex flex-1 flex-col">
 						<SwitchField
 							inputProps={getInputProps(fieldFormFields.required, {
 								type: 'hidden',

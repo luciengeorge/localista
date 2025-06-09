@@ -1,6 +1,5 @@
 {
   "typescript.preferences.autoImportFileExcludePatterns": [
-    "react-router",
     "@remix-run/server-runtime",
     "@remix-run/router",
     "express",

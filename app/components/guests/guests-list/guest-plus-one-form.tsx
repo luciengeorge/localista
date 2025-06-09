@@ -48,7 +48,7 @@ export function GuestPlusOneForm({guestId}: {guestId: string}) {
 			<AuthenticityTokenInput />
 			<HoneypotInputs />
 			<Label htmlFor={fields.plusOnes.id}>Plus Ones</Label>
-			<div className="flex items-center gap-4 mt-2">
+			<div className="mt-2 flex items-center gap-4">
 				<Button
 					variant="default"
 					size="icon"

@@ -93,15 +93,15 @@ export function CellHeaderSortable<TData>({
 			<DropdownMenuTrigger asChild>
 				<Button
 					variant="link"
-					className="-ml-3 h-8 data-[state=open]:bg-accent w-full"
+					className="-ml-3 h-8 w-full data-[state=open]:bg-accent"
 				>
 					<span className="capitalize">{title}</span>
 					{column.getIsSorted() === 'desc' ? (
-						<ArrowDown className="w-4 h-4 ml-2" />
+						<ArrowDown className="ml-2 h-4 w-4" />
 					) : column.getIsSorted() === 'asc' ? (
-						<ArrowUp className="w-4 h-4 ml-2" />
+						<ArrowUp className="ml-2 h-4 w-4" />
 					) : (
-						<ArrowUpDown className="w-4 h-4 ml-2" />
+						<ArrowUpDown className="ml-2 h-4 w-4" />
 					)}
 				</Button>
 			</DropdownMenuTrigger>
@@ -123,7 +123,7 @@ export function CellRowWithTooltip({values}: {values: Array<string>}) {
 	return (
 		<Tooltip>
 			<TooltipTrigger>
-				<div className="truncate w-[250px] hover:cursor-pointer text-left">
+				<div className="w-[250px] truncate text-left hover:cursor-pointer">
 					{values.map((item, index) => (
 						<span key={index}>
 							<small className="text-sm font-medium leading-none">{item}</small>
@@ -178,7 +178,7 @@ function HeaderCell({
 				header.column.columnDef.meta?.align
 					? `text-${header.column.columnDef.meta?.align}`
 					: 'text-center',
-				'relative border-b groupe',
+				'groupe relative border-b',
 			)}
 			scope="col"
 			style={{width: `calc(var(--header-${header?.id}-size) * 1px)`, ...style}}
@@ -212,7 +212,7 @@ function HeaderCell({
 						}`,
 					}}
 				>
-					<div className="absolute top-0 right-0 h-full w-0.5 bg-border hover:bg-primary/50" />
+					<div className="absolute right-0 top-0 h-full w-0.5 bg-border hover:bg-primary/50" />
 				</div>
 			) : null}
 		</TableHead>
@@ -394,7 +394,7 @@ function LocalistaTable({
 		>
 			<div
 				ref={parentRef}
-				className="overflow-auto min-w-full maw-w-full w-[100dvw] h-[70dvh]"
+				className="maw-w-full h-[70dvh] w-[100dvw] min-w-full overflow-auto"
 			>
 				<div
 					style={{
@@ -410,9 +410,9 @@ function LocalistaTable({
 							...columnSizeVars,
 							width: table.getTotalSize(),
 						}}
-						className="caption-bottom text-sm border-separate border-spacing-0 min-w-full table-fixed"
+						className="min-w-full table-fixed caption-bottom border-separate border-spacing-0 text-sm"
 					>
-						<TableHeader className="h-12 sticky top-0 bg-background z-10">
+						<TableHeader className="sticky top-0 z-10 h-12 bg-background">
 							{table.getHeaderGroups().map(headerGroup => (
 								<TableRow key={headerGroup.id}>
 									<SortableContext

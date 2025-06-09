@@ -38,7 +38,7 @@ export default function Settings() {
 		<>
 			<div>
 				<nav
-					className="flex gap-x-8 items-center justify-center overflow-x-auto"
+					className="flex items-center justify-center gap-x-8 overflow-x-auto"
 					aria-label="Tabs"
 				>
 					{tabs.map(tab => (
@@ -46,24 +46,24 @@ export default function Settings() {
 							key={tab.name}
 							to={tab.href}
 							className={cn(
-								'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium shrink-0 z-10',
+								'group z-10 inline-flex shrink-0 items-center border-b-2 px-1 py-4 text-sm font-medium',
 								pathName === tab.href
 									? 'border-primary text-primary'
 									: 'border-transparent text-muted-foreground hover:text-primary',
 							)}
 						>
 							<tab.icon
-								className={cn('-ml-0.5 sm:mr-2 shrink-0 size-5')}
+								className={cn('-ml-0.5 size-5 shrink-0 sm:mr-2')}
 								aria-hidden="true"
 							/>
-							<span className="shrink-0 sr-only sm:not-sr-only">
+							<span className="sr-only shrink-0 sm:not-sr-only">
 								{tab.name}
 							</span>
 						</NavLink>
 					))}
 				</nav>
 			</div>
-			<div className="border p-6 rounded-xl -mt-px max-w-screen-md mx-auto w-full">
+			<div className="mx-auto -mt-px w-full max-w-screen-md rounded-xl border p-6">
 				<Outlet />
 			</div>
 		</>

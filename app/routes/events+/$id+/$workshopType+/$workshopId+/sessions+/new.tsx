@@ -255,7 +255,7 @@ export default function NewSessionRoute({loaderData}: Route.ComponentProps) {
 							<SelectContent>
 								{clientUsers.map(user => (
 									<SelectItem
-										className="text-secondary-950 group"
+										className="group text-secondary-950"
 										value={user.id}
 										key={`client-user-${user.id}`}
 									>
@@ -272,7 +272,7 @@ export default function NewSessionRoute({loaderData}: Route.ComponentProps) {
 						</InputErrorWrapper>
 					</div>
 
-					<div className="grow grid grid-cols-[auto_1fr]">
+					<div className="grid grow grid-cols-[auto_1fr]">
 						<CalendarField
 							showClearButton
 							wrapperProps={{

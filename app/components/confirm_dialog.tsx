@@ -98,7 +98,7 @@ export function ConfirmDialog({
 				<ResponsiveDialogTrigger asChild>{children}</ResponsiveDialogTrigger>
 			) : null}
 			<ResponsiveDialogContent>
-				<div className="sm:flex sm:items-start mt-3">
+				<div className="mt-3 sm:flex sm:items-start">
 					<div
 						className={cn(
 							'mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0',
@@ -124,7 +124,7 @@ export function ConfirmDialog({
 							/>
 						)}
 					</div>
-					<div className="text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
+					<div className="space-y-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<ResponsiveDialogHeader>
 							<ResponsiveDialogTitle>{title}</ResponsiveDialogTitle>
 						</ResponsiveDialogHeader>
@@ -138,7 +138,7 @@ export function ConfirmDialog({
 						) : null}
 					</div>
 				</div>
-				<div className="mt-5 sm:mt-4 flex flex-col sm:flex-row-reverse gap-x-3 gap-y-2">
+				<div className="mt-5 flex flex-col gap-x-3 gap-y-2 sm:mt-4 sm:flex-row-reverse">
 					<Button
 						type="button"
 						variant={
@@ -153,7 +153,7 @@ export function ConfirmDialog({
 							onConfirm()
 							setOpen(false)
 						}}
-						className="w-full sm:w-fit relative gap-0"
+						className="relative w-full gap-0 sm:w-fit"
 						{...(longPress
 							? {
 									onPointerDown: handlePressStart,
@@ -175,9 +175,9 @@ export function ConfirmDialog({
 									}}
 									transition={{duration: 0.2, ease: 'easeOut'}}
 								>
-									<div className="relative flex items-center justify-center size-8">
+									<div className="relative flex size-8 items-center justify-center">
 										{isPressing ? <CircularProgress /> : null}
-										<span className="absolute font-mono font-semibold text-sm">
+										<span className="absolute font-mono text-sm font-semibold">
 											{count}
 										</span>
 									</div>

@@ -99,8 +99,8 @@ export function CalendarDropdown({
 				id="calendar-dropdown-content"
 				aria-labelledby="calendar-dropdown"
 			>
-				<div className="text-left py-2 px-4">
-					<h3 className="text-base normal-case font-body font-medium">
+				<div className="px-4 py-2 text-left">
+					<h3 className="font-body text-base font-medium normal-case">
 						Add to Calendar
 					</h3>
 					<p className="text-xs text-muted-foreground">Pick yours below.</p>
@@ -113,12 +113,12 @@ export function CalendarDropdown({
 						rel="noreferrer"
 						className={cn(
 							buttonVariants({variant: 'link'}),
-							'flex items-center gap-3 w-full text-left justify-start text-secondary-950 group hover:bg-secondary-100 transition-all',
+							'group flex w-full items-center justify-start gap-3 text-left text-secondary-950 transition-all hover:bg-secondary-100',
 						)}
 						download={name === 'Apple'}
 					>
-						<Icon className="size-4 group-hover:fill-primary group-hover:scale-110 transition-all" />
-						<span className="group-hover:text-primary transition-all">
+						<Icon className="size-4 transition-all group-hover:scale-110 group-hover:fill-primary" />
+						<span className="transition-all group-hover:text-primary">
 							{name}
 						</span>
 					</Link>

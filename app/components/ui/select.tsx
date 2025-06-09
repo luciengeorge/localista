@@ -22,7 +22,7 @@ const SelectTrigger = React.forwardRef<
 	<SelectPrimitive.Trigger
 		ref={ref}
 		className={cn(
-			'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring focus:border-primary disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+			'flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-border bg-accent px-3 py-2 text-sm shadow-sm ring-offset-background placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
 			className,
 		)}
 		{...props}
@@ -30,7 +30,7 @@ const SelectTrigger = React.forwardRef<
 		{children}
 		<SelectPrimitive.Icon className="ml-2" asChild>
 			{loading ? (
-				<LoaderCircle className="size-4 text-primary animate-spin" />
+				<LoaderCircle className="size-4 animate-spin text-primary" />
 			) : (
 				icon || (
 					<UnfoldMoreIcon className={cn('size-4 opacity-50', iconClassName)} />
@@ -139,7 +139,7 @@ const SelectItem = React.forwardRef<
 		ref={ref}
 		disabled={locked}
 		className={cn(
-			'relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-secondary-100 hover:bg-secondary-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+			'relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none hover:bg-secondary-100 focus:bg-secondary-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
 			className,
 			{'opacity-50': locked},
 		)}
@@ -154,7 +154,7 @@ const SelectItem = React.forwardRef<
 		) : null}
 		<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
 		{locked ? (
-			<SquareLock02Icon className="absolute right-3 top-1/2 -translate-y-1/2 size-4" />
+			<SquareLock02Icon className="absolute right-3 top-1/2 size-4 -translate-y-1/2" />
 		) : null}
 	</SelectPrimitive.Item>
 ))

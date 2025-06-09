@@ -153,9 +153,9 @@ export function TemplateNav({
 													<Card
 														key={template.name}
 														className={cn(
-															'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
+															'relative transition-all group-hover:border-border group-hover:ring-1 group-hover:ring-border',
 															template.name === result
-																? 'ring-1 !border-primary ring-primary/20'
+																? '!border-primary ring-1 ring-primary/20'
 																: 'ring-transparent',
 														)}
 													>
@@ -163,13 +163,13 @@ export function TemplateNav({
 															key={template.name}
 															to={`?commType=${commType}&tab=${template.name}`}
 															preventScrollReset
-															className="group absolute inset-0 size-full z-10"
+															className="group absolute inset-0 z-10 size-full"
 														/>
 														{templateInUse ? (
 															<Tooltip>
 																<TooltipTrigger asChild>
 																	<CheckmarkBadge01Icon
-																		className="size-6 text-emerald-600 absolute top-3 right-3 z-20"
+																		className="absolute right-3 top-3 z-20 size-6 text-emerald-600"
 																		variant="solid"
 																	/>
 																</TooltipTrigger>
@@ -180,7 +180,7 @@ export function TemplateNav({
 																</TooltipContent>
 															</Tooltip>
 														) : (
-															<PlusSignIcon className="size-6 text-muted-foreground absolute top-3 right-3 z-20" />
+															<PlusSignIcon className="absolute right-3 top-3 z-20 size-6 text-muted-foreground" />
 														)}
 														<CardHeader className="flex-row items-center gap-1 !pb-0">
 															<template.icon className="size-8 shrink-0" />
@@ -204,7 +204,7 @@ export function TemplateNav({
 	}
 
 	return (
-		<ScrollArea className="col-span-2 border-r p-6 h-full">
+		<ScrollArea className="col-span-2 h-full border-r p-6">
 			<div className="flex flex-col gap-2">
 				{categories.map(category =>
 					category.templates.length > 0 ? (
@@ -216,9 +216,9 @@ export function TemplateNav({
 									<Card
 										key={template.name}
 										className={cn(
-											'relative group-hover:ring-1 group-hover:border-border group-hover:ring-border transition-all',
+											'relative transition-all group-hover:border-border group-hover:ring-1 group-hover:ring-border',
 											template.name === result
-												? 'ring-1 !border-primary ring-primary/20'
+												? '!border-primary ring-1 ring-primary/20'
 												: 'ring-transparent',
 											template.name === result || templateInUse
 												? 'opacity-100'
@@ -229,13 +229,13 @@ export function TemplateNav({
 											key={template.name}
 											to={`?commType=${commType}&tab=${template.name}`}
 											preventScrollReset
-											className="group absolute inset-0 size-full z-10"
+											className="group absolute inset-0 z-10 size-full"
 										/>
 										{templateInUse ? (
 											<Tooltip>
 												<TooltipTrigger asChild>
 													<CheckmarkBadge01Icon
-														className="size-6 text-emerald-600 absolute top-3 right-3 z-20"
+														className="absolute right-3 top-3 z-20 size-6 text-emerald-600"
 														variant="solid"
 													/>
 												</TooltipTrigger>
@@ -246,10 +246,10 @@ export function TemplateNav({
 												</TooltipContent>
 											</Tooltip>
 										) : (
-											<PlusSignIcon className="size-6 text-muted-foreground absolute top-3 right-3" />
+											<PlusSignIcon className="absolute right-3 top-3 size-6 text-muted-foreground" />
 										)}
 
-										<CardHeader className="lg:flex-row items-center lg:gap-3 !pb-0">
+										<CardHeader className="items-center !pb-0 lg:flex-row lg:gap-3">
 											<template.icon className="size-8 shrink-0" />
 											<CardTitle>{capitalCase(template.name)}</CardTitle>
 										</CardHeader>

@@ -47,7 +47,7 @@ import {data, useActionData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {serverOnly$} from 'vite-env-only/macros'
 import {z} from 'zod'
-import type {Route} from './+types/new'
+import {type Route} from './+types/$id_.edit'
 
 const TemplateSchema = z.object({
 	name: z.string(),
@@ -131,7 +131,7 @@ export function TemplateForm({
 			<Form
 				{...getFormProps(form)}
 				method="POST"
-				className="flex flex-col gap-3 col-span-1 lg:col-start-2 lg:col-end-5 border p-6 rounded-xl"
+				className="col-span-1 flex flex-col gap-3 rounded-xl border p-6 lg:col-start-2 lg:col-end-5"
 			>
 				<input {...getInputProps(fields.channel, {type: 'hidden'})} />
 				<input {...getInputProps(fields.body, {type: 'hidden'})} />
@@ -149,7 +149,7 @@ export function TemplateForm({
 					<div className="flex flex-col items-start justify-start">
 						<Label className="mb-2">Channel</Label>
 						<Select value={channel.value} onValueChange={channel.change}>
-							<SelectTrigger className="w-auto gap-1 min-w-[180px]">
+							<SelectTrigger className="w-auto min-w-[180px] gap-1">
 								<SelectValue placeholder="Select a channel" />
 							</SelectTrigger>
 							<SelectContent>
@@ -210,14 +210,14 @@ export function TemplateForm({
 								'w-full min-h-20 [&>div]:h-full [&>div]:border-0 [&>div]:px-0',
 						}}
 					/>
-					{!editor ? <Skeleton className="w-full h-20 mt-4" /> : null}
+					{!editor ? <Skeleton className="mt-4 h-20 w-full" /> : null}
 					<InputErrorWrapper>
 						{fields.body.errorId ? (
 							<ErrorList id={fields.body.errorId} errors={fields.body.errors} />
 						) : null}
 					</InputErrorWrapper>
 				</div>
-				<div className="flex gap-3 justify-end">
+				<div className="flex justify-end gap-3">
 					<Dialog>
 						<DialogTrigger className={cn(buttonVariants({variant: 'ghost'}))}>
 							preview <ViewIcon />
@@ -242,7 +242,7 @@ export function TemplateForm({
 							</div>
 							<iframe
 								srcDoc={previewHtml}
-								className="w-full h-full border rounded-lg"
+								className="h-full w-full rounded-lg border"
 								title="preview-html"
 							/>
 						</DialogContent>

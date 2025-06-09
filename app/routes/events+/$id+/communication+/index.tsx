@@ -11,7 +11,7 @@ export async function loader() {
 export default function TemplatesIndex() {
 	return (
 		<div className="grow">
-			<div className="border p-6 rounded-xl -mt-px max-w-screen-md mx-auto w-full">
+			<div className="mx-auto -mt-px w-full max-w-screen-md rounded-xl border p-6">
 				<h1>Pick a channel</h1>
 				<div className="flex flex-col gap-3">
 					{channels.map(channel => (
@@ -23,7 +23,7 @@ export default function TemplatesIndex() {
 								<div className="flex items-center gap-3">
 									<div
 										className={cn({
-											'bg-red-500 rounded-full size-12 flex items-center justify-center shrink-0':
+											'flex size-12 shrink-0 items-center justify-center rounded-full bg-red-500':
 												channel.handle === 'email',
 										})}
 									>
@@ -44,7 +44,7 @@ export default function TemplatesIndex() {
 									</div>
 								</div>
 							</CardHeader>
-							<CardContent className="flex items-center justify-end sm:justify-center !p-2 sm:!p-6">
+							<CardContent className="flex items-center justify-end !p-2 sm:justify-center sm:!p-6">
 								{channel.handle === 'email' ? (
 									<Link
 										to={`./${channel.handle}`}
@@ -54,7 +54,7 @@ export default function TemplatesIndex() {
 										Manage templates
 									</Link>
 								) : (
-									<div className="h-9 px-4 py-2 flex items-center justify-center">
+									<div className="flex h-9 items-center justify-center px-4 py-2">
 										<span className="italic text-muted-foreground">
 											Coming soon...
 										</span>

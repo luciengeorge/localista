@@ -18,12 +18,12 @@ import {z} from 'zod'
 
 import {useIsPending} from '@/hooks/use-is-pending'
 import {type action as contactsAction} from '@/routes/api+/contacts+/route'
-import {serialize} from '@/routes/contacts'
 import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/route'
 import {cn} from '@/utils/misc/misc'
 import {ScanLineIcon} from 'lucide-react'
 import {parseAsInteger, parseAsString, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
+import {serialize} from '~/app/routes/contacts+/route'
 import {EventMenuBarItem} from '../events/add-to-event-button'
 import {
 	Menubar,
@@ -100,10 +100,10 @@ export function ContactsBulkActions({
 	// }, [groupsFetcher, groupId])
 
 	return (
-		<div className="flex items-center justify-start w-full xl:w-auto">
+		<div className="flex w-full items-center justify-start xl:w-auto">
 			<Menubar className="overflow-x-auto">
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
+					<MenubarTrigger className="shrink-0 cursor-pointer gap-2">
 						Add Contact <ArrowDown01Icon className="size-3" />
 					</MenubarTrigger>
 					<MenubarContent>
@@ -138,7 +138,7 @@ export function ContactsBulkActions({
 								<HoneypotInputs />
 								<button
 									type="submit"
-									className="flex items-center gap-3 size-full px-2 py-1.5"
+									className="flex size-full items-center gap-3 px-2 py-1.5"
 									disabled={isPending}
 								>
 									<UserGroupIcon className="size-4" /> Add 10 sample contacts
@@ -153,12 +153,12 @@ export function ContactsBulkActions({
 					</MenubarContent>
 				</MenubarMenu>
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
+					<MenubarTrigger className="shrink-0 cursor-pointer gap-2">
 						Add to event <ArrowDown01Icon className="size-3" />
 					</MenubarTrigger>
 					<MenubarContent>
 						{!eventsFetcher.data ? (
-							<span className="text-gray-500 italic px-3">
+							<span className="px-3 italic text-gray-500">
 								Loading events...
 							</span>
 						) : (
@@ -215,7 +215,7 @@ export function ContactsBulkActions({
 					</MenubarContent>
 				</MenubarMenu> */}
 				<MenubarMenu>
-					<MenubarTrigger className="cursor-pointer shrink-0 gap-2">
+					<MenubarTrigger className="shrink-0 cursor-pointer gap-2">
 						More <ArrowDown01Icon className="size-3" />
 						<MenubarContent>
 							{actions.map(action => (

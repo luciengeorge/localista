@@ -50,7 +50,7 @@ import {
 } from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
-import {type Route} from './+types/contacts'
+import {type Route} from './+types/route'
 
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
 
@@ -284,7 +284,7 @@ export default function Contacts({loaderData}: Route.ComponentProps) {
 	}, [open, pathname])
 
 	return (
-		<div className="flex flex-col grow">
+		<div className="flex grow flex-col">
 			<h1>Contacts</h1>
 			<ContactsComponent
 				contacts={contacts}
@@ -326,7 +326,7 @@ export default function Contacts({loaderData}: Route.ComponentProps) {
 											/>
 										</div>
 									</CardHeader>
-									<CardContent className="flex flex-col gap-10 items-center justify-center">
+									<CardContent className="flex flex-col items-center justify-center gap-10">
 										<span>{flow.title}</span>
 									</CardContent>
 									<CardFooter>
@@ -340,7 +340,7 @@ export default function Contacts({loaderData}: Route.ComponentProps) {
 													/>
 												) : null}
 												<Button
-													className="w-full relative"
+													className="relative w-full"
 													disabled={isPending}
 													loading={isLoading}
 												>
@@ -377,7 +377,7 @@ export default function Contacts({loaderData}: Route.ComponentProps) {
 				}}
 			>
 				<ResponsiveSheetContent
-					className="height-95 md:!h-auto flex flex-col"
+					className="height-95 flex flex-col md:!h-auto"
 					forceMount
 				>
 					<Outlet />

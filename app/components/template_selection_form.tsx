@@ -51,13 +51,13 @@ export function TemplateSelectionForm({
 			{...getFormProps(form)}
 			method="POST"
 			action={formAction}
-			className="h-px flex-grow flex flex-col"
+			className="flex h-px flex-grow flex-col"
 		>
 			<input {...getInputProps(fields.eventId, {type: 'hidden'})} />
 			<input {...getInputProps(fields.type, {type: 'hidden'})} />
 			<input {...getInputProps(fields.channel, {type: 'hidden'})} />
-			<div className="w-full grid grid-cols-1 h-full md:grid-cols-2 gap-4">
-				<div className="flex flex-col h-[0] min-h-full bg-accent border rounded-lg ">
+			<div className="grid h-full w-full grid-cols-1 gap-4 md:grid-cols-2">
+				<div className="flex h-[0] min-h-full flex-col rounded-lg border bg-accent">
 					<ScrollArea className="h-full border-b">
 						<Editor
 							key={type}
@@ -79,7 +79,7 @@ export function TemplateSelectionForm({
 						name="intent"
 						value="use"
 						disabled={isPending}
-						className="self-end m-2"
+						className="m-2 self-end"
 					>
 						Start with template <Spinner active={isLoading} />
 					</Button>
@@ -90,7 +90,7 @@ export function TemplateSelectionForm({
 					disabled={isPending}
 					className="h-full"
 				>
-					<Card className="flex items-center justify-center bg-accent text-muted-foreground h-full">
+					<Card className="flex h-full items-center justify-center bg-accent text-muted-foreground">
 						{isLoading ? (
 							<Spinner active={isLoading} className="text-foreground" />
 						) : (

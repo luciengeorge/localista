@@ -101,7 +101,7 @@ export function ConfirmDeleteDialog({
 		<ResponsiveDialog open={open} onOpenChange={setOpen}>
 			<ResponsiveDialogContent>
 				<div className="sm:flex sm:items-start">
-					<div className="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left space-y-3">
+					<div className="mt-3 space-y-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
 						<ResponsiveDialogHeader className="sm:flex sm:items-center">
 							<div className="mx-auto flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-destructive/10 sm:mx-0">
 								<Alert01Icon
@@ -119,7 +119,7 @@ export function ConfirmDeleteDialog({
 						</ResponsiveDialogDescription>
 					</div>
 				</div>
-				<ResponsiveSheetFooter className="mt-5 sm:mt-4 flex !flex-row-reverse !justify-start gap-3">
+				<ResponsiveSheetFooter className="mt-5 flex !flex-row-reverse !justify-start gap-3 sm:mt-4">
 					<Form
 						method="POST"
 						action={path || `/${resource}s/${id}`}
@@ -136,7 +136,7 @@ export function ConfirmDeleteDialog({
 							onClick={() => {
 								if (longPress) return
 							}}
-							className={cn('relative flex items-center w-full', {
+							className={cn('relative flex w-full items-center', {
 								'[&>span]:!gap-0': longPress,
 							})}
 							{...(longPress
@@ -161,9 +161,9 @@ export function ConfirmDeleteDialog({
 										}}
 										transition={{duration: 0.2, ease: 'easeOut'}}
 									>
-										<div className="relative flex items-center justify-center size-8">
+										<div className="relative flex size-8 items-center justify-center">
 											{isPressing ? <CircularProgress /> : null}
-											<span className="absolute tabular-nums font-semibold text-sm">
+											<span className="absolute text-sm font-semibold tabular-nums">
 												{count}
 											</span>
 										</div>

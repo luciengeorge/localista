@@ -39,7 +39,7 @@ import {useCallback, useEffect, useState} from 'react'
 import {useFetcher} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {useDebouncedCallback} from 'use-debounce'
-import {type useInputControlType} from '.'
+import {type InputControlType} from '~/app/types/conform'
 import {Button} from '../../ui/button'
 import EventAddressWidget from '../event-address-widget'
 
@@ -65,15 +65,15 @@ type EventAddressSelectProps = {
 			| null
 	}
 	addressControl: {
-		street: useInputControlType
-		street2: useInputControlType
-		city: useInputControlType
-		state: useInputControlType
-		postalCode: useInputControlType
-		country: useInputControlType
-		latitude: useInputControlType
-		longitude: useInputControlType
-		placeId: useInputControlType
+		street: InputControlType
+		street2: InputControlType
+		city: InputControlType
+		state: InputControlType
+		postalCode: InputControlType
+		country: InputControlType
+		latitude: InputControlType
+		longitude: InputControlType
+		placeId: InputControlType
 	}
 	addressErrors: {
 		street?: string[]
@@ -211,7 +211,7 @@ export function EventAddressSelect({
 	return (
 		<ResponsiveDialog>
 			<ResponsiveDialogTrigger
-				className={cn('p-2 px-4 bg-accent border rounded-lg hover:opacity-75', {
+				className={cn('rounded-lg border bg-accent p-2 px-4 hover:opacity-75', {
 					'border-red-500': aggregatedErrors.length > 0,
 				})}
 			>
@@ -224,7 +224,7 @@ export function EventAddressSelect({
 						noAddressSet={!street.value}
 					/>
 					{aggregatedErrors.length > 0 ? (
-						<p className="flex items-center gap-x-2 text-left text-destructive font-medium text-xs">
+						<p className="flex items-center gap-x-2 text-left text-xs font-medium text-destructive">
 							<Alert01Icon className="size-4" />
 							{aggregatedErrors.length}{' '}
 							{pluralize('error', aggregatedErrors.length)}
@@ -244,7 +244,7 @@ export function EventAddressSelect({
 					<PopoverTrigger
 						className={cn(
 							INPUT_CLASSNAMES,
-							'items-center w-full justify-between',
+							'w-full items-center justify-between',
 							{
 								'!text-muted-foreground': !placeId.value && !street.value,
 							},
@@ -282,7 +282,7 @@ export function EventAddressSelect({
 											disabled
 											className="bg-transparent"
 										>
-											<LoaderCircle className="mx-auto text-primary size-10 animate-spin" />
+											<LoaderCircle className="mx-auto size-10 animate-spin text-primary" />
 										</CommandItem>
 									</CommandGroup>
 								) : (

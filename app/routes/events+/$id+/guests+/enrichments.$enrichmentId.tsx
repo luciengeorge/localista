@@ -248,7 +248,7 @@ export default function EnrichmentsEnrichmentId({
 
 	return (
 		<>
-			<ResponsiveSheetHeader className="px-0 flex flex-row items-center justify-between mt-3">
+			<ResponsiveSheetHeader className="mt-3 flex flex-row items-center justify-between px-0">
 				<ResponsiveSheetTitle className="flex items-center gap-3">
 					<div className="flex size-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
 						<UserEdit01Icon
@@ -281,7 +281,7 @@ export default function EnrichmentsEnrichmentId({
 			<fetcher.Form
 				{...getFormProps(form)}
 				method="POST"
-				className="flex flex-col grow overflow-y-auto"
+				className="flex grow flex-col overflow-y-auto"
 				ref={formRef}
 			>
 				<AuthenticityTokenInput />
@@ -291,10 +291,10 @@ export default function EnrichmentsEnrichmentId({
 					<img
 						src={run.output.result.contact.image.variants[0].url}
 						alt={'Contact'}
-						className="size-[50px] sm:size-[100px] border rounded-2xl sm:rounded-3xl mb-4"
+						className="mb-4 size-[50px] rounded-2xl border sm:size-[100px] sm:rounded-3xl"
 					/>
 				) : enrichment.firstName || enrichment.lastName ? (
-					<div className="size-[50px] sm:size-[100px] border rounded-2xl sm:rounded-3xl mb-4 flex items-center justify-center text-2xl font-bold">
+					<div className="mb-4 flex size-[50px] items-center justify-center rounded-2xl border text-2xl font-bold sm:size-[100px] sm:rounded-3xl">
 						{enrichment.firstName?.[0]}
 						{enrichment.lastName?.[0]}
 					</div>
@@ -327,8 +327,8 @@ export default function EnrichmentsEnrichmentId({
 						</TabsContent>
 					</ScrollArea>
 				</Tabs>
-				<ResponsiveSheetFooter className="px-0 pb-0 pt-3 shrink-0">
-					<div className="flex justify-end align-center gap-3">
+				<ResponsiveSheetFooter className="shrink-0 px-0 pb-0 pt-3">
+					<div className="align-center flex justify-end gap-3">
 						<Link
 							to={`/events/${event.id}/guests`}
 							className={cn(buttonVariants({variant: 'default'}))}

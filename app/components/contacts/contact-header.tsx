@@ -64,7 +64,7 @@ export function ContactHeader({
 							<DropdownMenuItem className="group" asChild>
 								<Link
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'asc'})}`}
-									className="flex items-center gap-3 group-hover:text-primary w-full"
+									className="flex w-full items-center gap-3 group-hover:text-primary"
 								>
 									<ArrowUp01Icon className="size-4" /> Asc
 								</Link>
@@ -72,7 +72,7 @@ export function ContactHeader({
 							<DropdownMenuItem className="group" asChild>
 								<Link
 									to={`/contacts${createPageLink(searchParams, {sortBy: sorting, direction: 'desc'})}`}
-									className="flex items-center gap-3 group-hover:text-primary w-full"
+									className="flex w-full items-center gap-3 group-hover:text-primary"
 								>
 									<ArrowDown01Icon className="size-4" /> Desc
 								</Link>
@@ -94,7 +94,7 @@ export function ContactHeader({
 									type="submit"
 									variant="ghost"
 									onClick={() => setOpenRename(true)}
-									className="!outline-0 !ring-0 w-full justify-start !border-0"
+									className="w-full justify-start !border-0 !outline-0 !ring-0"
 								>
 									<PenIcon className="size-4" />
 									<span>Rename</span>
@@ -105,7 +105,7 @@ export function ContactHeader({
 									type="submit"
 									variant="ghost"
 									onClick={() => setOpenDelete(true)}
-									className="!outline-0 text-destructive hover:!text-destructive/90 !ring-0 w-full justify-start !border-0"
+									className="w-full justify-start !border-0 text-destructive !outline-0 !ring-0 hover:!text-destructive/90"
 								>
 									<XMarkIcon className="size-4" />
 									<span>Delete</span>

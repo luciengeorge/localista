@@ -303,13 +303,13 @@ export default function SummaryGuestCommunication({
 
 	return (
 		<ResponsiveSheet open={open} onOpenChange={setOpen}>
-			<div className="flex flex-col h-full">
-				<div className="bg-accent p-3 rounded-t-lg relative">
-					<Link to=".." className="absolute lg:hidden top-3 right-3">
+			<div className="flex h-full flex-col">
+				<div className="relative rounded-t-lg bg-accent p-3">
+					<Link to=".." className="absolute right-3 top-3 lg:hidden">
 						<span className="sr-only">close</span>
 						<XMarkIcon className="size-4 text-gray-500 hover:text-black" />
 					</Link>
-					<div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
+					<div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
 						<div className="flex items-center gap-3">
 							<div className="relative">
 								<ContactAvatar
@@ -327,7 +327,7 @@ export default function SummaryGuestCommunication({
 								</p>
 							</div>
 						</div>
-						<div className="flex justify-end w-full">
+						<div className="flex w-full justify-end">
 							<ResponsiveSheetTrigger
 								className={buttonVariants({variant: 'default'})}
 							>
@@ -336,14 +336,14 @@ export default function SummaryGuestCommunication({
 						</div>
 					</div>
 				</div>
-				<div className="p-3 rounded-lg space-y-3 h-px flex-grow">
+				<div className="h-px flex-grow space-y-3 rounded-lg p-3">
 					{match(guest.channel)
 						.with(Channel.EMAIL, () => (
 							<EmailCampaignPreview guest={guest} customFields={customFields} />
 						))
 						.otherwise(channel => (
-							<div className="flex flex-col items-center justify-center size-full py-6 gap-3">
-								<Alert01Icon variant="solid" className="text-warning size-14" />
+							<div className="flex size-full flex-col items-center justify-center gap-3 py-6">
+								<Alert01Icon variant="solid" className="size-14 text-warning" />
 								<h4 className="text-accent-foreground">
 									At the moment, we don't support {capitalCase(channel)}{' '}
 									communication.
@@ -353,7 +353,7 @@ export default function SummaryGuestCommunication({
 				</div>
 			</div>
 
-			<ResponsiveSheetContent className="height-95 md:!h-auto flex flex-col">
+			<ResponsiveSheetContent className="height-95 flex flex-col md:!h-auto">
 				<ResponsiveSheetHeader className="text-left">
 					<ResponsiveSheetTitle className="flex items-center gap-3">
 						{contact.firstName} {contact.lastName}
@@ -367,11 +367,11 @@ export default function SummaryGuestCommunication({
 					<div className="flex flex-col gap-y-2">
 						<div className="py-5 sm:px-0 sm:py-0">
 							<dl className="space-y-8 sm:space-y-0 sm:divide-y sm:divide-gray-200">
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<div className="items-center sm:flex sm:px-6 sm:py-5">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Lead Score
 									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 										<RatingInput
 											value={guest?.rating?.toString() ?? undefined}
 											viewOnly
@@ -379,11 +379,11 @@ export default function SummaryGuestCommunication({
 									</dd>
 								</div>
 
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<div className="items-center sm:flex sm:px-6 sm:py-5">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Email
 									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 										<Link
 											to={`mailto:${contact.email}`}
 											className="text-sm text-gray-500"
@@ -393,11 +393,11 @@ export default function SummaryGuestCommunication({
 									</dd>
 								</div>
 
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<div className="items-center sm:flex sm:px-6 sm:py-5">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Bio
 									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 										<p>
 											{contact.description || (
 												<MinusSignIcon className="text-gray-400" />
@@ -406,11 +406,11 @@ export default function SummaryGuestCommunication({
 									</dd>
 								</div>
 
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<div className="items-center sm:flex sm:px-6 sm:py-5">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Phone
 									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 										<span>
 											{contact.phone ? (
 												<Link to={`tel:${contact.phone}`}>
@@ -425,11 +425,11 @@ export default function SummaryGuestCommunication({
 									</dd>
 								</div>
 
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<div className="items-center sm:flex sm:px-6 sm:py-5">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Birthday
 									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 										<span>
 											{contact.birthdate ? (
 												<time dateTime={contact.birthdate}>
@@ -442,11 +442,11 @@ export default function SummaryGuestCommunication({
 									</dd>
 								</div>
 
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<div className="items-center sm:flex sm:px-6 sm:py-5">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Instagram Handle
 									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 										<span>
 											{contact.instagramHandle || (
 												<MinusSignIcon className="text-gray-400" />
@@ -455,11 +455,11 @@ export default function SummaryGuestCommunication({
 									</dd>
 								</div>
 
-								<div className="sm:flex sm:px-6 sm:py-5 items-center">
+								<div className="items-center sm:flex sm:px-6 sm:py-5">
 									<dt className="text-sm font-medium text-gray-500 sm:w-40 sm:flex-shrink-0 lg:w-48">
 										Tags
 									</dt>
-									<dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 w-full flex items-center sm:justify-end">
+									<dd className="mt-1 flex w-full items-center text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0 sm:justify-end">
 										{contact.contactTags.length === 0 ? (
 											<MinusSignIcon className="text-gray-400" />
 										) : (

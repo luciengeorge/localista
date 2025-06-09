@@ -1,13 +1,13 @@
-import {
-	TOGGLE_COLUMN_INTENT,
-	type action as contactsAction,
-} from '@/routes/contacts'
 import {ColumnVisibilityFormSchema} from '@/utils/contacts/schemas'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
 import {useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {
+	TOGGLE_COLUMN_INTENT,
+	type action as contactsAction,
+} from '~/app/routes/contacts+/route'
 import {Button} from './ui/button'
 
 export function VisibilityForm({

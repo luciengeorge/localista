@@ -341,7 +341,7 @@ export function ContactCustomFieldFieldset({
 				})
 				.with(CustomFieldDataType.MONEY, () => (
 					<>
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-10">
+						<div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-10">
 							<Field
 								inputProps={{
 									...getInputProps(contactCustomField.value, {
@@ -360,7 +360,7 @@ export function ContactCustomFieldFieldset({
 								key={contactCustomField.value.key}
 								loading={loading}
 							/>
-							<div className="flex items-center gap-x-1 mt-2 md:mt-0">
+							<div className="mt-2 flex items-center gap-x-1 md:mt-0">
 								{hideLabel ? <EuroIcon className="size-4" /> : null}
 								<ComboboxField
 									records={currencies.map(currency => ({
