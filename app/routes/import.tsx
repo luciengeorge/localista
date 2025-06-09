@@ -171,14 +171,9 @@ function exportToCsv(
 ) {
 	if (data.length === 0) return
 
-	// Get headers from first object keys
 	const headers = Object.keys(data[0]!)
-
-	// Create CSV content
 	const csvContent = [
-		// Header row
 		headers.map(header => `"${header.replace(/"/g, '""')}"`).join(','),
-		// Data rows
 		...data.map(row =>
 			headers
 				.map(header => {
@@ -189,7 +184,6 @@ function exportToCsv(
 		),
 	].join('\n')
 
-	// Create blob and download
 	const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'})
 	const link = document.createElement('a')
 
@@ -743,6 +737,7 @@ export default function ContactImport() {
 										string,
 										string
 									>[],
+									'invalid-rows.csv',
 								)
 							}
 							className="mt-4"
