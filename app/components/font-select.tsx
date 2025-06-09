@@ -94,7 +94,7 @@ export default function FontSelect({
 						<TextFontIcon className="absolute left-1/2 top-1/2 z-10 size-3/4 -translate-x-1/2 -translate-y-1/2 text-border" />
 
 						<span
-							className="relative z-20 !text-xxs text-inherit"
+							className="c-text-inherit relative z-20 !text-xxs"
 							style={
 								selectedFont
 									? {
@@ -112,7 +112,7 @@ export default function FontSelect({
 						<span className="sr-only">Select Font</span>
 						{selectedFont ? (
 							<span
-								className="text-inherit"
+								className="c-text-inherit"
 								style={{
 									fontFamily: `${selectedFont.family}, ${selectedFont.category}`,
 								}}

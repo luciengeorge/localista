@@ -63,7 +63,7 @@ export function EnrichmentCard({
 						{enrichment.companyName ? (
 							<p className="flex items-center gap-x-2 font-heading text-sm font-medium uppercase text-foreground/90">
 								<CorporateIcon className="size-4" strokeWidth={2} />
-								<span className="font-heading text-inherit">
+								<span className="c-text-inherit font-heading">
 									{enrichment.companyName}
 								</span>
 							</p>

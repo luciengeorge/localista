@@ -398,7 +398,7 @@ export default function BlastEmail({loaderData}: Route.ComponentProps) {
 								<CardTitle>
 									<Link
 										to={`/events/${event.id}/communication/blast/${template.id}`}
-										className="text-inherit"
+										className="c-text-inherit"
 										prefetch="intent"
 										reloadDocument
 									>

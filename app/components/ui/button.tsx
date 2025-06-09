@@ -99,7 +99,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 					className={cn(
 						spanClassName,
 						loading && 'invisible',
-						'flex items-center gap-3 text-inherit [grid-area:stack]',
+						'c-text-inherit flex items-center gap-3 [grid-area:stack]',
 					)}
 				>
 					{children}

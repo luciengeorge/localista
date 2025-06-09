@@ -861,7 +861,7 @@ export function EventForm({
 												<span className="max-md:sr-only">
 													Guide me with Tips
 												</span>
-												<LightBulbIcon className="size-6 text-inherit md:size-4" />
+												<LightBulbIcon className="c-text-inherit size-6 md:size-4" />
 											</Button>
 										</PopoverTrigger>
 										<PopoverContent

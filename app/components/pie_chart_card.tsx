@@ -138,7 +138,7 @@ export default function PieChartCard({
 												style={{backgroundColor: item.fill}}
 											/>
 											<TruncatedText
-												className="whitespace-nowrap !text-xs font-medium text-inherit"
+												className="c-text-inherit whitespace-nowrap !text-xs font-medium"
 												text={label}
 												maxLength={15}
 											/>

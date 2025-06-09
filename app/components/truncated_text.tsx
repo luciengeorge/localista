@@ -20,7 +20,7 @@ export function TruncatedText({
 	return (
 		<HybridTooltip>
 			<HybridTooltipTrigger asChild>
-				<span {...props} className={cn('text-inherit', props.className)}>
+				<span {...props} className={cn('c-text-inherit', props.className)}>
 					{truncate ? text.slice(0, maxLength) + '...' : text}
 				</span>
 			</HybridTooltipTrigger>

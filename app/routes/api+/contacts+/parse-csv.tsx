@@ -9,21 +9,23 @@ import {checkHoneypot} from '@/utils/web-http/honeypot.server'
 import {parseWithZod} from '@conform-to/zod'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {CsvError} from 'csv-parse'
-import {data, redirect} from 'react-router'
+import {data} from 'react-router'
 import {z} from 'zod'
+import {ContactSchema} from '~/app/utils/contacts/schemas'
+import {convertRowKeys} from '../../import'
 import type {Route} from './+types/parse-csv'
+
+export type ParsedCSVRowInfo = {
+	row: Record<string, unknown>
+	errors?: string[]
+	originalIndex?: number
+}
 
 export const UploadFileSchema = z.object({
 	file: z.instanceof(File).refine(file => {
 		return !file || file.size <= MAX_FILE_SIZE
 	}, 'File size must be less than 5MB'),
 })
-
-export async function loader({request}: Route.LoaderArgs) {
-	await requireUser(request)
-
-	return redirect('/import')
-}
 
 export async function action({request}: Route.ActionArgs) {
 	const {
@@ -60,11 +62,42 @@ export async function action({request}: Route.ActionArgs) {
 					select: {
 						id: true,
 						name: true,
+						datatype: true,
 					},
 				})
 
+				const contacts = convertRowKeys!(
+					result.records,
+					mappedColumns?.matches || {},
+					[],
+					customFields,
+				)
+
+				const validRows: ParsedCSVRowInfo[] = []
+				const invalidRows: ParsedCSVRowInfo[] = []
+
+				contacts.forEach((contact: any, index: number) => {
+					const contactValidation = ContactSchema.safeParse(contact)
+					if (contactValidation.success) {
+						validRows.push({
+							row: result.records[index] as Record<string, unknown>,
+							originalIndex: index,
+						})
+					} else {
+						const errors = contactValidation.error.errors.map(
+							error => `${error.path.join('.')}: ${error.message}`,
+						)
+						invalidRows.push({
+							row: result.records[index] as Record<string, unknown>,
+							originalIndex: index,
+							errors,
+						})
+					}
+				})
+
 				return {
-					records: result.records,
+					records: validRows,
+					invalidRows,
 					columns:
 						mappedColumns?.columns.filter(Boolean) ??
 						(columns instanceof Array

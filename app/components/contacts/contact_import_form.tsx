@@ -1,7 +1,6 @@
 import {useIsPending} from '@/hooks/use-is-pending'
 import {ImportContactSchema, type action} from '@/routes/import'
 import {type MatchesSchema} from '@/utils/contacts/schemas'
-import {type CsvParserResult} from '@/utils/csv/schemas'
 import {
 	getFormProps,
 	getInputProps,
@@ -15,20 +14,21 @@ import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {useSpinDelay} from 'spin-delay'
 import {type z} from 'zod'
+import {type ParsedCSVRowInfo} from '~/app/routes/api+/contacts+/parse-csv'
 import {CheckboxField, ErrorList, Field} from '../forms'
 import {ImportContactTable} from '../import_contact_table'
 import {InputErrorWrapper} from '../input_error_wrapper'
 import {Button} from '../ui/button'
 
 export function ContactImportForm({
-	records,
+	rows,
 	matches,
 	columns,
 	ignoredColumns,
 	setIgnoredColumns,
 	customFields,
 }: {
-	records: CsvParserResult['records']
+	rows: ParsedCSVRowInfo[]
 	matches: z.infer<typeof MatchesSchema>
 	columns: string[]
 	ignoredColumns: string[]
@@ -46,7 +46,7 @@ export function ContactImportForm({
 		defaultValue: {
 			redirectTo,
 			eventId,
-			rows: JSON.stringify(records),
+			rows: JSON.stringify(rows.map(row => row.row)),
 			matches: JSON.stringify(matches),
 		},
 		onValidate({formData}) {
@@ -54,7 +54,6 @@ export function ContactImportForm({
 		},
 	})
 
-	console.log(actionData?.result)
 	const matchesControl = useInputControl(fields.matches)
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
@@ -62,7 +61,7 @@ export function ContactImportForm({
 	return (
 		<>
 			<ImportContactTable
-				rows={records}
+				rows={rows}
 				matches={matchesControl}
 				columns={columns}
 				ignoredColumns={ignoredColumns}

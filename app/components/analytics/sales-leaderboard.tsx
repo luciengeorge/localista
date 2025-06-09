@@ -202,7 +202,7 @@ export default function SalesLeaderboard({
 													<p className="font-semibold">{person.name}</p>
 
 													<p className="flex items-center gap-x-1 text-xs text-muted-foreground">
-														<span className="text-inherit">
+														<span className="c-text-inherit">
 															Leads
 															<span className="ml-1 font-medium text-foreground">
 																{person.leadsCaptured.size}
@@ -211,7 +211,7 @@ export default function SalesLeaderboard({
 
 														<span>|</span>
 
-														<span className="text-inherit">
+														<span className="c-text-inherit">
 															Meetings
 															<span className="ml-1 font-medium text-foreground">
 																{person.meetingsBooked}

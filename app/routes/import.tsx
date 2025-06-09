@@ -32,7 +32,12 @@ import {
 	useForm,
 } from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
-import {CloudDownloadIcon, CloudUploadIcon, File01Icon} from '@hugeicons/react'
+import {
+	Alert01Icon,
+	CloudDownloadIcon,
+	CloudUploadIcon,
+	File01Icon,
+} from '@hugeicons/react'
 import {
 	Channel,
 	ReviewStatus,
@@ -42,7 +47,8 @@ import {
 } from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {LoaderCircle} from 'lucide-react'
-import {useCallback, useMemo, useRef, useState} from 'react'
+import pluralize from 'pluralize'
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {useDropzone} from 'react-dropzone-esm'
 import {data, useFetcher} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -55,10 +61,16 @@ import {
 	UploadFileSchema,
 	type action as parseAction,
 } from '~/app/routes/api+/contacts+/parse-csv'
+import {DialogTitle} from '../components/ui/dialog'
 import {Link} from '../components/ui/link'
+import {
+	ResponsiveDialog,
+	ResponsiveDialogContent,
+} from '../components/ui/responsive-dialog'
+import {ScrollArea} from '../components/ui/scroll-area'
 import {type Route} from './+types/import'
 
-const convertRowKeys = serverOnly$(
+export const convertRowKeys = serverOnly$(
 	(
 		rows: z.infer<typeof RowsSchema>,
 		matches: z.infer<typeof MatchesSchema>,
@@ -151,6 +163,46 @@ export async function loader({request}: Route.LoaderArgs) {
 	await requireUser(request)
 
 	return {}
+}
+
+function exportToCsv(
+	data: Record<string, string>[],
+	filename: string = 'export.csv',
+) {
+	if (data.length === 0) return
+
+	// Get headers from first object keys
+	const headers = Object.keys(data[0]!)
+
+	// Create CSV content
+	const csvContent = [
+		// Header row
+		headers.map(header => `"${header.replace(/"/g, '""')}"`).join(','),
+		// Data rows
+		...data.map(row =>
+			headers
+				.map(header => {
+					const value = row[header] || ''
+					return `"${value.replace(/"/g, '""')}"`
+				})
+				.join(','),
+		),
+	].join('\n')
+
+	// Create blob and download
+	const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'})
+	const link = document.createElement('a')
+
+	if (link.download !== undefined) {
+		const url = URL.createObjectURL(blob)
+		link.setAttribute('href', url)
+		link.setAttribute('download', filename)
+		link.style.visibility = 'hidden'
+		document.body.appendChild(link)
+		link.click()
+		document.body.removeChild(link)
+		URL.revokeObjectURL(url)
+	}
 }
 
 export const ImportContactSchema = z.object({
@@ -517,7 +569,19 @@ export default function ContactImport() {
 		},
 	})
 
-	console.log('fetcher.data', fetcher.data)
+	const invalidRows = useMemo(() => {
+		if (fetcher.data?.status === 'success')
+			return fetcher.data?.result.invalidRows
+		return []
+	}, [fetcher.data])
+
+	const [invalidRowsModalOpen, setInvalidRowsModalOpen] = useState(false)
+
+	useEffect(() => {
+		if (invalidRows.length > 0) {
+			setInvalidRowsModalOpen(true)
+		}
+	}, [invalidRows])
 
 	const columns = useMemo(() => {
 		if (fetcher.data?.status === 'error') {
@@ -552,11 +616,6 @@ export default function ContactImport() {
 	}
 
 	function submitFile(file: File | undefined) {
-		console.log('Submit file function called', {
-			file,
-			formRefCurrent: formRef.current,
-			fileInputRefCurrent: fileInputRef.current,
-		})
 		if (file && formRef.current && fileInputRef.current) {
 			const dataTransfer = new DataTransfer()
 			dataTransfer.items.add(file)
@@ -610,128 +669,239 @@ export default function ContactImport() {
 	)
 
 	return (
-		<div className="flex flex-col gap-y-2">
-			<h1 className="text-center font-unbounded">Import your contacts</h1>
-			<div className="flex flex-col gap-y-2">
-				<fetcher.Form
-					ref={formRef}
-					method="POST"
-					encType="multipart/form-data"
-					action="/api/contacts/parse-csv"
-					{...getFormProps(form)}
-				>
-					<AuthenticityTokenInput />
-					<HoneypotInputs />
-					<div
-						{...getRootProps()}
-						className={cn(
-							`group relative mx-auto flex h-52 w-3/4 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-accent p-4 text-muted-foreground outline-none transition-opacity hover:opacity-85 has-[input[aria-invalid="true"]]:!border-destructive`,
-							{
-								'!border-green-500': isDragAccept,
-								'!border-destructive': isDragReject,
-							},
-						)}
-					>
-						<input
-							{...getInputProps()}
-							{...getConformInputProps(fields.file, {type: 'file'})}
-							key={getConformInputProps(fields.file, {type: 'file'}).key}
-							ref={fileInputRef}
-							onChange={e => {
-								if (e.target.files) handleDrop(Array.from(e.target.files))
-							}}
-						/>
-						{isNotEmpty(files) ? (
-							<>
-								<Button
-									type="reset"
-									onClick={clearFileUpload}
-									variant="link-destructive"
-									className="absolute right-1 top-1 items-center"
+		<>
+			<ResponsiveDialog
+				open={invalidRowsModalOpen}
+				onOpenChange={setInvalidRowsModalOpen}
+			>
+				<ResponsiveDialogContent>
+					<DialogTitle className="text-lg font-semibold">
+						Invalid Rows
+					</DialogTitle>
+					<p className="flex flex-col gap-y-2">
+						<span className="text-destructive">
+							{invalidRows.length} {pluralize('row', invalidRows.length)}{' '}
+							{invalidRows.length > 1 ? 'are' : 'is'} invalid and{' '}
+							{invalidRows.length > 1 ? 'were' : 'was'} ignored.
+						</span>
+						<span>
+							The <strong className="!text-base font-medium">#</strong> number
+							on each row references its order in your uploaded file
+						</span>
+
+						<span>
+							You can continue without them, but we recommend you download the
+							invalid rows to fix the issues and re-import separately.
+						</span>
+					</p>
+					<ScrollArea className="max-h-64">
+						<div className="flex flex-col gap-y-2">
+							{invalidRows.map(row => (
+								<div
+									className="relative flex flex-col gap-y-1 rounded border bg-accent p-2"
+									key={row.originalIndex}
 								>
-									Clear <XMarkIcon className="size-4" />
-								</Button>
-								{files.map(file => (
-									<div
-										className="flex flex-col items-center justify-center gap-3 text-muted-foreground"
-										key={file.name}
-									>
-										<File01Icon className='size-16 group-has-[input[aria-invalid="true"]]:!text-destructive' />
-										<p className='font-medium group-has-[input[aria-invalid="true"]]:!text-destructive'>
-											{file.name}
+									<div className="flex w-full items-center gap-x-2">
+										<div className="border-r pr-2 text-sm font-medium text-foreground">
+											#
+											{row.originalIndex !== undefined
+												? row.originalIndex + 1
+												: 'n/a'}
+										</div>
+										<p className="flex w-1/2 flex-grow items-center gap-x-1 overflow-x-auto text-xs">
+											{Object.entries(row.row).map(([key, value]) => (
+												<>
+													<span
+														key={`${row.originalIndex}-${key}`}
+														className="c-text-inherit whitespace-nowrap font-medium !text-muted-foreground"
+													>
+														{key}:
+													</span>
+													<span
+														key={`${row.originalIndex}-${value}`}
+														className="c-text-inherit whitespace-nowrap"
+													>
+														{value}
+													</span>
+												</>
+											))}
 										</p>
 									</div>
-								))}
-							</>
-						) : (
-							<>
-								<button
-									type="button"
-									onClick={() => fileInputRef.current?.click()}
-									className="absolute left-0 top-0 h-full w-full opacity-0"
-								>
-									<span className="sr-only">Click to select file</span>
-								</button>
-								<CloudUploadIcon className="size-20" />
-								<h3 className="text-center font-heading text-xl md:text-3xl">
-									{isDragActive
-										? 'Drop File Here'
-										: 'Drag & Drop or Select File'}
-								</h3>
-								<p className="text-center">
-									Drop file here or click to browse thorough your machine
-								</p>
-							</>
-						)}
-					</div>
-					<div className="mx-auto w-3/4">
-						<ErrorList errors={fields.file.errors} />
-					</div>
-					<div className="mx-auto w-3/4">
-						<ErrorList errors={form.errors} id={form.errorId} />
-					</div>
-					{isEmpty(files) ? (
-						<div className="mt-4 flex flex-col items-center justify-center gap-2">
-							<p className="text-center italic text-muted-foreground">
-								All .CSV, .XLSX, .XLS file types are supported
-							</p>
-							<Link
-								to="/csv/download.csv"
-								reloadDocument
-								variant="default"
-								className="flex items-center gap-2"
-							>
-								<span>Download our template</span> <CloudDownloadIcon />
-							</Link>
+									<p className="text-xs text-destructive">
+										{row.errors?.join(', ')}
+									</p>
+								</div>
+							))}
 						</div>
-					) : null}
-				</fetcher.Form>
-			</div>
+					</ScrollArea>
+					<div className="mt-4 grid grid-cols-2 gap-x-2">
+						<Button
+							variant="default"
+							onClick={() =>
+								exportToCsv(
+									invalidRows.map(row => row.row) as unknown as Record<
+										string,
+										string
+									>[],
+								)
+							}
+							className="mt-4"
+						>
+							<CloudDownloadIcon className="size-4" />
+							Download invalid rows
+						</Button>
+						<Button
+							variant="primary"
+							onClick={() => setInvalidRowsModalOpen(false)}
+							className="mt-4"
+						>
+							Continue without
+						</Button>
+					</div>
+				</ResponsiveDialogContent>
+			</ResponsiveDialog>
 
-			{isNotEmpty(files) && fetcher.state !== 'idle' ? (
-				<div className="mt-8 flex w-full items-center justify-center">
-					<LoaderCircle className="!size-16 animate-spin !text-primary" />
-				</div>
-			) : showRows ? (
-				<>
-					<div>
-						<div className="mb-4 mt-8 rounded-lg italic">
-							<p>
-								You can now match your columns by clicking on each dropdown.
-								Leave blank if it's an additional column you'd like to add
-							</p>
+			<div className="flex flex-col gap-y-2">
+				<h1 className="text-center font-unbounded">Import your contacts</h1>
+				<div className="flex flex-col gap-y-2">
+					<fetcher.Form
+						ref={formRef}
+						method="POST"
+						encType="multipart/form-data"
+						action="/api/contacts/parse-csv"
+						{...getFormProps(form)}
+					>
+						<AuthenticityTokenInput />
+						<HoneypotInputs />
+						<div
+							{...getRootProps()}
+							className={cn(
+								`group relative mx-auto flex h-52 w-3/4 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-accent p-4 text-muted-foreground outline-none transition-opacity hover:opacity-85 has-[input[aria-invalid="true"]]:!border-destructive`,
+								{
+									'!border-green-500': isDragAccept,
+									'!border-destructive': isDragReject,
+								},
+							)}
+						>
+							<input
+								{...getInputProps()}
+								{...getConformInputProps(fields.file, {type: 'file'})}
+								key={getConformInputProps(fields.file, {type: 'file'}).key}
+								ref={fileInputRef}
+								onChange={e => {
+									if (e.target.files) handleDrop(Array.from(e.target.files))
+								}}
+							/>
+							{isNotEmpty(files) ? (
+								<>
+									<Button
+										type="reset"
+										onClick={clearFileUpload}
+										variant="link-destructive"
+										className="absolute right-1 top-1 items-center"
+									>
+										Clear <XMarkIcon className="size-4" />
+									</Button>
+									{files.map(file => (
+										<div
+											className="flex flex-col items-center justify-center gap-3 text-muted-foreground"
+											key={file.name}
+										>
+											<File01Icon className='size-16 group-has-[input[aria-invalid="true"]]:!text-destructive' />
+											<p className='font-medium group-has-[input[aria-invalid="true"]]:!text-destructive'>
+												{file.name}
+											</p>
+										</div>
+									))}
+								</>
+							) : (
+								<>
+									<button
+										type="button"
+										onClick={() => fileInputRef.current?.click()}
+										className="absolute left-0 top-0 h-full w-full opacity-0"
+									>
+										<span className="sr-only">Click to select file</span>
+									</button>
+									<CloudUploadIcon className="size-20" />
+									<h3 className="text-center font-heading text-xl md:text-3xl">
+										{isDragActive
+											? 'Drop File Here'
+											: 'Drag & Drop or Select File'}
+									</h3>
+									<p className="text-center">
+										Drop file here or click to browse thorough your machine
+									</p>
+								</>
+							)}
 						</div>
-						<ContactImportForm
-							records={rows}
-							matches={matches}
-							columns={columns}
-							ignoredColumns={ignoredColumns}
-							setIgnoredColumns={setIgnoredColumns}
-							customFields={customFields}
-						/>
+						<div className="mx-auto w-3/4">
+							<ErrorList errors={fields.file.errors} />
+						</div>
+						<div className="mx-auto w-3/4">
+							<ErrorList errors={form.errors} id={form.errorId} />
+						</div>
+						{isEmpty(files) ? (
+							<div className="mt-4 flex flex-col items-center justify-center gap-2">
+								<p className="text-center italic text-muted-foreground">
+									All .CSV, .XLSX, .XLS file types are supported
+								</p>
+								<Link to="/csv/download.csv" reloadDocument variant="default">
+									<div className="flex items-center gap-2">
+										<span>Download our template</span> <CloudDownloadIcon />
+									</div>
+								</Link>
+							</div>
+						) : null}
+					</fetcher.Form>
+				</div>
+
+				{isNotEmpty(files) && fetcher.state !== 'idle' ? (
+					<div className="mt-8 flex w-full items-center justify-center">
+						<LoaderCircle className="!size-16 animate-spin !text-primary" />
 					</div>
-				</>
-			) : null}
-		</div>
+				) : showRows ? (
+					<>
+						<div>
+							{invalidRows.length > 0 ? (
+								<div className="flex w-full flex-col items-center justify-center gap-2">
+									<p className="flex items-center gap-x-3 text-destructive">
+										<Alert01Icon className="size-6" />
+										<span className="c-text-inherit">
+											{invalidRows.length}{' '}
+											{pluralize('row', invalidRows.length)}{' '}
+											{invalidRows.length > 1 ? 'are' : 'is'} invalid and{' '}
+											{invalidRows.length > 1 ? 'were' : 'was'} ignored.
+										</span>
+									</p>
+									<Button
+										type="button"
+										variant="default"
+										onClick={() => setInvalidRowsModalOpen(true)}
+									>
+										View Invalid Rows
+									</Button>
+								</div>
+							) : null}
+							<div className="mb-4 mt-8 rounded-lg italic">
+								<p>
+									You can now match your columns by clicking on each dropdown.
+									Leave blank if it's an additional column you'd like to add
+								</p>
+							</div>
+
+							<ContactImportForm
+								rows={rows}
+								matches={matches}
+								columns={columns}
+								ignoredColumns={ignoredColumns}
+								setIgnoredColumns={setIgnoredColumns}
+								customFields={customFields}
+							/>
+						</div>
+					</>
+				) : null}
+			</div>
+		</>
 	)
 }

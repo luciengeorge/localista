@@ -117,7 +117,7 @@ export default function BarChartCard({
 									<div className="flex w-full items-center justify-between gap-x-2">
 										<div>
 											<TruncatedText
-												className="relative z-10 font-heading !text-sm !font-medium leading-none text-inherit"
+												className="c-text-inherit relative z-10 font-heading !text-sm !font-medium leading-none"
 												text={getItemLabel(item)}
 											/>
 

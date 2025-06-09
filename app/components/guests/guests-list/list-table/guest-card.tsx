@@ -138,7 +138,7 @@ export function GuestCard({
 						{guest.contact.company?.name ? (
 							<p className="flex items-center gap-x-2 font-heading text-sm font-medium uppercase text-foreground/90">
 								<CorporateIcon className="size-4" strokeWidth={2} />
-								<span className="font-heading text-inherit">
+								<span className="c-text-inherit font-heading">
 									{guest.contact.company?.name}
 								</span>
 							</p>

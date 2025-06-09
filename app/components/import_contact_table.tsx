@@ -1,10 +1,6 @@
 import TickMarkIcon from '@/components/icons/tick-mark-icon'
 import XMarkIcon from '@/components/icons/x-mark-icon'
-import {
-	ContactSchema,
-	type RowSchema,
-	type RowsSchema,
-} from '@/utils/contacts/schemas'
+import {ContactSchema, type RowSchema} from '@/utils/contacts/schemas'
 import {cn} from '@/utils/misc/misc'
 import {
 	ArrowDown01Icon,
@@ -27,6 +23,7 @@ import {format} from 'date-fns'
 import {useCallback, useMemo, useRef, useState} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import {type z} from 'zod'
+import {type ParsedCSVRowInfo} from '../routes/api+/contacts+/parse-csv'
 import {type InputControlType} from '../types/conform'
 import {Button} from './ui/button'
 import {
@@ -53,7 +50,7 @@ export function ImportContactTable({
 	setIgnoredColumns,
 	customFields,
 }: {
-	rows: z.infer<typeof RowsSchema>
+	rows: ParsedCSVRowInfo[]
 	matches: InputControlType
 	columns: string[]
 	ignoredColumns: string[]
@@ -100,7 +97,11 @@ export function ImportContactTable({
 
 						default:
 							if (typeof value === 'object' && value !== null) {
-								return JSON.stringify(value)
+								try {
+									return JSON.stringify(value)
+								} catch {
+									return '[object]'
+								}
 							}
 							return String(value)
 					}
@@ -114,8 +115,12 @@ export function ImportContactTable({
 			})),
 		[columns],
 	)
+	const tableData = useMemo(
+		() => rows.map(row => ({...row.row, originalIndex: row.originalIndex})),
+		[rows],
+	)
 	const table = useReactTable({
-		data: rows,
+		data: tableData,
 		columns: tableColumns,
 		getCoreRowModel: getCoreRowModel(),
 		getSortedRowModel: getSortedRowModel(),
@@ -173,14 +178,17 @@ export function ImportContactTable({
 								const row = tableRows[virtualRow.index] as Row<
 									z.infer<typeof ContactSchema>
 								>
+								const offset =
+									Number.isFinite(virtualRow.start) &&
+									Number.isFinite(virtualRow.size)
+										? virtualRow.start - index * virtualRow.size
+										: 0
 								return (
 									<TableRow
 										key={row.id}
 										style={{
 											height: `${virtualRow.size}px`,
-											transform: `translateY(${
-												virtualRow.start - index * virtualRow.size
-											}px)`,
+											transform: `translateY(${offset}px)`,
 										}}
 										className="transform-gpu"
 									>
@@ -188,7 +196,7 @@ export function ImportContactTable({
 											className="td relative px-7 sm:w-12 sm:px-6"
 											scope="row"
 										>
-											{virtualRow.index + 1}
+											#{(row.original.originalIndex as number) + 1}
 										</TableCell>
 										{row.getVisibleCells().map(cell => {
 											const isIgnored = cell.column.columnDef.id
@@ -239,10 +247,16 @@ function Header({
 		[],
 	)
 	const customDataTypes = Object.keys(CustomFieldDataType)
-	const matches = useMemo(
-		() => (matchesControl.value ? JSON.parse(matchesControl.value) : {}),
-		[matchesControl.value],
-	) as Record<string, string>
+	const matches: Record<string, string> = useMemo(() => {
+		const val = matchesControl.value
+		if (typeof val !== 'string') return {}
+		try {
+			const parsed = JSON.parse(val)
+			return typeof parsed === 'object' && parsed !== null ? parsed : {}
+		} catch {
+			return {}
+		}
+	}, [matchesControl.value])
 	const matchesValues = new Set(Object.values(matches))
 	const headerId = header.column.columnDef.id || undefined
 	const matched = headerId ? Boolean(matches[headerId]) : false
@@ -266,7 +280,7 @@ function Header({
 			)
 			setOpen(false)
 		},
-		[headerId, matches, matchesControl],
+		[headerId, matches, matchesControl, setOpen],
 	)
 
 	if (isIgnored) return null
@@ -289,11 +303,10 @@ function Header({
 								className="text-xs text-destructive"
 								onClick={() => {
 									setIgnoredColumns(prev => {
-										if (headerId) {
+										if (headerId && !prev.includes(headerId)) {
 											return [...prev, headerId]
-										} else {
-											return prev
 										}
+										return prev
 									})
 								}}
 							>

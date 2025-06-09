@@ -68,7 +68,7 @@ export default function MobileEventToolbox({
 						className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 					>
 						<PageIcon className="-mb-1 size-11 shrink-0" />
-						<span className="text-inherit">See event page</span>
+						<span className="c-text-inherit">See event page</span>
 					</Link>
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 				</div>
@@ -82,7 +82,7 @@ export default function MobileEventToolbox({
 						className="!flex h-full w-full flex-col justify-center !gap-0 !border-transparent !p-0 !text-xxs"
 					>
 						<PenIcon className="size-10 shrink-0" />
-						<span className="text-inherit">Edit event details</span>
+						<span className="c-text-inherit">Edit event details</span>
 					</Link>
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 				</div>
@@ -95,7 +95,7 @@ export default function MobileEventToolbox({
 						onClick={() => setMenuState('share')}
 					>
 						<RocketIcon className="size-10 shrink-0" />
-						<span className="text-inherit">Share</span>
+						<span className="c-text-inherit">Share</span>
 					</Button>
 					<div className="absolute right-0 top-0 h-full w-px bg-muted"></div>
 				</div>
@@ -108,7 +108,7 @@ export default function MobileEventToolbox({
 						onClick={() => setMenuState('customize')}
 					>
 						<GlobeIcon className="size-10 shrink-0" />
-						<span className="text-inherit">Customize</span>
+						<span className="c-text-inherit">Customize</span>
 					</Button>
 				</div>
 			</div>

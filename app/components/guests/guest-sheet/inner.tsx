@@ -237,7 +237,7 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 											/>
 										)}
 
-										<span className="text-inherit">
+										<span className="c-text-inherit">
 											{contact.company?.websiteUrl ? (
 												<Link
 													to={contact.company?.websiteUrl}
