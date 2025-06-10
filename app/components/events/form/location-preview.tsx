@@ -54,8 +54,8 @@ export function LocationPreview({
 		>
 			{!addressPresent ? (
 				<div className="absolute left-0 top-0 h-full w-full bg-black/50">
-					<div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-accent p-4 text-center font-heading normal-case">
-						Will load when you add an address :) !
+					<div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-accent p-4 text-center font-medium">
+						No address yet? Pop one in and we'll map it out for you.
 					</div>
 				</div>
 			) : null}
