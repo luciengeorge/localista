@@ -74,9 +74,8 @@ import {invariantResponse} from '@epic-web/invariant'
 import {
 	ArrowDown01Icon,
 	Calendar01Icon,
-	Contact01Icon,
+	CloudUploadIcon,
 	CursorInWindowIcon,
-	File02Icon,
 	QrCodeIcon,
 	ViewIcon,
 	ViewOffIcon,
@@ -105,7 +104,10 @@ import {
 } from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
+import {toast} from 'sonner'
 import {z} from 'zod'
+import CopyIcon from '~/app/components/icons/copy-icon'
+import PlusSignIcon from '~/app/components/icons/plus-sign-icon'
 import {Link} from '~/app/components/ui/link'
 import {ScrollArea} from '~/app/components/ui/scroll-area'
 import {type Route} from './+types/guests'
@@ -606,18 +608,10 @@ function GuestsInner({
 	crmView: 'list' | 'grid'
 	searchParams: URLSearchParams
 	updateSearchParams: (params: Record<string, string | null>) => void
-	emptyListAddGuestFlows: {
-		id: string
-		title: string
-		to: string
-		cta: string
-		icon: React.FC<
-			Omit<HugeiconsProps, 'ref'> & React.RefAttributes<SVGSVGElement>
-		>
-	}[]
+	emptyListAddGuestFlows: EmptyGuestlistAddFlows[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, event, user, meetings, enrichments, isPaidEvent} = loaderData
+	const {guests, event, meetings, enrichments, isPaidEvent} = loaderData
 	const isMobile = useIsMobile()
 	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	function toggleShowAllLeads() {
@@ -703,28 +697,39 @@ function GuestsInner({
 				<div className="flex grow flex-col items-center justify-center gap-10">
 					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
 						{emptyListAddGuestFlows.map(flow => (
-							<Card key={flow.id}>
+							<Card key={flow.id} className="flex flex-col">
 								<CardHeader className="items-center">
-									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 sm:mx-0">
+									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-neutral-200 sm:mx-0">
 										<flow.icon
-											className="size-10 text-primary"
+											className="size-10 text-foreground"
 											aria-hidden="true"
 										/>
 									</div>
 								</CardHeader>
-								<CardContent className="flex flex-col items-center justify-center gap-10">
-									<span>{flow.title}</span>
+								<CardContent className="flex grow flex-col items-center">
+									<h3>{flow.title}</h3>
+									<p className="text-center text-xs">{flow.description}</p>
 								</CardContent>
-								<CardFooter>
-									<Link
-										to={flow.to}
-										className={cn(
-											buttonVariants({variant: 'primary'}),
-											'w-full',
-										)}
-									>
-										{flow.cta}
-									</Link>
+								<CardFooter className="justify-self-end">
+									{'to' in flow ? (
+										<Link
+											to={flow.to}
+											prefetch="intent"
+											className="w-full !rounded-xl"
+											variant="primary"
+										>
+											{flow.cta}
+										</Link>
+									) : 'onClick' in flow ? (
+										<Button
+											type="button"
+											variant="primary"
+											onClick={flow.onClick}
+											className="w-full !rounded-xl"
+										>
+											{flow.cta}
+										</Button>
+									) : null}
 								</CardFooter>
 							</Card>
 						))}
@@ -780,6 +785,16 @@ function GuestsInner({
 	)
 }
 
+export type EmptyGuestlistAddFlows = {
+	id: string
+	title: string
+	description: string
+	cta: string
+	icon:
+		| React.ComponentType<React.SVGProps<SVGSVGElement>>
+		| React.ComponentType<HugeiconsProps>
+} & ({to: string} | {onClick: () => void})
+
 export default function Guests({loaderData}: Route.ComponentProps) {
 	const {
 		user,
@@ -818,27 +833,45 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 		[searchParams, setSearchParams],
 	)
 
-	const emptyListAddGuestFlows = [
+	const [showCopied, setShowCopied] = useState(false)
+	function toggleShowCopied() {
+		setShowCopied(true)
+		setTimeout(() => {
+			setShowCopied(false)
+		}, 2000)
+	}
+
+	const emptyListAddGuestFlows: EmptyGuestlistAddFlows[] = [
 		{
-			id: 'add-from-crm',
-			title: 'Add from CRM',
-			to: `/contacts?${searchParams.toString()}&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
-			cta: 'Add now',
-			icon: Contact01Icon,
+			id: 'copy-link',
+			title: 'Copy link',
+			description:
+				'Guest will automatically be added to your guest list when they RSVP through your page.',
+			onClick: () => {
+				navigator.clipboard.writeText(
+					`${window.location.origin}/events/p/${event.id}`,
+				)
+				toast.success('Event link copied to clipboard')
+				toggleShowCopied()
+			},
+			cta: showCopied ? 'Copied' : 'Copy',
+			icon: CopyIcon,
 		},
 		{
-			id: 'add-from-email',
-			title: 'Add manually',
-			to: `./new?${searchParams.toString()}&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
-			cta: 'Add your first guest',
-			icon: CursorInWindowIcon,
-		},
-		{
-			id: 'upload-csv',
-			title: 'Upload a CSV file',
+			id: 'upload-contacts',
+			title: 'Upload Contacts',
+			description: 'Upload a CSV file of your contacts.',
 			to: `/import?eventId=${event.id}`,
-			cta: 'Upload your CSV now',
-			icon: File02Icon,
+			cta: 'Upload now',
+			icon: CloudUploadIcon,
+		},
+		{
+			id: 'add-manually',
+			title: 'Add manually',
+			description: 'Add guests one by one using our form.',
+			to: `/events/${event.id}/guests/new?&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
+			cta: 'Add now',
+			icon: PlusSignIcon,
 		},
 	]
 
