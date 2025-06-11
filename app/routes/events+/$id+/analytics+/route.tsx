@@ -97,11 +97,11 @@ export default function EventAnalyticsRoute({
 		<div className="flex flex-col">
 			<div className="mb-2">
 				<h1 className="font-unbounded">Analytics</h1>
-				<h2 className="font-heading text-base uppercase">
+				<h2 className="font-heading text-sm normal-case">
 					See how your event is performing
 				</h2>
 			</div>
-			<ScrollArea className="my-2" dir="ltr">
+			<ScrollArea className="mt-4" dir="ltr">
 				<div className="flex w-full items-center gap-x-2">
 					{routes.map(route => (
 						<Link
@@ -119,7 +119,9 @@ export default function EventAnalyticsRoute({
 					))}
 				</div>
 			</ScrollArea>
-			<Outlet />
+			<div className="mt-4">
+				<Outlet />
+			</div>
 		</div>
 	)
 }

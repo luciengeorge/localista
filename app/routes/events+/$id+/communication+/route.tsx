@@ -193,7 +193,7 @@ export default function EventCommunicationRoute({
 			<div className="mb-2 flex flex-col items-start sm:flex-row sm:justify-between">
 				<div>
 					<h1 className="font-unbounded">Communications</h1>
-					<h2 className="font-heading text-base uppercase">
+					<h2 className="font-heading text-sm normal-case">
 						Manage your event communications
 					</h2>
 				</div>
@@ -214,70 +214,75 @@ export default function EventCommunicationRoute({
 					</Link>
 				)}
 			</div>
-			{!emailAccount?.email || !isEmailAccountValid ? (
-				<Alert variant="destructive">
-					<AlertCircleIcon className="size-4" />
-					<AlertTitle>
-						{!emailAccount?.email ? 'Connect' : 'Reconnect'} your email account
-					</AlertTitle>
-					<AlertDescription className="flex flex-col md:flex-row md:items-center md:justify-between">
-						{!emailAccount?.email
-							? 'Connect an email account to launch the campaign'
-							: `Your email account (${emailAccount.email}) is no longer valid. Please
+			<div className="mt-4 flex flex-col gap-y-2">
+				{!emailAccount?.email || !isEmailAccountValid ? (
+					<Alert variant="destructive">
+						<AlertCircleIcon className="size-4" />
+						<AlertTitle>
+							{!emailAccount?.email ? 'Connect' : 'Reconnect'} your email
+							account
+						</AlertTitle>
+						<AlertDescription className="flex flex-col md:flex-row md:items-center md:justify-between">
+							{!emailAccount?.email
+								? 'Connect an email account to launch the campaign'
+								: `Your email account (${emailAccount.email}) is no longer valid. Please
 						reconnect it to continue.`}
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Form method="POST" action={formAction}>
-									<input
-										type="hidden"
-										name="redirectTo"
-										value={`/events/${event.id}/communication/summary`}
-									/>
-									<Button
-										type="submit"
-										disabled={isPending}
-										variant="destructive"
-									>
-										<span className="inline-flex items-center gap-1.5">
-											{emailAccount?.email ? 'Reconnect' : 'Connect'} account{' '}
-											<Link01Icon className="size-4" />
-										</span>
-										<Spinner active={isLoading} />
-									</Button>
-								</Form>
-							</TooltipTrigger>
-							<TooltipContent className="max-w-40 text-center">
-								{emailAccount ? 'Reconnect' : 'Connect'} an email account to
-								launch the campaign
-							</TooltipContent>
-						</Tooltip>
-					</AlertDescription>
-				</Alert>
-			) : !emailAccount?.email ? (
-				<Alert variant="warning">
-					<AlertCircleIcon className="size-4" />
-					<AlertTitle>No email account connected</AlertTitle>
-					<AlertDescription>
-						Connect an email account to launch the campaign
-					</AlertDescription>
-				</Alert>
-			) : null}
-			{guestCount === 0 ? (
-				<Alert variant="warning">
-					<AlertCircleIcon className="size-4" />
-					<AlertTitle>No guests added</AlertTitle>
-					<AlertDescription>Add guests to launch the campaign</AlertDescription>
-				</Alert>
-			) : null}
-			<ScrollArea className="my-2" dir="ltr">
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Form method="POST" action={formAction}>
+										<input
+											type="hidden"
+											name="redirectTo"
+											value={`/events/${event.id}/communication/summary`}
+										/>
+										<Button
+											type="submit"
+											disabled={isPending}
+											variant="destructive"
+										>
+											<span className="inline-flex items-center gap-1.5">
+												{emailAccount?.email ? 'Reconnect' : 'Connect'} account{' '}
+												<Link01Icon className="size-4" />
+											</span>
+											<Spinner active={isLoading} />
+										</Button>
+									</Form>
+								</TooltipTrigger>
+								<TooltipContent className="max-w-40 text-center">
+									{emailAccount ? 'Reconnect' : 'Connect'} an email account to
+									launch the campaign
+								</TooltipContent>
+							</Tooltip>
+						</AlertDescription>
+					</Alert>
+				) : !emailAccount?.email ? (
+					<Alert variant="warning">
+						<AlertCircleIcon className="size-4" />
+						<AlertTitle>No email account connected</AlertTitle>
+						<AlertDescription>
+							Connect an email account to launch the campaign
+						</AlertDescription>
+					</Alert>
+				) : null}
+				{guestCount === 0 ? (
+					<Alert variant="warning">
+						<AlertCircleIcon className="size-4" />
+						<AlertTitle>No guests added</AlertTitle>
+						<AlertDescription>
+							Add guests to launch the campaign
+						</AlertDescription>
+					</Alert>
+				) : null}
+			</div>
+			<ScrollArea className="mt-4" dir="ltr">
 				<div className="flex w-full items-center gap-x-2">
 					{routes.map(route => (
 						<Link
 							key={route.to}
 							prefetch="intent"
 							to={route.to}
-							variant="default"
-							className={cn('!rounded-xl', {
+							variant="default-rounded"
+							className={cn({
 								'!border-foreground !bg-accent text-accent-foreground': (
 									pathname + search
 								).includes(route.to),
@@ -288,7 +293,7 @@ export default function EventCommunicationRoute({
 					))}
 				</div>
 			</ScrollArea>
-			<div className="h-[85dvh]">
+			<div className="mt-4 h-[85dvh]">
 				<Outlet />
 			</div>
 		</div>

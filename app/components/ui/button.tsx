@@ -16,6 +16,8 @@ const buttonVariants = cva(
 					'bg-success-600 text-white hover:text-white shadow hover:bg-success-600/90 focus-visible:ring-success-600',
 				default:
 					'bg-white text-secondary-900 ring-gray-300 hover:bg-gray-50 hover:text-foreground border border-gray-300',
+				'default-rounded':
+					' bg-white text-secondary-900 ring-gray-300 hover:bg-gray-50 hover:text-foreground border border-gray-300 !rounded-xl',
 				destructive:
 					'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:text-destructive-foreground',
 				'destructive-outline':

@@ -42,7 +42,6 @@ import {
 } from '@/components/ui/select'
 import {Skeleton} from '@/components/ui/skeleton'
 import {Switch} from '@/components/ui/switch'
-import {TabsLink} from '@/components/ui/tabs'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {useIsMobile} from '@/hooks/use-mobile'
@@ -96,7 +95,6 @@ import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
 import {Suspense, useCallback, useEffect, useState} from 'react'
 import {
 	Await,
-	Link,
 	Outlet,
 	data,
 	redirect,
@@ -108,6 +106,8 @@ import {
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
 import {safeRedirect} from 'remix-utils/safe-redirect'
 import {z} from 'zod'
+import {Link} from '~/app/components/ui/link'
+import {ScrollArea} from '~/app/components/ui/scroll-area'
 import {type Route} from './+types/guests'
 
 export const CHECK_IN_FETCHER_KEY = 'check-in'
@@ -701,10 +701,6 @@ function GuestsInner({
 					currentTab === TabsSchema.Values.recentlyScanned) &&
 			  !query ? (
 				<div className="flex grow flex-col items-center justify-center gap-10">
-					<h2 className="text-center">
-						Welcome {capitalCase(user.firstName)} 👋 <br /> Let's add people to
-						your guest list
-					</h2>
 					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
 						{emptyListAddGuestFlows.map(flow => (
 							<Card key={flow.id}>
@@ -939,12 +935,12 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 		<div className="flex flex-col">
 			<div className="mb-2">
 				<h1 className="font-unbounded">Your guests</h1>
-				<h2 className="font-heading text-base uppercase">
+				<h2 className="font-heading text-sm normal-case">
 					Your guests will automatically be added once they’ve RSVP’d. Or you
 					can send out Invitations
 				</h2>
 			</div>
-			<div className="flex h-full grow flex-col">
+			<div className="mt-4 flex h-full grow flex-col">
 				<div className="mb-2 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 					<SearchForm showClearButton className="max-w-lg grow" />
 
@@ -987,8 +983,10 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 											'w-fit',
 										)}
 									>
-										<PlusIcon className="size-5" />
-										Quick Add
+										<div className="flex items-center gap-x-2">
+											<PlusIcon className="size-5" />
+											Quick Add
+										</div>
 									</Link>
 								</TooltipTrigger>
 								<TooltipContent>Add a new guest manually</TooltipContent>
@@ -1066,19 +1064,27 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 					) : (
 						<>
 							<div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-								<nav className="relative flex grow items-center gap-x-8 overflow-x-auto">
-									{tabs.map(tab => (
-										<TabsLink
-											key={tab.value}
-											to={`?${mergeSearchParams(searchParams, {tab: tab.value})}`}
-											prefetch="intent"
-											active={tab.value === currentTab}
-										>
-											{tab.label}
-											<CountAsync promise={getTabCountPromise(tab)} />
-										</TabsLink>
-									))}
-								</nav>
+								<ScrollArea className="grow" dir="ltr" hideOverflow={false}>
+									<div className="relative flex items-center gap-x-2">
+										{tabs.map(tab => (
+											<Link
+												key={tab.value}
+												to={`?${mergeSearchParams(searchParams, {tab: tab.value})}`}
+												prefetch="intent"
+												variant="default-rounded"
+												className={cn({
+													'!border-foreground !bg-accent text-accent-foreground':
+														tab.value === currentTab,
+												})}
+											>
+												<div className="flex items-center gap-x-2">
+													{tab.label}
+													<CountAsync promise={getTabCountPromise(tab)} />
+												</div>
+											</Link>
+										))}
+									</div>
+								</ScrollArea>
 								<div className="flex shrink-0 items-center justify-end gap-3">
 									<DropdownMenu>
 										<Tooltip>

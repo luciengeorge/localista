@@ -216,6 +216,7 @@ export default {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'caret-blink': 'caret-blink 1.25s ease-out infinite',
+				'shadow-pulse': 'shadow-pulse 1.5s ease-in-out',
 				scan: 'scan 2s ease infinite',
 				'focus-point-pulse': 'focus-point-pulse 1.2s ease infinite',
 			},
@@ -244,6 +245,17 @@ export default {
 							},
 							'100%': {
 								backgroundColor: 'hsl(var(--secondary-100))',
+							},
+						},
+						'shadow-pulse': {
+							'0%': {
+								boxShadow: '0px 0px 3px 2px transparent',
+							},
+							'50%': {
+								backgroundColor: '0px 0px 3px 2px hsl(var(--primary-200))',
+							},
+							'100%': {
+								backgroundColor: '0px 0px 3px 2px transparent',
 							},
 						},
 						'border-pulse': {

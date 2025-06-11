@@ -10,7 +10,11 @@ const prisma = remember('prisma', () => {
 	neonConfig.webSocketConstructor = ws
 	const connectionString = `${process.env.DATABASE_URL}`
 
-	const adapter = new PrismaNeon({connectionString})
+	const adapter = new PrismaNeon({
+		connectionString,
+		connectionTimeoutMillis: 10000,
+		idleTimeoutMillis: 30000,
+	})
 	const client = new PrismaClient({
 		adapter,
 		log: [

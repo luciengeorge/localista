@@ -36,6 +36,7 @@ import {
 	MenubarSubTrigger,
 	MenubarTrigger,
 } from '../../ui/menubar'
+import {ScrollArea} from '../../ui/scroll-area'
 
 export function GuestsBulkActions({
 	user,
@@ -122,8 +123,13 @@ export function GuestsBulkActions({
 
 	return isMobile ? null : (
 		<>
-			<div className="flex h-9 items-center sm:justify-center">
-				<Menubar className="overflow-x-auto">
+			<ScrollArea
+				className="h-9 w-1/2 flex-grow rounded-lg border bg-accent"
+				dir="ltr"
+				showScrollbar={false}
+				hideOverflow={false}
+			>
+				<Menubar className="h-9 border-transparent bg-transparent">
 					<MenubarMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
@@ -142,7 +148,7 @@ export function GuestsBulkActions({
 							</TooltipContent>
 						</Tooltip>
 
-						<MenubarContent>
+						<MenubarContent hidden={selectedGuestIds.length === 0}>
 							<Tooltip>
 								<TooltipTrigger className="text-unset w-full" asChild>
 									<MenubarSub>
@@ -279,7 +285,7 @@ export function GuestsBulkActions({
 												pushToCrmFetcher.state !== 'idle'
 											}
 											type="submit"
-											className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+											className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-inherit"
 										>
 											<DatabaseSync01Icon className="mr-2 size-4" /> Push to CRM
 											{pushToCrmFetcher.state !== 'idle' ? (
@@ -301,7 +307,7 @@ export function GuestsBulkActions({
 									disabled={
 										selectedGuestIds.length === 0 || fetcher.state !== 'idle'
 									}
-									className="shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+									className="shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-inherit"
 									asChild
 								>
 									<button
@@ -345,7 +351,7 @@ export function GuestsBulkActions({
 						</MenubarContent>
 					</MenubarMenu>
 				</Menubar>
-			</div>
+			</ScrollArea>
 
 			<ConfirmDialog
 				open={confirmBulkRemoveOpen}

@@ -4,13 +4,15 @@ import {StarIcon} from '@hugeicons/react'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {useIsMobile} from '../hooks/use-mobile'
 import {cn} from '../utils/misc/misc'
-import QuestionMarkIcon from './icons/question-mark-icon'
+import SupportIcon from './icons/support-icon'
 import WhatsAppIcon from './icons/whatsapp-icon'
 import XMarkIcon from './icons/x-mark-icon'
 import {Link} from './ui/link'
 import {ResponsiveDialog, ResponsiveDialogContent} from './ui/responsive-dialog'
 
 export default function SupportWidget() {
+	const autoOpened = useRef<boolean>(false)
+	const lifetimeSeconds = useRef<number>(0)
 	const isMobile = useIsMobile()
 	const feedbackFormLinkRef = useRef<HTMLAnchorElement>(null)
 	const [isOpen, setIsOpen] = useState(false)
@@ -39,6 +41,30 @@ export default function SupportWidget() {
 			document.removeEventListener('click', handleOutsideClick)
 		}
 	}, [handleOutsideClick])
+
+	const [showAnimation, setShowAnimation] = useState(false)
+
+	useEffect(() => {
+		const interval = setInterval(() => {
+			setShowAnimation(true)
+			setTimeout(() => setShowAnimation(false), 1000)
+		}, 10000)
+
+		return () => clearInterval(interval)
+	}, [])
+
+	useEffect(() => {
+		const startTime = Date.now()
+		const interval = setInterval(() => {
+			lifetimeSeconds.current = Math.floor((Date.now() - startTime) / 1000)
+			if (!autoOpened.current && lifetimeSeconds.current >= 300) {
+				autoOpened.current = true
+				setIsOpen(true)
+			}
+		}, 10000)
+
+		return () => clearInterval(interval)
+	}, [])
 
 	function renderSupportInnerContent() {
 		return (
@@ -101,10 +127,11 @@ export default function SupportWidget() {
 				size="icon"
 				className={cn('rounded-full transition-shadow hover:shadow-lg', {
 					'pointer-events-none touch-none opacity-0': isOpen && !isMobile,
+					'animate-pulse': showAnimation,
 				})}
 				aria-label="Open support widget"
 			>
-				<QuestionMarkIcon className="size-6" />
+				<SupportIcon className="size-6" />
 			</Button>
 			{isMobile ? (
 				<ResponsiveDialog open={isOpen} onOpenChange={setIsOpen}>

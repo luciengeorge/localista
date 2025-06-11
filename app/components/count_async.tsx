@@ -1,9 +1,15 @@
 import {Suspense} from 'react'
 import {Await} from 'react-router'
+import {cn} from '../utils/misc/misc'
 
 function CountFrame({count}: {count?: number}) {
 	return (
-		<div className="flex min-w-5 items-center justify-center rounded bg-secondary-100 px-1 py-1 tabular-nums">
+		<div
+			className={cn(
+				'tabular-nums',
+				count && count !== 0 ? 'text-muted-foreground' : 'text-muted',
+			)}
+		>
 			{count ?? '--'}
 		</div>
 	)
