@@ -216,7 +216,6 @@ export default {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'caret-blink': 'caret-blink 1.25s ease-out infinite',
-				'shadow-pulse': 'shadow-pulse 1.5s ease-in-out',
 				scan: 'scan 2s ease infinite',
 				'focus-point-pulse': 'focus-point-pulse 1.2s ease infinite',
 			},
@@ -252,10 +251,10 @@ export default {
 								boxShadow: '0px 0px 3px 2px transparent',
 							},
 							'50%': {
-								backgroundColor: '0px 0px 3px 2px hsl(var(--primary-200))',
+								boxShadow: '0px 0px 3px 2px hsl(var(--primary-500))',
 							},
 							'100%': {
-								backgroundColor: '0px 0px 3px 2px transparent',
+								boxShadow: '0px 0px 3px 2px transparent',
 							},
 						},
 						'border-pulse': {
@@ -280,6 +279,7 @@ export default {
 						'slide-left': 'slide-left 0.3s ease-out',
 						'slide-top': 'slide-top 0.3s ease-out',
 						'bg-pulse': 'bg-pulse 1.5s infinite alternate',
+						'shadow-pulse': 'shadow-pulse 3s ease-in-out infinite',
 						'border-pulse': 'border-pulse 1s infinite alternate',
 						'border-pulse-green': 'border-pulse-green 1s infinite alternate',
 					},

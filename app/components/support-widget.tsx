@@ -47,8 +47,8 @@ export default function SupportWidget() {
 	useEffect(() => {
 		const interval = setInterval(() => {
 			setShowAnimation(true)
-			setTimeout(() => setShowAnimation(false), 1000)
-		}, 10000)
+			setTimeout(() => setShowAnimation(false), 3000)
+		}, 30000)
 
 		return () => clearInterval(interval)
 	}, [])
@@ -127,7 +127,7 @@ export default function SupportWidget() {
 				size="icon"
 				className={cn('rounded-full transition-shadow hover:shadow-lg', {
 					'pointer-events-none touch-none opacity-0': isOpen && !isMobile,
-					'animate-pulse': showAnimation,
+					'animate-shadow-pulse': showAnimation,
 				})}
 				aria-label="Open support widget"
 			>
