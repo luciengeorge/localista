@@ -26,7 +26,7 @@ import {
 	ReviewStatus,
 } from '@prisma/client'
 import {
-	ColumnDef,
+	type ColumnDef,
 	type ColumnOrderState,
 	type ColumnPinningState,
 	type IdentifiedColumnDef,
@@ -44,7 +44,6 @@ import {
 	useParams,
 	useSearchParams,
 } from 'react-router'
-import {useSidebar} from '~/app/components/ui/sidebar'
 
 type Row = Guest & {
 	contact: Prisma.ContactGetPayload<{include: {contactCustomFields: true}}>
@@ -119,8 +118,6 @@ export function GuestsTable({
 }: {
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {widths, state} = useSidebar()
-	const maxWidthOffset = state === 'expanded' ? widths.default : widths.icon
 	const {event, guests, guestListFieldInfos, isPaidEvent} =
 		useLoaderData<typeof guestsLoader>()
 	const fetcherSetColumnOrderEvent = useFetcher<typeof action>()
