@@ -42,7 +42,11 @@ export function Contacts({
 	visibleCustomFields,
 	children,
 	actions = [],
+	selectedContactIds,
+	setSelectedContactIds,
 }: {
+	selectedContactIds: string[]
+	setSelectedContactIds: React.Dispatch<React.SetStateAction<string[]>>
 	visibleColumns: Array<keyof typeof ContactSchema.shape>
 	hiddenColumns: Array<string>
 	columns: Array<string>
@@ -54,7 +58,6 @@ export function Contacts({
 	children?: React.ReactNode
 	actions: Action[]
 }) {
-	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
 	const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false)
 
 	return (

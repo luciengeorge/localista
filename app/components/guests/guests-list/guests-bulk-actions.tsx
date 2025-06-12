@@ -26,6 +26,7 @@ import {
 	useAuthenticityToken,
 } from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
+import {Button} from '../../ui/button'
 import {
 	Menubar,
 	MenubarContent,
@@ -124,7 +125,7 @@ export function GuestsBulkActions({
 	return isMobile ? null : (
 		<>
 			<ScrollArea
-				className="h-9 w-1/2 flex-grow rounded-lg border bg-accent"
+				className="h-9 w-1/2 grow"
 				dir="ltr"
 				showScrollbar={false}
 				hideOverflow={false}
@@ -135,10 +136,16 @@ export function GuestsBulkActions({
 							<TooltipTrigger asChild>
 								<MenubarTrigger
 									disabled={selectedGuestIds.length === 0}
-									className="flex shrink-0 cursor-pointer items-center disabled:cursor-not-allowed disabled:!text-foreground disabled:opacity-50"
+									asChild
 								>
-									<UserEdit01Icon className="mr-2 size-4" />{' '}
-									<span>Manage guests</span>
+									<Button
+										type="button"
+										variant="default"
+										className="rounded-xl"
+									>
+										<UserEdit01Icon className="mr-2 size-4" />{' '}
+										<span>Manage guests</span>
+									</Button>
 								</MenubarTrigger>
 							</TooltipTrigger>
 							<TooltipContent hidden={selectedGuestIds.length !== 0}>
@@ -158,8 +165,15 @@ export function GuestsBulkActions({
 												selectedGuestIds.length === 0 ||
 												fetcher.state !== 'idle'
 											}
+											asChild
 										>
-											Waitlist
+											<Button
+												type="button"
+												variant="default"
+												className="rounded-xl"
+											>
+												Waitlist
+											</Button>
 										</MenubarSubTrigger>
 										<MenubarSubContent>
 											<MenubarItem
@@ -191,8 +205,15 @@ export function GuestsBulkActions({
 												selectedGuestIds.length === 0 ||
 												fetcher.state !== 'idle'
 											}
+											asChild
 										>
-											Mark As
+											<Button
+												type="button"
+												variant="default"
+												className="rounded-xl"
+											>
+												Mark As
+											</Button>
 										</MenubarSubTrigger>
 										<MenubarSubContent>
 											<MenubarItem
@@ -225,8 +246,11 @@ export function GuestsBulkActions({
 						</MenubarContent>
 					</MenubarMenu>
 					<MenubarMenu>
-						<MenubarTrigger className="shrink-0 cursor-pointer">
-							<UserAdd01Icon className="mr-2 size-4" /> <span>Add guests</span>
+						<MenubarTrigger className="shrink-0 cursor-pointer" asChild>
+							<Button type="button" variant="default" className="rounded-xl">
+								<UserAdd01Icon className="mr-2 size-4" />
+								<span>Add guests</span>
+							</Button>
 						</MenubarTrigger>
 						<MenubarContent>
 							<MenubarItem className="!block cursor-pointer" asChild>
@@ -285,12 +309,19 @@ export function GuestsBulkActions({
 												pushToCrmFetcher.state !== 'idle'
 											}
 											type="submit"
-											className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-inherit"
+											asChild
 										>
-											<DatabaseSync01Icon className="mr-2 size-4" /> Push to CRM
-											{pushToCrmFetcher.state !== 'idle' ? (
-												<LoaderCircle className="ml-2 text-primary" />
-											) : null}
+											<Button
+												type="button"
+												variant="default"
+												className="rounded-xl"
+											>
+												<DatabaseSync01Icon className="mr-2 size-4" /> Push to
+												CRM
+												{pushToCrmFetcher.state !== 'idle' ? (
+													<LoaderCircle className="ml-2 text-primary" />
+												) : null}
+											</Button>
 										</MenubarTrigger>
 									</TooltipTrigger>
 									<TooltipContent hidden={!btnPushCrmContent}>
@@ -310,8 +341,10 @@ export function GuestsBulkActions({
 									className="shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-inherit"
 									asChild
 								>
-									<button
+									<Button
 										type="button"
+										variant="default"
+										className="rounded-xl"
 										onClick={() => setConfirmBulkRemoveOpen(true)}
 									>
 										<UserMinus01Icon
@@ -322,7 +355,7 @@ export function GuestsBulkActions({
 											})}
 										/>
 										Remove guests
-									</button>
+									</Button>
 								</MenubarTrigger>
 							</TooltipTrigger>
 							<TooltipContent>
@@ -333,8 +366,11 @@ export function GuestsBulkActions({
 						</Tooltip>
 					</MenubarMenu>
 					<MenubarMenu>
-						<MenubarTrigger className="shrink-0 cursor-pointer">
-							<Download04Icon className="mr-2 size-4" /> <span>Download</span>
+						<MenubarTrigger asChild>
+							<Button type="button" variant="default" className="rounded-xl">
+								<Download04Icon className="mr-2 size-4" />
+								<span>Download</span>
+							</Button>
 						</MenubarTrigger>
 						<MenubarContent>
 							{tabOptions.map(option => (

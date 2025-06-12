@@ -26,7 +26,7 @@ import {
 	ReviewStatus,
 } from '@prisma/client'
 import {
-	type ColumnDef,
+	ColumnDef,
 	type ColumnOrderState,
 	type ColumnPinningState,
 	type IdentifiedColumnDef,
@@ -44,6 +44,7 @@ import {
 	useParams,
 	useSearchParams,
 } from 'react-router'
+import {useSidebar} from '~/app/components/ui/sidebar'
 
 type Row = Guest & {
 	contact: Prisma.ContactGetPayload<{include: {contactCustomFields: true}}>
@@ -118,6 +119,8 @@ export function GuestsTable({
 }: {
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
+	const {widths, state} = useSidebar()
+	const maxWidthOffset = state === 'expanded' ? widths.default : widths.icon
 	const {event, guests, guestListFieldInfos, isPaidEvent} =
 		useLoaderData<typeof guestsLoader>()
 	const fetcherSetColumnOrderEvent = useFetcher<typeof action>()
@@ -373,16 +376,19 @@ export function GuestsTable({
 	}, [columnOrder])
 
 	return (
-		<DataTable
-			isFetching={!guests}
-			columns={columns as ColumnDef<Row>[]}
-			data={guests}
-			columnResizeMode="onChange"
-			getSortedRowModel={getSortedRowModel()}
-			getRowId={getRowId}
-			state={{columnPinning, rowSelection, columnVisibility, columnOrder}}
-			onRowSelectionChange={setRowSelection}
-			onColumnOrderChange={setColumnOrder}
-		/>
+		<div className="flex grow">
+			<DataTable
+				isFetching={!guests}
+				columns={columns as ColumnDef<Row>[]}
+				data={guests}
+				columnResizeMode="onChange"
+				getSortedRowModel={getSortedRowModel()}
+				getRowId={getRowId}
+				state={{columnPinning, rowSelection, columnVisibility, columnOrder}}
+				onRowSelectionChange={setRowSelection}
+				onColumnOrderChange={setColumnOrder}
+				className="w-px grow"
+			/>
+		</div>
 	)
 }

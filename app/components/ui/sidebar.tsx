@@ -28,6 +28,11 @@ type SidebarContext = {
 	setOpen: (open: boolean) => void
 	openMobile: boolean
 	setOpenMobile: (open: boolean) => void
+	widths: {
+		default: string
+		icon: string
+		mobile: string
+	}
 	isMobile: boolean
 	toggleSidebar: () => void
 }

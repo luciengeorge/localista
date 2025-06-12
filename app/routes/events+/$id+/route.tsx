@@ -123,7 +123,7 @@ export default function EventRoute({loaderData}: Route.ComponentProps) {
 	)
 
 	return (
-		<div className="flex h-full flex-col">
+		<div className="flex h-full w-full flex-col">
 			<EventCancel
 				open={confirmCancelOpen ?? false}
 				setOpen={(open: boolean) => setConfirmCancelOpen(open ?? null)}

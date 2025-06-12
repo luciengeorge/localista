@@ -625,7 +625,7 @@ function GuestsInner({
 	}, [isMobile, showAllLeads, updateSearchParams])
 
 	return (
-		<>
+		<div className="mt-4 flex grow">
 			{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
 				<div className="relative mb-2 flex items-center gap-x-2">
 					<Switch
@@ -668,11 +668,9 @@ function GuestsInner({
 			) : guests.length > 0 ? (
 				<>
 					{!isMobile && crmView === ViewSchema.Values.list ? (
-						<>
-							<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
-						</>
+						<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
 					) : (
-						<div className="relative !grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+						<div className="relative !grid grow grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 							{enrichments.map(enrichment => (
 								<EnrichmentCard
 									key={`enrichment-${enrichment.id}`}
@@ -694,46 +692,44 @@ function GuestsInner({
 			) : (currentTab === TabsSchema.Values.invited ||
 					currentTab === TabsSchema.Values.recentlyScanned) &&
 			  !query ? (
-				<div className="flex grow flex-col items-center justify-center gap-10">
-					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-						{emptyListAddGuestFlows.map(flow => (
-							<Card key={flow.id} className="flex flex-col">
-								<CardHeader className="items-center">
-									<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-neutral-200 sm:mx-0">
-										<flow.icon
-											className="size-10 text-foreground"
-											aria-hidden="true"
-										/>
-									</div>
-								</CardHeader>
-								<CardContent className="flex grow flex-col items-center">
-									<h3>{flow.title}</h3>
-									<p className="text-center text-xs">{flow.description}</p>
-								</CardContent>
-								<CardFooter className="justify-self-end">
-									{'to' in flow ? (
-										<Link
-											to={flow.to}
-											prefetch="intent"
-											className="w-full !rounded-xl"
-											variant="primary"
-										>
-											{flow.cta}
-										</Link>
-									) : 'onClick' in flow ? (
-										<Button
-											type="button"
-											variant="primary"
-											onClick={flow.onClick}
-											className="w-full !rounded-xl"
-										>
-											{flow.cta}
-										</Button>
-									) : null}
-								</CardFooter>
-							</Card>
-						))}
-					</div>
+				<div className="mx-auto grid grid-cols-1 gap-6 md:grid-cols-3">
+					{emptyListAddGuestFlows.map(flow => (
+						<Card key={flow.id} className="flex flex-col">
+							<CardHeader className="items-center">
+								<div className="mx-auto flex size-20 flex-shrink-0 items-center justify-center rounded-full bg-neutral-200 sm:mx-0">
+									<flow.icon
+										className="size-10 text-foreground"
+										aria-hidden="true"
+									/>
+								</div>
+							</CardHeader>
+							<CardContent className="flex grow flex-col items-center">
+								<h3>{flow.title}</h3>
+								<p className="text-center text-xs">{flow.description}</p>
+							</CardContent>
+							<CardFooter className="justify-self-end">
+								{'to' in flow ? (
+									<Link
+										to={flow.to}
+										prefetch="intent"
+										className="w-full !rounded-xl"
+										variant="primary"
+									>
+										{flow.cta}
+									</Link>
+								) : 'onClick' in flow ? (
+									<Button
+										type="button"
+										variant="primary"
+										onClick={flow.onClick}
+										className="w-full !rounded-xl"
+									>
+										{flow.cta}
+									</Button>
+								) : null}
+							</CardFooter>
+						</Card>
+					))}
 				</div>
 			) : (currentTab === TabsSchema.Values.invited ||
 					currentTab === TabsSchema.Values.recentlyScanned) &&
@@ -781,7 +777,7 @@ function GuestsInner({
 					</div>
 				</div>
 			)}
-		</>
+		</div>
 	)
 }
 
@@ -965,29 +961,74 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 	}, [pathname])
 
 	return (
-		<div className="flex flex-col">
+		<div className="flex w-full flex-col">
 			<div className="mb-2">
-				<h1 className="font-unbounded">Your guests</h1>
+				<h1 className="font-unbounded">Manage your guest list</h1>
 				<h2 className="font-heading text-sm normal-case">
-					Your guests will automatically be added once they’ve RSVP’d. Or you
-					can send out Invitations
+					Track RSVPs, update info, or fine-tune your guest list.
 				</h2>
 			</div>
-			<div className="mt-4 flex h-full grow flex-col">
-				<div className="mb-2 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-					<SearchForm showClearButton className="max-w-lg grow" />
+			<div className="mt-4 flex h-full w-full grow flex-col">
+				<div
+					className={cn('flex w-full items-center justify-between', {
+						hidden: isMobile,
+					})}
+				>
+					<CRMViewSelect view={crmView} onViewChange={setCrmView} />
+				</div>
+				<div className="mb-2 mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+					<div className="relative grow after:absolute after:right-0 after:top-1/2 after:hidden after:h-3/5 after:w-px after:-translate-y-1/2 after:bg-border lg:pr-3 lg:after:block">
+						<SearchForm
+							showClearButton
+							className="w-full min-w-[200px] max-w-lg"
+							placeholder="Search for a guest"
+						/>
+					</div>
 
 					<div className="flex grow items-center justify-between gap-3">
-						<GuestsBulkActions
-							user={user}
-							connection={connections}
-							event={event}
-							crmView={crmView}
-							selectedGuestIds={selectedGuestIds}
-							clearSelectedGuestIds={() => setSelectedGuestIds([])}
-						/>
 						<div
-							className={cn('flex items-center gap-x-2', {hidden: !isMobile})}
+							className={cn(
+								'relative flex grow after:absolute after:right-0 after:top-1/2 after:hidden after:h-3/5 after:w-px after:-translate-y-1/2 after:bg-border lg:pr-3 lg:after:block',
+								{hidden: isMobile},
+							)}
+						>
+							{crmView === ViewSchema.Values.list ? (
+								<GuestsBulkActions
+									user={user}
+									connection={connections}
+									event={event}
+									crmView={crmView}
+									selectedGuestIds={selectedGuestIds}
+									clearSelectedGuestIds={() => setSelectedGuestIds([])}
+								/>
+							) : (
+								<ScrollArea className="grow" dir="ltr" hideOverflow={false}>
+									<div className="relative flex items-center gap-x-2">
+										{tabs.map(tab => (
+											<Link
+												key={tab.value}
+												to={`?${mergeSearchParams(searchParams, {tab: tab.value})}`}
+												prefetch="intent"
+												variant="default-rounded"
+												className={cn({
+													'!border-foreground !bg-accent text-accent-foreground':
+														tab.value === currentTab,
+												})}
+											>
+												<div className="flex items-center gap-x-2">
+													{tab.label}
+													<CountAsync promise={getTabCountPromise(tab)} />
+												</div>
+											</Link>
+										))}
+									</div>
+								</ScrollArea>
+							)}
+						</div>
+						<div
+							className={cn('flex flex-shrink-0 items-center gap-x-2', {
+								hidden: !isMobile,
+							})}
 						>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -1025,21 +1066,75 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 								<TooltipContent>Add a new guest manually</TooltipContent>
 							</Tooltip>
 						</div>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									type="button"
-									variant="ghost"
-									onClick={() => setQrScannerOpen(true)}
-									className={cn('h-auto p-0', {
-										hidden: !ownedEvent || isMobile,
-									})}
+						<div
+							className={cn('flex items-center gap-x-2', {
+								hidden: !ownedEvent || isMobile,
+							})}
+						>
+							<DropdownMenu>
+								<Tooltip>
+									<TooltipTrigger asChild>
+										<DropdownMenuTrigger asChild>
+											<Button
+												type="button"
+												size="icon"
+												variant="default"
+												className="!rounded-xl p-0"
+											>
+												<ViewIcon className="size-5" />
+											</Button>
+										</DropdownMenuTrigger>
+									</TooltipTrigger>
+									<TooltipContent>Change field visibility</TooltipContent>
+								</Tooltip>
+
+								<DropdownMenuContent
+									align="end"
+									className="max-h-96 max-w-xs overflow-y-auto"
 								>
-									<QrCodeIcon className="aspect-square h-auto w-[32px] text-primary" />
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent>Use Guest Pass Scanner</TooltipContent>
-						</Tooltip>
+									<DropdownMenuLabel>Toggle field visibility</DropdownMenuLabel>
+									<p className="px-2 text-xs text-muted-foreground">
+										Control which fields appear when viewing a guest
+									</p>
+									<DropdownMenuSeparator />
+									{guestListFieldInfos.map(field => (
+										<DropdownMenuItem
+											asChild
+											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
+											className="flex w-full items-center gap-3 gap-x-3"
+											onSelect={e => {
+												e.preventDefault()
+												handleFieldToggle(field.name)
+											}}
+										>
+											<button type="button" data-value={field.name}>
+												{field.hidden ? (
+													<ViewOffIcon className="size-4" />
+												) : (
+													<ViewIcon className="size-4 text-primary" />
+												)}
+												{capitalCase(field.name)}
+											</button>
+										</DropdownMenuItem>
+									))}
+								</DropdownMenuContent>
+							</DropdownMenu>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Button
+										type="button"
+										onClick={() => setQrScannerOpen(true)}
+										size="icon"
+										variant="default"
+										className="!rounded-xl p-0"
+									>
+										<QrCodeIcon className="size-5" />
+									</Button>
+								</TooltipTrigger>
+								<TooltipContent>Use Guest Pass Scanner</TooltipContent>
+							</Tooltip>
+						</div>
+
 						{ownedEvent ? (
 							<GuestCheckInScanner
 								open={qrScannerOpen}
@@ -1095,95 +1190,16 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 							/>
 						</>
 					) : (
-						<>
-							<div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-								<ScrollArea className="grow" dir="ltr" hideOverflow={false}>
-									<div className="relative flex items-center gap-x-2">
-										{tabs.map(tab => (
-											<Link
-												key={tab.value}
-												to={`?${mergeSearchParams(searchParams, {tab: tab.value})}`}
-												prefetch="intent"
-												variant="default-rounded"
-												className={cn({
-													'!border-foreground !bg-accent text-accent-foreground':
-														tab.value === currentTab,
-												})}
-											>
-												<div className="flex items-center gap-x-2">
-													{tab.label}
-													<CountAsync promise={getTabCountPromise(tab)} />
-												</div>
-											</Link>
-										))}
-									</div>
-								</ScrollArea>
-								<div className="flex shrink-0 items-center justify-end gap-3">
-									<DropdownMenu>
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<DropdownMenuTrigger asChild>
-													<Button
-														type="button"
-														variant="default"
-														size="icon"
-														className="shrink-0"
-													>
-														<ViewIcon className="size-4" />
-													</Button>
-												</DropdownMenuTrigger>
-											</TooltipTrigger>
-											<TooltipContent>Change field visibility</TooltipContent>
-										</Tooltip>
-
-										<DropdownMenuContent
-											align="end"
-											className="max-h-96 max-w-xs overflow-y-auto"
-										>
-											<DropdownMenuLabel>
-												Toggle field visibility
-											</DropdownMenuLabel>
-											<p className="px-2 text-xs text-muted-foreground">
-												Control which fields appear when viewing a guest
-											</p>
-											<DropdownMenuSeparator />
-											{guestListFieldInfos.map(field => (
-												<DropdownMenuItem
-													asChild
-													key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-													className="flex w-full items-center gap-3 gap-x-3"
-													onSelect={e => {
-														e.preventDefault()
-														handleFieldToggle(field.name)
-													}}
-												>
-													<button type="button" data-value={field.name}>
-														{field.hidden ? (
-															<ViewOffIcon className="size-4" />
-														) : (
-															<ViewIcon className="size-4 text-primary" />
-														)}
-														{capitalCase(field.name)}
-													</button>
-												</DropdownMenuItem>
-											))}
-										</DropdownMenuContent>
-									</DropdownMenu>
-
-									<CRMViewSelect view={crmView} onViewChange={setCrmView} />
-								</div>
-							</div>
-							<GuestsInner
-								loaderData={loaderData}
-								query={query}
-								crmView={crmView}
-								currentTab={currentTab}
-								emptyListAddGuestFlows={emptyListAddGuestFlows}
-								searchParams={searchParams}
-								updateSearchParams={updateSearchParams}
-								setSelectedGuestIds={setSelectedGuestIds}
-							/>
-						</>
+						<GuestsInner
+							loaderData={loaderData}
+							query={query}
+							crmView={crmView}
+							currentTab={currentTab}
+							emptyListAddGuestFlows={emptyListAddGuestFlows}
+							searchParams={searchParams}
+							updateSearchParams={updateSearchParams}
+							setSelectedGuestIds={setSelectedGuestIds}
+						/>
 					)}
 				</div>
 			</div>

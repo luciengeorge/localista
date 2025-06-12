@@ -249,7 +249,7 @@ export default function EventPages({loaderData}: Route.ComponentProps) {
 					</TabsLink>
 				</div>
 				<div
-					className="relative w-full overflow-hidden rounded-xl border"
+					className="relative mt-4 w-full overflow-hidden rounded-xl border"
 					style={{
 						backgroundColor: eventConfig?.bgColor ? eventConfig.bgColor : '',
 						borderColor: eventConfig?.bgColor
