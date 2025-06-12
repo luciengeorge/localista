@@ -1,17 +1,12 @@
 import {cn} from '@/utils/misc/misc'
-import {forwardRef, type ComponentProps} from 'react'
+import {forwardRef} from 'react'
 import {Link as RemixLink} from 'react-router'
-import {buttonVariants, type Button} from './button'
-
-type ButtonProps = Pick<
-	ComponentProps<typeof Button>,
-	'variant' | 'size' | 'shape'
->
+import {buttonVariants, type ButtonStyleProps} from './button'
 
 export const Link = forwardRef<
 	HTMLAnchorElement,
 	React.ComponentPropsWithoutRef<typeof RemixLink> &
-		ButtonProps & {disabled?: boolean}
+		ButtonStyleProps & {disabled?: boolean}
 >(({disabled, ...props}, ref) => {
 	return (
 		<RemixLink

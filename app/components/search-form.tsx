@@ -68,6 +68,7 @@ export function SearchForm({
 					inputProps={{
 						...getInputProps(fields.q, {type: 'text'}),
 						placeholder: placeholder ?? 'Search',
+						className: '!rounded-xl',
 					}}
 					className="flex-1"
 					errorWrapperClassName="!min-h-0 !pb-0 !pt-0"

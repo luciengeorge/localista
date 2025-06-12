@@ -373,16 +373,19 @@ export function GuestsTable({
 	}, [columnOrder])
 
 	return (
-		<DataTable
-			isFetching={!guests}
-			columns={columns as ColumnDef<Row>[]}
-			data={guests}
-			columnResizeMode="onChange"
-			getSortedRowModel={getSortedRowModel()}
-			getRowId={getRowId}
-			state={{columnPinning, rowSelection, columnVisibility, columnOrder}}
-			onRowSelectionChange={setRowSelection}
-			onColumnOrderChange={setColumnOrder}
-		/>
+		<div className="flex grow">
+			<DataTable
+				isFetching={!guests}
+				columns={columns as ColumnDef<Row>[]}
+				data={guests}
+				columnResizeMode="onChange"
+				getSortedRowModel={getSortedRowModel()}
+				getRowId={getRowId}
+				state={{columnPinning, rowSelection, columnVisibility, columnOrder}}
+				onRowSelectionChange={setRowSelection}
+				onColumnOrderChange={setColumnOrder}
+				className="w-px grow"
+			/>
+		</div>
 	)
 }

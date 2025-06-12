@@ -60,6 +60,7 @@ type DataTableProps = Omit<TableOptions<any>, 'getCoreRowModel'> & {
 	skeletonItemsLength?: number
 	onSubmitted?: boolean
 	headerSize?: number
+	className?: string
 }
 
 declare module '@tanstack/table-core' {
@@ -224,6 +225,7 @@ function LocalistaTable({
 	skeletonItemsLength,
 	onSubmitted,
 	headerSize = 96,
+	className,
 	...rest
 }: DataTableProps) {
 	const [columnOrder, setColumnOrder] = useState<string[]>(() =>
@@ -394,48 +396,41 @@ function LocalistaTable({
 		>
 			<div
 				ref={parentRef}
-				className="maw-w-full h-[70dvh] w-[100dvw] min-w-full overflow-auto"
+				className={cn(className, 'flex h-[70dvh] overflow-auto')}
+				style={{
+					height: rest.manualPagination
+						? 'auto'
+						: `${virtualizer.getTotalSize()}px`,
+				}}
 			>
-				<div
+				<Table
 					style={{
-						height: rest.manualPagination
-							? 'auto'
-							: `${virtualizer.getTotalSize()}px`,
-						width: '100%',
+						...columnSizeVars,
+						width: table.getTotalSize(),
 					}}
-					className="relative"
+					className="table-fixed caption-bottom border-separate border-spacing-0 text-sm"
 				>
-					<Table
-						style={{
-							...columnSizeVars,
-							width: table.getTotalSize(),
-						}}
-						className="min-w-full table-fixed caption-bottom border-separate border-spacing-0 text-sm"
-					>
-						<TableHeader className="sticky top-0 z-10 h-12 bg-background">
-							{table.getHeaderGroups().map(headerGroup => (
-								<TableRow key={headerGroup.id}>
-									<SortableContext
-										items={columnOrder}
-										strategy={horizontalListSortingStrategy}
-									>
-										{headerGroup.headers.map(header => (
-											<HeaderCell
-												key={header.id}
-												header={header}
-												customStyle={{...getCommonPinningStyles(header.column)}}
-												columnResizeMode={rest.columnResizeMode}
-											/>
-										))}
-									</SortableContext>
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody className="relative w-full">
-							{componentTableBody}
-						</TableBody>
-					</Table>
-				</div>
+					<TableHeader className="sticky top-0 z-10 h-12 bg-background">
+						{table.getHeaderGroups().map(headerGroup => (
+							<TableRow key={headerGroup.id}>
+								<SortableContext
+									items={columnOrder}
+									strategy={horizontalListSortingStrategy}
+								>
+									{headerGroup.headers.map(header => (
+										<HeaderCell
+											key={header.id}
+											header={header}
+											customStyle={{...getCommonPinningStyles(header.column)}}
+											columnResizeMode={rest.columnResizeMode}
+										/>
+									))}
+								</SortableContext>
+							</TableRow>
+						))}
+					</TableHeader>
+					<TableBody className="relative">{componentTableBody}</TableBody>
+				</Table>
 			</div>
 		</DndContext>
 	)

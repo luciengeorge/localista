@@ -246,6 +246,17 @@ export default {
 								backgroundColor: 'hsl(var(--secondary-100))',
 							},
 						},
+						'shadow-pulse': {
+							'0%': {
+								boxShadow: '0px 0px 3px 2px transparent',
+							},
+							'50%': {
+								boxShadow: '0px 0px 3px 2px hsl(var(--primary-500))',
+							},
+							'100%': {
+								boxShadow: '0px 0px 3px 2px transparent',
+							},
+						},
 						'border-pulse': {
 							'0%': {
 								borderColor: 'hsl(var(--primary-500))',
@@ -268,6 +279,7 @@ export default {
 						'slide-left': 'slide-left 0.3s ease-out',
 						'slide-top': 'slide-top 0.3s ease-out',
 						'bg-pulse': 'bg-pulse 1.5s infinite alternate',
+						'shadow-pulse': 'shadow-pulse 3s ease-in-out infinite',
 						'border-pulse': 'border-pulse 1s infinite alternate',
 						'border-pulse-green': 'border-pulse-green 1s infinite alternate',
 					},

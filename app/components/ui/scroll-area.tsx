@@ -10,6 +10,8 @@ const ScrollArea = React.forwardRef<
 		viewPortClassName?: string
 		scrollbarClassName?: string
 		equalizePadding?: boolean
+		hideOverflow?: boolean
+		showScrollbar?: boolean
 		fadeStyle?: 'opacity' | 'none'
 	}
 >(
@@ -20,6 +22,8 @@ const ScrollArea = React.forwardRef<
 			scrollbarClassName,
 			equalizePadding,
 			children,
+			hideOverflow = true,
+			showScrollbar = true,
 			fadeStyle = 'opacity',
 			...props
 		},
@@ -111,15 +115,20 @@ const ScrollArea = React.forwardRef<
 				<ScrollAreaPrimitive.Root
 					ref={ref}
 					className={cn(
-						'relative overflow-hidden',
-						props.dir === 'ltr' || props.dir === 'rtl'
-							? equalizePadding
-								? 'py-2'
-								: 'pb-2'
-							: equalizePadding
-								? 'px-2'
-								: 'pr-2',
 						className,
+						'relative',
+						props.dir === 'ltr' || props.dir === 'rtl'
+							? hideOverflow
+								? equalizePadding
+									? 'py-2'
+									: 'pb-2'
+								: ''
+							: hideOverflow
+								? equalizePadding
+									? 'px-2'
+									: 'pr-2'
+								: '',
+						{'overflow-hidden': hideOverflow},
 					)}
 					{...props}
 				>
@@ -145,7 +154,9 @@ const ScrollArea = React.forwardRef<
 								? 'horizontal'
 								: 'vertical'
 						}
-						className={scrollbarClassName}
+						className={cn(scrollbarClassName, {
+							'opacity-0': !showScrollbar,
+						})}
 					/>
 					<ScrollAreaPrimitive.Corner />
 				</ScrollAreaPrimitive.Root>

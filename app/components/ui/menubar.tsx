@@ -3,6 +3,7 @@ import * as MenubarPrimitive from '@radix-ui/react-menubar'
 import * as React from 'react'
 
 import {cn} from '@/utils/misc/misc'
+import {type ButtonStyleProps, buttonVariants} from './button'
 
 const MenubarMenu = MenubarPrimitive.Menu
 
@@ -31,39 +32,70 @@ Menubar.displayName = MenubarPrimitive.Root.displayName
 
 const MenubarTrigger = React.forwardRef<
 	React.ElementRef<typeof MenubarPrimitive.Trigger>,
-	React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Trigger>
->(({className, ...props}, ref) => (
-	<MenubarPrimitive.Trigger
-		ref={ref}
-		className={cn(
-			'flex cursor-default select-none items-center rounded-sm px-3 py-1 font-heading text-sm font-medium uppercase outline-none hover:bg-white focus:bg-white focus:text-accent-foreground data-[state=open]:bg-white data-[state=open]:text-accent-foreground',
-			className,
-		)}
-		{...props}
-	/>
-))
+	React.ComponentPropsWithoutRef<typeof MenubarPrimitive.Trigger> & {
+		unstyled?: boolean
+	} & ButtonStyleProps
+>(({className, unstyled, ...props}, ref) => {
+	const buttonPropsPresent = props.variant || props.size || props.shape
+
+	return (
+		<MenubarPrimitive.Trigger
+			ref={ref}
+			className={cn(
+				{
+					'flex cursor-default select-none items-center rounded-sm px-3 py-1 font-heading text-sm font-medium uppercase outline-none hover:bg-white focus:bg-white focus:text-accent-foreground data-[state=open]:bg-white data-[state=open]:text-accent-foreground':
+						!unstyled,
+				},
+				buttonPropsPresent
+					? buttonVariants({
+							variant: props.variant ?? 'unset',
+							size: props.size ?? 'unset',
+							shape: props.shape ?? 'unset',
+						})
+					: '',
+				className,
+			)}
+			{...props}
+		/>
+	)
+})
 MenubarTrigger.displayName = MenubarPrimitive.Trigger.displayName
 
 const MenubarSubTrigger = React.forwardRef<
 	React.ElementRef<typeof MenubarPrimitive.SubTrigger>,
 	React.ComponentPropsWithoutRef<typeof MenubarPrimitive.SubTrigger> & {
 		inset?: boolean
-	}
->(({className, inset, children, ...props}, ref) => (
-	<MenubarPrimitive.SubTrigger
-		ref={ref}
-		data-disabled={props.disabled}
-		className={cn(
-			'flex cursor-default select-none items-center rounded-sm px-2 py-1.5 font-heading text-sm uppercase outline-none focus:bg-white focus:text-accent-foreground data-[state=open]:bg-white data-[state=open]:text-accent-foreground data-[disabled=true]:opacity-50',
-			inset && 'pl-8',
-			className,
-		)}
-		{...props}
-	>
-		{children}
-		<ChevronRightIcon className="ml-auto h-4 w-4" />
-	</MenubarPrimitive.SubTrigger>
-))
+		unstyled?: boolean
+	} & ButtonStyleProps
+>(({className, inset, unstyled, children, ...props}, ref) => {
+	const buttonPropsPresent = props.variant || props.size || props.shape
+
+	return (
+		<MenubarPrimitive.SubTrigger
+			ref={ref}
+			data-disabled={props.disabled}
+			className={cn(
+				{
+					'flex cursor-default select-none items-center rounded-sm px-2 py-1.5 font-heading text-sm uppercase outline-none focus:bg-white focus:text-accent-foreground data-[state=open]:bg-white data-[state=open]:text-accent-foreground data-[disabled=true]:opacity-50':
+						!unstyled,
+				},
+				inset && 'pl-8',
+				buttonPropsPresent
+					? buttonVariants({
+							variant: props.variant ?? 'unset',
+							size: props.size ?? 'unset',
+							shape: props.shape ?? 'unset',
+						})
+					: '',
+				className,
+			)}
+			{...props}
+		>
+			{children}
+			<ChevronRightIcon className="ml-auto h-4 w-4" />
+		</MenubarPrimitive.SubTrigger>
+	)
+})
 MenubarSubTrigger.displayName = MenubarPrimitive.SubTrigger.displayName
 
 const MenubarSubContent = React.forwardRef<

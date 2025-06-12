@@ -23,7 +23,6 @@ import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {EventConfigSchema} from '@/routes/api+/events+/$id+/eventConfig'
 import {
 	getContrastingColor,
-	getTailwindColorHex,
 	isLowContrast,
 	shiftHexColor,
 } from '@/utils/misc/colors'
@@ -90,17 +89,14 @@ export function EventConfigForm({
 	setPreviewEventConfig: (config: PreviewEventConfig) => void
 	recommendedFonts: FontInfo[]
 }) {
-	const foregroundHex = getTailwindColorHex('foreground')
-	const backgroundHex = getTailwindColorHex('background')
-
 	const defaultEventConfig = {
 		font: 'default',
 
-		titleColor: foregroundHex ?? '#292929',
-		accentColor: foregroundHex ?? '#292929',
-		textColor: foregroundHex ?? '#292929',
-		btnColor: backgroundHex ?? '#ffffff',
-		bgColor: backgroundHex ?? '#ffffff',
+		titleColor: '#292929',
+		accentColor: '#292929',
+		textColor: '#292929',
+		btnColor: '#E3602A',
+		bgColor: '#FCFBF9',
 
 		showAttendance: 'on',
 		showLocation: event.address ? 'on' : 'off',

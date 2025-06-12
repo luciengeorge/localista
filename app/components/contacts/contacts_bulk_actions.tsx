@@ -1,4 +1,3 @@
-import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import {type action as sampleContactsAction} from '@/routes/api+/contacts+/sample'
 import {type loader as eventsLoader} from '@/routes/api+/events+/index'
 import {
@@ -24,13 +23,11 @@ import {ScanLineIcon} from 'lucide-react'
 import {parseAsInteger, parseAsString, useQueryState} from 'nuqs'
 import {match} from 'ts-pattern'
 import {serialize} from '~/app/routes/contacts+/route'
-import {EventMenuBarItem} from '../events/add-to-event-button'
 import {
 	Menubar,
 	MenubarContent,
 	MenubarItem,
 	MenubarMenu,
-	MenubarSeparator,
 	MenubarTrigger,
 } from '../ui/menubar'
 import {type Action} from './contacts-table'
@@ -57,11 +54,10 @@ export function ContactsBulkActions({
 	const isPending = useIsPending({formAction: '/contacts/sample'})
 	const formRef = useRef<HTMLFormElement>(null)
 	const csrfToken = useAuthenticityToken()
-	const [redirectTo] = useQueryState('redirectTo', parseAsString)
 	const [page] = useQueryState('page', parseAsInteger.withDefault(1))
 	const [q] = useQueryState('q')
+	const [redirectTo] = useQueryState('redirectTo', parseAsString)
 	const eventId = redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId
-	// const groupId = redirectTo?.match(GROUP_PATH_REGEX)?.groups?.groupId
 
 	const handleOnClick = useCallback(() => {
 		if (formRef.current) {
@@ -91,13 +87,6 @@ export function ContactsBulkActions({
 			eventsFetcher.load(path)
 		}
 	}, [eventsFetcher, eventId])
-
-	// useEffect(() => {
-	// 	if (groupsFetcher.state === 'idle' && !groupsFetcher.data) {
-	// 		const path = groupId ? `/api/groups?groupId=${groupId}` : '/api/groups'
-	// 		groupsFetcher.load(path)
-	// 	}
-	// }, [groupsFetcher, groupId])
 
 	return (
 		<div className="flex w-full items-center justify-start xl:w-auto">
@@ -150,37 +139,6 @@ export function ContactsBulkActions({
 								<File02Icon className="size-4" /> Import contacts from CSV
 							</Link>
 						</MenubarItem>
-					</MenubarContent>
-				</MenubarMenu>
-				<MenubarMenu>
-					<MenubarTrigger className="shrink-0 cursor-pointer gap-2">
-						Add to event <ArrowDown01Icon className="size-3" />
-					</MenubarTrigger>
-					<MenubarContent>
-						{!eventsFetcher.data ? (
-							<span className="px-3 italic text-gray-500">
-								Loading events...
-							</span>
-						) : (
-							<>
-								{eventsFetcher.data.events.map(event => (
-									<EventMenuBarItem
-										event={event}
-										events={eventsFetcher.data!.events}
-										key={event.id}
-										selectedContactIds={selectedContactIds}
-									/>
-								))}
-								{eventsFetcher.data.events.length > 0 ? (
-									<MenubarSeparator />
-								) : null}
-								<MenubarItem className="cursor-pointer" asChild>
-									<Link to="/events/new" className="flex items-center gap-3">
-										<PlusSignIcon className="size-4" /> Create new event
-									</Link>
-								</MenubarItem>
-							</>
-						)}
 					</MenubarContent>
 				</MenubarMenu>
 				{/* <MenubarMenu>

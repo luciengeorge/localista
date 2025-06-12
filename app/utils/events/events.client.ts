@@ -1,13 +1,13 @@
-import placeholder1 from '@/assets/images/event-images/e1.webp'
-import placeholder10 from '@/assets/images/event-images/e10.webp'
-import placeholder2 from '@/assets/images/event-images/e2.webp'
-import placeholder3 from '@/assets/images/event-images/e3.webp'
-import placeholder4 from '@/assets/images/event-images/e4.webp'
-import placeholder5 from '@/assets/images/event-images/e5.webp'
-import placeholder6 from '@/assets/images/event-images/e6.webp'
-import placeholder7 from '@/assets/images/event-images/e7.webp'
-import placeholder8 from '@/assets/images/event-images/e8.webp'
-import placeholder9 from '@/assets/images/event-images/e9.webp'
+import placeholder1 from '@/assets/images/event-images/e1.png'
+import placeholder10 from '@/assets/images/event-images/e10.png'
+import placeholder2 from '@/assets/images/event-images/e2.png'
+import placeholder3 from '@/assets/images/event-images/e3.png'
+import placeholder4 from '@/assets/images/event-images/e4.png'
+import placeholder5 from '@/assets/images/event-images/e5.png'
+import placeholder6 from '@/assets/images/event-images/e6.png'
+import placeholder7 from '@/assets/images/event-images/e7.png'
+import placeholder8 from '@/assets/images/event-images/e8.png'
+import placeholder9 from '@/assets/images/event-images/e9.png'
 
 export function getEventPlaceholderImageUrl(number: number | null) {
 	switch (number) {

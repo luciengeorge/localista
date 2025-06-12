@@ -1,6 +1,8 @@
 import {Contacts as ContactsComponent} from '@/components/contacts/contacts'
 import {EmptyState, type Action} from '@/components/contacts/contacts-table'
+import {EventDropdownMenuItem} from '@/components/events/add-to-event-button'
 import {Form} from '@/components/forms'
+import PlusSignIcon from '@/components/icons/plus-sign-icon'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {Card, CardContent, CardFooter, CardHeader} from '@/components/ui/card'
 import {
@@ -8,6 +10,8 @@ import {
 	ResponsiveSheetContent,
 } from '@/components/ui/responsive-sheet'
 import {useIsPending} from '@/hooks/use-is-pending'
+import {type loader as eventsLoader} from '@/routes/api+/events+/index'
+import {EVENT_PATH_REGEX} from '@/routes/events+/$id+/route'
 import {requireUser} from '@/utils/auth/auth.server'
 import {fetchContacts} from '@/utils/contacts/contacts.server'
 import {
@@ -25,6 +29,7 @@ import {validatePostRequest} from '@/utils/forms/forms.server'
 import {cn} from '@/utils/misc/misc'
 import {parseWithZod} from '@conform-to/zod'
 import {
+	ArrowDown01Icon,
 	File02Icon,
 	UserAdd02Icon,
 	UserGroupIcon,
@@ -44,12 +49,19 @@ import {
 	Link,
 	Outlet,
 	data,
+	useFetcher,
 	useLocation,
 	useNavigate,
-	useSearchParams,
 } from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from '~/app/components/ui/dropdown-menu'
 import {type Route} from './+types/route'
 
 export const TOGGLE_COLUMN_INTENT = 'toggle-columns'
@@ -236,12 +248,14 @@ export default function Contacts({loaderData}: Route.ComponentProps) {
 		hiddenColumns,
 		visibleColumns,
 	} = loaderData
-	const [searchParams] = useSearchParams()
+	const eventsFetcher = useFetcher<typeof eventsLoader>()
 	const [page] = useQueryState('page', parseAsInteger)
 	const navigate = useNavigate()
 	const {pathname} = useLocation()
 	const [open, setOpen] = useState(!pathname.match(/^\/contacts\/?$/))
-	const redirectTo = searchParams.get('redirectTo')
+	const [redirectTo] = useQueryState('redirectTo', parseAsString)
+	const eventId = redirectTo?.match(EVENT_PATH_REGEX)?.groups?.eventId
+
 	const redirectToSearchParams = redirectTo
 		? new URLSearchParams({
 				redirectTo,
@@ -279,14 +293,69 @@ export default function Contacts({loaderData}: Route.ComponentProps) {
 		},
 	].filter(Boolean) as Flow[]
 
+	const [selectedContactIds, setSelectedContactIds] = useState<string[]>([])
+
+	useEffect(() => {
+		if (eventsFetcher.state === 'idle' && !eventsFetcher.data) {
+			const path = eventId ? `/api/events?eventId=${eventId}` : '/api/events'
+			eventsFetcher.load(path)
+		}
+	}, [eventsFetcher, eventId])
+
 	useEffect(() => {
 		setOpen(!pathname.match(/^\/contacts\/?$/))
 	}, [open, pathname])
 
 	return (
-		<div className="flex grow flex-col">
-			<h1>Contacts</h1>
+		<div className="flex w-full grow flex-col">
+			<div className="mb-4 flex w-full items-start justify-between">
+				<div>
+					<h1 className="font-unbounded">Contacts</h1>
+					<h2 className="font-heading text-sm normal-case">
+						Access your full contact list — add, edit, or invite with ease.
+					</h2>
+				</div>
+				<DropdownMenu>
+					<DropdownMenuTrigger asChild>
+						<Button
+							type="button"
+							variant="primary"
+							className="translate-y-1 !rounded-xl"
+						>
+							Add to event <ArrowDown01Icon className="size-4" />
+						</Button>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent>
+						{!eventsFetcher.data ? (
+							<span className="px-3 italic text-gray-500">
+								Loading events...
+							</span>
+						) : (
+							<>
+								{eventsFetcher.data.events.map(event => (
+									<EventDropdownMenuItem
+										key={event.id}
+										event={event}
+										events={eventsFetcher.data!.events}
+										selectedContactIds={selectedContactIds}
+									/>
+								))}
+								{eventsFetcher.data.events.length > 0 ? (
+									<DropdownMenuSeparator />
+								) : null}
+								<DropdownMenuItem className="cursor-pointer" asChild>
+									<Link to="/events/new" className="flex items-center gap-3">
+										<PlusSignIcon className="size-4" /> Create new event
+									</Link>
+								</DropdownMenuItem>
+							</>
+						)}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</div>
 			<ContactsComponent
+				selectedContactIds={selectedContactIds}
+				setSelectedContactIds={setSelectedContactIds}
 				contacts={contacts}
 				hiddenColumns={hiddenColumns}
 				visibleColumns={visibleColumns}

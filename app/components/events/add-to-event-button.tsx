@@ -6,11 +6,11 @@ import {type Event} from '@prisma/client'
 import {useCallback} from 'react'
 import {useFetcher, useSearchParams} from 'react-router'
 import {useAuthenticityToken} from 'remix-utils/csrf/react'
-import {MenubarItem, MenubarSeparator} from '../ui/menubar'
+import {DropdownMenuItem, DropdownMenuSeparator} from '../ui/dropdown-menu'
 
 type EventType = Pick<Event, 'id' | 'title'>
 
-export function EventMenuBarItem({
+export function EventDropdownMenuItem({
 	selectedContactIds,
 	event,
 	events,
@@ -46,7 +46,7 @@ export function EventMenuBarItem({
 
 	return (
 		<>
-			<MenubarItem
+			<DropdownMenuItem
 				className={cn(
 					'flex cursor-pointer items-center justify-between gap-1',
 					{
@@ -61,8 +61,10 @@ export function EventMenuBarItem({
 				{eventId === event.id ? (
 					<Bookmark02Icon className="size-4 text-primary" variant="solid" />
 				) : null}
-			</MenubarItem>
-			{eventId === event.id && events.length > 1 ? <MenubarSeparator /> : null}
+			</DropdownMenuItem>
+			{eventId === event.id && events.length > 1 ? (
+				<DropdownMenuSeparator />
+			) : null}
 		</>
 	)
 }
