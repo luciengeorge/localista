@@ -72,6 +72,8 @@ export interface ButtonProps
 	spanClassName?: string
 }
 
+export type ButtonStyleProps = Pick<ButtonProps, 'variant' | 'size' | 'shape'>
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 	(
 		{

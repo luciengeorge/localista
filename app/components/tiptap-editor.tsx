@@ -423,7 +423,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 			injectCSS: false,
 			injectNonce: nonce,
 			parseOptions: {
-				preserveWhitespace: true,
+				preserveWhitespace: 'full',
 			},
 			onUpdate({editor}) {
 				field?.change(editor.getHTML())
@@ -437,7 +437,9 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 		})
 
 		useEffect(() => {
-			editor?.commands.setContent((value as string) ?? '')
+			editor?.commands.setContent((value as string) ?? '', false, {
+				preserveWhitespace: 'full',
+			})
 		}, [editor, value])
 
 		if (!hydrated || !editor) {
@@ -446,6 +448,14 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 
 		return (
 			<>
+				<style>
+					{`
+          .ProseMirror * {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+          `}
+				</style>
 				<div
 					role="button"
 					tabIndex={0}
@@ -456,10 +466,10 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 					)}
 					onClick={() => editor?.chain().focus()}
 					onKeyDown={e => {
-						if ((e.key === 'Enter' || e.key === ' ') && !editor?.isFocused) {
-							e.preventDefault()
-							editor?.chain().focus()
-						}
+						// if ((e.key === 'Enter' || e.key === ' ') && !editor?.isFocused) {
+						// 	e.preventDefault()
+						// 	editor?.chain().focus()
+						// }
 					}}
 					{...props}
 				>

@@ -962,7 +962,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 
 	return (
 		<div className="flex w-full flex-col">
-			<div className="mb-2">
+			<div>
 				<h1 className="font-unbounded">Manage your guest list</h1>
 				<h2 className="font-heading text-sm normal-case">
 					Track RSVPs, update info, or fine-tune your guest list.

@@ -133,19 +133,17 @@ export function GuestsBulkActions({
 				<Menubar className="h-9 border-transparent bg-transparent">
 					<MenubarMenu>
 						<Tooltip>
-							<TooltipTrigger asChild>
+							<TooltipTrigger>
 								<MenubarTrigger
+									type="button"
+									variant="default"
+									size="default"
+									className="flex items-center gap-x-2 rounded-xl"
+									unstyled={true}
 									disabled={selectedGuestIds.length === 0}
-									asChild
 								>
-									<Button
-										type="button"
-										variant="default"
-										className="rounded-xl"
-									>
-										<UserEdit01Icon className="mr-2 size-4" />{' '}
-										<span>Manage guests</span>
-									</Button>
+									<UserEdit01Icon className="mr-2 size-4" />{' '}
+									<span>Manage guests</span>
 								</MenubarTrigger>
 							</TooltipTrigger>
 							<TooltipContent hidden={selectedGuestIds.length !== 0}>
@@ -165,15 +163,8 @@ export function GuestsBulkActions({
 												selectedGuestIds.length === 0 ||
 												fetcher.state !== 'idle'
 											}
-											asChild
 										>
-											<Button
-												type="button"
-												variant="default"
-												className="rounded-xl"
-											>
-												Waitlist
-											</Button>
+											Waitlist
 										</MenubarSubTrigger>
 										<MenubarSubContent>
 											<MenubarItem
@@ -205,15 +196,8 @@ export function GuestsBulkActions({
 												selectedGuestIds.length === 0 ||
 												fetcher.state !== 'idle'
 											}
-											asChild
 										>
-											<Button
-												type="button"
-												variant="default"
-												className="rounded-xl"
-											>
-												Mark As
-											</Button>
+											Mark As
 										</MenubarSubTrigger>
 										<MenubarSubContent>
 											<MenubarItem
