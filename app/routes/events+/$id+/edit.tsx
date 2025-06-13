@@ -136,7 +136,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		timezones,
 		countries,
 		referrerRoute,
-		googleMapsAPIKey: process.env.GOOGLE_MAPS_API_KEY,
+		googleMapsAPIKey: process.env.GOOGLE_MAPS_EMBED_CLIENT_API_KEY,
 		client,
 		clientHasStripeAccount:
 			!!client.stripeAccount?.stripeId &&

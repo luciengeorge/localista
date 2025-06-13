@@ -34,11 +34,13 @@ async function getPredictions(query?: string) {
 			.get('https://maps.googleapis.com/maps/api/place/autocomplete/json', {
 				searchParams: {
 					input: query,
-					key: process.env.GOOGLE_MAPS_API_KEY,
+					key: process.env.GOOGLE_PLACES_SERVER_API_KEY,
 					fields: 'description,place_id',
 				},
 			})
 			.json()
+
+		console.log({searchResponse: response})
 
 		const parsedResponse = ResponseSchema.parse(response)
 

@@ -37,7 +37,7 @@ async function getPlaceDetails(placeId: string) {
 		const response = await ky
 			.get(`https://places.googleapis.com/v1/places/${placeId}`, {
 				searchParams: {
-					key: process.env.GOOGLE_MAPS_API_KEY,
+					key: process.env.GOOGLE_PLACES_SERVER_API_KEY,
 					fields: ['address_components', 'location', 'id', 'plusCode'].join(
 						',',
 					),

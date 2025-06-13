@@ -396,7 +396,7 @@ function LocalistaTable({
 		>
 			<div
 				ref={parentRef}
-				className={cn(className, 'flex h-[70dvh] overflow-auto')}
+				className={cn(className, 'flex !h-[70dvh] overflow-auto')}
 				style={{
 					height: rest.manualPagination
 						? 'auto'
