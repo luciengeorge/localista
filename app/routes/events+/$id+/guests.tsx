@@ -90,6 +90,7 @@ import {
 import {captureException} from '@sentry/react-router'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
+import {UsersIcon} from 'lucide-react'
 import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
 import {Suspense, useCallback, useEffect, useState} from 'react'
 import {
@@ -868,6 +869,14 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 			to: `/events/${event.id}/guests/new?&redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
 			cta: 'Add now',
 			icon: PlusSignIcon,
+		},
+		{
+			id: 'add-from-contacts',
+			title: 'Select contacts',
+			description: 'Add guests from your contact list.',
+			to: `/contacts?redirectTo=${encodeURIComponent(`/events/${event.id}/guests`)}`,
+			cta: 'Select now',
+			icon: UsersIcon,
 		},
 	]
 

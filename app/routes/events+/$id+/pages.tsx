@@ -185,7 +185,7 @@ export async function loader({
 		where: {clientId},
 	})
 
-	const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
+	const googleMapsAPIKey = process.env.GOOGLE_MAPS_EMBED_CLIENT_API_KEY
 
 	return {
 		event,

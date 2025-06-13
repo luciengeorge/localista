@@ -89,7 +89,7 @@ export async function loader({request}: Route.LoaderArgs) {
 		? '/events'
 		: getReferrerRoute(request)
 
-	const googleMapsAPIKey = process.env.GOOGLE_MAPS_API_KEY
+	const googleMapsAPIKey = process.env.GOOGLE_MAPS_EMBED_CLIENT_API_KEY
 
 	return {
 		user,
