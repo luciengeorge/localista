@@ -167,7 +167,7 @@
     "number-to-words": "^1.2.4",
     "nuqs": "^2.4.1",
     "open-graph-scraper": "^6.9.0",
-    "openai": "^4.87.3",
+    "openai": "^5.5.0",
     "opentelemetry-instrumentation-remix": "^0.8.0",
     "parsecurrency": "^1.1.0",
     "pluralize": "^8.0.0",
