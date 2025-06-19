@@ -85,13 +85,15 @@ export function Contacts({
 							View
 						</DropdownMenuTrigger>
 
-						<DropdownMenuContent align="end" className="max-w-xs">
-							<DropdownMenuLabel>Toggle column visibility</DropdownMenuLabel>
-							<p className="px-2 text-xs">
-								Control which columns appear in your CRM
-							</p>
-							<DropdownMenuSeparator />
-							<ScrollArea className="max-h-96 overflow-y-auto">
+						<DropdownMenuContent align="end" className="h-96 max-w-xs">
+							<div>
+								<DropdownMenuLabel>Toggle column visibility</DropdownMenuLabel>
+								<p className="px-2 text-xs">
+									Control which columns appear in your CRM
+								</p>
+								<DropdownMenuSeparator />
+							</div>
+							<ScrollArea className="grow">
 								{columns.map(column => (
 									<DropdownMenuItem
 										asChild

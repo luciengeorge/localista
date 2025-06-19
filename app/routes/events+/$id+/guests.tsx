@@ -1097,35 +1097,38 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 									<TooltipContent>Change field visibility</TooltipContent>
 								</Tooltip>
 
-								<DropdownMenuContent
-									align="end"
-									className="max-h-96 max-w-xs overflow-y-auto"
-								>
-									<DropdownMenuLabel>Toggle field visibility</DropdownMenuLabel>
-									<p className="px-2 text-xs text-muted-foreground">
-										Control which fields appear when viewing a guest
-									</p>
-									<DropdownMenuSeparator />
-									{guestListFieldInfos.map(field => (
-										<DropdownMenuItem
-											asChild
-											key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
-											className="flex w-full items-center gap-3 gap-x-3"
-											onSelect={e => {
-												e.preventDefault()
-												handleFieldToggle(field.name)
-											}}
-										>
-											<button type="button" data-value={field.name}>
-												{field.hidden ? (
-													<ViewOffIcon className="size-4" />
-												) : (
-													<ViewIcon className="size-4 text-primary" />
-												)}
-												{capitalCase(field.name)}
-											</button>
-										</DropdownMenuItem>
-									))}
+								<DropdownMenuContent align="end" className="h-96 max-w-xs">
+									<div>
+										<DropdownMenuLabel>
+											Toggle field visibility
+										</DropdownMenuLabel>
+										<p className="px-2 text-xs text-muted-foreground">
+											Control which fields appear when viewing a guest
+										</p>
+										<DropdownMenuSeparator />
+									</div>
+									<ScrollArea className="grow">
+										{guestListFieldInfos.map(field => (
+											<DropdownMenuItem
+												asChild
+												key={`${field.name}-${field.custom ? 'custom' : 'base'}`}
+												className="flex w-full items-center gap-3 gap-x-3"
+												onSelect={e => {
+													e.preventDefault()
+													handleFieldToggle(field.name)
+												}}
+											>
+												<button type="button" data-value={field.name}>
+													{field.hidden ? (
+														<ViewOffIcon className="size-4" />
+													) : (
+														<ViewIcon className="size-4 text-primary" />
+													)}
+													{capitalCase(field.name)}
+												</button>
+											</DropdownMenuItem>
+										))}
+									</ScrollArea>
 								</DropdownMenuContent>
 							</DropdownMenu>
 							<Tooltip>
