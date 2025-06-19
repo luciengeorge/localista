@@ -1,3 +1,4 @@
+import {logger} from '@sentry/core'
 import {z} from 'zod'
 
 export const CloudflareResponseSchema = z.object({
@@ -54,6 +55,9 @@ export async function uploadToCloudflare(body: FormData, batchToken?: string) {
 		},
 		body,
 	})
+	const uploadLog = ['Cloudflare upload response', JSON.stringify(response)]
+	logger.info(...uploadLog)
+	console.log(...uploadLog)
 	const data = await response.json()
 	return CloudflareResponseSchema.safeParse(data)
 }
