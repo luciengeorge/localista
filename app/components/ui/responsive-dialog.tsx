@@ -119,7 +119,7 @@ export function ResponsiveDialogContent(
 		return (
 			<DrawerContent
 				{...props}
-				className={cn(props.className, 'h-md md:h-lg flex flex-col')}
+				className={cn(props.className, 'flex max-h-md flex-col md:max-h-lg')}
 			/>
 		)
 	}
@@ -127,7 +127,7 @@ export function ResponsiveDialogContent(
 	return (
 		<DialogContent
 			{...props}
-			className={cn(props.className, 'h-md md:h-lg flex flex-col')}
+			className={cn(props.className, 'flex max-h-md flex-col md:max-h-lg')}
 		/>
 	)
 }
