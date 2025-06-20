@@ -122,7 +122,7 @@ export function PostRegistrationDialog({
 		>
 			<ResponsiveDialogContent>
 				<ResponsiveDialogTitle>
-					<h2>You're registered!</h2>
+					<h2>Save the date!</h2>
 				</ResponsiveDialogTitle>
 				<div className="flex items-center gap-x-3">
 					<Calendar
