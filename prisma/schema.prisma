@@ -785,7 +785,7 @@ model Guest {
   reviewedBy   User?   @relation(name: "guestReviewedBy", fields: [reviewedById], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   channel                Channel      @default(EMAIL)
-  rsvp                   Rsvp         @default(PENDING)
+  rsvp                   Rsvp         @default(YES) // default for manual creations
   rsvpedAt               DateTime?
   rsvpManuallyUpdatedAt  DateTime?
   token                  String       @unique @default(cuid())

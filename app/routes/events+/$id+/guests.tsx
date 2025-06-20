@@ -86,6 +86,7 @@ import {
 	EnrichmentStatus,
 	EventType,
 	ReviewStatus,
+	Rsvp,
 } from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {capitalCase} from 'change-case'
@@ -504,6 +505,7 @@ export async function action({request, params}: Route.ActionArgs) {
 				reviewStatus: ReviewStatus.APPROVED,
 				reviewedAt: new Date(),
 				reviewedById: user.id,
+				rsvp: Rsvp.YES,
 			})),
 			select: {
 				id: true,
