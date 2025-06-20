@@ -423,7 +423,6 @@ export async function upsertGuest({
 			reviewStatus: ReviewStatus.APPROVED,
 			reviewedAt: new Date(),
 			reviewedById,
-			rsvp: Rsvp.YES,
 		},
 		update: {
 			channel: Channel.EMAIL,
