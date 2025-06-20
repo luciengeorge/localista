@@ -1095,7 +1095,7 @@ export async function action({request, params}: Route.ActionArgs) {
 		}
 
 		const showPostRegistrationModal =
-			!past && !soldOut && !event.waitlistEnabledAt && guest.rsvp !== Rsvp.NO
+			!past && !soldOut && guest.rsvp !== Rsvp.NO
 		const redirectUrl =
 			event.form?.redirectTo ??
 			`/events/p/${event.id}${showPostRegistrationModal ? '?post-registration=true' : ''}`

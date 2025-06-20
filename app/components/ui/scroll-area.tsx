@@ -136,7 +136,7 @@ const ScrollArea = React.forwardRef<
 						ref={viewportRef}
 						id={uid}
 						className={cn(
-							'h-full w-full rounded-[inherit] [&>div]:!block [&>div]:!h-full',
+							'h-full w-full rounded-[inherit] [&>div]:!flex [&>div]:!h-full [&>div]:!flex-col',
 							fadeStyle === 'opacity'
 								? props.dir === 'ltr' || props.dir === 'rtl'
 									? 'masked-scrollarea-horizontal'

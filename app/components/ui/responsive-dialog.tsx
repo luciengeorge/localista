@@ -1,5 +1,6 @@
 import {useIsMobile} from '@/hooks/use-mobile'
 import {type Drawer as DrawerPrimitive} from 'vaul'
+import {cn} from '~/app/utils/misc/misc'
 import {
 	Dialog,
 	DialogClose,
@@ -115,10 +116,20 @@ export function ResponsiveDialogContent(
 	const isMobile = useIsMobile()
 
 	if (isMobile) {
-		return <DrawerContent {...props} />
+		return (
+			<DrawerContent
+				{...props}
+				className={cn(props.className, 'flex max-h-md flex-col md:max-h-lg')}
+			/>
+		)
 	}
 
-	return <DialogContent {...props} />
+	return (
+		<DialogContent
+			{...props}
+			className={cn(props.className, 'flex max-h-md flex-col md:max-h-lg')}
+		/>
+	)
 }
 
 export function ResponsiveDialogClose(
