@@ -40,8 +40,6 @@ async function getPredictions(query?: string) {
 			})
 			.json()
 
-		console.log({searchResponse: response})
-
 		const parsedResponse = ResponseSchema.parse(response)
 
 		return {
