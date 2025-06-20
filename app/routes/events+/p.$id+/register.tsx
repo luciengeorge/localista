@@ -1640,7 +1640,11 @@ export default function Register({
 												{registered
 													? 'Update my RSVP'
 													: (form.submitButtonText ??
-														(isPaidEvent ? 'Buy ticket' : 'RSVP'))}
+														(isPaidEvent &&
+														event.ticketPriceCents &&
+														event.ticketCurrency
+															? `Buy ticket - ${event.ticketPriceCents / 100} ${event.ticketCurrency}`
+															: 'RSVP'))}
 											</Button>
 											{form.steps.length > 1 ? (
 												<Button
