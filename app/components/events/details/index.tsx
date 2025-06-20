@@ -134,7 +134,10 @@ export function EventDetails({
 								<h1
 									className={cn(
 										titleEventConfigProps.className,
-										'mb-0 overflow-hidden text-ellipsis text-wrap font-unbounded text-3xl sm:text-4xl md:text-5xl',
+										'mb-0 overflow-hidden text-ellipsis text-wrap font-unbounded',
+										event.title.split(' ').every(word => word.length < 10)
+											? '!text-3xl sm:!text-4xl md:!text-5xl'
+											: '!text-xl sm:!text-2xl md:!text-4xl',
 									)}
 									{...titleEventConfigProps.props}
 								>
