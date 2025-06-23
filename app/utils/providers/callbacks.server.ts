@@ -16,7 +16,6 @@ import {
 import {redirectWithToast} from '../cookies/toast.server'
 import {prisma} from '../data/db.server'
 import {combineHeaders} from '../web-http/web'
-import {getInstagramProfile} from './callbacks/instagram.server'
 
 export async function handleConnectionsCallback({
 	request,
@@ -149,9 +148,6 @@ export async function getProviderProfile(
 	const redirectTo = getRedirectCookieValue(request)
 
 	switch (providerName) {
-		case INSTAGRAM_PROVIDER_NAME: {
-			return getInstagramProfile(request)
-		}
 		default: {
 			return authenticator
 				.authenticate(providerName, request, {throwOnError: true})

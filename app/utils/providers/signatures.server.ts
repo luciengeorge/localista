@@ -1,34 +1,6 @@
 import {createHmac, timingSafeEqual} from 'crypto'
 import {data} from 'react-router'
 
-export async function verifyInstagramSignature(request: Request) {
-	const headers = request.headers
-	const signatureHeader = headers.get('X-Hub-Signature-256')
-	if (!signatureHeader || !signatureHeader.startsWith('sha256=')) {
-		throw data({status: 'error', error: 'Invalid request.'} as const, {
-			status: 400,
-		})
-	} else {
-		const signature = signatureHeader.split('=')[1]
-		const payload = await request.text()
-		const hmac = createHmac('sha256', process.env.INSTAGRAM_APP_SECRET)
-		hmac.update(payload, 'utf-8')
-		const digest = hmac.digest('hex')
-		if (!timingSafeEqual(Buffer.from(signature ?? ''), Buffer.from(digest))) {
-			throw data({status: 'error', error: 'Invalid request.'} as const, {
-				status: 400,
-			})
-		}
-		try {
-			return {payload: JSON.parse(payload), headers}
-		} catch {
-			throw data({status: 'error', error: 'Invalid request.'} as const, {
-				status: 400,
-			})
-		}
-	}
-}
-
 export async function verifyEmailSignature(request: Request) {
 	const headers = request.headers
 	const signatureHeader = headers.get('X-Localista-Auth')
