@@ -108,7 +108,7 @@ export function CustomFieldFormDialog({
 
 	return (
 		<ResponsiveDialog open={open} onOpenChange={setOpen}>
-			<ResponsiveDialogContent>
+			<ResponsiveDialogContent className="h-full">
 				<fetcher.Form
 					{...getFormProps(form)}
 					method="POST"
@@ -326,7 +326,10 @@ export function CustomFieldFormDialog({
 										/>
 									)
 								})}
-							<ErrorList errors={fields.customFieldData.errors} />
+							<ErrorList
+								errors={fields.customFieldData.errors}
+								className="mb-4"
+							/>
 						</fieldset>
 					</ScrollArea>
 					<div>
