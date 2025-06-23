@@ -3,7 +3,6 @@ import {
 	EMAIL_PROVIDER_NAME,
 	FRAMER_PROVIDER_NAME,
 	HUBSPOT_PROVIDER_NAME,
-	INSTAGRAM_PROVIDER_NAME,
 	STRIPE_CONNECT_PROVIDER_NAME,
 	STRIPE_PROVIDER_NAME,
 } from '@/components/provider-connection-form'
@@ -11,11 +10,9 @@ import {handleEmailWebhookTask} from '@/tasks/handle-email-webhook-task'
 import {handleHubspotWebhookTask} from '@/tasks/handle-hubspot-webhook-task'
 import {handleStripeWebhookTask} from '@/tasks/handle-stripe-webhook-task'
 import {handleFramerSubmissionTask} from '@/tasks/handle_framer_submission_task'
-import {handleInstagramWebhookTask} from '@/tasks/handle_instagram_webhook_task'
 import {
 	verifyEmailSignature,
 	verifyHubspotSignature,
-	verifyInstagramSignature,
 } from '@/utils/providers/signatures.server'
 import {verifyStripeSignature} from '@/utils/stripe/webhooks.server'
 import type {Route} from './+types/$slug'
@@ -33,14 +30,6 @@ export async function action({request, params}: Route.ActionArgs) {
 	const slug = params.slug
 
 	switch (slug) {
-		case INSTAGRAM_PROVIDER_NAME: {
-			const {payload, headers} = await verifyInstagramSignature(request)
-			void handleInstagramWebhookTask.trigger({
-				cookieHeader: headers.get('cookie'),
-				data: payload,
-			})
-			break
-		}
 		case EMAIL_PROVIDER_NAME: {
 			const body = await request.json()
 			await verifyEmailSignature(request)
