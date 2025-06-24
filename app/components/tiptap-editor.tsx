@@ -20,6 +20,7 @@ import LinkExtension from '@tiptap/extension-link'
 import PlaceholderExtension from '@tiptap/extension-placeholder'
 import TextStyleExtension from '@tiptap/extension-text-style'
 import UnderlineExtension from '@tiptap/extension-underline'
+import {TextSelection} from '@tiptap/pm/state'
 import {type Editor, EditorContent, useEditor} from '@tiptap/react'
 import StarterKitExtension from '@tiptap/starter-kit'
 import * as linkify from 'linkifyjs'
@@ -437,9 +438,21 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 		})
 
 		useEffect(() => {
-			editor?.commands.setContent((value as string) ?? '', false, {
-				preserveWhitespace: 'full',
-			})
+			if (editor) {
+				const {from, to} = editor.state.selection
+
+				editor.commands.setContent((value as string) ?? '', false, {
+					preserveWhitespace: 'full',
+				})
+
+				const newFrom = Math.min(from, editor.state.doc.content.size)
+				const newTo = Math.min(to, editor.state.doc.content.size)
+				const textSelection = new TextSelection(
+					editor.state.doc.resolve(newFrom),
+					editor.state.doc.resolve(newTo),
+				)
+				editor.view.dispatch(editor.state.tr.setSelection(textSelection))
+			}
 		}, [editor, value])
 
 		if (!hydrated || !editor) {
