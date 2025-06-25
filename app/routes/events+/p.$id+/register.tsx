@@ -1,3 +1,4 @@
+import coverAssetUrl from '@/assets/images/cover.png?url'
 import BackLink from '@/components/backlink'
 import EventLogo from '@/components/events/logo'
 import {RegistrationFormField} from '@/components/events/registration-form-builder/field'
@@ -66,6 +67,7 @@ import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {captureException} from '@sentry/react-router'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef} from 'react'
@@ -86,6 +88,87 @@ export const links: Route.LinksFunction = () => {
 		},
 	]
 }
+
+export const meta: Route.MetaFunction = ({matches, data}) => {
+	const filteredParentMeta = matches
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
+		.filter(
+			meta =>
+				!('title' in meta) &&
+				'name' in meta &&
+				![
+					'og:title',
+					'og:description',
+					'description',
+					'og:site_name',
+					'og:image',
+					'og:image:secure_url',
+					'og:url',
+				].includes(meta.name as string),
+		)
+
+	const eventImageUrl = data?.event.image?.variants[0]?.url
+	const resizedImageUrl = eventImageUrl
+		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: coverAssetUrl
+
+	const eventLogoUrl = data?.event.logo?.variants[0]?.url
+	const logoUrl = eventLogoUrl
+		? eventLogoUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: 'https://framerusercontent.com/images/5bKHtW5FXcXAnTyK4t0xomsbNGs.png?scale-down-to=256'
+
+	const descriptionText = convert(
+		data?.event.description ||
+			'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+	)
+		.replace(/\n{2,}/g, '\n')
+		.trim()
+
+	return [
+		...filteredParentMeta,
+		{
+			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:site_name',
+			property: 'og:site_name',
+			content: 'Localista',
+		},
+		{name: 'og:logo', property: 'og:logo', content: logoUrl},
+		{
+			name: 'description',
+			property: 'description',
+			content: descriptionText,
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: descriptionText,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
+		},
+		{
+			name: 'og:image',
+			property: 'og:image',
+			itemProp: 'image',
+			content: resizedImageUrl,
+		},
+		{
+			name: 'og:image:secure_url',
+			property: 'og:image:secure_url',
+			content: resizedImageUrl,
+		},
+	]
+}
+
 interface RelativeFontSizeValue {
 	toTailwindCn: string
 	toPX: number
@@ -353,7 +436,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			getEventPublicUrl({
 				eventId: event.id,
 				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			}),
 		)
 	}
@@ -363,7 +445,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			getEventPublicUrl({
 				eventId: event.id,
 				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			}),
 		)
 	}
@@ -1054,7 +1135,6 @@ export async function action({request, params}: Route.ActionArgs) {
 				clientId: client.id,
 				eventTitle: event.title,
 				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
 				guestId: guest.id,
 				contactId: guest.contact.id,
 				guestEmail: guest.contact.email ?? undefined,

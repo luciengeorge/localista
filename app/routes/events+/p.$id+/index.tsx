@@ -1,3 +1,4 @@
+import coverAssetUrl from '@/assets/images/cover.png?url'
 import {EventDetails} from '@/components/events/details'
 import {PaymentDialog} from '@/components/events/payment-dialog'
 import ArticleContainer from '@/components/ui/article-container'
@@ -17,58 +18,199 @@ import {invariantResponse} from '@epic-web/invariant'
 import {Channel, Rsvp, TemplateType, type EventConfig} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import confetti from 'canvas-confetti'
-import {useEffect} from 'react'
+import {convert} from 'html-to-text'
+import {useEffect, useState} from 'react'
 import {redirect, useSearchParams} from 'react-router'
 import type Stripe from 'stripe'
 import {type Route} from './+types/index'
 
-const googleMapsAPIKey = process.env.GOOGLE_MAPS_EMBED_CLIENT_API_KEY
-interface RelativeFontSizeValue {
-	toTailwindCn: string
-	toPX: number
+export const EVENT_PUBLIC_PATH_REGEX = /^\/events\/p\/(?<eventId>\w+)(\/.*)?$/
+
+export const meta: Route.MetaFunction = ({matches, data}) => {
+	const filteredParentMeta = matches
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
+		.filter(
+			meta =>
+				!('title' in meta) &&
+				'name' in meta &&
+				![
+					'og:title',
+					'og:description',
+					'description',
+					'og:site_name',
+					'og:image',
+					'og:image:secure_url',
+					'og:url',
+					'og:logo',
+				].includes(meta.name as string),
+		)
+
+	const eventImageUrl = data?.event.image?.variants[0]?.url
+	const resizedImageUrl = eventImageUrl
+		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: coverAssetUrl
+
+	const eventLogoUrl = data?.event.logo?.variants[0]?.url
+	const logoUrl = eventLogoUrl
+		? eventLogoUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: 'https://framerusercontent.com/images/5bKHtW5FXcXAnTyK4t0xomsbNGs.png?scale-down-to=256'
+
+	const descriptionText = convert(
+		data?.event.description ||
+			'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+	)
+		.replace(/\n{2,}/g, '\n')
+		.trim()
+
+	return [
+		...filteredParentMeta,
+		{
+			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:site_name',
+			property: 'og:site_name',
+			content: 'Localista',
+		},
+		{name: 'og:logo', property: 'og:logo', content: logoUrl},
+		{
+			name: 'description',
+			property: 'description',
+			content: descriptionText,
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: descriptionText,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
+		},
+		{
+			name: 'og:image',
+			property: 'og:image',
+			itemProp: 'image',
+			content: resizedImageUrl,
+		},
+		{
+			name: 'og:image:secure_url',
+			property: 'og:image:secure_url',
+			content: resizedImageUrl,
+		},
+	]
 }
 
-export interface RelativeFontSizeValues {
-	smaller: RelativeFontSizeValue
-	normal: RelativeFontSizeValue
-	larger: RelativeFontSizeValue
+async function getGuest({
+	guestId,
+	token,
+}: {
+	guestId: any
+	token: string | null
+}) {
+	return guestId || token
+		? await prisma.guest.findUnique({
+				where: {
+					...(guestId ? {id: guestId} : {token: token!}),
+				},
+				select: {
+					id: true,
+					rsvp: true,
+					rsvpedAt: true,
+				},
+			})
+		: null
 }
 
-export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
-
-export async function loader({request, params}: Route.LoaderArgs) {
-	const id = params.id
-	const {user} = await getUser(request)
-	const locale = getLocaleFromRequest(request)
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const sessionId = searchParams.get('session_id')
-	const subdomain = url.hostname.split('.')[0]
-	const token = url.searchParams.get('token')
-	invariantResponse(id, 'Invalid event ID', {status: 400})
-
-	const registrationSession = await registrationStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const guestId = registrationSession.get(id)
-	const guest =
-		guestId || token
-			? await prisma.guest.findUnique({
-					where: {
-						...(guestId ? {id: guestId} : {token: token!}),
+async function getEvent({id, user}: {id: string; user: any}) {
+	return prisma.event.findUnique({
+		where: {id, ...(user ? {} : {draft: false, cancelledAt: null})},
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			draft: true,
+			waitlistEnabledAt: true,
+			startDate: true,
+			endDate: true,
+			timezone: true,
+			image: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
 					},
-					select: {
-						id: true,
-						rsvp: true,
-						rsvpedAt: true,
+				},
+			},
+			logo: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
 					},
-				})
-			: null
-	const registered = Boolean(
-		guest?.id && guest.rsvp !== Rsvp.PENDING && guest.rsvpedAt,
-	)
+				},
+			},
+			user: {
+				select: {
+					firstName: true,
+					lastName: true,
+					email: true,
+				},
+			},
+			address: {
+				select: {
+					street: true,
+					street2: true,
+					city: true,
+					state: true,
+					postalCode: true,
+					country: true,
+					latitude: true,
+					longitude: true,
+				},
+			},
+			client: {
+				select: {
+					id: true,
+					slug: true,
+					stripeAccount: {
+						select: {
+							stripeId: true,
+						},
+					},
+					defaultEmailAccount: {
+						select: {
+							accountId: true,
+							email: true,
+							user: {
+								select: {
+									firstName: true,
+									lastName: true,
+								},
+							},
+						},
+					},
+				},
+			},
+			_count: {
+				select: {
+					guests: true,
+				},
+			},
+		},
+	})
+}
 
-	const event = await prisma.event.findUnique({
+async function getDefferedEvent({id, user}: {id: string; user: any}) {
+	return prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false, cancelledAt: null})},
 		select: {
 			id: true,
@@ -192,17 +334,83 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			},
 		},
 	})
-	invariantResponse(event, 'Event not found', {status: 404})
+}
 
-	const guests = event.guests.map(guest => ({
+async function getDeferredGuests(eventId: string) {
+	return (
+		await prisma.guest.findMany({
+			where: {
+				eventId,
+			},
+			select: {
+				id: true,
+				contact: {
+					select: {
+						firstName: true,
+						lastName: true,
+					},
+				},
+			},
+		})
+	).map(guest => ({
 		id: guest.id,
 		firstName: guest.contact.firstName,
 		lastName: guest.contact.lastName,
 	}))
+}
+
+export type PreviewEventConfig = {
+	font: string
+	titleColor: string
+	accentColor: string
+	textColor: string
+	btnColor: string
+	bgColor: string
+	showAttendance: boolean
+	showLocation: boolean
+}
+interface RelativeFontSizeValue {
+	toTailwindCn: string
+	toPX: number
+}
+
+export interface RelativeFontSizeValues {
+	smaller: RelativeFontSizeValue
+	normal: RelativeFontSizeValue
+	larger: RelativeFontSizeValue
+}
+
+export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
+
+export async function loader({request, params}: Route.LoaderArgs) {
+	const startTime = Date.now()
+	const id = params.id
+	const {user} = await getUser(request)
+	const locale = getLocaleFromRequest(request)
+
+	const url = new URL(request.url)
+	const searchParams = url.searchParams
+	const subdomain = url.hostname.split('.')[0]
+
+	const sessionId = searchParams.get('session_id')
+	const token = searchParams.get('token')
+
+	invariantResponse(id, 'Invalid event ID', {status: 400})
+
+	const registrationSession = await registrationStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const guestId = registrationSession.get(id)
+	const registered = !!guestId
+
+	const [guest, event] = await Promise.all([
+		getGuest({guestId, token}),
+		getEvent({id, user}),
+	])
+	invariantResponse(event, 'Event not found', {status: 404})
 
 	const isEventAdmin = event.client.id === user?.client.id
-	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0]?.url
+
 	if (event.draft && !isEventAdmin) throw new Response(null, {status: 404})
 
 	const stripeAccountId = event.client.stripeAccount?.stripeId
@@ -217,6 +425,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		| Stripe.PaymentIntent
 		| null
 		| undefined
+
 	const paymentSuccessful =
 		paymentIntent?.status === StripePaymentIntentStatusSchema.Values.succeeded
 	if (session && paymentSuccessful) {
@@ -256,6 +465,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 					},
 				},
 			})
+
 			const template = await prisma.template.findFirst({
 				where: {
 					eventId: event.id,
@@ -320,7 +530,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			getEventPublicUrl({
 				eventId: event.id,
 				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
 				token: token ?? undefined,
 				searchParams: new URLSearchParams({
 					success: paymentSuccessful.toString(),
@@ -337,52 +546,50 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			getEventPublicUrl({
 				eventId: event.id,
 				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			}),
 		)
 	}
 
+	const endTime = Date.now()
+	console.log(`Event loader for ${id} took ${endTime - startTime}ms`)
 	return {
 		id,
 		user,
-		guests,
+		deferredGuests: getDeferredGuests(event.id),
+		defferedEvent: getDefferedEvent({id, user}),
 		registered,
 		isEventAdmin,
 		event,
 		locale,
-		googleMapsAPIKey,
-		eventLogoAdded,
-		eventLogoUrl,
+		googleMapsAPIKey: process.env.GOOGLE_MAPS_EMBED_CLIENT_API_KEY,
 		paymentSuccessful: searchParams.get('success') === 'true',
 	}
 }
 
-export type PreviewEventConfig = {
-	font: string
-	titleColor: string
-	accentColor: string
-	textColor: string
-	btnColor: string
-	bgColor: string
-	showAttendance: boolean
-	showLocation: boolean
-}
-
 export default function PublicEvent({loaderData}: Route.ComponentProps) {
-	const {
-		event,
-		registered,
-		eventLogoAdded,
-		eventLogoUrl,
-		googleMapsAPIKey,
-		paymentSuccessful,
-		guests,
-	} = loaderData
-	const eventConfig = event.eventConfig
+	useLogPathView()
+	const {registered, googleMapsAPIKey, paymentSuccessful} = loaderData
+
+	const [event, setEvent] = useState<Awaited<
+		typeof loaderData.defferedEvent
+	> | null>(null)
+	const [guests, setGuests] = useState<Awaited<
+		typeof loaderData.deferredGuests
+	> | null>(null)
+
+	useEffect(() => {
+		loaderData.defferedEvent.then(setEvent)
+	}, [loaderData.defferedEvent])
+	useEffect(() => {
+		loaderData.deferredGuests.then(setGuests)
+	}, [loaderData.deferredGuests])
+
+	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0]?.url
+	const eventConfig = event?.eventConfig
 	const bgColor = eventConfig?.bgColor
 	const [searchParams] = useSearchParams()
 	const paymentDone = searchParams.get('success')
-	useLogPathView()
 
 	useEffect(() => {
 		if (bgColor) document.body.style.backgroundColor = bgColor
@@ -407,15 +614,17 @@ export default function PublicEvent({loaderData}: Route.ComponentProps) {
 				<PaymentDialog isPaymentSuccessful={paymentSuccessful} />
 			) : null}
 			<ArticleContainer size="lg">
-				<EventDetails
-					event={event}
-					guests={guests}
-					eventConfig={eventConfig}
-					registered={registered}
-					eventLogoAdded={eventLogoAdded}
-					eventLogoUrl={eventLogoUrl}
-					googleMapsAPIKey={googleMapsAPIKey}
-				/>
+				{event && guests ? (
+					<EventDetails
+						event={event}
+						guests={guests}
+						eventConfig={eventConfig}
+						registered={registered}
+						eventLogoAdded={eventLogoAdded}
+						eventLogoUrl={eventLogoUrl}
+						googleMapsAPIKey={googleMapsAPIKey}
+					/>
+				) : null}
 			</ArticleContainer>
 		</>
 	)

@@ -98,7 +98,6 @@ export async function redirectToCheckoutSession({
 	clientId,
 	eventTitle,
 	clientSlug,
-	externalUrl,
 	guestId,
 	contactId,
 	guestEmail,
@@ -112,7 +111,6 @@ export async function redirectToCheckoutSession({
 	clientId: string
 	eventTitle: string
 	clientSlug: string
-	externalUrl: string | null
 	guestId: string
 	contactId: string
 	guestEmail: string | undefined
@@ -185,13 +183,11 @@ export async function redirectToCheckoutSession({
 			success_url: `${getEventPublicUrl({
 				eventId,
 				clientSlug,
-				externalUrl,
 				includeSessionId: true,
 			})}`,
 			cancel_url: `${getEventPublicUrl({
 				eventId,
 				clientSlug,
-				externalUrl,
 				includeSessionId: true,
 			})}`,
 			metadata: {

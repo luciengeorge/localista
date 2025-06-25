@@ -181,7 +181,6 @@ export const sendBlastEmailTask = task({
 					eventId: event.id,
 					clientSlug: event.client.slug,
 					token: guest.token,
-					externalUrl: event.externalLandingPageUrl,
 				}),
 			}
 			for (const contactCustomField of guest.contact.contactCustomFields) {

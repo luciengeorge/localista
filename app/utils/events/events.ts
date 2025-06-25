@@ -53,22 +53,16 @@ export function getSemanticEventTypeName(type: EventType) {
 export function getEventPublicUrl({
 	eventId,
 	clientSlug,
-	externalUrl,
 	token,
 	includeSessionId = false,
 	searchParams = new URLSearchParams(),
 }: {
 	eventId: string
 	clientSlug: string
-	externalUrl: string | null
 	token?: string
 	includeSessionId?: boolean
 	searchParams?: URLSearchParams
 }) {
-	if (externalUrl) {
-		return externalUrl
-	}
-
 	const domain =
 		process.env.NODE_ENV === 'production'
 			? `https://${clientSlug}.localista.ai/events/p/${eventId}`

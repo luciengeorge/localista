@@ -42,7 +42,6 @@ export function EventCancelledEmail({event}: EventCancelledProps) {
 	const eventUrl = getEventPublicUrl({
 		eventId: event.id,
 		clientSlug: event.client.slug,
-		externalUrl: event.externalLandingPageUrl,
 	})
 	const startDate = toZonedTime(event.startDate, event.timezone)
 	const startDateString = format(startDate, 'MMMM d, yyyy h:mm a')

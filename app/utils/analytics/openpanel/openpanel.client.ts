@@ -2,7 +2,8 @@ export async function trackOpClientEvent(
 	eventName: string,
 	properties: Record<string, any> = {},
 ) {
-	const endpoint = `${process.env.DOMAIN}/api/track-event`
+	const endpoint = `${window.location.origin}/api/track-event`
+	console.log('Tracking endpoint:', endpoint)
 
 	const resp = await fetch(endpoint, {
 		method: 'POST',
