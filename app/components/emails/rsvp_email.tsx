@@ -47,7 +47,7 @@ export function RsvpEmail({rsvp, event, token, qrCodeUrl}: RsvpEmailProps) {
 	const eventUrl = getEventPublicUrl({
 		eventId: event.id,
 		clientSlug: event.client.slug,
-		externalUrl: event.externalLandingPageUrl,
+
 		token,
 	})
 	const startDate = toZonedTime(event.startDate, event.timezone)

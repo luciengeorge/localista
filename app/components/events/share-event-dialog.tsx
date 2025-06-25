@@ -33,7 +33,6 @@ export function ShareEventDialog() {
 			{
 				eventId: event.id,
 				clientSlug: client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			},
 		)}`,
 	)
@@ -78,7 +77,6 @@ export function ShareEventDialog() {
 						value={getEventPublicUrl({
 							eventId: event.id,
 							clientSlug: client.slug,
-							externalUrl: event.externalLandingPageUrl,
 						})}
 						readOnly
 						ref={inputRef}

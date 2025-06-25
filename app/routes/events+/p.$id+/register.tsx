@@ -1,3 +1,4 @@
+import coverAssetUrl from '@/assets/images/cover.png?url'
 import BackLink from '@/components/backlink'
 import EventLogo from '@/components/events/logo'
 import {RegistrationFormField} from '@/components/events/registration-form-builder/field'
@@ -66,9 +67,10 @@ import {PrismaClientKnownRequestError} from '@prisma/client/runtime/library'
 import {captureException} from '@sentry/react-router'
 import {isAfter} from 'date-fns'
 import {toZonedTime} from 'date-fns-tz'
+import {convert} from 'html-to-text'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {parseAsInteger, useQueryState} from 'nuqs'
-import {useEffect, useRef} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {Link, data, redirect} from 'react-router'
 import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
@@ -86,6 +88,87 @@ export const links: Route.LinksFunction = () => {
 		},
 	]
 }
+
+export const meta: Route.MetaFunction = ({matches, data}) => {
+	const filteredParentMeta = matches
+		.flatMap(match => (match?.id === 'root' ? (match.meta ?? []) : []))
+		.filter(
+			meta =>
+				!('title' in meta) &&
+				'name' in meta &&
+				![
+					'og:title',
+					'og:description',
+					'description',
+					'og:site_name',
+					'og:image',
+					'og:image:secure_url',
+					'og:url',
+				].includes(meta.name as string),
+		)
+
+	const eventImageUrl = data?.event.image?.variants[0]?.url
+	const resizedImageUrl = eventImageUrl
+		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: coverAssetUrl
+
+	const eventLogoUrl = data?.event.logo?.variants[0]?.url
+	const logoUrl = eventLogoUrl
+		? eventLogoUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		: 'https://framerusercontent.com/images/5bKHtW5FXcXAnTyK4t0xomsbNGs.png?scale-down-to=256'
+
+	const descriptionText = convert(
+		data?.event.description ||
+			'Localista is a CDP that combines AI, intelligent automation and proprietary access to data to generate immediate business value and significant ROI improvements for our customers.',
+	)
+		.replace(/\n{2,}/g, '\n')
+		.trim()
+
+	return [
+		...filteredParentMeta,
+		{
+			title: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:title',
+			property: 'og:title',
+			content: `${data?.event ? data.event.title : 'Not Found'} | Localista`,
+		},
+		{
+			name: 'og:site_name',
+			property: 'og:site_name',
+			content: 'Localista',
+		},
+		{name: 'og:logo', property: 'og:logo', content: logoUrl},
+		{
+			name: 'description',
+			property: 'description',
+			content: descriptionText,
+		},
+		{
+			name: 'og:description',
+			property: 'og:description',
+			content: descriptionText,
+		},
+		{
+			name: 'og:url',
+			property: 'og:url',
+			content: `${data?.event.client.slug ? `https://${data.event.client.slug}.localista.ai` : 'https://app.localista.ai'}/events/p/${data?.event.id}`,
+		},
+		{
+			name: 'og:image',
+			property: 'og:image',
+			itemProp: 'image',
+			content: resizedImageUrl,
+		},
+		{
+			name: 'og:image:secure_url',
+			property: 'og:image:secure_url',
+			content: resizedImageUrl,
+		},
+	]
+}
+
 interface RelativeFontSizeValue {
 	toTailwindCn: string
 	toPX: number
@@ -108,86 +191,94 @@ interface FieldInfoPrimitive {
 	required?: boolean
 }
 
-const mapFieldToZod = ({name, required}: FieldInfoPrimitive) => {
-	let schema: ZodTypeAny = z.string()
-
-	switch (name) {
-		case 'firstName':
-			schema = NameSchema
-			break
-		case 'lastName':
-			schema = NameSchema
-			break
-		case 'email':
-			schema = EmailSchema
-			break
-		case 'birthdate':
-			schema = z.string().refine(val => !isNaN(Date.parse(val)), 'Invalid date')
-			break
-		case 'rsvp':
-			schema = z.nativeEnum(Rsvp)
-			break
-		default:
-			schema = z.string()
-			break
-	}
-
-	return required ? schema : schema.optional()
+async function getEvent({id, user}: {id: string; user: any}) {
+	return await prisma.event.findUnique({
+		where: {id, ...(user ? {} : {draft: false})},
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			draft: true,
+			waitlistEnabledAt: true,
+			startDate: true,
+			endDate: true,
+			timezone: true,
+			client: {
+				select: {
+					id: true,
+					slug: true,
+					stripeAccount: {
+						select: {
+							stripeId: true,
+							chargesEnabled: true,
+							detailsSubmitted: true,
+						},
+					},
+				},
+			},
+			image: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
+			logo: {
+				select: {
+					variants: {
+						select: {
+							url: true,
+						},
+					},
+				},
+			},
+			ticketPriceCents: true,
+			form: {
+				select: {
+					id: true,
+					submitButtonText: true,
+					redirectTo: true,
+					termsConsentUrl: true,
+					termsConsentText: true,
+					termsConsentRequired: true,
+					marketingConsentUrl: true,
+					marketingConsentText: true,
+					marketingConsentRequired: true,
+					steps: {
+						select: {
+							id: true,
+							number: true,
+							title: true,
+							subTitle: true,
+							fields: {
+								select: {
+									id: true,
+									order: true,
+									type: true,
+									name: true,
+									placeholder: true,
+									label: true,
+									base: true,
+									required: true,
+									customFieldId: true,
+									customFieldType: true,
+								},
+							},
+						},
+						orderBy: {
+							number: 'asc',
+						},
+					},
+				},
+			},
+		},
+	})
 }
 
-type LoaderReturnType = Awaited<ReturnType<typeof loader>>
-type EventFormStepsType = NonNullable<
-	LoaderReturnType['data']['event']['form']
->['steps']
-
-function generateDynamicSchema(
-	steps: EventFormStepsType,
-	customFields: CustomField[],
-) {
-	const stepsFormattedForSchema: FormStepPrimitive[] =
-		steps.map(step => ({
-			fields: step.fields.map(field => {
-				const matchedCustomField = customFields.find(
-					({id}) => id === field.customFieldId,
-				)
-				return {
-					name: field.name,
-					customField: matchedCustomField,
-					required: field.required,
-				}
-			}),
-		})) ?? []
-
-	const dynamicFields: Record<string, ZodTypeAny> = {}
-	stepsFormattedForSchema?.forEach(step => {
-		step.fields.forEach(field => {
-			if (!field.customField) {
-				dynamicFields[field.name] = mapFieldToZod(field)
-			}
-		})
-	})
-
-	return z.object({
-		...ContactFormSchema.shape,
-		...dynamicFields,
-		customFields: z.array(CustomFieldFormFieldSchema),
-		token: z.string().optional(),
-		rsvp: z.nativeEnum(Rsvp),
-		consent: z.boolean().optional(),
-		marketingConsent: z.boolean().optional(),
-	})
-}
-
-export async function loader({request, params}: Route.LoaderArgs) {
-	const id = params.id
-	const {user} = await getUser(request)
-	const locale = getLocaleFromRequest(request)
-	const url = new URL(request.url)
-	const token = url.searchParams.get('token')
-	const subdomain = url.hostname.split('.')[0]
-	invariantResponse(id, 'Event ID required', {status: 400})
-
-	const event = await prisma.event.findUnique({
+async function getDefferedEvent({id, user}: {id: string; user: any}) {
+	return await prisma.event.findUnique({
 		where: {id, ...(user ? {} : {draft: false})},
 		select: {
 			id: true,
@@ -339,55 +430,98 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			},
 		},
 	})
-	invariantResponse(event, 'Event not found', {status: 404})
-	const isPaidEvent = getIsPaidEvent(event, event.client)
+}
 
-	const eventLogoAdded = !!event?.logo
-	const eventLogoUrl = event?.logo?.variants[0]?.url
+function mapFieldToZod({name, required}: FieldInfoPrimitive) {
+	let schema: ZodTypeAny = z.string()
 
-	if (
-		process.env.NODE_ENV === 'production' &&
-		subdomain !== event.client.slug
-	) {
-		throw redirect(
-			getEventPublicUrl({
-				eventId: event.id,
-				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			}),
-		)
+	switch (name) {
+		case 'firstName':
+			schema = NameSchema
+			break
+		case 'lastName':
+			schema = NameSchema
+			break
+		case 'email':
+			schema = EmailSchema
+			break
+		case 'birthdate':
+			schema = z.string().refine(val => !isNaN(Date.parse(val)), 'Invalid date')
+			break
+		case 'rsvp':
+			schema = z.nativeEnum(Rsvp)
+			break
+		default:
+			schema = z.string()
+			break
 	}
 
-	if (!event.form || isAfter(new Date(), event.endDate)) {
-		throw redirect(
-			getEventPublicUrl({
-				eventId: event.id,
-				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
-			}),
-		)
-	}
+	return required ? schema : schema.optional()
+}
 
-	const customFieldIds =
-		event.form?.steps
-			.flatMap(step => step.fields)
-			.map(field => field.customFieldId)
-			.filter((id): id is string => id !== null) ?? []
-	const customFields = await prisma.customField.findMany({
-		where: {
-			id: {
-				in: customFieldIds,
-			},
-		},
+type LoaderReturnType = Awaited<ReturnType<typeof loader>>
+type EventFormStepsType = NonNullable<
+	LoaderReturnType['data']['event']['form']
+>['steps']
+
+function generateDynamicSchema(
+	steps: EventFormStepsType,
+	customFields: CustomField[],
+) {
+	const stepsFormattedForSchema: FormStepPrimitive[] =
+		steps.map(step => ({
+			fields: step.fields.map(field => {
+				const matchedCustomField = customFields.find(
+					({id}) => id === field.customFieldId,
+				)
+				return {
+					name: field.name,
+					customField: matchedCustomField,
+					required: field.required,
+				}
+			}),
+		})) ?? []
+
+	const dynamicFields: Record<string, ZodTypeAny> = {}
+	stepsFormattedForSchema?.forEach(step => {
+		step.fields.forEach(field => {
+			if (!field.customField) {
+				dynamicFields[field.name] = mapFieldToZod(field)
+			}
+		})
 	})
 
-	const registrationSession = await registrationStorage.getSession(
-		request.headers.get('cookie'),
-	)
-	const guestId = registrationSession.get(event.id) as string | null
+	return z.object({
+		...ContactFormSchema.shape,
+		...dynamicFields,
+		customFields: z.array(CustomFieldFormFieldSchema),
+		token: z.string().optional(),
+		rsvp: z.nativeEnum(Rsvp),
+		consent: z.boolean().optional(),
+		marketingConsent: z.boolean().optional(),
+	})
+}
 
-	const guest =
-		guestId || token
+export async function loader({request, params}: Route.LoaderArgs) {
+	const {user} = await getUser(request)
+	const locale = getLocaleFromRequest(request)
+
+	const id = params.id
+	invariantResponse(id, 'Event ID required', {status: 400})
+
+	const url = new URL(request.url)
+
+	const token = url.searchParams.get('token')
+	const subdomain = url.hostname.split('.')[0]
+
+	async function getGuest({
+		guestId,
+		token,
+	}: {
+		guestId: string | null
+		token: any
+	}) {
+		return guestId || token
 			? await prisma.guest.findUnique({
 					where: {
 						...(token ? {token} : {id: guestId!}),
@@ -428,6 +562,18 @@ export async function loader({request, params}: Route.LoaderArgs) {
 					},
 				})
 			: null
+	}
+
+	const registrationSession = await registrationStorage.getSession(
+		request.headers.get('cookie'),
+	)
+	const guestId = registrationSession.get(id) as string | null
+
+	const [event, guest] = await Promise.all([
+		getEvent({id, user}),
+		getGuest({guestId, token}),
+	])
+	invariantResponse(event, 'Event not found', {status: 404})
 
 	const registered = Boolean(
 		guest?.id && guest.rsvp !== Rsvp.PENDING && guest.rsvpedAt,
@@ -437,18 +583,52 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		registrationSession.unset(event.id)
 	}
 
+	if (!event.form || isAfter(new Date(), event.endDate)) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+			}),
+		)
+	}
+
+	if (
+		process.env.NODE_ENV === 'production' &&
+		subdomain !== event.client.slug
+	) {
+		throw redirect(
+			getEventPublicUrl({
+				eventId: event.id,
+				clientSlug: event.client.slug,
+			}),
+		)
+	}
+
+	const isPaidEvent = getIsPaidEvent(event, event.client)
+
+	const customFieldIds =
+		event.form?.steps
+			.flatMap(step => step.fields)
+			.map(field => field.customFieldId)
+			.filter((id): id is string => id !== null) ?? []
+	const customFields = await prisma.customField.findMany({
+		where: {
+			id: {
+				in: customFieldIds,
+			},
+		},
+	})
+
 	return data(
 		{
 			id,
+			event,
 			user,
 			registered,
-			event,
+			deferredEvent: getDefferedEvent({id, user}),
 			locale,
 			customFields,
 			guest,
-			eventLogoAdded,
-			eventLogoUrl,
-			eventConfig: event.eventConfig,
 			isPaidEvent,
 		},
 		{
@@ -1054,7 +1234,6 @@ export async function action({request, params}: Route.ActionArgs) {
 				clientId: client.id,
 				eventTitle: event.title,
 				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
 				guestId: guest.id,
 				contactId: guest.contact.id,
 				guestEmail: guest.contact.email ?? undefined,
@@ -1168,20 +1347,22 @@ export default function Register({
 	loaderData,
 	actionData,
 }: Route.ComponentProps) {
-	const {
-		event,
-		customFields,
-		registered,
-		guest,
-		eventLogoAdded,
-		eventLogoUrl,
-		isPaidEvent,
-	} = loaderData
+	const {customFields, registered, guest, isPaidEvent} = loaderData
 	useLogPathView()
 	const startedFillingRef = useRef(false)
 	const isSubmittingRef = useRef(false)
-	const eventConfig = event.eventConfig
-	const form = event.form
+	const [event, setEvent] = useState<Awaited<
+		typeof loaderData.deferredEvent
+	> | null>(null)
+	useEffect(() => {
+		loaderData.deferredEvent.then(setEvent)
+	}, [loaderData.deferredEvent])
+	const eventConfig = event?.eventConfig
+	const form = event?.form
+
+	const eventLogoAdded = !!event?.logo
+	const eventLogoUrl = event?.logo?.variants[0]?.url
+
 	const FormSchema = generateDynamicSchema(form?.steps ?? [], customFields)
 	const [formStepNumber, setFormStepNumber] = useQueryState(
 		'step',
@@ -1212,7 +1393,7 @@ export default function Register({
 	const debouncedErrorToast = useDebouncedCallback(toast.error, 500)
 
 	const [conformForm, conformFields] = useForm({
-		id: `register-form-${event.id}`,
+		id: `register-form-${event?.id ?? 'loading'}`,
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		constraint: getZodConstraint(FormSchema),
 		onValidate({formData}) {
@@ -1281,7 +1462,7 @@ export default function Register({
 
 	useEffect(() => {
 		const handleUnload = () => {
-			if (startedFillingRef.current && !isSubmittingRef.current) {
+			if (event?.id && startedFillingRef.current && !isSubmittingRef.current) {
 				trackOpClientEvent(`${event.id}_register_abandoned`)
 			}
 		}

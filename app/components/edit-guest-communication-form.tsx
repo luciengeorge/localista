@@ -80,7 +80,6 @@ export function EditGuestCommunicationForm({
 		eventLink: getEventPublicUrl({
 			eventId: event.id,
 			clientSlug: event.client.slug,
-			externalUrl: event.externalLandingPageUrl,
 		}),
 		eventStartDate: format(event.startDate, 'EEEE, MMMM d, yyyy'),
 		eventEndDate: format(event.endDate, 'EEEE, MMMM d, yyyy'),

@@ -199,7 +199,6 @@ export function EmailTemplateFieldset({
 			eventLink: getEventPublicUrl({
 				eventId: event.id,
 				clientSlug: event.client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			}),
 			eventStartDate: format(startDate, 'EEEE, MMMM d, yyyy'),
 			eventEndDate: format(endDate, 'EEEE, MMMM d, yyyy'),
@@ -218,7 +217,6 @@ export function EmailTemplateFieldset({
 		event.client.slug,
 		event.description,
 		event.endDate,
-		event.externalLandingPageUrl,
 		event.id,
 		event.image?.variants,
 		event.startDate,

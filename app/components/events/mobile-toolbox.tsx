@@ -41,7 +41,6 @@ export default function MobileEventToolbox({
 			{
 				eventId: event.id,
 				clientSlug: client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			},
 		)}`,
 	)

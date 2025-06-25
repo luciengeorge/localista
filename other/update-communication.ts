@@ -662,7 +662,7 @@ export async function fetchAccount(accountId: string) {
 // 				eventId: event.id,
 // 				clientSlug: event.client.slug,
 // 				token: guest.token,
-// 				externalUrl: event.externalLandingPageUrl,
+//
 // 			}),
 // 		})
 // 		const renderedHtml = await maily.render()

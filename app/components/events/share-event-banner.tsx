@@ -35,7 +35,6 @@ export function ShareEventBanner({
 			{
 				eventId: event.id,
 				clientSlug: client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			},
 		)}`,
 	)
@@ -85,7 +84,6 @@ export function ShareEventBanner({
 							value={getEventPublicUrl({
 								eventId: event.id,
 								clientSlug: client.slug,
-								externalUrl: event.externalLandingPageUrl,
 							})}
 							readOnly
 							ref={inputRef}

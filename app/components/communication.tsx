@@ -86,7 +86,7 @@ export function Communication({
 				: 'No location provided',
 			eventLink: getEventPublicUrl({
 				eventId: event.id,
-				externalUrl: event.externalLandingPageUrl,
+
 				clientSlug: event.client.slug,
 				token: guest?.token,
 			}),
@@ -123,7 +123,6 @@ export function Communication({
 		event.description,
 		event.address,
 		event.id,
-		event.externalLandingPageUrl,
 		event.client.slug,
 		contact?.firstName,
 		contact?.lastName,

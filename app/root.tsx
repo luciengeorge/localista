@@ -30,7 +30,7 @@ import {useCurrentBreakpoint} from './hooks/use-breakpoint'
 import {TouchProvider} from './providers/touch-provider'
 import {EVENT_PATH_REGEX} from './routes/events+/$id+/route'
 import {EVENTS_INDEX_PATH_REGEX} from './routes/events+/index'
-import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+/route'
+import {EVENT_PUBLIC_PATH_REGEX} from './routes/events+/p.$id+'
 import {getHints} from './utils/client/client-hints'
 import {getClient} from './utils/client/client.server'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
@@ -186,8 +186,10 @@ export const meta: Route.MetaFunction = ({data}) => {
 
 export async function loader({request}: Route.LoaderArgs) {
 	const ENV = getEnv()
+
 	const {user} = await getUser(request)
 	const client = await getClient(request)
+
 	if (client && user && process.env.NODE_ENV === 'production') {
 		setUser({
 			id: user.id,
@@ -196,9 +198,13 @@ export async function loader({request}: Route.LoaderArgs) {
 			ip_address: getClientIPAddress(request),
 		})
 	}
+
 	const locale = getLocaleFromRequest(request)
+
+	const navbarCollapsed = getNavbarCookieValue(request)
 	const {toast, headers: toastHeaders} = await getToast(request)
 	const [csrfToken, csrfCookieHeader] = await csrf.commitToken(request)
+
 	const clients = user?.admin
 		? prisma.client
 				.findMany({
@@ -214,12 +220,14 @@ export async function loader({request}: Route.LoaderArgs) {
 		const path = url.pathname
 		const subdomain = url.hostname.split('.')[0]
 		const searchParams = url.searchParams
+
 		const eventPathMatch = path.match(EVENT_PATH_REGEX)
 		const eventPublicMatch = path.match(EVENT_PUBLIC_PATH_REGEX)
 		const eventsIndexMatch = path.match(EVENTS_INDEX_PATH_REGEX)
+
 		const isPublicEventPage = Boolean(eventPublicMatch)
 		const isEventsIndexPage = Boolean(eventsIndexMatch)
-		const navbarCollapsed = getNavbarCookieValue(request)
+
 		const pathWithSearchParams = [path, searchParams.toString()]
 			.filter(Boolean)
 			.join('?')

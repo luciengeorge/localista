@@ -41,7 +41,6 @@ export default function EventToolbox({
 			{
 				eventId: event.id,
 				clientSlug: client.slug,
-				externalUrl: event.externalLandingPageUrl,
 			},
 		)}`,
 	)

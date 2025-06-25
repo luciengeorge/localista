@@ -1,8 +1,3 @@
-/**
- * By default, Remix will handle generating the HTTP Response for you.
- * You are free to delete this file if you'd like to, but if you ever want it revealed again, you can run `npx remix reveal` ✨
- * For more information, see https://remix.run/file-conventions/entry.server
- */
 import {createReadableStreamFromReadable} from '@react-router/node'
 import * as Sentry from '@sentry/react-router'
 import {
@@ -12,7 +7,6 @@ import {
 } from '@sentry/react-router'
 import chalk from 'chalk'
 import crypto from 'crypto'
-import {isbot} from 'isbot'
 import {PassThrough} from 'node:stream'
 import {styleText} from 'node:util'
 import {renderToPipeableStream} from 'react-dom/server'
@@ -31,8 +25,6 @@ export function handleError(
 	error: unknown,
 	{request}: LoaderFunctionArgs | ActionFunctionArgs,
 ): void {
-	// Skip capturing if the request is aborted as Remix docs suggest
-	// Ref: https://remix.run/docs/en/main/file-conventions/entry.server#handleerror
 	if (request.signal.aborted) {
 		return
 	}
@@ -48,7 +40,7 @@ export function handleError(
 	}
 }
 
-export const streamTimeout = 10_000
+export const streamTimeout = 15_000
 
 init()
 global.ENV = getEnv()
@@ -73,9 +65,9 @@ async function handleRequest(
 	}
 	const nonce = crypto.randomBytes(16).toString('hex')
 	loadContext.cspNonce = nonce
-
-	const isBot = isbot(request.headers.get('user-agent') || '')
-	const readyOption = isBot ? 'onAllReady' : 'onShellReady'
+	// const isBot = isbot(request.headers.get('user-agent') || '')
+	// const readyOption = isBot ? 'onAllReady' : 'onShellReady'
+	const readyOption = 'onShellReady'
 
 	return new Promise((resolve, reject) => {
 		let shellRendered = false
@@ -110,9 +102,6 @@ async function handleRequest(
 				},
 				onError(error: unknown) {
 					responseStatusCode = 500
-					// Log streaming rendering errors from inside the shell.  Don't log
-					// errors encountered during initial shell rendering since they'll
-					// reject and get logged in handleDocumentRequest.
 					if (shellRendered) {
 						captureException(error)
 						console.error(chalk.red(error))

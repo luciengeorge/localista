@@ -167,13 +167,7 @@ interface SendWaitlistAutomatedEmailProps {
 	}
 	event: Pick<
 		Event,
-		| 'id'
-		| 'title'
-		| 'startDate'
-		| 'endDate'
-		| 'timezone'
-		| 'description'
-		| 'externalLandingPageUrl'
+		'id' | 'title' | 'startDate' | 'endDate' | 'timezone' | 'description'
 	> & {
 		client: Pick<Client, 'slug'> & {
 			defaultEmailAccount:
@@ -268,7 +262,6 @@ export async function sendWaitlistAutomatedEmail({
 			eventId: event.id,
 			clientSlug: event.client.slug,
 			token: guest.token,
-			externalUrl: event.externalLandingPageUrl,
 		}),
 	}
 	for (const contactCustomField of guest.contact.contactCustomFields) {
