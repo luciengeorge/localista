@@ -383,7 +383,6 @@ export interface RelativeFontSizeValues {
 export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export async function loader({request, params}: Route.LoaderArgs) {
-	const startTime = Date.now()
 	const id = params.id
 	const {user} = await getUser(request)
 	const locale = getLocaleFromRequest(request)
@@ -550,8 +549,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		)
 	}
 
-	const endTime = Date.now()
-	console.log(`Event loader for ${id} took ${endTime - startTime}ms`)
 	return {
 		id,
 		user,

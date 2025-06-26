@@ -205,7 +205,6 @@ export async function loader({request}: Route.LoaderArgs) {
 	const isBot = isBotUserAgent(
 		request.headers.get('user-agent') || 'no-user-agent',
 	)
-	console.log('request is bot?', isBot)
 
 	if (isBot) {
 		return data({

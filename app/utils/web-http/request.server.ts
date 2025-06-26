@@ -26,7 +26,6 @@ export function isBotUserAgent(userAgent: string): boolean {
 	]
 
 	const ua = userAgent.toLowerCase()
-	console.log('Request user agent:', ua)
 	return botPatterns.some(pattern => ua.includes(pattern))
 }
 
