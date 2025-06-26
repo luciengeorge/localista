@@ -3,7 +3,6 @@ export async function trackOpClientEvent(
 	properties: Record<string, any> = {},
 ) {
 	const endpoint = `${window.location.origin}/api/track-event`
-	console.log('Tracking endpoint:', endpoint)
 
 	const resp = await fetch(endpoint, {
 		method: 'POST',

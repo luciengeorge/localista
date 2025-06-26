@@ -20,6 +20,7 @@ import {ServerRouter} from 'react-router'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 import {getEnv, init} from './utils/env.server.ts'
+import {isBotUserAgent} from './utils/web-http/request.server.ts'
 
 export function handleError(
 	error: unknown,
@@ -65,9 +66,11 @@ async function handleRequest(
 	}
 	const nonce = crypto.randomBytes(16).toString('hex')
 	loadContext.cspNonce = nonce
-	// const isBot = isbot(request.headers.get('user-agent') || '')
-	// const readyOption = isBot ? 'onAllReady' : 'onShellReady'
-	const readyOption = 'onShellReady'
+
+	const isBot = isBotUserAgent(
+		request.headers.get('user-agent') || 'no-user-agent',
+	)
+	const readyOption = isBot ? 'onAllReady' : 'onShellReady'
 
 	return new Promise((resolve, reject) => {
 		let shellRendered = false

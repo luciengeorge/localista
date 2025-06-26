@@ -36,7 +36,10 @@ import {getClient} from './utils/client/client.server'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
 import {prisma} from './utils/data/db.server'
 import {getFontStyleTagContents} from './utils/misc/fonts'
-import {getLocaleFromRequest} from './utils/web-http/request.server'
+import {
+	getLocaleFromRequest,
+	isBotUserAgent,
+} from './utils/web-http/request.server'
 import {combineHeaders} from './utils/web-http/web'
 
 export const links: Route.LinksFunction = () => {
@@ -86,6 +89,12 @@ export const links: Route.LinksFunction = () => {
 
 export const meta: Route.MetaFunction = ({data}) => {
 	return [
+		{charSet: 'utf-8'},
+		{
+			name: 'viewport',
+			property: 'viewport',
+			content: `width=device-width, initial-scale=1${data?.isMobile ? ', maximum-scale=1, minimum-scale=1, viewport-fit=cover, height=device-height' : ''}`,
+		},
 		{title: data ? 'Localista' : 'Error | Localista'},
 		{
 			name: 'description',
@@ -187,8 +196,37 @@ export const meta: Route.MetaFunction = ({data}) => {
 export async function loader({request}: Route.LoaderArgs) {
 	const ENV = getEnv()
 
+	const hints = getHints(request)
+
 	const {user} = await getUser(request)
 	const client = await getClient(request)
+	const isMobile = hints.mobile
+
+	const isBot = isBotUserAgent(
+		request.headers.get('user-agent') || 'no-user-agent',
+	)
+
+	if (isBot) {
+		return data({
+			env: ENV,
+			isBot: true,
+			toast: null,
+			isMobile: false,
+			honeyProps: {},
+			csrfToken: '',
+			user: null,
+			client: null,
+			isPublicEventPage: false,
+			isEventsIndexPage: false,
+			navbarCollapsed: false,
+			bodyBgColor: '',
+			fontStyleTagContents: [],
+			clients: [],
+			locale: 'en',
+			requestInfo: {hints: {}},
+			domain: process.env.DOMAIN,
+		})
+	}
 
 	if (client && user && process.env.NODE_ENV === 'production') {
 		setUser({
@@ -271,7 +309,9 @@ export async function loader({request}: Route.LoaderArgs) {
 		return data(
 			{
 				env: ENV,
+				isBot,
 				toast,
+				isMobile,
 				honeyProps: {
 					...honeyProps,
 				},
@@ -286,7 +326,7 @@ export async function loader({request}: Route.LoaderArgs) {
 				clients,
 				locale,
 				requestInfo: {
-					hints: getHints(request),
+					hints,
 				},
 				domain: process.env.DOMAIN,
 			},
@@ -310,7 +350,7 @@ export async function loader({request}: Route.LoaderArgs) {
 }
 
 export function Layout({children}: {children: React.ReactNode}) {
-	const {env, bodyBgColor, fontStyleTagContents} =
+	const {env, bodyBgColor, fontStyleTagContents, isBot} =
 		useLoaderData<typeof loader>()
 
 	return (
@@ -318,6 +358,7 @@ export function Layout({children}: {children: React.ReactNode}) {
 			env={env}
 			bodyBgColor={bodyBgColor}
 			fontStyleTagContents={fontStyleTagContents}
+			isBot={isBot}
 		>
 			{children}
 		</Document>

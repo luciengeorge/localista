@@ -2,6 +2,33 @@ import {parseAcceptLanguage} from 'intl-parse-accept-language'
 import ky from 'ky'
 import {z} from 'zod'
 
+export function isBotUserAgent(userAgent: string): boolean {
+	const botPatterns = [
+		'whatsapp',
+		'facebookexternalhit',
+		'twitterbot',
+		'telegrambot',
+		'discordbot',
+		'slackbot',
+		'linkedinbot',
+		'skype',
+		'googlebot',
+		'bingbot',
+		'yandexbot',
+		'duckduckbot',
+		'baiduspider',
+		'applebot',
+		'ia_archiver',
+		'crawler',
+		'spider',
+		'bot/',
+		'preview',
+	]
+
+	const ua = userAgent.toLowerCase()
+	return botPatterns.some(pattern => ua.includes(pattern))
+}
+
 export function getLocaleFromRequest(req: Request) {
 	const acceptLanguage = req.headers.get('accept-language')
 	const locales = parseAcceptLanguage(acceptLanguage)

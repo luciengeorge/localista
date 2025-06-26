@@ -47,13 +47,13 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 
 	const eventImageUrl = data?.event.image?.variants[0]?.url
 	const resizedImageUrl = eventImageUrl
-		? eventImageUrl.replace('/public', '/w=1200,h=630,fit=pad')
+		? eventImageUrl.replace('/public', '/w=600,h=315,fit=pad')
 		: coverAssetUrl
 
 	const eventLogoUrl = data?.event.logo?.variants[0]?.url
 	const logoUrl = eventLogoUrl
 		? eventLogoUrl.replace('/public', '/w=1200,h=630,fit=pad')
-		: 'https://framerusercontent.com/images/5bKHtW5FXcXAnTyK4t0xomsbNGs.png?scale-down-to=256'
+		: 'https://framerusercontent.com/images/5bKHtW5FXcXAnTyK4t0xomsbNGs.png?scale-down-to=128'
 
 	const descriptionText = convert(
 		data?.event.description ||
@@ -383,7 +383,6 @@ export interface RelativeFontSizeValues {
 export type EventConfigWithoutId = Omit<EventConfig, 'id' | 'eventId'>
 
 export async function loader({request, params}: Route.LoaderArgs) {
-	const startTime = Date.now()
 	const id = params.id
 	const {user} = await getUser(request)
 	const locale = getLocaleFromRequest(request)
@@ -550,8 +549,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		)
 	}
 
-	const endTime = Date.now()
-	console.log(`Event loader for ${id} took ${endTime - startTime}ms`)
 	return {
 		id,
 		user,
