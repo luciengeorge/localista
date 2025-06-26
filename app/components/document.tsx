@@ -40,7 +40,7 @@ export function Document({
 			<head>
 				<Meta />
 				<Links />
-				{!isBot ? <ClientHintCheck nonce={nonce} /> : null}
+				<ClientHintCheck nonce={nonce} />
 				{fontStyleTagContents?.map((fontStyleTagContent, index) => (
 					<style
 						key={`font-style-tag-${index}`}

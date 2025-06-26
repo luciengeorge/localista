@@ -70,7 +70,6 @@ async function handleRequest(
 	const isBot = isBotUserAgent(
 		request.headers.get('user-agent') || 'no-user-agent',
 	)
-	loadContext.isBot = isBot
 	const readyOption = isBot ? 'onAllReady' : 'onShellReady'
 
 	return new Promise((resolve, reject) => {
