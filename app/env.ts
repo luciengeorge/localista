@@ -3,6 +3,7 @@ declare module 'react-router' {
 	// Your AppLoadContext used in v2
 	interface AppLoadContext {
 		cspNonce: string
+		isBot: boolean
 	}
 
 	interface LoaderFunctionArgs {
