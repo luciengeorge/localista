@@ -7,6 +7,7 @@ import {
 } from '@sentry/react-router'
 import chalk from 'chalk'
 import crypto from 'crypto'
+import {isbot} from 'isbot'
 import {PassThrough} from 'node:stream'
 import {styleText} from 'node:util'
 import {renderToPipeableStream} from 'react-dom/server'
@@ -20,7 +21,6 @@ import {ServerRouter} from 'react-router'
 import {createSitemapGenerator} from 'remix-sitemap'
 import {NonceProvider} from './providers/nonce_provider.ts'
 import {getEnv, init} from './utils/env.server.ts'
-import {isBotUserAgent} from './utils/web-http/request.server.ts'
 
 export function handleError(
 	error: unknown,
@@ -67,9 +67,7 @@ async function handleRequest(
 	const nonce = crypto.randomBytes(16).toString('hex')
 	loadContext.cspNonce = nonce
 
-	const isBot = isBotUserAgent(
-		request.headers.get('user-agent') || 'no-user-agent',
-	)
+	const isBot = isbot(request.headers.get('user-agent') || 'no-user-agent')
 	const readyOption = isBot ? 'onAllReady' : 'onShellReady'
 
 	return new Promise((resolve, reject) => {
