@@ -13,6 +13,7 @@ import {HEALTHCHECK_PATH} from '@/utils/misc/misc'
 import {honeypot} from '@/utils/web-http/honeypot.server'
 import {type Client} from '@prisma/client'
 import {setUser} from '@sentry/react-router'
+import {isbot} from 'isbot'
 import {NuqsAdapter} from 'nuqs/adapters/react-router/v7'
 import posthogClient from 'posthog-js'
 import {useEffect} from 'react'
@@ -36,10 +37,7 @@ import {getClient} from './utils/client/client.server'
 import {getNavbarCookieValue} from './utils/cookies/navbar.server'
 import {prisma} from './utils/data/db.server'
 import {getFontStyleTagContents} from './utils/misc/fonts'
-import {
-	getLocaleFromRequest,
-	isBotUserAgent,
-} from './utils/web-http/request.server'
+import {getLocaleFromRequest} from './utils/web-http/request.server'
 import {combineHeaders} from './utils/web-http/web'
 
 export const links: Route.LinksFunction = () => {
@@ -202,9 +200,7 @@ export async function loader({request}: Route.LoaderArgs) {
 	const client = await getClient(request)
 	const isMobile = hints.mobile
 
-	const isBot = isBotUserAgent(
-		request.headers.get('user-agent') || 'no-user-agent',
-	)
+	const isBot = isbot(request.headers.get('user-agent') || 'no-user-agent')
 
 	if (isBot) {
 		return data({
