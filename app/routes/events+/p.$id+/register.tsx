@@ -1392,8 +1392,16 @@ export default function Register({
 
 	const debouncedErrorToast = useDebouncedCallback(toast.error, 500)
 
+	const [formKey, setFormKey] = useState(0)
+
+	useEffect(() => {
+		if (actionData?.status !== 'error') {
+			setFormKey(prev => prev + 1)
+		}
+	}, [actionData])
+
 	const [conformForm, conformFields] = useForm({
-		id: `register-form-${event?.id ?? 'loading'}`,
+		id: `register-form-${event?.id}-${formKey}`,
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		constraint: getZodConstraint(FormSchema),
 		onValidate({formData}) {

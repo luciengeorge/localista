@@ -700,10 +700,10 @@ export const Form = forwardRef<
 	HTMLFormElement,
 	React.ComponentPropsWithoutRef<typeof RemixForm>
 >(({method, children, ...props}, ref) => {
-	const postMethodRegex = /^post$/i
+	const isPostMethod = /^post$/i.test(method || '')
 	return (
 		<RemixForm {...props} method={method} ref={ref}>
-			{method?.match(postMethodRegex) ? (
+			{isPostMethod ? (
 				<>
 					<AuthenticityTokenInput />
 					<HoneypotInputs />
