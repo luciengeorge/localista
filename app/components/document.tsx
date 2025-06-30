@@ -3,6 +3,7 @@ import {Analytics} from '@vercel/analytics/react'
 import {SpeedInsights} from '@vercel/speed-insights/react'
 import {Links, Meta, Scripts, ScrollRestoration} from 'react-router'
 import {Toaster} from 'sonner'
+import {useIsMobile} from '../hooks/use-mobile'
 import {ClientHintCheck} from '../utils/client/client-hints'
 import {GlobalLoading} from './global-loading'
 
@@ -12,6 +13,20 @@ interface DocumentProps {
 	isBot: boolean
 	bodyBgColor?: string
 	fontStyleTagContents?: string[]
+}
+
+export function ExtendedMeta() {
+	const isMobile = useIsMobile()
+	return (
+		<>
+			<meta charSet="utf-8" />
+			<meta
+				name="viewport"
+				content={`width=device-width, initial-scale=1${isMobile ? ', maximum-scale=1, minimum-scale=1, viewport-fit=cover, height=device-height' : ''}`}
+			/>
+			<Meta />
+		</>
+	)
 }
 
 export function Document({
@@ -27,7 +42,7 @@ export function Document({
 		return (
 			<html lang="en">
 				<head>
-					<Meta />
+					<ExtendedMeta />
 					<Links />
 				</head>
 				<body></body>
@@ -38,7 +53,7 @@ export function Document({
 	return (
 		<html lang="en">
 			<head>
-				<Meta />
+				<ExtendedMeta />
 				<Links />
 				<ClientHintCheck nonce={nonce} />
 				{fontStyleTagContents?.map((fontStyleTagContent, index) => (

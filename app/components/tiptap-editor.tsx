@@ -438,7 +438,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 		})
 
 		useEffect(() => {
-			if (editor) {
+			if (editor && value !== editor.getHTML()) {
 				const {from, to} = editor.state.selection
 
 				editor.commands.setContent((value as string) ?? '', false, {
