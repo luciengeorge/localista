@@ -22,7 +22,6 @@ export function ExtendedMeta() {
 			<meta charSet="utf-8" />
 			<meta
 				name="viewport"
-				property="viewport"
 				content={`width=device-width, initial-scale=1${isMobile ? ', maximum-scale=1, minimum-scale=1, viewport-fit=cover, height=device-height' : ''}`}
 			/>
 			<Meta />
