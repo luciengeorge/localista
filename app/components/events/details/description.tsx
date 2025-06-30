@@ -21,8 +21,6 @@ export default function EventDescription({
 		eventConfig,
 	})
 
-	console.log(event.description)
-
 	return (
 		<>
 			<style>

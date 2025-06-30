@@ -415,7 +415,6 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 	({className, textareaProps, field, ...props}, ref) => {
 		const {value} = textareaProps
-		console.log('value', value)
 		const hydrated = useHydrated()
 		const nonce = useNonce()
 		const editor = useEditor({
