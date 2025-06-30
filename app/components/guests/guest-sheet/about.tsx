@@ -6,7 +6,6 @@ import {Badge} from '@/components/ui/badge'
 import {Button} from '@/components/ui/button'
 import {ScrollArea} from '@/components/ui/scroll-area'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
-import {type action as createConversationAction} from '@/routes/api+/conversations+/route'
 import {type LoaderReturnType} from '@/routes/api+/guests+/$id+/route'
 import {type action as checkInAction} from '@/routes/api+/guests+/check-in'
 import {type action as notGoingAction} from '@/routes/api+/guests+/not-going'
@@ -17,7 +16,6 @@ import {type getGuestlistFieldInfos} from '@/utils/guests/guests.server'
 import {cn} from '@/utils/misc/misc'
 import {removeProtocolFromLink} from '@/utils/web-http/web'
 import {Logout01Icon, MinusSignIcon, UserCheck02Icon} from '@hugeicons/react'
-import {EventType} from '@prisma/client'
 import {useQueryState} from 'nuqs'
 import {useRef} from 'react'
 import {parsePhoneNumber} from 'react-phone-number-input'
@@ -30,7 +28,6 @@ interface GuestAboutProps {
 	guest: LoaderReturnType['data']['guest'] | undefined
 	customFields: GuestLoaderReturnType['customFields']
 	eventId: string
-	eventType: EventType
 	contact: NonNullable<Awaited<GuestLoaderReturnType['contact']>>
 	guestListFieldInfos: Awaited<ReturnType<typeof getGuestlistFieldInfos>>
 	hideControls?: boolean
@@ -42,7 +39,6 @@ export function GuestSheetAbout({
 	guest,
 	customFields,
 	eventId,
-	eventType,
 	contact,
 	guestListFieldInfos,
 	hideControls,
@@ -54,7 +50,6 @@ export function GuestSheetAbout({
 	const [query] = useQueryState('q')
 	const notGoingFetcher = useAsyncFetcher<typeof notGoingAction>()
 	const checkInFetcher = useAsyncFetcher<typeof checkInAction>()
-	useAsyncFetcher<typeof createConversationAction>()
 	const notGoingFormRef = useRef<HTMLFormElement | null>(null)
 	const checkInFormRef = useRef<HTMLFormElement | null>(null)
 
@@ -94,44 +89,40 @@ export function GuestSheetAbout({
 			<ScrollArea className="w-full grow rounded-md border bg-accent px-2">
 				<div className="flex flex-col gap-y-2">
 					<dl className="divide-y divide-gray-200">
-						{eventType === EventType.OWNED ? (
-							<>
-								{showTermsConsent ? (
-									<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
-										<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
-											Consented to T&C's
-										</dt>
-										<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
-											{guest?.consentedToTermsAt ? (
-												<TickMarkIcon className="size-5 text-green-600" />
-											) : (
-												<XMarkIcon className="size-5 text-destructive" />
-											)}
-											<span className="sr-only">
-												{guest?.consentedToTermsAt ? 'Yes' : 'No'}
-											</span>
-										</dd>
-									</div>
-								) : null}
+						{showTermsConsent ? (
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Consented to T&C's
+								</dt>
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+									{guest?.consentedToTermsAt ? (
+										<TickMarkIcon className="size-5 text-green-600" />
+									) : (
+										<XMarkIcon className="size-5 text-destructive" />
+									)}
+									<span className="sr-only">
+										{guest?.consentedToTermsAt ? 'Yes' : 'No'}
+									</span>
+								</dd>
+							</div>
+						) : null}
 
-								{showMarketingConsent ? (
-									<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
-										<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
-											Consented to Marketing Agreement
-										</dt>
-										<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
-											{guest?.consentedToMarketingAt ? (
-												<TickMarkIcon className="size-5 text-green-600" />
-											) : (
-												<XMarkIcon className="size-5 text-destructive" />
-											)}
-											<span className="sr-only">
-												{guest?.consentedToMarketingAt ? 'Yes' : 'No'}
-											</span>
-										</dd>
-									</div>
-								) : null}
-							</>
+						{showMarketingConsent ? (
+							<div className="flex w-full items-center px-2 py-2 sm:px-6 sm:py-5">
+								<dt className="text-sm sm:w-40 sm:flex-shrink-0 lg:w-48">
+									Consented to Marketing Agreement
+								</dt>
+								<dd className="mt-1 flex w-full items-center justify-end text-sm text-gray-900 sm:col-span-2 sm:ml-6 sm:mt-0">
+									{guest?.consentedToMarketingAt ? (
+										<TickMarkIcon className="size-5 text-green-600" />
+									) : (
+										<XMarkIcon className="size-5 text-destructive" />
+									)}
+									<span className="sr-only">
+										{guest?.consentedToMarketingAt ? 'Yes' : 'No'}
+									</span>
+								</dd>
+							</div>
 						) : null}
 
 						{isFieldVisible('email') ? (
@@ -318,7 +309,7 @@ export function GuestSheetAbout({
 					</dl>
 				</div>
 			</ScrollArea>
-			{!hideControls && eventType === EventType.OWNED ? (
+			{!hideControls ? (
 				<ResponsiveSheetFooter className="flex-col gap-y-2 px-0 pb-0 pt-3">
 					{guest ? (
 						<div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">

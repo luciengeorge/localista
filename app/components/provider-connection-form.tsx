@@ -7,7 +7,6 @@ import {Form} from './forms'
 
 export const INSTAGRAM_PROVIDER_NAME = 'instagram'
 export const EMAIL_PROVIDER_NAME = 'email'
-export const FRAMER_PROVIDER_NAME = 'framer'
 export const STRIPE_PROVIDER_NAME = 'stripe'
 export const STRIPE_CONNECT_PROVIDER_NAME = 'stripe-connect'
 

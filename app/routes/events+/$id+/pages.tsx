@@ -45,7 +45,6 @@ export async function loader({
 			draft: true,
 			cancelledAt: true,
 			waitlistEnabledAt: true,
-			type: true,
 			logo: {select: {id: true, variants: {select: {url: true}}}},
 			guests: {
 				select: {

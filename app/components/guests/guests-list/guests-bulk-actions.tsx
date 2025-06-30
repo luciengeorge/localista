@@ -11,7 +11,7 @@ import {
 	UserEdit01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {EventType, type Event} from '@prisma/client'
+import {type Event} from '@prisma/client'
 import {capitalCase} from 'change-case'
 import {useQueryState} from 'nuqs'
 import {useCallback, useState} from 'react'
@@ -36,7 +36,7 @@ export function GuestsBulkActions({
 	selectedGuestIds,
 	clearSelectedGuestIds,
 }: {
-	event: Pick<Event, 'id' | 'waitlistEnabledAt' | 'type'>
+	event: Pick<Event, 'id' | 'waitlistEnabledAt'>
 	crmView: 'list' | 'grid'
 	selectedGuestIds: string[]
 	clearSelectedGuestIds: () => void
@@ -49,23 +49,13 @@ export function GuestsBulkActions({
 
 	const [confirmBulkRemoveOpen, setConfirmBulkRemoveOpen] = useState(false)
 
-	const ownedEvent = event.type === EventType.OWNED
-	const thirdPartyEvent = event.type === EventType.THIRD_PARTY
 	const waitlistEnabled = event.waitlistEnabledAt !== null
 	const tabOptions = TabsSchema.options.filter(tab => {
-		if (event.type === EventType.OWNED && event.waitlistEnabledAt) {
-			return (
-				tab !== TabsSchema.Values.recentlyScanned &&
-				tab !== TabsSchema.Values.bookedMeetings
-			)
-		} else if (event.type === EventType.OWNED) {
-			return (
-				tab !== TabsSchema.Values.waitlist && tab !== TabsSchema.Values.rejected
-			)
+		if (event.waitlistEnabledAt) {
+			return true
 		} else {
 			return (
-				tab === TabsSchema.Values.recentlyScanned ||
-				tab === TabsSchema.Values.bookedMeetings
+				tab !== TabsSchema.Values.waitlist && tab !== TabsSchema.Values.rejected
 			)
 		}
 	})
@@ -160,46 +150,35 @@ export function GuestsBulkActions({
 								</TooltipContent>
 							</Tooltip>
 
-							<Tooltip>
-								<TooltipTrigger className="text-unset w-full" asChild>
-									<MenubarSub>
-										<MenubarSubTrigger
-											disabled={
-												!ownedEvent ||
-												selectedGuestIds.length === 0 ||
-												fetcher.state !== 'idle'
-											}
-										>
-											Mark As
-										</MenubarSubTrigger>
-										<MenubarSubContent>
-											<MenubarItem
-												disabled={
-													selectedGuestIds.length === 0 ||
-													fetcher.state !== 'idle'
-												}
-												className="w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-												onClick={() => manageSelectedGuests('Going')}
-											>
-												Going
-											</MenubarItem>
-											<MenubarItem
-												disabled={
-													selectedGuestIds.length === 0 ||
-													fetcher.state !== 'idle'
-												}
-												onClick={() => manageSelectedGuests('Not-Going')}
-												className="w-full cursor-pointer hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
-											>
-												Not Going
-											</MenubarItem>
-										</MenubarSubContent>
-									</MenubarSub>
-								</TooltipTrigger>
-								<TooltipContent side="right" hidden={ownedEvent}>
-									Available for owned events
-								</TooltipContent>
-							</Tooltip>
+							<MenubarSub>
+								<MenubarSubTrigger
+									disabled={
+										selectedGuestIds.length === 0 || fetcher.state !== 'idle'
+									}
+								>
+									Mark As
+								</MenubarSubTrigger>
+								<MenubarSubContent>
+									<MenubarItem
+										disabled={
+											selectedGuestIds.length === 0 || fetcher.state !== 'idle'
+										}
+										className="w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+										onClick={() => manageSelectedGuests('Going')}
+									>
+										Going
+									</MenubarItem>
+									<MenubarItem
+										disabled={
+											selectedGuestIds.length === 0 || fetcher.state !== 'idle'
+										}
+										onClick={() => manageSelectedGuests('Not-Going')}
+										className="w-full cursor-pointer hover:text-destructive disabled:cursor-not-allowed disabled:opacity-50"
+									>
+										Not Going
+									</MenubarItem>
+								</MenubarSubContent>
+							</MenubarSub>
 						</MenubarContent>
 					</MenubarMenu>
 					<MenubarMenu>
@@ -220,7 +199,7 @@ export function GuestsBulkActions({
 							</MenubarItem>
 							<MenubarItem className="!block cursor-pointer" asChild>
 								<Link
-									to={`/events/${event.id}/guests${thirdPartyEvent ? '' : '/new'}${serialize({tab, q, scan: true})}`}
+									to={`/events/${event.id}/guests/new${serialize({tab, q, scan: true})}`}
 									className="!ring-0"
 								>
 									Add from Scan

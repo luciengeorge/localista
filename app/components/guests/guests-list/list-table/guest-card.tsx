@@ -30,8 +30,7 @@ import {
 	MoreVerticalCircle01Icon,
 	UserMinus01Icon,
 } from '@hugeicons/react'
-import {ContactLeadType, EventType, ReviewStatus, Rsvp} from '@prisma/client'
-import pluralize from 'pluralize'
+import {ContactLeadType, ReviewStatus, Rsvp} from '@prisma/client'
 import {useState} from 'react'
 import {Link, useFetcher, useSearchParams} from 'react-router'
 import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
@@ -41,12 +40,10 @@ import {useSpinDelay} from 'spin-delay'
 export function GuestCard({
 	guest,
 	waitlistEnabled,
-	eventType,
 	isPaidEvent,
 }: {
 	guest: Awaited<LoaderReturnType['guests']>[number]
 	waitlistEnabled: boolean
-	eventType: EventType
 	isPaidEvent: boolean
 }) {
 	const isMobile = useIsMobile()
@@ -78,7 +75,6 @@ export function GuestCard({
 	const isLoading = useSpinDelay(isPending)
 
 	const guestContactLeadType = guest.contact.leadType
-	const lastScan = guest.scans[0]
 
 	return (
 		<Card
@@ -191,13 +187,6 @@ export function GuestCard({
 								{guest.contact.crmProvider.toLowerCase()}
 							</Badge>
 						) : null}
-						{eventType === EventType.THIRD_PARTY ? (
-							<Badge variant="default">
-								{guest.scans.length === 0
-									? 'Added manually'
-									: `Scanned ${pluralize('time', guest.scans.length, true)}`}
-							</Badge>
-						) : null}
 						{isPaidEvent ? (
 							<Badge
 								variant={guest.payments.length > 0 ? 'success' : 'warning'}
@@ -209,8 +198,7 @@ export function GuestCard({
 
 					<p className="font-heading text-xs uppercase text-muted-foreground">
 						{formatTimeDuration(
-							new Date().getTime() -
-								(lastScan?.scannedAt ?? guest.createdAt).getTime(),
+							new Date().getTime() - guest.createdAt.getTime(),
 						)}{' '}
 						ago
 					</p>

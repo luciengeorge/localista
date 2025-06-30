@@ -85,7 +85,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			endDate: true,
 			cancelledAt: true,
 			waitlistEnabledAt: true,
-			type: true,
 			_count: {
 				select: {
 					guests: {

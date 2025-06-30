@@ -441,7 +441,6 @@ export function GuestSheetInner({loaderData}: GuestSheetInnerProps) {
 					<GuestSheetAbout
 						guest={guest}
 						eventId={eventId}
-						eventType={event.type}
 						contact={contact}
 						guestListFieldInfos={guestListFieldInfos}
 						showTermsConsent={!!registrationForm?.termsConsentUrl}

@@ -82,7 +82,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 			id: true,
 			title: true,
 			clientId: true,
-			type: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})

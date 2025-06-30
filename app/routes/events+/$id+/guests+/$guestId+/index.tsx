@@ -79,7 +79,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			consentedToTermsAt: true,
 			consentedToMarketingAt: true,
 			event: {
-				select: {id: true, type: true, waitlistEnabledAt: true},
+				select: {id: true, waitlistEnabledAt: true},
 			},
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},

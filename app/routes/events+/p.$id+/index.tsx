@@ -224,7 +224,6 @@ async function getDefferedEvent({id, user}: {id: string; user: any}) {
 			placeholderImageNumber: true,
 			externalRsvpUrl: true,
 			draft: true,
-			type: true,
 			cancelledAt: true,
 			waitlistEnabledAt: true,
 			logo: {

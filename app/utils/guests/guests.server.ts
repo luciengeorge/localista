@@ -19,9 +19,6 @@ export async function getGuests({
 	waitlistEnabledAt,
 	searchQuery,
 	tab,
-	showAllLeads,
-	userId,
-	isThirdPartyEvent,
 	showCustomFields,
 }: {
 	eventId: string
@@ -29,9 +26,6 @@ export async function getGuests({
 	searchQuery?: string | null
 	tab?: z.infer<typeof TabsSchema>
 	showCustomFields?: boolean
-	showAllLeads?: boolean
-	userId: string
-	isThirdPartyEvent: boolean
 }) {
 	const query = searchQuery
 		?.trim()
@@ -64,9 +58,6 @@ export async function getGuests({
 						],
 					},
 				}
-			: {}),
-		...(isThirdPartyEvent && !showAllLeads
-			? {OR: [{scans: {some: {userId}}}, {contact: {ownerId: userId}}]}
 			: {}),
 		...(tab === TabsSchema.Values.invited
 			? waitlistFilter
@@ -129,25 +120,6 @@ export async function getGuests({
 			reviewedBy: true,
 			reviewStatus: true,
 			createdAt: true,
-			scans: {
-				distinct: ['userId', 'guestId'],
-				select: {
-					userId: true,
-					scannedAt: true,
-				},
-				orderBy: {
-					scannedAt: 'asc',
-				},
-			},
-			eventCheckIns: {
-				where: {
-					eventId,
-				},
-				select: {
-					checkedInAt: true,
-					checkedOutAt: true,
-				},
-			},
 			payments: {
 				where: {
 					status: StripePaymentIntentStatusSchema.Values.succeeded,
@@ -158,6 +130,7 @@ export async function getGuests({
 					status: true,
 				},
 			},
+			eventCheckIns: true,
 			contact: {
 				select: {
 					id: true,
@@ -201,15 +174,9 @@ export async function getGuests({
 			},
 		},
 		orderBy: [
-			...((tab === TabsSchema.Values.recentlyScanned
-				? [
-						{
-							updatedAt: 'desc',
-						},
-					]
-				: tab === TabsSchema.Values.waitlist
-					? [{rsvpedAt: 'asc'}]
-					: []) as Record<string, Prisma.SortOrder>[]),
+			...((tab === TabsSchema.Values.waitlist
+				? [{rsvpedAt: 'asc'}]
+				: []) as Record<string, Prisma.SortOrder>[]),
 			{rsvp: 'asc'},
 			{contact: {firstName: 'asc'}},
 			{contact: {lastName: 'asc'}},
@@ -313,9 +280,6 @@ export async function getGuests({
 		.count({
 			where: {
 				eventId,
-				...(isThirdPartyEvent && !showAllLeads
-					? {OR: [{scans: {some: {userId}}}, {contact: {ownerId: userId}}]}
-					: {}),
 			},
 		})
 		.then(res => res)

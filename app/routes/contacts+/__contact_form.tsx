@@ -213,7 +213,6 @@ export const action = serverOnly$(async function ({
 			phone_full: _phone_full,
 			imageUrl,
 			company,
-			enrichmentId,
 			...rest
 		} = submission.value
 
@@ -445,7 +444,6 @@ export function ContactForm({
 		parseAsBoolean.withDefault(false),
 	)
 	const [searchParams] = useSearchParams()
-	const enrichmentId = searchParams.get('enrichmentId')
 	const [detailsTab] = useQueryState('detailsTab')
 
 	const [form, fields] = useForm({
@@ -462,7 +460,6 @@ export function ContactForm({
 			preferredCommunicationChannel:
 				contact?.preferredCommunicationChannel || Channel.EMAIL,
 			email: contact?.email || searchParams.get('email'),
-			enrichmentId,
 			firstName: contact?.firstName || searchParams.get('firstName'),
 			lastName: contact?.lastName || searchParams.get('lastName'),
 			birthdate: contact?.birthdate ? formatDateString(contact.birthdate) : '',
@@ -639,12 +636,6 @@ export function ContactForm({
 								<input
 									{...getInputProps(fields.eventId, {type: 'hidden'})}
 									defaultValue={eventId}
-								/>
-							) : null}
-							{enrichmentId ? (
-								<input
-									{...getInputProps(fields.enrichmentId, {type: 'hidden'})}
-									defaultValue={enrichmentId}
 								/>
 							) : null}
 							{fieldsAutoFilledCount > 0 ? (

@@ -122,7 +122,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 					defaultEmailAccount: true,
 				},
 			},
-			type: true,
 			_count: {
 				select: {
 					guests: {

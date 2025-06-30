@@ -2,27 +2,19 @@ import {TabsSchema} from '@/routes/events+/$id+/guests'
 import {requireUser} from '@/utils/auth/auth.server'
 import {parseCustomFieldData} from '@/utils/custom-field/custom_field'
 import {prisma} from '@/utils/data/db.server'
-import {
-	parseDate,
-	secondsToDhm,
-	secondsToDhms,
-} from '@/utils/date-time/date-time'
+import {parseDate, secondsToDhm} from '@/utils/date-time/date-time'
 import {getGuestlistFieldInfos} from '@/utils/guests/guests.server'
-import {toSentence} from '@/utils/misc/array'
 import {getSymbol} from '@/utils/misc/currencies'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	CustomFieldDataType,
-	EventType,
 	ReviewStatus,
 	Rsvp,
-	WorkshopType,
 	type Prisma,
 } from '@prisma/client'
 import {capitalCase, snakeCase} from 'change-case'
 import currency from 'currency.js'
 import {differenceInSeconds, format} from 'date-fns'
-import pluralize from 'pluralize'
 import {parsePhoneNumber} from 'react-phone-number-input'
 import type {Route} from './+types/download[.]csv'
 
@@ -30,18 +22,6 @@ interface FieldInfo {
 	name: string
 	hidden: boolean
 	custom: boolean
-}
-
-type WorkshopAttendanceType = {
-	id: string
-	session: {
-		startedAt: Date | null
-		endedAt: Date | null
-		workshop: {
-			title: string
-			type: WorkshopType
-		}
-	}
 }
 
 type EventCheckInType = {
@@ -77,7 +57,6 @@ type GuestWithContactTags = {
 		}[]
 		contactTags: ContactTagType[]
 	}
-	workshopAttendances: WorkshopAttendanceType[]
 }
 
 export async function loader({request, params}: Route.ActionArgs) {
@@ -101,7 +80,6 @@ export async function loader({request, params}: Route.ActionArgs) {
 		select: {
 			title: true,
 			waitlistEnabledAt: true,
-			type: true,
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
@@ -214,15 +192,7 @@ export async function loader({request, params}: Route.ActionArgs) {
 												},
 												reviewStatus: ReviewStatus.REJECTED,
 											}
-										: parsedTab === TabsSchema.Values.bookedMeetings
-											? {
-													contact: {
-														meetingParticipants: {
-															some: {},
-														},
-													},
-												}
-											: {}),
+										: {}),
 		},
 		select: {
 			id: true,
@@ -231,10 +201,6 @@ export async function loader({request, params}: Route.ActionArgs) {
 			createdAt: true,
 			eventId: true,
 			notes: true,
-			scans: {
-				distinct: ['userId'],
-				select: {id: true},
-			},
 			eventCheckIns: {
 				select: {
 					checkedInAt: true,
@@ -262,23 +228,6 @@ export async function loader({request, params}: Route.ActionArgs) {
 					},
 				},
 			},
-			workshopAttendances: {
-				select: {
-					id: true,
-					session: {
-						select: {
-							startedAt: true,
-							endedAt: true,
-							workshop: {
-								select: {
-									title: true,
-									type: true,
-								},
-							},
-						},
-					},
-				},
-			},
 		},
 	})) as unknown as GuestWithContactTags[]
 
@@ -295,26 +244,24 @@ export async function loader({request, params}: Route.ActionArgs) {
 			guest.contact.owner
 				? `${guest.contact.owner.firstName || ''} ${guest.contact.owner.lastName || ''}`.trim()
 				: '',
-			...(event.type === EventType.THIRD_PARTY
-				? [pluralize('time', guest.scans.length, true)]
-				: [
-						guest.eventCheckIns.length > 0 ? 'Yes' : 'No',
-						guest.eventCheckIns.length > 0 && firstCheckin
-							? format(firstCheckin.checkedInAt, 'yyyy-MM-dd HH:mm:ss')
-							: '',
-						lastCheckout
-							? format(lastCheckout.checkedOutAt!, 'yyyy-MM-dd HH:mm:ss')
-							: '',
-						firstCheckin && lastCheckout
-							? secondsToDhm(
-									differenceInSeconds(
-										lastCheckout.checkedOutAt!,
-										firstCheckin.checkedInAt,
-									),
-								)
-							: '',
-						guest.rsvp,
-					]),
+			...[
+				guest.eventCheckIns.length > 0 ? 'Yes' : 'No',
+				guest.eventCheckIns.length > 0 && firstCheckin
+					? format(firstCheckin.checkedInAt, 'yyyy-MM-dd HH:mm:ss')
+					: '',
+				lastCheckout
+					? format(lastCheckout.checkedOutAt!, 'yyyy-MM-dd HH:mm:ss')
+					: '',
+				firstCheckin && lastCheckout
+					? secondsToDhm(
+							differenceInSeconds(
+								lastCheckout.checkedOutAt!,
+								firstCheckin.checkedInAt,
+							),
+						)
+					: '',
+				guest.rsvp,
+			],
 			...visibleContactFields.map((field: FieldInfo) => {
 				if (field.name === 'tags') {
 					return guest.contact.contactTags
@@ -326,42 +273,6 @@ export async function loader({request, params}: Route.ActionArgs) {
 			guest.rsvpedAt ? format(guest.rsvpedAt, 'yyyy-MM-dd HH:mm:ss') : '',
 			guest.notes,
 			format(guest.createdAt, 'yyyy-MM-dd HH:mm:ss'),
-			guest.workshopAttendances.length,
-			toSentence(
-				guest.workshopAttendances
-					.filter(
-						(attendance: WorkshopAttendanceType) =>
-							attendance.session.workshop.type === WorkshopType.WORKSHOP,
-					)
-					.map(
-						(attendance: WorkshopAttendanceType) =>
-							attendance.session.workshop.title,
-					),
-			),
-			toSentence(
-				guest.workshopAttendances
-					.filter(
-						(attendance: WorkshopAttendanceType) =>
-							attendance.session.workshop.type === WorkshopType.VISIT,
-					)
-					.map(
-						(attendance: WorkshopAttendanceType) =>
-							attendance.session.workshop.title,
-					),
-			),
-			secondsToDhms(
-				guest.workshopAttendances.reduce((acc, attendance) => {
-					return (
-						acc +
-						(attendance.session.endedAt && attendance.session.startedAt
-							? differenceInSeconds(
-									attendance.session.endedAt,
-									attendance.session.startedAt,
-								)
-							: 0)
-					)
-				}, 0) / guest.workshopAttendances.length,
-			),
 			...customFields.map(field => {
 				const contactCustomField = guest.contact.contactCustomFields.find(
 					cf => cf.customFieldId === field.id,
@@ -430,15 +341,11 @@ export async function loader({request, params}: Route.ActionArgs) {
 	const headers = [
 		'Profile',
 		'Owner',
-		...(event.type === EventType.THIRD_PARTY
-			? ['Scans']
-			: [
-					'Came to event',
-					'Checked in at',
-					'Last checked out',
-					'Stayed for',
-					'RSVP',
-				]),
+		'Came to event',
+		'Checked in at',
+		'Last checked out',
+		'Stayed for',
+		'RSVP',
 		...visibleContactFields.map(field => capitalCase(field.name)),
 		'RSVPed At',
 		'Notes',

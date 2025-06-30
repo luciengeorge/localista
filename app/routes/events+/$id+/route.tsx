@@ -102,7 +102,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		where: {id: eventId},
 		select: {
 			title: true,
-			type: true,
 			id: true,
 			draft: true,
 			description: true,

@@ -80,17 +80,6 @@ export async function action({request}: Route.ActionArgs) {
 		},
 	})
 
-	if (existingCheckIn) {
-		await prisma.guestConversation.updateMany({
-			where: {
-				guestId: guestId,
-			},
-			data: {
-				endedAt: new Date(),
-			},
-		})
-	}
-
 	const toast = {
 		status: 'success',
 		description: `${guest.contact.firstName} ${guest.contact.lastName} was checked ${existingCheckIn ? 'out' : 'in'}.`,

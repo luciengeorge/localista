@@ -36,7 +36,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 				endDate: true,
 				cancelledAt: true,
 				waitlistEnabledAt: true,
-				type: true,
 				_count: {
 					select: {
 						guests: {
@@ -61,25 +60,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 				where: {eventId: eventId},
 				select: {
 					id: true,
-					scans: {
-						distinct: ['userId', 'guestId'],
-						select: {
-							user: {
-								select: {
-									id: true,
-									firstName: true,
-									lastName: true,
-								},
-							},
-							guestId: true,
-						},
-						where: {
-							user: {clientId: client.id},
-						},
-						orderBy: {
-							scannedAt: 'asc',
-						},
-					},
 					contact: {
 						select: {
 							id: true,

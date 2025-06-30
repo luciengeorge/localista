@@ -18,9 +18,6 @@ model Client {
   usage                 Usage
   teamSize              String
   numberOfEvents        String
-  customerIoSiteId      String?
-  customerIoApiKey      String?
-  customerIoEnabled     Boolean? @default(false)
   defaultEmailAccountId String?  @unique
   preferences           Json?    @default("{ \"syncCrm\": false }")
   stripeCustomerId      String?  @unique

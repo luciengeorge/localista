@@ -65,17 +65,6 @@ export const meta: Route.MetaFunction = ({matches}) => {
 export async function loader({request}: Route.LoaderArgs) {
 	const {client, user} = await requireUser(request)
 
-	const clientWithCustomerIo = await prisma.client.findUnique({
-		where: {id: client.id},
-		select: {
-			id: true,
-			customerIoApiKey: true,
-			customerIoRegion: true,
-			customerIoSiteId: true,
-			customerIoEnabled: true,
-		},
-	})
-
 	const connections = await prisma.connection.findMany({
 		where: {
 			OR: [{userId: user.id}, {clientId: client.id}],
@@ -133,7 +122,6 @@ export async function loader({request}: Route.LoaderArgs) {
 	}
 
 	return {
-		clientWithCustomerIo,
 		isEmailAccountValid,
 		isDefaultEmailAccountValid,
 		defaultEmailAccount,
