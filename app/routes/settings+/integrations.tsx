@@ -1,31 +1,21 @@
 import {Connection} from '@/components/connection'
-import {CustomerIoIcon} from '@/components/icons/customer_io_icon'
 import {EmailIcon} from '@/components/icons/email-icon'
-import {HubspotIcon} from '@/components/icons/hubspot_icon'
 import {InstagramIcon} from '@/components/icons/instagram_icon'
 import {LinkedinIcon} from '@/components/icons/linkedin_icon'
-import {SalesforceIcon} from '@/components/icons/salesforce_icon'
 import {StripeIcon} from '@/components/icons/stripe-icon'
 import {TelegramIcon} from '@/components/icons/telegram_icon'
 import WhatsAppIcon from '@/components/icons/whatsapp-icon'
 import {MissingProvider} from '@/components/missing-provider'
 import {
-	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
-	HUBSPOT_PROVIDER_NAME,
-	SALESFORCE_PROVIDER_NAME,
 	STRIPE_PROVIDER_NAME,
 	providerNames,
 } from '@/components/provider-connection-form'
 import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
-import type {fetchCrmUserId} from '@/tasks/fetch_crm_user_id'
 import {requireUser} from '@/utils/auth/auth.server.ts'
 import {isAccountValid} from '@/utils/communication/email-engine/helpers.server'
 import {ContactSchema} from '@/utils/contacts/schemas'
 import {prisma} from '@/utils/data/db.server.ts'
-import {oauthConnectionState} from '@/utils/oauth_connection.server'
-import {AlertCircleIcon} from '@hugeicons/react'
-import {tasks} from '@trigger.dev/sdk/v3'
 import {Link} from 'react-router'
 import {type Route} from './+types/integrations'
 
@@ -35,9 +25,6 @@ export const icons = {
 	whatsapp: WhatsAppIcon,
 	linkedin: LinkedinIcon,
 	telegram: TelegramIcon,
-	customerio: CustomerIoIcon,
-	salesforce: SalesforceIcon,
-	hubspot: HubspotIcon,
 	stripe: StripeIcon,
 }
 
@@ -77,50 +64,11 @@ export const meta: Route.MetaFunction = ({matches}) => {
 
 export async function loader({request}: Route.LoaderArgs) {
 	const {client, user} = await requireUser(request)
-	const url = new URL(request.url)
-	const oauthSigninQueryParams = url.searchParams.get('oauth_status')
 
-	if (oauthSigninQueryParams && oauthSigninQueryParams === 'signin') {
-		await tasks.trigger<typeof fetchCrmUserId>(
-			'fetch-crm-user-id',
-			{clientId: client.id, userId: user.id},
-			{
-				ttl: '3m',
-				queue: {name: `fetch-crm-user-id-${user.id}`},
-				concurrencyKey: user.id,
-			},
-		)
-	}
-
-	const oauthState = await oauthConnectionState(client.id)
-	const clientWithCustomerIo = await prisma.client.findUnique({
-		where: {id: client.id},
-		select: {
-			id: true,
-			customerIoApiKey: true,
-			customerIoRegion: true,
-			customerIoSiteId: true,
-			customerIoEnabled: true,
+	const connections = await prisma.connection.findMany({
+		where: {
+			OR: [{userId: user.id}, {clientId: client.id}],
 		},
-	})
-
-	const connections = (
-		await prisma.connection.findMany({
-			where: {
-				OR: [{userId: user.id}, {clientId: client.id}],
-			},
-		})
-	).filter(connection => {
-		if (
-			connection.providerName === SALESFORCE_PROVIDER_NAME ||
-			connection.providerName === HUBSPOT_PROVIDER_NAME
-		) {
-			if (!oauthState) return false
-			if (oauthState.status === 'error') return false
-			if (oauthState.connection?.id !== connection.id) return false
-			return true
-		}
-		return true
 	})
 	const baseFieldNames = Object.keys(ContactSchema.shape)
 	const customFields = (
@@ -140,50 +88,7 @@ export async function loader({request}: Route.LoaderArgs) {
 			}),
 		)
 	).filter(item => item)
-	const mappedCrmFields = (
-		await Promise.all(
-			connections.map(async connection => {
-				if (!connection.providerName) return null
-				const response = await prisma.mappedCrmField.findMany({
-					where: {
-						AND: [
-							{clientId: client.id},
-							{
-								provider: connection.providerName.toUpperCase() as
-									| 'SALESFORCE'
-									| 'HUBSPOT',
-							},
-						],
-					},
-				})
-				return response
-			}),
-		)
-	)
-		.flat()
-		.filter(item => item)
 
-	const crmConnections = connections.filter(
-		connection =>
-			connection.providerName === SALESFORCE_PROVIDER_NAME ||
-			connection.providerName === HUBSPOT_PROVIDER_NAME,
-	)
-
-	let missingProviders = providerNames.filter(providerName => {
-		return !crmConnections.some(c => {
-			if (
-				c.providerName === SALESFORCE_PROVIDER_NAME ||
-				c.providerName === HUBSPOT_PROVIDER_NAME
-			) {
-				if (
-					providerName === SALESFORCE_PROVIDER_NAME ||
-					providerName === HUBSPOT_PROVIDER_NAME
-				)
-					return true
-			}
-			return c.providerName === providerName
-		})
-	})
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {
 			userId: user.id,
@@ -206,11 +111,7 @@ export async function loader({request}: Route.LoaderArgs) {
 		defaultEmailAccount?.accountId,
 	)
 
-	if (clientWithCustomerIo?.customerIoEnabled) {
-		missingProviders = missingProviders.filter(
-			p => p !== CUSTOMER_IO_PROVIDER_NAME,
-		)
-	}
+	let missingProviders: (typeof providerNames)[number][] = [...providerNames]
 
 	if (emailAccount?.id) {
 		missingProviders = missingProviders.filter(p => p !== EMAIL_PROVIDER_NAME)
@@ -220,57 +121,19 @@ export async function loader({request}: Route.LoaderArgs) {
 		missingProviders = missingProviders.filter(p => p !== STRIPE_PROVIDER_NAME)
 	}
 
-	const hubspotConnection = crmConnections.find(
-		connection => connection.providerName === HUBSPOT_PROVIDER_NAME,
-	)
-
-	const meetingLinks = hubspotConnection
-		? prisma.meetingLink
-				.findMany({
-					where: {
-						userId: user.id,
-						connectionId: hubspotConnection.id,
-					},
-					select: {
-						id: true,
-						link: true,
-						name: true,
-						event: {
-							select: {
-								id: true,
-								title: true,
-							},
-						},
-					},
-				})
-				.then(res => res)
-		: Promise.resolve([])
-
 	return {
-		clientWithCustomerIo,
 		isEmailAccountValid,
 		isDefaultEmailAccountValid,
 		defaultEmailAccount,
-		meetingLinks,
 		baseFieldNames,
 		customFields,
-		mappedCrmFields,
 		connections: [
-			...crmConnections,
 			...(emailAccount?.id
 				? [
 						{
 							id: emailAccount.id,
 							providerName: EMAIL_PROVIDER_NAME,
 							state: emailAccount.state,
-						},
-					]
-				: []),
-			...(clientWithCustomerIo?.customerIoEnabled
-				? [
-						{
-							id: clientWithCustomerIo.id,
-							providerName: CUSTOMER_IO_PROVIDER_NAME,
 						},
 					]
 				: []),
@@ -291,9 +154,7 @@ export default function SettingsIndex({loaderData}: Route.ComponentProps) {
 	const {
 		connections,
 		missingProviders,
-		meetingLinks,
 		defaultEmailAccount,
-		mappedCrmFields,
 		isDefaultEmailAccountValid,
 	} = loaderData
 
@@ -301,8 +162,7 @@ export default function SettingsIndex({loaderData}: Route.ComponentProps) {
 		<div className="w-full">
 			<h1>Integrations</h1>
 			{defaultEmailAccount && !isDefaultEmailAccountValid ? (
-				<Alert variant="destructive" className="mb-3">
-					<AlertCircleIcon />
+				<Alert variant="destructive" className="!relative my-4">
 					<AlertTitle>Default email account is no longer valid</AlertTitle>
 					<AlertDescription>
 						Please ask the owner of the account with the email{' '}
@@ -319,12 +179,7 @@ export default function SettingsIndex({loaderData}: Route.ComponentProps) {
 			) : null}
 			<div className="flex w-full flex-col gap-3">
 				{connections.map(connection => (
-					<Connection
-						key={connection.id}
-						connection={connection}
-						meetingLinks={meetingLinks}
-						fieldsMapped={mappedCrmFields}
-					/>
+					<Connection key={connection.id} connection={connection} />
 				))}
 				{missingProviders.map(providerName => (
 					<MissingProvider key={providerName} provider={providerName} />

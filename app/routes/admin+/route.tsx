@@ -1,6 +1,6 @@
 import {requireAdmin} from '@/utils/auth/auth.server'
 import {Outlet} from 'react-router'
-import {type Route} from './+types/admin'
+import {type Route} from './+types/route'
 
 export type LoaderReturnType = Awaited<ReturnType<typeof loader>>
 

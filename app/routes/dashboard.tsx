@@ -21,7 +21,6 @@ import {prisma} from '@/utils/data/db.server'
 import {
 	InboxDownloadIcon,
 	PercentIcon,
-	TeacherIcon,
 	UserGroupIcon,
 	UserRemove02Icon,
 } from '@hugeicons/react'
@@ -111,93 +110,55 @@ export async function loader({request}: Route.LoaderArgs) {
 		},
 	})
 
-	const events = (
-		await prisma.event.findMany({
-			where: {
-				clientId: client.id,
-				endDate: {gte: new Date()},
-				draft: false,
-				cancelledAt: null,
-			},
-			select: {
-				id: true,
-				title: true,
-				guests: {
-					select: {
-						eventCheckIns: {
-							select: {
-								id: true,
-							},
+	const events = await prisma.event.findMany({
+		where: {
+			clientId: client.id,
+			endDate: {gte: new Date()},
+			draft: false,
+			cancelledAt: null,
+		},
+		select: {
+			id: true,
+			title: true,
+			guests: {
+				select: {
+					eventCheckIns: {
+						select: {
+							id: true,
 						},
 					},
 				},
-				eventWorkshops: {
-					select: {
-						id: true,
-						sessions: {
-							select: {
-								id: true,
-								startedAt: true,
-								endedAt: true,
-							},
-						},
-					},
-				},
-				user: {select: {id: true, firstName: true, lastName: true}},
-				_count: {select: {guests: true}},
 			},
-			orderBy: {startDate: 'asc'},
-		})
-	).map(event => {
-		return {
-			...event,
-			sessionsTotal: event.eventWorkshops.flatMap(w => w.sessions).length,
-		}
+			user: {select: {id: true, firstName: true, lastName: true}},
+			_count: {select: {guests: true}},
+		},
+		orderBy: {startDate: 'asc'},
 	})
 
-	const pastEvents = (
-		await prisma.event.findMany({
-			where: {
-				clientId: client.id,
-				endDate: {lt: new Date()},
-				draft: false,
-				cancelledAt: null,
-			},
-			select: {
-				id: true,
-				title: true,
-				guests: {
-					select: {
-						eventCheckIns: {
-							select: {
-								id: true,
-							},
+	const pastEvents = await prisma.event.findMany({
+		where: {
+			clientId: client.id,
+			endDate: {lt: new Date()},
+			draft: false,
+			cancelledAt: null,
+		},
+		select: {
+			id: true,
+			title: true,
+			guests: {
+				select: {
+					eventCheckIns: {
+						select: {
+							id: true,
 						},
 					},
 				},
-				eventWorkshops: {
-					select: {
-						id: true,
-						sessions: {
-							select: {
-								id: true,
-								startedAt: true,
-								endedAt: true,
-							},
-						},
-					},
-				},
-				user: {select: {id: true, firstName: true, lastName: true}},
-				_count: {select: {guests: true}},
 			},
-			orderBy: {startDate: 'desc'},
-			take: 5,
-		})
-	).map(event => {
-		return {
-			...event,
-			sessionsTotal: event.eventWorkshops.flatMap(w => w.sessions).length,
-		}
+			user: {select: {id: true, firstName: true, lastName: true}},
+			_count: {select: {guests: true}},
+		},
+		orderBy: {startDate: 'desc'},
+		take: 5,
 	})
 
 	const checkInsPerMonth = await prisma.$queryRawTyped(
@@ -477,18 +438,6 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 												Guests Invited
 											</HybridTooltipContent>
 										</HybridTooltip>
-
-										<HybridTooltip>
-											<HybridTooltipTrigger asChild>
-												<div className="flex items-center gap-x-1 font-heading font-medium uppercase text-foreground">
-													{event.sessionsTotal}{' '}
-													<TeacherIcon className="size-4" />
-												</div>
-											</HybridTooltipTrigger>
-											<HybridTooltipContent>
-												Workshop Sessions
-											</HybridTooltipContent>
-										</HybridTooltip>
 									</div>
 								</div>
 							))}
@@ -545,18 +494,6 @@ export default function Dashboard({loaderData}: Route.ComponentProps) {
 											</HybridTooltipTrigger>
 											<HybridTooltipContent>
 												Guests Invited
-											</HybridTooltipContent>
-										</HybridTooltip>
-
-										<HybridTooltip>
-											<HybridTooltipTrigger asChild>
-												<div className="flex items-center gap-x-1 font-heading font-medium uppercase text-foreground">
-													{event.sessionsTotal}{' '}
-													<TeacherIcon className="size-4" />
-												</div>
-											</HybridTooltipTrigger>
-											<HybridTooltipContent>
-												Workshop Sessions
 											</HybridTooltipContent>
 										</HybridTooltip>
 									</div>

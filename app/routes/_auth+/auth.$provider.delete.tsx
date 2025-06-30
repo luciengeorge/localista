@@ -71,25 +71,6 @@ export async function action({request, params}: Route.ActionArgs) {
 			}
 			break
 		}
-		case ProviderNameSchema.Values.customerio:
-			await prisma.client
-				.update({
-					where: {id: client.id},
-					data: {
-						customerIoApiKey: null,
-						customerIoSiteId: null,
-						customerIoRegion: null,
-						customerIoEnabled: false,
-					},
-				})
-				.catch(async () => {
-					throw await redirectWithToast('/settings/integrations', {
-						status: 'error',
-						title: 'Error',
-						description: `Error disconnecting from ${providerName}`,
-					})
-				})
-			break
 		default:
 			await prisma.connection
 				.delete({

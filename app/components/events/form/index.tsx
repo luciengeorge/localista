@@ -32,7 +32,6 @@ import {TZDate} from '@date-fns/tz'
 import {InformationCircleIcon} from '@hugeicons/react'
 import {parseFormData} from '@mjackson/form-data-parser'
 import {
-	EventType,
 	Prisma,
 	type Address,
 	type Client,
@@ -486,10 +485,6 @@ export function EventForm({
 		defaultValue: {
 			...(event ? event : {}),
 			title: event?.title || (newEventFormData?.get('title') as string) || '',
-			type:
-				event?.type ||
-				(newEventFormData?.get('type') as string) ||
-				EventType.OWNED,
 			capacity:
 				event?.capacity ||
 				(newEventFormData?.get('capacity') as string) ||
@@ -550,7 +545,6 @@ export function EventForm({
 		},
 	})
 
-	const type = useInputControl(fields.type)
 	const waitlistEnabled = useInputControl(fields.waitlistEnabled)
 	const description = useInputControl(fields.description)
 	const isPending = useIsPending()
@@ -737,12 +731,6 @@ export function EventForm({
 							{...getInputProps(fields.description, {
 								type: 'hidden',
 								defaultValue: description.value,
-							})}
-						/>
-						<input
-							{...getInputProps(fields.type, {
-								type: 'hidden',
-								defaultValue: type.value,
 							})}
 						/>
 						<input
@@ -1210,11 +1198,7 @@ export function EventForm({
 										Event Settings
 									</Label>
 									<div className="mt-4 rounded-lg border bg-accent p-4">
-										<div
-											className={cn('flex flex-col', {
-												'opacity-50': type.value === EventType.THIRD_PARTY,
-											})}
-										>
+										<div className="flex flex-col">
 											<div className="flex items-center justify-between">
 												<Label className="flex items-center gap-1">
 													Want to add a waitlist?{' '}
@@ -1225,7 +1209,6 @@ export function EventForm({
 														waitlistEnabled.change(value.toString())
 													}
 													className="!opacity-100"
-													disabled={type.value === EventType.THIRD_PARTY}
 												/>
 											</div>
 											<span className="font-body text-xs !normal-case text-muted-foreground">

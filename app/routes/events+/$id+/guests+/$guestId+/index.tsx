@@ -2,13 +2,12 @@ import {invariantResponse} from '@epic-web/invariant'
 // import {ReviewStatus} from '@prisma/client'
 import {Error} from '@/components/error'
 import {GuestSheetInner} from '@/components/guests/guest-sheet/inner'
-import {HUBSPOT_PROVIDER_NAME} from '@/components/provider-connection-form'
-import {TabsSchema, serialize} from '@/routes/events+/$id+/guests'
+import {serialize} from '@/routes/events+/$id+/guests'
 import {requireUser} from '@/utils/auth/auth.server'
 import {prisma} from '@/utils/data/db.server'
 import {getGuestlistFieldInfos} from '@/utils/guests/guests.server'
 import {useQueryState} from 'nuqs'
-import {redirect, useParams} from 'react-router'
+import {useParams} from 'react-router'
 import {type Route} from './+types/index'
 export const CONVERSATION_CREATE_KEY = 'conversationCreate'
 
@@ -52,24 +51,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.guestId
 	invariantResponse(id, 'Guest ID is required', {status: 404})
 
-	const connection = await prisma.connection.findFirst({
-		where: {
-			providerName: HUBSPOT_PROVIDER_NAME,
-			clientId,
-		},
-		select: {
-			id: true,
-		},
-	})
-
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const detailsTab = searchParams.get('detailsTab')
-	if (detailsTab === TabsSchema.Values.bookedMeetings && !connection?.id) {
-		searchParams.delete('detailsTab')
-		throw redirect(`${url.pathname}?${searchParams.toString()}`)
-	}
-
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId,
@@ -98,7 +79,7 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			consentedToTermsAt: true,
 			consentedToMarketingAt: true,
 			event: {
-				select: {id: true, type: true, waitlistEnabledAt: true},
+				select: {id: true, waitlistEnabledAt: true},
 			},
 			contact: {
 				omit: {createdAt: true, updatedAt: true, clientId: true},
@@ -222,21 +203,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 
 	const guestListFieldInfos = await getGuestlistFieldInfos(guest.eventId)
 
-	const meetingLinks = connection?.id
-		? await prisma.meetingLink.findMany({
-				where: {
-					userId: user.id,
-					connectionId: connection.id,
-					eventId: guest.eventId,
-				},
-				select: {
-					id: true,
-					link: true,
-					name: true,
-				},
-			})
-		: []
-
 	return {
 		client,
 		guest: {
@@ -255,8 +221,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		eventId: guest.eventId,
 		guestListFieldInfos,
 		miniGuestForms,
-		meetingLinks,
-		connection,
 	}
 }
 

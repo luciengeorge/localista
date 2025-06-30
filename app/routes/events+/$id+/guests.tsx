@@ -1,16 +1,12 @@
 import {AddContactsSchema} from '@/components/contacts/contacts_bulk_actions'
 import {CountAsync} from '@/components/count_async'
 import {CRMViewSelect} from '@/components/crm_view_select'
-import {EmptyState} from '@/components/empty-state'
 import {GuestCheckInScanner} from '@/components/guests/guests-list/guest-checkin-scanner'
 import {GuestsBulkActions} from '@/components/guests/guests-list/guests-bulk-actions'
-import {EnrichmentCard} from '@/components/guests/guests-list/list-table/enrichment-card'
 import {GuestCard} from '@/components/guests/guests-list/list-table/guest-card'
 import {GuestsTable} from '@/components/guests/guests-list/list-table/guests-table'
 import {PlusIcon} from '@/components/icons/plus_icon'
 import {ScanIcon} from '@/components/icons/scan_icon'
-import {Meeting} from '@/components/meeting'
-import {CreateEnrichedGuestScanner} from '@/components/ocr/create-enriched-guest-scanner'
 import {SearchForm} from '@/components/search-form'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {
@@ -28,7 +24,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {Label} from '@/components/ui/label'
 import {
 	ResponsiveSheet,
 	ResponsiveSheetContent,
@@ -40,8 +35,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select'
-import {Skeleton} from '@/components/ui/skeleton'
-import {Switch} from '@/components/ui/switch'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
 import {useIsMobile} from '@/hooks/use-mobile'
@@ -66,14 +59,12 @@ import {
 } from '@/utils/guests/guests.server'
 import {chunk} from '@/utils/misc/array'
 import {cn} from '@/utils/misc/misc'
-import {oauthConnectionState} from '@/utils/oauth_connection.server'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '@/utils/providers/trigger.server'
 import {mergeSearchParams} from '@/utils/web-http/web'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ArrowDown01Icon,
-	Calendar01Icon,
 	CloudUploadIcon,
 	CursorInWindowIcon,
 	QrCodeIcon,
@@ -81,20 +72,14 @@ import {
 	ViewOffIcon,
 	type HugeiconsProps,
 } from '@hugeicons/react'
-import {
-	Channel,
-	EnrichmentStatus,
-	EventType,
-	ReviewStatus,
-} from '@prisma/client'
+import {Channel, ReviewStatus} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {UsersIcon} from 'lucide-react'
 import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
-import {Suspense, useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {
-	Await,
 	Outlet,
 	data,
 	redirect,
@@ -125,8 +110,6 @@ export const TabsSchema = z.enum([
 	'checkedIn',
 	'checkedOut',
 	'rejected',
-	'recentlyScanned',
-	'bookedMeetings',
 ])
 
 export const serialize = createSerializer({
@@ -177,7 +160,6 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 
 export async function loader({request, params}: Route.LoaderArgs) {
 	const {user, client} = await requireUser(request)
-	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
@@ -198,7 +180,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			waitlistEnabledAt: true,
 			ticketCurrency: true,
 			ticketPriceCents: true,
-			type: true,
 			_count: {
 				select: {
 					guests: true,
@@ -207,13 +188,9 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		},
 	})
 	invariantResponse(event, 'Event not found', {status: 404})
-	const ownedEvent = event.type === EventType.OWNED
 	const isPaidEvent = getIsPaidEvent(event, client)
 	const searchQuery = searchParams.get('q')
-	const showAllLeads = searchParams.get('showAllLeads') === 'true'
-	const tab =
-		searchParams.get('tab') ??
-		(ownedEvent ? TabsSchema.Values.invited : TabsSchema.Values.recentlyScanned)
+	const tab = searchParams.get('tab') ?? TabsSchema.Values.invited
 	const currentTab = TabsSchema.safeParse(tab)
 	if (
 		!currentTab.success ||
@@ -221,91 +198,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	) {
 		throw redirect(`/events/${eventId}/guests?tab=${TabsSchema.Values.invited}`)
 	}
-	if (
-		ownedEvent &&
-		(currentTab.data === TabsSchema.Values.bookedMeetings ||
-			currentTab.data === TabsSchema.Values.recentlyScanned)
-	) {
-		throw redirect(`/events/${eventId}/guests?tab=${TabsSchema.Values.invited}`)
-	}
-	if (
-		!ownedEvent &&
-		currentTab.data !== TabsSchema.Values.recentlyScanned &&
-		currentTab.data !== TabsSchema.Values.bookedMeetings
-	) {
-		throw redirect(
-			`/events/${eventId}/guests?tab=${TabsSchema.Values.recentlyScanned}`,
-		)
-	}
-
-	const meetings = prisma.meeting
-		.findMany({
-			where: {
-				meetingLink: {
-					eventId: event.id,
-					userId: user.id,
-				},
-			},
-			select: {
-				id: true,
-				title: true,
-				startTime: true,
-				endTime: true,
-				timezone: true,
-				outcome: true,
-				location: true,
-				meetingParticipants: {
-					select: {
-						contact: {
-							select: {
-								id: true,
-								firstName: true,
-								lastName: true,
-								company: {
-									select: {
-										id: true,
-										name: true,
-									},
-								},
-								guests: {
-									select: {
-										id: true,
-									},
-									where: {
-										eventId: event.id,
-									},
-								},
-								image: {
-									select: {
-										id: true,
-										variants: {
-											select: {
-												url: true,
-											},
-										},
-									},
-								},
-							},
-						},
-					},
-				},
-			},
-			orderBy: {
-				startTime: 'asc',
-			},
-		})
-		.then(res => res)
-
-	const bookedMeetingsCount = prisma.meeting
-		.count({
-			where: {
-				meetingLink: {
-					eventId: event.id,
-					userId: user.id,
-				},
-			},
-		})
-		.then(res => res)
 
 	const {
 		guests,
@@ -321,36 +213,9 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		eventId,
 		waitlistEnabledAt: event.waitlistEnabledAt,
 		searchQuery,
-		showAllLeads,
 		showCustomFields: true,
 		tab: currentTab.data,
-		userId: user.id,
-		isThirdPartyEvent: !ownedEvent,
 	})
-
-	const enrichments =
-		event.type === EventType.THIRD_PARTY
-			? await prisma.enrichment.findMany({
-					where: {
-						eventId: event.id,
-						guestScan: {
-							guestId: null,
-						},
-						status: {
-							in: [EnrichmentStatus.PENDING, EnrichmentStatus.FAILED],
-						},
-					},
-					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
-						companyName: true,
-						companyPosition: true,
-						eventId: true,
-						status: true,
-					},
-				})
-			: []
 
 	const crmView = getCrmViewCookieValue?.(request)
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
@@ -362,55 +227,46 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			eventColumnOrder.guestListColumnsOrder.indexOf(b.name),
 	)
 
-	const tabs = ownedEvent
-		? [
-				{
-					value: 'invited',
-					label: 'Invited',
-				},
-				...(event.waitlistEnabledAt
-					? [
-							{
-								value: 'waitlist',
-								label: 'Waitlist',
-							},
-						]
-					: []),
-				{
-					value: 'going',
-					label: 'Going',
-				},
-				{
-					value: 'notGoing',
-					label: 'Not Going',
-				},
-				{
-					value: 'checkedIn',
-					label: 'Checked-In',
-				},
-				{
-					value: 'checkedOut',
-					label: 'Checked-Out',
-				},
-				...(event.waitlistEnabledAt
-					? [
-							{
-								value: 'rejected',
-								label: 'Rejected',
-							},
-						]
-					: []),
-			]
-		: [
-				{value: 'recentlyScanned', label: 'Recently Scanned'},
-				{value: 'bookedMeetings', label: 'Booked Meetings'},
-			]
+	const tabs = [
+		{
+			value: 'invited',
+			label: 'Invited',
+		},
+		...(event.waitlistEnabledAt
+			? [
+					{
+						value: 'waitlist',
+						label: 'Waitlist',
+					},
+				]
+			: []),
+		{
+			value: 'going',
+			label: 'Going',
+		},
+		{
+			value: 'notGoing',
+			label: 'Not Going',
+		},
+		{
+			value: 'checkedIn',
+			label: 'Checked-In',
+		},
+		{
+			value: 'checkedOut',
+			label: 'Checked-Out',
+		},
+		...(event.waitlistEnabledAt
+			? [
+					{
+						value: 'rejected',
+						label: 'Rejected',
+					},
+				]
+			: []),
+	]
 
 	return {
-		connections:
-			connectionState.status === 'success'
-				? connectionState.connection
-				: undefined,
 		userId: user.id,
 		eventId: event.id,
 		guests,
@@ -422,16 +278,12 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		checkedOutCount,
 		rejectedCount,
 		recentlyScannedCount,
-		bookedMeetingsCount,
 		event,
 		user,
 		client,
 		guestListFieldInfos,
 		crmView,
 		tabs,
-		ownedEvent,
-		meetings,
-		enrichments,
 		isPaidEvent,
 	}
 }
@@ -597,7 +449,6 @@ function GuestsInner({
 	loaderData,
 	currentTab,
 	searchParams,
-	updateSearchParams,
 	crmView,
 	query,
 	emptyListAddGuestFlows,
@@ -608,91 +459,32 @@ function GuestsInner({
 	query?: string | null
 	crmView: 'list' | 'grid'
 	searchParams: URLSearchParams
-	updateSearchParams: (params: Record<string, string | null>) => void
 	emptyListAddGuestFlows: EmptyGuestlistAddFlows[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, event, meetings, enrichments, isPaidEvent} = loaderData
+	const {guests, event, isPaidEvent} = loaderData
 	const isMobile = useIsMobile()
-	const showAllLeads = searchParams.get('showAllLeads') === 'true'
-	function toggleShowAllLeads() {
-		updateSearchParams({showAllLeads: showAllLeads ? null : 'true'})
-	}
-
-	useEffect(() => {
-		if (isMobile && showAllLeads) {
-			updateSearchParams({showAllLeads: null})
-		}
-	}, [isMobile, showAllLeads, updateSearchParams])
 
 	return (
 		<div className="mt-4 flex grow">
-			{!isMobile && currentTab === TabsSchema.Values.recentlyScanned ? (
-				<div className="relative mb-2 flex items-center gap-x-2">
-					<Switch
-						checked={Boolean(showAllLeads)}
-						onCheckedChange={() => toggleShowAllLeads()}
-						className="my-0"
-					/>
-					<Label>Show all leads</Label>
-				</div>
-			) : null}
-			{currentTab === TabsSchema.Values.bookedMeetings ? (
-				<div className="flex flex-col gap-3">
-					<Suspense
-						fallback={Array.from({length: 5}).map((_, index) => (
-							<Skeleton className="h-40 w-full" key={index} />
-						))}
-					>
-						<Await resolve={meetings}>
-							{meetings =>
-								meetings?.length > 0 ? (
-									meetings?.map(meeting => (
-										<Meeting
-											key={meeting.id}
-											meeting={meeting}
-											eventId={event.id}
-										/>
-									))
-								) : (
-									<EmptyState
-										className="mx-auto"
-										title="No meetings booked"
-										description="You haven't booked any meetings for this event yet."
-										icons={[Calendar01Icon]}
-									/>
-								)
-							}
-						</Await>
-					</Suspense>
-				</div>
-			) : guests.length > 0 ? (
+			{guests.length > 0 ? (
 				<>
 					{!isMobile && crmView === ViewSchema.Values.list ? (
 						<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
 					) : (
 						<div className="relative !grid grow grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-							{enrichments.map(enrichment => (
-								<EnrichmentCard
-									key={`enrichment-${enrichment.id}`}
-									enrichment={enrichment}
-								/>
-							))}
 							{guests.map(guest => (
 								<GuestCard
 									key={`guest-card-${guest.id}`}
 									guest={guest}
 									waitlistEnabled={!!event.waitlistEnabledAt}
-									eventType={event.type}
 									isPaidEvent={isPaidEvent}
 								/>
 							))}
 						</div>
 					)}
 				</>
-			) : (currentTab === TabsSchema.Values.invited ||
-					currentTab === TabsSchema.Values.recentlyScanned) &&
-			  !query ? (
+			) : currentTab === TabsSchema.Values.invited && !query ? (
 				<div className="mx-auto grid grid-cols-1 gap-6 md:grid-cols-3">
 					{emptyListAddGuestFlows.map(flow => (
 						<Card key={flow.id} className="flex flex-col">
@@ -732,9 +524,7 @@ function GuestsInner({
 						</Card>
 					))}
 				</div>
-			) : (currentTab === TabsSchema.Values.invited ||
-					currentTab === TabsSchema.Values.recentlyScanned) &&
-			  query ? (
+			) : currentTab === TabsSchema.Values.invited && query ? (
 				<div>
 					<h2 className="mb-2 text-center text-muted-foreground">
 						No Guests Found
@@ -794,8 +584,6 @@ export type EmptyGuestlistAddFlows = {
 
 export default function Guests({loaderData}: Route.ComponentProps) {
 	const {
-		user,
-		connections,
 		event,
 		invitedCount,
 		waitlistCount,
@@ -804,10 +592,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 		checkedInCount,
 		checkedOutCount,
 		rejectedCount,
-		recentlyScannedCount,
-		bookedMeetingsCount,
 		tabs,
-		ownedEvent,
 		guestListFieldInfos,
 	} = loaderData
 
@@ -815,9 +600,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 	const isMobile = useIsMobile()
 	const navigate = useNavigate()
 
-	const defaultTab = ownedEvent
-		? TabsSchema.Values.invited
-		: TabsSchema.Values.recentlyScanned
+	const defaultTab = TabsSchema.Values.invited
 	const [searchParams, setSearchParams] = useSearchParams()
 	const query = searchParams.get('q')
 	const currentTab = searchParams.get('tab') ?? defaultTab
@@ -885,7 +668,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 	)
 	const [crmView, setCrmView] = useState(loaderData.crmView)
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
-	const [createEnrichedOpen, setCreateEnrichedOpen] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const csrfToken = useAuthenticityToken()
 
@@ -950,10 +732,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 				return checkedOutCount
 			case TabsSchema.Values.rejected:
 				return rejectedCount
-			case TabsSchema.Values.recentlyScanned:
-				return recentlyScannedCount
-			case TabsSchema.Values.bookedMeetings:
-				return bookedMeetingsCount
 			default:
 				return null
 		}
@@ -1003,8 +781,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 						>
 							{crmView === ViewSchema.Values.list ? (
 								<GuestsBulkActions
-									user={user}
-									connection={connections}
 									event={event}
 									crmView={crmView}
 									selectedGuestIds={selectedGuestIds}
@@ -1044,15 +820,11 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 									<Button
 										type="button"
 										variant="default"
-										onClick={() => {
-											ownedEvent
-												? setQrScannerOpen(true)
-												: setCreateEnrichedOpen(true)
-										}}
+										onClick={() => setQrScannerOpen(true)}
 										className="w-fit"
 									>
 										<ScanIcon className="size-5 stroke-[5px] text-primary" />
-										Scan {ownedEvent ? 'Pass' : 'Lead'}
+										Scan Pass
 									</Button>
 								</TooltipTrigger>
 								<TooltipContent>Use the Guest Pass Scanner</TooltipContent>
@@ -1077,7 +849,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 						</div>
 						<div
 							className={cn('flex items-center gap-x-2', {
-								hidden: !ownedEvent || isMobile,
+								hidden: isMobile,
 							})}
 						>
 							<DropdownMenu>
@@ -1147,20 +919,12 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 							</Tooltip>
 						</div>
 
-						{ownedEvent ? (
-							<GuestCheckInScanner
-								open={qrScannerOpen}
-								close={() => setQrScannerOpen(false)}
-								onScan={processGuestIdScan}
-								fetcherKey={CHECK_IN_FETCHER_KEY}
-							/>
-						) : (
-							<CreateEnrichedGuestScanner
-								eventId={event.id}
-								open={createEnrichedOpen}
-								setOpen={setCreateEnrichedOpen}
-							/>
-						)}
+						<GuestCheckInScanner
+							open={qrScannerOpen}
+							close={() => setQrScannerOpen(false)}
+							onScan={processGuestIdScan}
+							fetcherKey={CHECK_IN_FETCHER_KEY}
+						/>
 					</div>
 				</div>
 				<div className="relative flex grow flex-col">
@@ -1197,7 +961,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 								currentTab={currentTab}
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
-								updateSearchParams={updateSearchParams}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
 						</>
@@ -1209,7 +972,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 							currentTab={currentTab}
 							emptyListAddGuestFlows={emptyListAddGuestFlows}
 							searchParams={searchParams}
-							updateSearchParams={updateSearchParams}
 							setSelectedGuestIds={setSelectedGuestIds}
 						/>
 					)}

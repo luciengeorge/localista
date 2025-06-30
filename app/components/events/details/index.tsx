@@ -34,7 +34,6 @@ export type EventProps = Pick<
 	| 'draft'
 	| 'description'
 	| 'placeholderImageNumber'
-	| 'type'
 > & {
 	address: Pick<
 		Address,

@@ -215,7 +215,7 @@ export function ContactCustomFieldFieldset({
 							errors={errors ?? contactCustomField.value.errors}
 							onNewOption={publicMode ? undefined : createPossibleValue}
 							onOptionRemove={
-								publicMode
+								publicMode || possibleValues.length === 0
 									? undefined
 									: async (value: string) => {
 											await removePossibleValue(value)
@@ -262,7 +262,7 @@ export function ContactCustomFieldFieldset({
 							errors={errors ?? contactCustomField.value.errors}
 							onNewOption={publicMode ? undefined : createPossibleValue}
 							onOptionRemove={
-								publicMode
+								publicMode || possibleValues.length === 0
 									? undefined
 									: async (value: string) => {
 											await removePossibleValue(value)

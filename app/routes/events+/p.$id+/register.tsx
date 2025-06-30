@@ -39,7 +39,6 @@ import {getIsPaidEvent} from '@/utils/events/events.server'
 import {
 	generateToastDescription,
 	redirectToCheckoutSession,
-	trackRegistrationWithCustomerIo,
 } from '@/utils/events/registrations/helpers.server'
 import {validatePostRequest} from '@/utils/forms/forms.server'
 import {getContrastingColor, shiftHexColor} from '@/utils/misc/colors'
@@ -719,10 +718,6 @@ export async function action({request, params}: Route.ActionArgs) {
 						},
 					},
 					slug: true,
-					customerIoApiKey: true,
-					customerIoSiteId: true,
-					customerIoRegion: true,
-					customerIoEnabled: true,
 					stripeAccount: {
 						select: {
 							id: true,
@@ -1198,16 +1193,6 @@ export async function action({request, params}: Route.ActionArgs) {
 		})
 
 		registrationSession.set(event.id, guest.id)
-		trackRegistrationWithCustomerIo({
-			email: submissionData.email,
-			firstName: submissionData.firstName,
-			lastName: submissionData.lastName,
-			guestId: guest.id,
-			eventId: event.id,
-			eventName: event.title,
-			rsvp: submissionData.rsvp,
-			client: event.client,
-		})
 		trackOpEvent(`${event.id}_register_submit_success`, {request})
 
 		if (

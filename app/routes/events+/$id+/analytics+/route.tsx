@@ -55,7 +55,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
 		select: {
 			id: true,
 			title: true,
-			type: true,
 			eventConfig: {
 				select: {
 					bgColor: true,

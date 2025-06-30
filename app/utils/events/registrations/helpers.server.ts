@@ -3,8 +3,7 @@ import {createToastHeaders} from '@/utils/cookies/toast.server'
 import {prisma} from '@/utils/data/db.server'
 import {stripe, stripeWithAccount} from '@/utils/stripe/stripe.server'
 import {type Submission} from '@conform-to/react'
-import {type Client, CustomerIoRegion, ReviewStatus, Rsvp} from '@prisma/client'
-import {RegionEU, RegionUS, TrackClient} from 'customerio-node'
+import {ReviewStatus, Rsvp} from '@prisma/client'
 import {data, redirect, type Session} from 'react-router'
 import {getEventPublicUrl} from '../events'
 
@@ -32,63 +31,6 @@ export function generateToastDescription({
 		return "We can't wait to see you at the event!"
 	}
 	return 'We hope to see you at the event'
-}
-
-export function trackRegistrationWithCustomerIo({
-	client,
-	email,
-	firstName,
-	lastName,
-	guestId,
-	eventId,
-	eventName,
-	rsvp,
-}: {
-	client: Pick<
-		Client,
-		| 'customerIoApiKey'
-		| 'customerIoSiteId'
-		| 'customerIoRegion'
-		| 'customerIoEnabled'
-	>
-	email: string | undefined
-	firstName: string
-	lastName: string
-	guestId: string
-	eventId: string
-	eventName: string
-	rsvp: Rsvp
-}) {
-	const cio =
-		client.customerIoApiKey &&
-		client.customerIoSiteId &&
-		client.customerIoRegion &&
-		client.customerIoEnabled
-			? new TrackClient(client.customerIoSiteId, client.customerIoApiKey, {
-					region:
-						client.customerIoRegion === CustomerIoRegion.EU
-							? RegionEU
-							: RegionUS,
-				})
-			: null
-	if (!cio) return
-
-	cio
-		.identify(guestId, {
-			email,
-			first_name: firstName,
-			last_name: lastName,
-		})
-		.then(() => {
-			cio?.track(guestId, {
-				name: 'rsvp',
-				data: {
-					event_id: eventId,
-					event_name: eventName,
-					rsvp,
-				},
-			})
-		})
 }
 
 export async function redirectToCheckoutSession({
