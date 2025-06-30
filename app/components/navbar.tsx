@@ -4,7 +4,6 @@ import {cn} from '@/utils/misc/misc'
 import {
 	Analytics01Icon,
 	CalendarLove01Icon,
-	LockComputerIcon,
 	Logout03Icon,
 	Search02Icon,
 	Settings01Icon,
@@ -76,14 +75,14 @@ export function Navbar() {
 		},
 	]
 
-	if (user?.admin) {
-		items.push({
-			text: 'Admin',
-			to: '/admin',
-			Icon: LockComputerIcon,
-			type: 'link' as const,
-		})
-	}
+	// if (user?.admin) {
+	// 	items.push({
+	// 		text: 'Admin',
+	// 		to: '/admin',
+	// 		Icon: LockComputerIcon,
+	// 		type: 'link' as const,
+	// 	})
+	// }
 
 	if (!user || !client || state === 'hidden') {
 		return null

@@ -1,11 +1,11 @@
-import {Outlet} from 'react-router'
+import {Outlet, redirect} from 'react-router'
 
 export const handle = {
 	breadcrumb: 'Templates',
 }
 
 export async function loader() {
-	return {}
+	throw redirect('/')
 }
 
 export default function Templates() {
