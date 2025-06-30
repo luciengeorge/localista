@@ -37,7 +37,6 @@ model Client {
   connections         Connection[]
   mappedCrmFields     MappedCrmField[]
   subscriptions       Subscription[]
-  customerIoRegion    CustomerIoRegion?
   defaultEmailAccount EmailAccount?     @relation(fields: [defaultEmailAccountId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   stripeAccount       StripeAccount?
 
@@ -107,15 +106,11 @@ model User {
   sessions         Session[]
   groups           Group[]
   connections      Connection[]
-  conversations    GuestConversation[]
   messages         Message[]
   emailAccount     EmailAccount?
   events           Event[]
-  workshopSessions WorkshopSession[]
   reviewedGuests   Guest[]             @relation(name: "guestReviewedBy")
   ownedContacts    Contact[]
-  meetingLinks     MeetingLink[]
-  scans            GuestScan[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -213,8 +208,6 @@ model Connection {
   client   Client? @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   clientId String?
 
-  meetingLinks MeetingLink[]
-
   @@unique([providerName, providerId])
   @@unique([userId, providerName])
   @@index([userId])
@@ -270,71 +263,6 @@ model Email {
   updatedAt DateTime @updatedAt
 
   @@unique([emailAccountId, emailEngineId])
-}
-
-model MeetingParticipant {
-  id String @id @default(cuid())
-
-  meetingId String
-  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  contactId String
-  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([meetingId, contactId])
-}
-
-model MeetingLink {
-  id String @id @default(cuid())
-
-  providerId      String  @unique
-  slug            String
-  name            String
-  link            String
-  type            String
-  organizerUserId String
-  organizationId  String?
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  connectionId String?
-  connection   Connection? @relation(fields: [connectionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
-
-  eventId String
-  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  meetings Meeting[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([eventId, slug])
-}
-
-model Meeting {
-  id String @id @default(cuid())
-
-  meetingLinkId String
-  meetingLink   MeetingLink @relation(fields: [meetingLinkId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  providerId     String   @unique
-  title          String?
-  startTime      DateTime
-  endTime        DateTime
-  outcome        String?
-  hubspotOwnerId String
-  location       String?
-  body           String?
-  timestamp      DateTime
-  timezone       String
-
-  meetingParticipants MeetingParticipant[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 model Url {
@@ -404,7 +332,6 @@ model Contact {
   members                       GroupMember[]
   contactTags                   ContactTag[]
   messages                      Message[]
-  meetingParticipants           MeetingParticipant[]
   companyId                     String?
   company                       Company?             @relation(fields: [companyId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
@@ -497,53 +424,6 @@ model FontInfo {
   updatedAt DateTime @updatedAt
 }
 
-model Workshop {
-  id String @id @default(cuid())
-
-  eventId String
-  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  title       String
-  description String?
-  type        WorkshopType @default(WORKSHOP)
-
-  sessions WorkshopSession[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model WorkshopSession {
-  id String @id @default(cuid())
-
-  hostId     String?
-  host       User?    @relation(fields: [hostId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  workshopId String
-  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  plannedStartTime DateTime?
-  plannedEndTime   DateTime?
-  startedAt        DateTime?
-  endedAt          DateTime?
-
-  attendances WorkshopSessionAttendance[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model WorkshopSessionAttendance {
-  id String @id @default(cuid())
-
-  session   WorkshopSession @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  sessionId String
-  guestId   String
-  guest     Guest           @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
 model EventConfig {
   id String @id @default(cuid())
 
@@ -601,7 +481,6 @@ model Event {
   externalRsvpUrl        String?
   cancelledAt            DateTime?
   waitlistEnabledAt      DateTime?
-  type                   EventType @default(OWNED)
   ticketPriceCents       Int?
   ticketCurrency         String?
   placeholderImageNumber Int?
@@ -616,10 +495,7 @@ model Event {
   templates             Template[]
   eventConfig           EventConfig?
   eventCheckIns         EventCheckIn[]
-  eventWorkshops        Workshop[]
   miniGuestForms        MiniGuestForm[]
-  meetingLinks          MeetingLink[]
-  enrichments           Enrichment[]
   payments              Payment[]
 
   createdAt DateTime @default(now())
@@ -723,38 +599,6 @@ model MiniGuestForm {
   @@unique([eventId, title])
 }
 
-model GuestConversationNote {
-  id String @id @default(cuid())
-
-  guestConversationId String
-  guestConversation   GuestConversation @relation(fields: [guestConversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  body String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model GuestConversation {
-  id String @id @default(cuid())
-
-  guestId String
-  guest   Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  userId  String
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  number    Int       @default(autoincrement())
-  startedAt DateTime  @default(now())
-  endedAt   DateTime?
-
-  notes GuestConversationNote[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([guestId, number])
-}
-
 model Payment {
   id                     String  @id @default(cuid())
   stripeId               String? @unique
@@ -799,52 +643,12 @@ model Guest {
   payments               Payment[]
 
   communications      Communication[]
-  conversations       GuestConversation[]
-  workshopAttendances WorkshopSessionAttendance[]
   eventCheckIns       EventCheckIn[]
-  scans               GuestScan[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([eventId, contactId])
-}
-
-model Enrichment {
-  id String @id @default(cuid())
-
-  eventId String
-  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  firstName          String?
-  lastName           String?
-  email              String?
-  companyName        String?
-  companyPosition    String?
-  phone              String?
-  linkedinProfileUrl String?
-  notes              String?
-  status             EnrichmentStatus @default(PENDING)
-  guestScan          GuestScan?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-model GuestScan {
-  id String @id @default(cuid())
-
-  enrichmentId String?     @unique
-  enrichment   Enrichment? @relation(fields: [enrichmentId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  guestId      String?
-  guest        Guest?      @relation(fields: [guestId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  userId       String
-  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  scannedAt DateTime
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 model Communication {
@@ -1187,11 +991,6 @@ enum Segment {
   MAYBE
 }
 
-enum EventType {
-  OWNED
-  THIRD_PARTY
-}
-
 enum Reference {
   INVITATION_EMAIL
   FOLLOW_UP_EMAIL
@@ -1213,11 +1012,6 @@ enum TimeRelation {
 enum Usage {
   PERSONAL
   TEAM
-}
-
-enum CustomerIoRegion {
-  EU
-  US
 }
 
 enum EmailAccountState {
@@ -1246,11 +1040,6 @@ enum ContactCoreField {
   INSTAGRAM_HANDLE
 }
 
-enum WorkshopType {
-  WORKSHOP
-  VISIT
-}
-
 enum EmailStatus {
   PENDING
   SENT
@@ -1265,12 +1054,6 @@ enum ReviewStatus {
   PENDING
   APPROVED
   REJECTED
-}
-
-enum EnrichmentStatus {
-  PENDING
-  COMPLETED
-  FAILED
 }
 
 enum EventManagerRole {

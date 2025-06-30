@@ -336,40 +336,6 @@ export const action = serverOnly$(async function ({
 					})
 				}
 
-				const enrichment = enrichmentId
-					? await tx.enrichment.findUnique({
-							where: {
-								id: enrichmentId,
-							},
-							select: {
-								id: true,
-								notes: true,
-							},
-						})
-					: null
-				if (enrichment?.id && guest?.id) {
-					await tx.guestScan.update({
-						where: {
-							enrichmentId: enrichment.id,
-						},
-						data: {
-							guestId: guest.id,
-						},
-					})
-
-					await tx.guest.update({
-						where: {
-							id: guest.id,
-						},
-						data: {
-							notes: [...new Set([enrichment.notes, guest.notes])]
-								.filter(Boolean)
-								.join('\n')
-								.trim(),
-						},
-					})
-				}
-
 				await Promise.all(
 					customFields.map(customField => {
 						return tx.contactCustomField.upsert({

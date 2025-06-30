@@ -3,7 +3,6 @@ import {CountAsync} from '@/components/count_async'
 import {CRMViewSelect} from '@/components/crm_view_select'
 import {GuestCheckInScanner} from '@/components/guests/guests-list/guest-checkin-scanner'
 import {GuestsBulkActions} from '@/components/guests/guests-list/guests-bulk-actions'
-import {EnrichmentCard} from '@/components/guests/guests-list/list-table/enrichment-card'
 import {GuestCard} from '@/components/guests/guests-list/list-table/guest-card'
 import {GuestsTable} from '@/components/guests/guests-list/list-table/guests-table'
 import {PlusIcon} from '@/components/icons/plus_icon'
@@ -75,12 +74,7 @@ import {
 	ViewOffIcon,
 	type HugeiconsProps,
 } from '@hugeicons/react'
-import {
-	Channel,
-	EnrichmentStatus,
-	EventType,
-	ReviewStatus,
-} from '@prisma/client'
+import {Channel, EventType, ReviewStatus} from '@prisma/client'
 import {captureException} from '@sentry/react-router'
 import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
@@ -320,30 +314,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		isThirdPartyEvent: !ownedEvent,
 	})
 
-	const enrichments =
-		event.type === EventType.THIRD_PARTY
-			? await prisma.enrichment.findMany({
-					where: {
-						eventId: event.id,
-						guestScan: {
-							guestId: null,
-						},
-						status: {
-							in: [EnrichmentStatus.PENDING, EnrichmentStatus.FAILED],
-						},
-					},
-					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
-						companyName: true,
-						companyPosition: true,
-						eventId: true,
-						status: true,
-					},
-				})
-			: []
-
 	const crmView = getCrmViewCookieValue?.(request)
 	const guestListFieldInfos = await getGuestlistFieldInfos(eventId)
 	const eventColumnOrder = await getGuestListColumnsOrder(eventId)
@@ -419,7 +389,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 		tabs,
 		ownedEvent,
 		meetings,
-		enrichments,
 		isPaidEvent,
 	}
 }
@@ -600,7 +569,7 @@ function GuestsInner({
 	emptyListAddGuestFlows: EmptyGuestlistAddFlows[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, event, enrichments, isPaidEvent} = loaderData
+	const {guests, event, isPaidEvent} = loaderData
 	const isMobile = useIsMobile()
 	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	function toggleShowAllLeads() {
@@ -631,12 +600,6 @@ function GuestsInner({
 						<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
 					) : (
 						<div className="relative !grid grow grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-							{enrichments.map(enrichment => (
-								<EnrichmentCard
-									key={`enrichment-${enrichment.id}`}
-									enrichment={enrichment}
-								/>
-							))}
 							{guests.map(guest => (
 								<GuestCard
 									key={`guest-card-${guest.id}`}
