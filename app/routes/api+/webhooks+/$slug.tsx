@@ -1,12 +1,10 @@
 import {
 	EMAIL_PROVIDER_NAME,
-	FRAMER_PROVIDER_NAME,
 	STRIPE_CONNECT_PROVIDER_NAME,
 	STRIPE_PROVIDER_NAME,
 } from '@/components/provider-connection-form'
 import {handleEmailWebhookTask} from '@/tasks/handle-email-webhook-task'
 import {handleStripeWebhookTask} from '@/tasks/handle-stripe-webhook-task'
-import {handleFramerSubmissionTask} from '@/tasks/handle_framer_submission_task'
 import {verifyEmailSignature} from '@/utils/providers/signatures.server'
 import {verifyStripeSignature} from '@/utils/stripe/webhooks.server'
 import type {Route} from './+types/$slug'
@@ -28,20 +26,6 @@ export async function action({request, params}: Route.ActionArgs) {
 			const body = await request.json()
 			await verifyEmailSignature(request)
 			void handleEmailWebhookTask.trigger({data: body})
-			break
-		}
-		case FRAMER_PROVIDER_NAME: {
-			const body = await request.json()
-			const eventId = body.eventId
-			if (!eventId) {
-				throw Response.json(
-					{status: 'error', error: 'Event ID missing'} as const,
-					{
-						status: 400,
-					},
-				)
-			}
-			await handleFramerSubmissionTask.trigger({data: body})
 			break
 		}
 		case STRIPE_PROVIDER_NAME: {

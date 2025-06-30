@@ -449,7 +449,6 @@ function GuestsInner({
 	loaderData,
 	currentTab,
 	searchParams,
-	updateSearchParams,
 	crmView,
 	query,
 	emptyListAddGuestFlows,
@@ -460,7 +459,6 @@ function GuestsInner({
 	query?: string | null
 	crmView: 'list' | 'grid'
 	searchParams: URLSearchParams
-	updateSearchParams: (params: Record<string, string | null>) => void
 	emptyListAddGuestFlows: EmptyGuestlistAddFlows[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
@@ -963,7 +961,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 								currentTab={currentTab}
 								emptyListAddGuestFlows={emptyListAddGuestFlows}
 								searchParams={searchParams}
-								updateSearchParams={updateSearchParams}
 								setSelectedGuestIds={setSelectedGuestIds}
 							/>
 						</>
@@ -975,7 +972,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 							currentTab={currentTab}
 							emptyListAddGuestFlows={emptyListAddGuestFlows}
 							searchParams={searchParams}
-							updateSearchParams={updateSearchParams}
 							setSelectedGuestIds={setSelectedGuestIds}
 						/>
 					)}
