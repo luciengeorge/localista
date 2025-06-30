@@ -600,7 +600,7 @@ function GuestsInner({
 	emptyListAddGuestFlows: EmptyGuestlistAddFlows[]
 	setSelectedGuestIds: React.Dispatch<React.SetStateAction<string[]>>
 }) {
-	const {guests, event, meetings, enrichments, isPaidEvent} = loaderData
+	const {guests, event, enrichments, isPaidEvent} = loaderData
 	const isMobile = useIsMobile()
 	const showAllLeads = searchParams.get('showAllLeads') === 'true'
 	function toggleShowAllLeads() {
@@ -753,7 +753,6 @@ export type EmptyGuestlistAddFlows = {
 
 export default function Guests({loaderData}: Route.ComponentProps) {
 	const {
-		user,
 		event,
 		invitedCount,
 		waitlistCount,
@@ -843,7 +842,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 	)
 	const [crmView, setCrmView] = useState(loaderData.crmView)
 	const [qrScannerOpen, setQrScannerOpen] = useState(false)
-	const [createEnrichedOpen, setCreateEnrichedOpen] = useState(false)
 	const [selectedGuestIds, setSelectedGuestIds] = useState<string[]>([])
 	const csrfToken = useAuthenticityToken()
 
@@ -1000,11 +998,7 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 									<Button
 										type="button"
 										variant="default"
-										onClick={() => {
-											ownedEvent
-												? setQrScannerOpen(true)
-												: setCreateEnrichedOpen(true)
-										}}
+										onClick={() => setQrScannerOpen(true)}
 										className="w-fit"
 									>
 										<ScanIcon className="size-5 stroke-[5px] text-primary" />

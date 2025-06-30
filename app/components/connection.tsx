@@ -5,7 +5,7 @@ import {
 	type loader as integrationsLoader,
 } from '@/routes/settings+/integrations'
 import {CheckmarkBadge01Icon} from '@hugeicons/react'
-import {useMemo, useState} from 'react'
+import {useState} from 'react'
 import {useLoaderData} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {ConfirmDeleteDialog} from './confirm_delete_dialog'
@@ -19,26 +19,15 @@ import {Button} from './ui/button'
 import {Card, CardContent, CardHeader} from './ui/card'
 export function Connection({
 	connection,
-	fieldsMapped,
 }: {
 	connection: LoaderReturnType['connections'][number]
-	fieldsMapped: LoaderReturnType['mappedCrmFields']
 }) {
 	const {isEmailAccountValid} = useLoaderData<typeof integrationsLoader>()
 	const providerName = ProviderNameSchema.parse(connection.providerName)
 	const [open, setOpen] = useState(false)
-	const [openDialogCrmMapping, setOpenDialogCrmMapping] =
-		useState<boolean>(false)
 	const Icon = icons[providerName]
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
-	const connectionHasFieldsMapped = useMemo(
-		() =>
-			fieldsMapped.some(
-				field => field?.provider.toLowerCase() === connection.providerName,
-			),
-		[connection, fieldsMapped],
-	)
 
 	return (
 		<Card>

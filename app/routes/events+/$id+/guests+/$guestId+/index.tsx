@@ -51,10 +51,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 	const id = params.guestId
 	invariantResponse(id, 'Guest ID is required', {status: 404})
 
-	const url = new URL(request.url)
-	const searchParams = url.searchParams
-	const detailsTab = searchParams.get('detailsTab')
-
 	const customFields = await prisma.customField.findMany({
 		where: {
 			clientId,

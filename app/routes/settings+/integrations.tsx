@@ -161,7 +161,6 @@ export async function loader({request}: Route.LoaderArgs) {
 		defaultEmailAccount,
 		baseFieldNames,
 		customFields,
-		mappedCrmFields,
 		connections: [
 			...(emailAccount?.id
 				? [
@@ -190,7 +189,6 @@ export default function SettingsIndex({loaderData}: Route.ComponentProps) {
 		connections,
 		missingProviders,
 		defaultEmailAccount,
-		mappedCrmFields,
 		isDefaultEmailAccountValid,
 	} = loaderData
 
@@ -215,11 +213,7 @@ export default function SettingsIndex({loaderData}: Route.ComponentProps) {
 			) : null}
 			<div className="flex w-full flex-col gap-3">
 				{connections.map(connection => (
-					<Connection
-						key={connection.id}
-						connection={connection}
-						fieldsMapped={mappedCrmFields}
-					/>
+					<Connection key={connection.id} connection={connection} />
 				))}
 				{missingProviders.map(providerName => (
 					<MissingProvider key={providerName} provider={providerName} />

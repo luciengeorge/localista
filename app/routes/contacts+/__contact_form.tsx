@@ -451,8 +451,6 @@ export function ContactForm({
 	clientCustomFields,
 	minimal = false,
 	guestListFieldInfos = [],
-	runId,
-	accessToken,
 }: {
 	contact?: EditableContact
 	clientCustomFields?: Pick<
@@ -465,9 +463,6 @@ export function ContactForm({
 	runId?: string
 	accessToken?: string
 }) {
-	const [enrichedContactId, setEnrichedContactId] = useState<string | null>(
-		null,
-	)
 	const fetcher = useFetcher<typeof action>()
 	const isHydrated = useHydrated()
 	const phone = getParsedPhoneNumber(contact?.phone)
@@ -564,13 +559,7 @@ export function ContactForm({
 	const isPending = fetcher.state !== 'idle'
 	const isLoading = useSpinDelay(isPending)
 	const phoneField = useInputControl(fields.phone)
-	const firstNameField = useInputControl(fields.firstName)
-	const lastNameField = useInputControl(fields.lastName)
-	const emailField = useInputControl(fields.email)
-	const imageUrlField = useInputControl(fields.imageUrl)
-	const linkedinProfileUrlField = useInputControl(fields.linkedinProfileUrl)
 	const checkInField = useInputControl(fields.checkIn)
-	const companyField = useInputControl(fields.companyPosition)
 	const customFieldsFieldList = fields.customFields.getFieldList()
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
@@ -652,9 +641,7 @@ export function ContactForm({
 			<fetcher.Form
 				method="POST"
 				action={
-					enrichedContactId || contact?.id
-						? `/api/contacts/${enrichedContactId || contact?.id}/edit`
-						: '/api/contacts/new'
+					contact?.id ? `/api/contacts/${contact.id}/edit` : '/api/contacts/new'
 				}
 				{...getFormProps(form)}
 				className={cn(
