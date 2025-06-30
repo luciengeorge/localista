@@ -87,12 +87,6 @@ export const links: Route.LinksFunction = () => {
 
 export const meta: Route.MetaFunction = ({data}) => {
 	return [
-		{charSet: 'utf-8'},
-		{
-			name: 'viewport',
-			property: 'viewport',
-			content: `width=device-width, initial-scale=1${data?.isMobile ? ', maximum-scale=1, minimum-scale=1, viewport-fit=cover, height=device-height' : ''}`,
-		},
 		{title: data ? 'Localista' : 'Error | Localista'},
 		{
 			name: 'description',

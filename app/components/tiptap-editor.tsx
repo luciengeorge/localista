@@ -415,6 +415,7 @@ function TipTapMenuBar({editor}: {editor: Editor}) {
 export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 	({className, textareaProps, field, ...props}, ref) => {
 		const {value} = textareaProps
+		console.log('value', value)
 		const hydrated = useHydrated()
 		const nonce = useNonce()
 		const editor = useEditor({
@@ -438,7 +439,7 @@ export const TipTapEditor = React.forwardRef<HTMLDivElement, EditorProps>(
 		})
 
 		useEffect(() => {
-			if (editor) {
+			if (editor && value !== editor.getHTML()) {
 				const {from, to} = editor.state.selection
 
 				editor.commands.setContent((value as string) ?? '', false, {
