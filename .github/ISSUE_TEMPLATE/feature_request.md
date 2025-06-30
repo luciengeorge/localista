@@ -1,35 +1,39 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
-title: ''
+name: Feature
+about: Plan a new feature
+title: 'Feature: [name]'
 labels: feature
-assignees: ''
-
+assignees: 'willneve'
 ---
+# Summary
 
-### Context
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+## Context (Problem) *
+(A clear and concise description of what the problem is. Ex. I'm always frustrated when [...])
 
-### User Stories
-A set of user stories that aim at explaining the different flows a user will be able to perform when this feature is deployed.
-format of a user story: As a ..., I can / should ..., so that ...
-e.g.: As a visitor, I should be able to go to the login page to view a login form, so that I can sign in and access all the offered features of the platform
+## Solution *
+(A clear high level description of how the problem will be solved)
 
-### Acceptance Criteria
-All the criteria that will allow us to assess whether or not what was developed is valid and in accordance to the user stories
+## User Stories (optional)
+(A set of user stories that explain the flows introduced/worked on by this feature to meet the solution)
+(format of a user story: As a ..., I can / should ..., so that ...)
 
-### UI/UX screens (or figma)
-A set of clear mock ups of the feature
+## UI/UX Screens (optional)
+(link to figma etc)
 
-### Technical Requirements
-Specific technical requirements needed to implement this feature (e.g., new APIs, database changes, third-party services)
+# Plan
+## Technical Requirements 
+(High level technical requirements to implement this feature (e.g., new APIs, database changes, third-party services))
 
-### Action Items
+### Action Items (& sub-estimates (~hours)
 - [ ] Action Item 1
-- [ ] Action Item 2
-
-### Related issues
-Any related issues
+  - [ ] Sub Item 1  (~0.5)
+  - [ ] Sub Item 2 (~1)
+- [ ] Action Item 2 (~2)
 
 ### Additional Context/Resources
 Add any other context or screenshots about the here
+
+## Estimates
+Combined estimate from above subtask hours x (1.75 multiplier) + (2 hour buffer):
+**[(x * 1.75) + 2 hours]**
+
