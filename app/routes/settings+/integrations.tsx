@@ -99,28 +99,6 @@ export async function loader({request}: Route.LoaderArgs) {
 			}),
 		)
 	).filter(item => item)
-	const mappedCrmFields = (
-		await Promise.all(
-			connections.map(async connection => {
-				if (!connection.providerName) return null
-				const response = await prisma.mappedCrmField.findMany({
-					where: {
-						AND: [
-							{clientId: client.id},
-							{
-								provider: connection.providerName.toUpperCase() as
-									| 'SALESFORCE'
-									| 'HUBSPOT',
-							},
-						],
-					},
-				})
-				return response
-			}),
-		)
-	)
-		.flat()
-		.filter(item => Boolean(item))
 
 	const emailAccount = await prisma.emailAccount.findUnique({
 		where: {
