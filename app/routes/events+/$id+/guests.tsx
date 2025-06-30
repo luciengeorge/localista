@@ -1,7 +1,6 @@
 import {AddContactsSchema} from '@/components/contacts/contacts_bulk_actions'
 import {CountAsync} from '@/components/count_async'
 import {CRMViewSelect} from '@/components/crm_view_select'
-import {EmptyState} from '@/components/empty-state'
 import {GuestCheckInScanner} from '@/components/guests/guests-list/guest-checkin-scanner'
 import {GuestsBulkActions} from '@/components/guests/guests-list/guests-bulk-actions'
 import {EnrichmentCard} from '@/components/guests/guests-list/list-table/enrichment-card'
@@ -9,8 +8,6 @@ import {GuestCard} from '@/components/guests/guests-list/list-table/guest-card'
 import {GuestsTable} from '@/components/guests/guests-list/list-table/guests-table'
 import {PlusIcon} from '@/components/icons/plus_icon'
 import {ScanIcon} from '@/components/icons/scan_icon'
-import {Meeting} from '@/components/meeting'
-import {CreateEnrichedGuestScanner} from '@/components/ocr/create-enriched-guest-scanner'
 import {SearchForm} from '@/components/search-form'
 import {Button, buttonVariants} from '@/components/ui/button'
 import {
@@ -40,7 +37,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@/components/ui/select'
-import {Skeleton} from '@/components/ui/skeleton'
 import {Switch} from '@/components/ui/switch'
 import {Tooltip, TooltipContent, TooltipTrigger} from '@/components/ui/tooltip'
 import {useAsyncFetcher} from '@/hooks/use-async-fetcher'
@@ -66,14 +62,12 @@ import {
 } from '@/utils/guests/guests.server'
 import {chunk} from '@/utils/misc/array'
 import {cn} from '@/utils/misc/misc'
-import {oauthConnectionState} from '@/utils/oauth_connection.server'
 import {TRIGGER_BATCH_SIZE_LIMIT} from '@/utils/providers/trigger.server'
 import {mergeSearchParams} from '@/utils/web-http/web'
 import {parseWithZod} from '@conform-to/zod'
 import {invariantResponse} from '@epic-web/invariant'
 import {
 	ArrowDown01Icon,
-	Calendar01Icon,
 	CloudUploadIcon,
 	CursorInWindowIcon,
 	QrCodeIcon,
@@ -92,9 +86,8 @@ import {capitalCase} from 'change-case'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {UsersIcon} from 'lucide-react'
 import {createSerializer, parseAsBoolean, parseAsString} from 'nuqs'
-import {Suspense, useCallback, useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 import {
-	Await,
 	Outlet,
 	data,
 	redirect,
@@ -177,7 +170,6 @@ export const meta: Route.MetaFunction = ({matches, data}) => {
 
 export async function loader({request, params}: Route.LoaderArgs) {
 	const {user, client} = await requireUser(request)
-	const connectionState = await oauthConnectionState(client.id)
 	const eventId = params.id
 	invariantResponse(eventId, 'No event id provided', {status: 400})
 
@@ -407,10 +399,6 @@ export async function loader({request, params}: Route.LoaderArgs) {
 			]
 
 	return {
-		connections:
-			connectionState.status === 'success'
-				? connectionState.connection
-				: undefined,
 		userId: user.id,
 		eventId: event.id,
 		guests,
@@ -637,36 +625,7 @@ function GuestsInner({
 					<Label>Show all leads</Label>
 				</div>
 			) : null}
-			{currentTab === TabsSchema.Values.bookedMeetings ? (
-				<div className="flex flex-col gap-3">
-					<Suspense
-						fallback={Array.from({length: 5}).map((_, index) => (
-							<Skeleton className="h-40 w-full" key={index} />
-						))}
-					>
-						<Await resolve={meetings}>
-							{meetings =>
-								meetings?.length > 0 ? (
-									meetings?.map(meeting => (
-										<Meeting
-											key={meeting.id}
-											meeting={meeting}
-											eventId={event.id}
-										/>
-									))
-								) : (
-									<EmptyState
-										className="mx-auto"
-										title="No meetings booked"
-										description="You haven't booked any meetings for this event yet."
-										icons={[Calendar01Icon]}
-									/>
-								)
-							}
-						</Await>
-					</Suspense>
-				</div>
-			) : guests.length > 0 ? (
+			{guests.length > 0 ? (
 				<>
 					{!isMobile && crmView === ViewSchema.Values.list ? (
 						<GuestsTable setSelectedGuestIds={setSelectedGuestIds} />
@@ -795,7 +754,6 @@ export type EmptyGuestlistAddFlows = {
 export default function Guests({loaderData}: Route.ComponentProps) {
 	const {
 		user,
-		connections,
 		event,
 		invitedCount,
 		waitlistCount,
@@ -1003,8 +961,6 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 						>
 							{crmView === ViewSchema.Values.list ? (
 								<GuestsBulkActions
-									user={user}
-									connection={connections}
 									event={event}
 									crmView={crmView}
 									selectedGuestIds={selectedGuestIds}
@@ -1147,20 +1103,12 @@ export default function Guests({loaderData}: Route.ComponentProps) {
 							</Tooltip>
 						</div>
 
-						{ownedEvent ? (
-							<GuestCheckInScanner
-								open={qrScannerOpen}
-								close={() => setQrScannerOpen(false)}
-								onScan={processGuestIdScan}
-								fetcherKey={CHECK_IN_FETCHER_KEY}
-							/>
-						) : (
-							<CreateEnrichedGuestScanner
-								eventId={event.id}
-								open={createEnrichedOpen}
-								setOpen={setCreateEnrichedOpen}
-							/>
-						)}
+						<GuestCheckInScanner
+							open={qrScannerOpen}
+							close={() => setQrScannerOpen(false)}
+							onScan={processGuestIdScan}
+							fetcherKey={CHECK_IN_FETCHER_KEY}
+						/>
 					</div>
 				</div>
 				<div className="relative flex grow flex-col">

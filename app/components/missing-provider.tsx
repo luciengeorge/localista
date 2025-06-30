@@ -1,14 +1,9 @@
 import {icons} from '@/routes/settings+/integrations'
 import {match} from 'ts-pattern'
-import {CustomerIoOnboarding} from './customer_io_onboarding'
-import {OauthSignin} from './oauth-signin'
 import {
-	CUSTOMER_IO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
-	HUBSPOT_PROVIDER_NAME,
 	ProviderConnectionForm,
 	ProviderNameSchema,
-	SALESFORCE_PROVIDER_NAME,
 	STRIPE_PROVIDER_NAME,
 } from './provider-connection-form'
 import {Card, CardContent, CardHeader} from './ui/card'
@@ -40,13 +35,6 @@ export function MissingProvider({provider}: {provider: string}) {
 							providerName={providerName}
 							type="Connect"
 						/>
-					))
-					.with(CUSTOMER_IO_PROVIDER_NAME, () => <CustomerIoOnboarding />)
-					.with(SALESFORCE_PROVIDER_NAME, () => (
-						<OauthSignin provider={SALESFORCE_PROVIDER_NAME} />
-					))
-					.with(HUBSPOT_PROVIDER_NAME, () => (
-						<OauthSignin provider={HUBSPOT_PROVIDER_NAME} />
 					))
 					.with(STRIPE_PROVIDER_NAME, () => (
 						<ProviderConnectionForm

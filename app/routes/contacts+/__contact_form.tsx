@@ -1,8 +1,5 @@
-import {ContactCompanyFieldset} from '@/components/contacts/company-fieldset'
 import {ContactCustomFieldFieldset} from '@/components/contacts/contact_custom_field_fieldset'
-import {EnrichmentProgress} from '@/components/enrichment-progress'
 import {ErrorList, Field, TextAreaField} from '@/components/forms'
-import {GuestPlusOneForm} from '@/components/guests/guests-list/guest-plus-one-form'
 import {InputErrorWrapper} from '@/components/input_error_wrapper'
 import {ContactAutofillScanner} from '@/components/ocr/contact_autofill_scanner'
 import RatingInput from '@/components/rating_input'
@@ -15,7 +12,6 @@ import {Separator} from '@/components/ui/separator'
 import {Switch} from '@/components/ui/switch'
 import {useHydrated} from '@/hooks/use-hydrated'
 import {type LoaderReturnType as LoaderReturnTypeGuest} from '@/routes/events+/$id+/guests+/$guestId+'
-import {type enrichTask} from '@/tasks/enrich-task'
 import {requireUser} from '@/utils/auth/auth.server'
 import {
 	findExistingContact,
@@ -64,7 +60,6 @@ import {
 	type Guest,
 } from '@prisma/client'
 import {captureException} from '@sentry/react-router'
-import {useRealtimeRun} from '@trigger.dev/react-hooks'
 import IntlTelInput from 'intl-tel-input/react'
 import {parseAsBoolean, parseAsInteger, useQueryState} from 'nuqs'
 import pluralize from 'pluralize'
@@ -491,14 +486,6 @@ export function ContactForm({
 	const [searchParams] = useSearchParams()
 	const enrichmentId = searchParams.get('enrichmentId')
 	const [detailsTab] = useQueryState('detailsTab')
-	const {run} = useRealtimeRun<typeof enrichTask>(runId, {
-		accessToken,
-		enabled: !!runId,
-	})
-	const postEnrichmentGuestId =
-		run?.output?.status === 'success'
-			? run.output.result.guest?.id || guestId
-			: guestId
 
 	const [form, fields] = useForm({
 		id: contact?.id
@@ -585,8 +572,6 @@ export function ContactForm({
 	const checkInField = useInputControl(fields.checkIn)
 	const companyField = useInputControl(fields.companyPosition)
 	const customFieldsFieldList = fields.customFields.getFieldList()
-	const enrichmentResult =
-		run?.output?.status === 'success' ? run.output.result : undefined
 
 	const [fieldsAutoFilledCount, setFieldsAutoFilledCount] = useState(0)
 
@@ -659,67 +644,9 @@ export function ContactForm({
 		}
 	}, [form])
 
-	useEffect(() => {
-		if (enrichmentResult) {
-			if (enrichmentResult.firstName && !firstNameField.value) {
-				firstNameField.change(enrichmentResult.firstName)
-			}
-			if (enrichmentResult.lastName && !lastNameField.value) {
-				lastNameField.change(enrichmentResult.lastName)
-			}
-			if (enrichmentResult.contact.email && !emailField.value) {
-				emailField.change(enrichmentResult.contact.email)
-			}
-			if (enrichmentResult.contact.companyPosition && !companyField.value) {
-				companyField.change(enrichmentResult.contact.companyPosition)
-			}
-			if (
-				enrichmentResult.enrichedData.photoUrls?.[0] &&
-				!imageUrlField.value
-			) {
-				imageUrlField.change(enrichmentResult.enrichedData.photoUrls[0])
-			}
-			if (
-				enrichmentResult.contact.linkedinProfileUrl &&
-				!linkedinProfileUrlField.value
-			) {
-				linkedinProfileUrlField.change(
-					enrichmentResult.contact.linkedinProfileUrl,
-				)
-			}
-			if (enrichmentResult.contact.id && !enrichedContactId) {
-				setEnrichedContactId(enrichmentResult.contact.id)
-			}
-			if (enrichmentResult.contact.phone && !phoneField.value) {
-				phoneField.change(enrichmentResult.contact.phone)
-			}
-		}
-	}, [
-		emailField,
-		enrichedContactId,
-		firstNameField,
-		imageUrlField,
-		lastNameField,
-		linkedinProfileUrlField,
-		phoneField,
-		companyField,
-		enrichmentResult,
-	])
-
 	return (
 		<>
-			{runId && accessToken ? (
-				<EnrichmentProgress runId={runId} accessToken={accessToken} />
-			) : null}
-			<div
-				className={cn(
-					'mb-3 flex w-full items-center',
-					postEnrichmentGuestId ? 'justify-between' : 'justify-end',
-				)}
-			>
-				{postEnrichmentGuestId ? (
-					<GuestPlusOneForm guestId={postEnrichmentGuestId} />
-				) : null}
+			<div className="mb-3 flex w-full items-center justify-between">
 				<ContactAutofillScanner onMatches={populateFormFromMatches} />
 			</div>
 			<fetcher.Form
@@ -739,14 +666,6 @@ export function ContactForm({
 					<>
 						<AuthenticityTokenInput />
 						<HoneypotInputs />
-						{run?.output?.status === 'success' &&
-						run?.output?.result?.contact?.image?.variants?.[0]?.url ? (
-							<img
-								src={run.output.result.contact.image.variants[0].url}
-								alt={'Contact'}
-								className="mb-4 size-[50px] rounded-2xl border sm:size-[100px] sm:rounded-3xl"
-							/>
-						) : null}
 						<div
 							className={cn(
 								'grow px-1',
@@ -906,10 +825,6 @@ export function ContactForm({
 									errors={fields.linkedinProfileUrl.errors}
 								/>
 							)}
-							<ContactCompanyFieldset
-								config={fields.company}
-								enrichmentResult={enrichmentResult}
-							/>
 							{isFieldHidden(guestListFieldInfos, fields.company.name) ? (
 								<input
 									{...getInputProps(fields.company, {type: 'hidden'})}

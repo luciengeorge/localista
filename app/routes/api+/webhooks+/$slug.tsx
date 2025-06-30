@@ -1,19 +1,13 @@
 import {
-	APOLLO_PROVIDER_NAME,
 	EMAIL_PROVIDER_NAME,
 	FRAMER_PROVIDER_NAME,
-	HUBSPOT_PROVIDER_NAME,
 	STRIPE_CONNECT_PROVIDER_NAME,
 	STRIPE_PROVIDER_NAME,
 } from '@/components/provider-connection-form'
 import {handleEmailWebhookTask} from '@/tasks/handle-email-webhook-task'
-import {handleHubspotWebhookTask} from '@/tasks/handle-hubspot-webhook-task'
 import {handleStripeWebhookTask} from '@/tasks/handle-stripe-webhook-task'
 import {handleFramerSubmissionTask} from '@/tasks/handle_framer_submission_task'
-import {
-	verifyEmailSignature,
-	verifyHubspotSignature,
-} from '@/utils/providers/signatures.server'
+import {verifyEmailSignature} from '@/utils/providers/signatures.server'
 import {verifyStripeSignature} from '@/utils/stripe/webhooks.server'
 import type {Route} from './+types/$slug'
 
@@ -50,12 +44,6 @@ export async function action({request, params}: Route.ActionArgs) {
 			await handleFramerSubmissionTask.trigger({data: body})
 			break
 		}
-		case HUBSPOT_PROVIDER_NAME: {
-			const {body} = await verifyHubspotSignature(request)
-
-			void handleHubspotWebhookTask.trigger({data: body})
-			break
-		}
 		case STRIPE_PROVIDER_NAME: {
 			const event = await verifyStripeSignature(
 				request,
@@ -70,9 +58,6 @@ export async function action({request, params}: Route.ActionArgs) {
 				process.env.STRIPE_CONNECT_WEBHOOK_SIGNING_SECRET,
 			)
 			void handleStripeWebhookTask.trigger({event})
-			break
-		}
-		case APOLLO_PROVIDER_NAME: {
 			break
 		}
 		default:
