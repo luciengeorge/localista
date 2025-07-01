@@ -35,7 +35,6 @@ export default function RegisterRsvpLink({
 					? ''
 					: `/events/p/${event.id}/register${token ? `?token=${token}` : ''}`
 			}
-			prefetch="intent"
 			className={cn(
 				buttonVariants({
 					variant: 'default',
