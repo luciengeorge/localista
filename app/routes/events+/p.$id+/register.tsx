@@ -2,7 +2,7 @@ import coverAssetUrl from '@/assets/images/cover.png?url'
 import BackLink from '@/components/backlink'
 import EventLogo from '@/components/events/logo'
 import {RegistrationFormField} from '@/components/events/registration-form-builder/field'
-import {ErrorList, Form} from '@/components/forms'
+import {ErrorList} from '@/components/forms'
 import ArticleContainer from '@/components/ui/article-container'
 import {Button} from '@/components/ui/button'
 import {Checkbox} from '@/components/ui/checkbox'
@@ -70,7 +70,9 @@ import {convert} from 'html-to-text'
 import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
-import {Link, data, redirect} from 'react-router'
+import {Form, Link, data, redirect} from 'react-router'
+import {useAuthenticityToken} from 'remix-utils/csrf/react'
+import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
 import {useDebouncedCallback} from 'use-debounce'
@@ -1377,16 +1379,9 @@ export default function Register({
 
 	const debouncedErrorToast = useDebouncedCallback(toast.error, 500)
 
-	const [formKey, setFormKey] = useState(0)
-
-	useEffect(() => {
-		if (actionData?.status !== 'error') {
-			setFormKey(prev => prev + 1)
-		}
-	}, [actionData])
-
+	const csrf = useAuthenticityToken()
 	const [conformForm, conformFields] = useForm({
-		id: `register-form-${event?.id}-${formKey}`,
+		id: `register-form-${event?.id}`,
 		lastResult: actionData?.status === 'error' ? actionData?.result : undefined,
 		constraint: getZodConstraint(FormSchema),
 		onValidate({formData}) {
@@ -1503,6 +1498,8 @@ export default function Register({
 					eventLogoUrl={eventLogoUrl}
 				/>
 				<Form {...getFormProps(conformForm)} method="POST">
+					<HoneypotInputs />
+					<input type="hidden" name="csrf" value={csrf} />
 					{form.steps.length > 1 ? (
 						<div className="mt-2 flex w-full items-center justify-center gap-x-6">
 							{form.steps.map(step => (
