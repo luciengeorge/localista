@@ -45,6 +45,7 @@ export default function RegisterRsvpLink({
 			)}
 			{...buttonEventConfigProps.props}
 			suppressHydrationWarning
+			reloadDocument
 			onClick={() =>
 				trackOpClientEvent(
 					`${event.id}_${registered ? 'update_rsvp' : 'register'}_click`,
