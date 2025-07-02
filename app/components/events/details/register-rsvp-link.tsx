@@ -35,7 +35,6 @@ export default function RegisterRsvpLink({
 					? ''
 					: `/events/p/${event.id}/register${token ? `?token=${token}` : ''}`
 			}
-			prefetch="intent"
 			className={cn(
 				buttonVariants({
 					variant: 'default',
@@ -46,6 +45,7 @@ export default function RegisterRsvpLink({
 			)}
 			{...buttonEventConfigProps.props}
 			suppressHydrationWarning
+			reloadDocument
 			onClick={() =>
 				trackOpClientEvent(
 					`${event.id}_${registered ? 'update_rsvp' : 'register'}_click`,
