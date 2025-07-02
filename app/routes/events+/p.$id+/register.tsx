@@ -71,10 +71,7 @@ import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?u
 import {parseAsInteger, useQueryState} from 'nuqs'
 import {useEffect, useRef, useState} from 'react'
 import {Form, Link, data, redirect} from 'react-router'
-import {
-	AuthenticityTokenInput,
-	useAuthenticityToken,
-} from 'remix-utils/csrf/react'
+import {AuthenticityTokenInput} from 'remix-utils/csrf/react'
 import {HoneypotInputs} from 'remix-utils/honeypot/react'
 import {toast} from 'sonner'
 import {useSpinDelay} from 'spin-delay'
@@ -1359,15 +1356,6 @@ export default function Register({
 		parseAsInteger,
 	)
 
-	const csrf = useAuthenticityToken()
-	const lastSubmissionCSRF = useRef<string | null>(null)
-
-	useEffect(() => {
-		if (lastSubmissionCSRF.current === csrf) {
-			window.location.reload()
-		}
-	}, [csrf])
-
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 
@@ -1817,7 +1805,6 @@ export default function Register({
 														`${event.id}_register_submit_click`,
 													)
 													isSubmittingRef.current = true
-													lastSubmissionCSRF.current = csrf
 												}}
 												loading={isLoading}
 											>
