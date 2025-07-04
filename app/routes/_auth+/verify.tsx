@@ -92,16 +92,16 @@ export function getRedirectToUrl({
 	request: Request
 	type: VerificationTypes
 	target: string
-	phone: string
+	phone?: string
 	redirectTo?: string
 }) {
 	const redirectToUrl = new URL(`${getDomainUrl(request)}/verify`)
 	redirectToUrl.searchParams.set(TYPE_QUERY_PARAM, type)
 	redirectToUrl.searchParams.set(TARGET_QUERY_PARAM, target)
-	redirectToUrl.searchParams.set('phone', phone)
-	if (redirectTo) {
+	if (phone) redirectToUrl.searchParams.set('phone', phone)
+	if (redirectTo)
 		redirectToUrl.searchParams.set(REDIRECT_TO_QUERY_PARAM, redirectTo)
-	}
+
 	return redirectToUrl
 }
 
@@ -119,7 +119,7 @@ export const prepareVerification = serverOnly$(
 		request: Request
 		type: VerificationTypes
 		target: string
-		phone: string
+		phone?: string
 		redirectTo?: string
 		clientId?: string
 	}) => {
