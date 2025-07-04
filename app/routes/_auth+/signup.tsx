@@ -216,20 +216,8 @@ export default function Signup({actionData}: Route.ComponentProps) {
 									}}
 								/>
 							</div>
+							<ErrorList errors={fields.phone.errors} />
 						</div>
-						{/* <Field
-							inputProps={{
-								...getInputProps(fields.phone, {type: 'text'}),
-								autoFocus: true,
-								placeholder: 'Enter your phone number',
-								autoComplete: 'phone',
-							}}
-							labelProps={{
-								htmlFor: fields.email.id,
-								children: 'Phone',
-							}}
-							errors={fields.phone.errors}
-						/> */}
 						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 						<ErrorList errors={form.errors} />
 						<Button
