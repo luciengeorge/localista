@@ -131,7 +131,6 @@ export const prepareVerification = serverOnly$(
 			redirectTo: postVerificationRedirectTo,
 		})
 		const redirectTo = new URL(verifyUrl.toString())
-		console.log('prepareVerification redirect', verifyUrl)
 
 		const {otp, ...verificationConfig} = generateTOTP({
 			algorithm: 'SHA256',
