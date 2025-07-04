@@ -93,6 +93,7 @@ model User {
   client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   email         String  @unique
+  phone         String? @unique
   firstName     String  @db.Citext
   lastName      String  @db.Citext
   role          String

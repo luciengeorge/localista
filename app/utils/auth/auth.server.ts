@@ -115,12 +115,14 @@ export async function logout(
 
 export async function signup({
 	email,
+	phone,
 	clientId,
 	data,
 	verificationId,
 }: {
 	data: z.infer<typeof OnboardingFormSchema>
 	email: User['email']
+	phone: User['phone']
 	clientId: Client['id'] | null
 	verificationId: Verification['id']
 }) {
@@ -147,6 +149,7 @@ export async function signup({
 			user: {
 				create: {
 					email,
+					phone,
 					firstName: data.firstName,
 					lastName: data.lastName,
 					role: data.role,

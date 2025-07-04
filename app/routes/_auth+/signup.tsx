@@ -2,6 +2,7 @@ import {VerificationEmail} from '@/components/emails/verification_email'
 import PendingEventNotice from '@/components/events/pending-event-notice'
 import {ErrorList, Field, Form} from '@/components/forms'
 import {Logo} from '@/components/icons/logo'
+
 import {Button} from '@/components/ui/button'
 import {useIsPending} from '@/hooks/use-is-pending'
 import {EmailSchema} from '@/utils/auth/auth-schemas'
@@ -14,17 +15,32 @@ import {sendEmail} from '@/utils/providers/resend.server'
 import {NewEventDataStorage} from '@/utils/storage/new-event-data'
 import {getFormProps, getInputProps, useForm} from '@conform-to/react'
 import {getZodConstraint, parseWithZod} from '@conform-to/zod'
+import intelTelInputStylesheet from 'intl-tel-input/build/css/intlTelInput.css?url'
+import IntlTelInput from 'intl-tel-input/react'
 import {useQueryState} from 'nuqs'
 import {data, Link, redirect} from 'react-router'
 import {useSpinDelay} from 'spin-delay'
 import {z} from 'zod'
+import {INPUT_CLASSNAMES} from '~/app/components/ui/input'
+import {Label} from '~/app/components/ui/label'
+import {cn} from '~/app/utils/misc/misc'
 import type {Route} from './+types/signup'
 import {FIFTEEN_MINUTES} from './forgot-password'
 import {prepareVerification} from './verify'
 const SignupSchema = z.object({
 	email: EmailSchema,
+	phone: z.string(),
 	redirectTo: z.string().optional(),
 })
+
+export const links: Route.LinksFunction = () => {
+	return [
+		{
+			rel: 'stylesheet',
+			href: intelTelInputStylesheet,
+		},
+	]
+}
 
 export async function loader({request}: Route.LoaderArgs) {
 	await requireAnonymous(request)
@@ -72,12 +88,17 @@ export async function action({request}: Route.ActionArgs) {
 		})
 	}
 
-	const {email, redirectTo: postVerificationRedirectTo} = submission.value
+	const {
+		email,
+		phone,
+		redirectTo: postVerificationRedirectTo,
+	} = submission.value
 	const {verifyUrl, redirectTo, otp} = await prepareVerification!({
 		period: FIFTEEN_MINUTES,
 		request,
 		type: 'onboarding',
 		target: email,
+		phone,
 		redirectTo: postVerificationRedirectTo,
 	})
 
@@ -159,6 +180,44 @@ export default function Signup({actionData}: Route.ComponentProps) {
 							}}
 							errors={fields.email.errors}
 						/>
+						<div className="mb-4 flex flex-col">
+							<Label htmlFor="phone-short" required>
+								Phone
+							</Label>
+							<div className="mt-2 [&>.iti]:w-full">
+								<IntlTelInput
+									inputProps={{
+										...getInputProps(fields.phone, {type: 'text'}),
+										id: 'phone-short',
+										name: 'phone-short',
+										placeholder: 'Enter your phone number',
+										className: cn(INPUT_CLASSNAMES, 'w-full'),
+									}}
+									initOptions={{
+										nationalMode: true,
+										initialCountry: 'auto',
+										formatOnDisplay: true,
+										formatAsYouType: true,
+										useFullscreenPopup: true,
+										hiddenInput: _telInputName => ({
+											phone: `phone`,
+										}),
+										loadUtils: () =>
+											// @ts-expect-error - this is a dynamic import
+											import('intl-tel-input/build/js/utils.js'),
+										geoIpLookup: (success, failure) => {
+											fetch('https://ipapi.co/json')
+												.then(resp => resp.json())
+												.then(json => {
+													success(json.country_code)
+												})
+												.catch(failure)
+										},
+									}}
+								/>
+							</div>
+							<ErrorList errors={fields.phone.errors} />
+						</div>
 						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 						<ErrorList errors={form.errors} />
 						<Button

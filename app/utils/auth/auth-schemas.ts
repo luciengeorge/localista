@@ -87,6 +87,7 @@ export const VerifySchema = z.object({
 		.max(6),
 	[TYPE_QUERY_PARAM]: VerificationTypeSchema,
 	[TARGET_QUERY_PARAM]: z.string(),
+	phone: z.string(),
 	[REDIRECT_TO_QUERY_PARAM]: z.string().optional(),
 })
 
