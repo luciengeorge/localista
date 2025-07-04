@@ -23,6 +23,7 @@ import {FIFTEEN_MINUTES} from './forgot-password'
 import {prepareVerification} from './verify'
 const SignupSchema = z.object({
 	email: EmailSchema,
+	phone: z.string(),
 	redirectTo: z.string().optional(),
 })
 
@@ -72,12 +73,18 @@ export async function action({request}: Route.ActionArgs) {
 		})
 	}
 
-	const {email, redirectTo: postVerificationRedirectTo} = submission.value
+	const {
+		email,
+		phone,
+		redirectTo: postVerificationRedirectTo,
+	} = submission.value
+	console.log('postVerificationRedirectTo', postVerificationRedirectTo)
 	const {verifyUrl, redirectTo, otp} = await prepareVerification!({
 		period: FIFTEEN_MINUTES,
 		request,
 		type: 'onboarding',
 		target: email,
+		phone,
 		redirectTo: postVerificationRedirectTo,
 	})
 
@@ -158,6 +165,19 @@ export default function Signup({actionData}: Route.ComponentProps) {
 								children: 'Email',
 							}}
 							errors={fields.email.errors}
+						/>
+						<Field
+							inputProps={{
+								...getInputProps(fields.phone, {type: 'text'}),
+								autoFocus: true,
+								placeholder: 'Enter your phone number',
+								autoComplete: 'phone',
+							}}
+							labelProps={{
+								htmlFor: fields.email.id,
+								children: 'Phone',
+							}}
+							errors={fields.phone.errors}
 						/>
 						<input {...getInputProps(fields.redirectTo, {type: 'hidden'})} />
 						<ErrorList errors={form.errors} />

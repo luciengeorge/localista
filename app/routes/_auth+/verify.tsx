@@ -86,16 +86,19 @@ export function getRedirectToUrl({
 	request,
 	type,
 	target,
+	phone,
 	redirectTo,
 }: {
 	request: Request
 	type: VerificationTypes
 	target: string
+	phone: string
 	redirectTo?: string
 }) {
 	const redirectToUrl = new URL(`${getDomainUrl(request)}/verify`)
 	redirectToUrl.searchParams.set(TYPE_QUERY_PARAM, type)
 	redirectToUrl.searchParams.set(TARGET_QUERY_PARAM, target)
+	redirectToUrl.searchParams.set('phone', phone)
 	if (redirectTo) {
 		redirectToUrl.searchParams.set(REDIRECT_TO_QUERY_PARAM, redirectTo)
 	}
@@ -108,6 +111,7 @@ export const prepareVerification = serverOnly$(
 		request,
 		type,
 		target,
+		phone,
 		redirectTo: postVerificationRedirectTo,
 		clientId,
 	}: {
@@ -115,6 +119,7 @@ export const prepareVerification = serverOnly$(
 		request: Request
 		type: VerificationTypes
 		target: string
+		phone: string
 		redirectTo?: string
 		clientId?: string
 	}) => {
@@ -122,9 +127,11 @@ export const prepareVerification = serverOnly$(
 			request,
 			type,
 			target,
+			phone,
 			redirectTo: postVerificationRedirectTo,
 		})
 		const redirectTo = new URL(verifyUrl.toString())
+		console.log('prepareVerification redirect', verifyUrl)
 
 		const {otp, ...verificationConfig} = generateTOTP({
 			algorithm: 'SHA256',
@@ -298,12 +305,15 @@ export async function loader({request}: Route.LoaderArgs) {
 	const params = new URL(request.url).searchParams
 	const type = params.get('type')
 	const target = params.get('target')
+	const phone = params.get('phone')
 
 	if (
 		typeof type !== 'string' ||
 		!type ||
 		typeof target !== 'string' ||
-		!target
+		!target ||
+		typeof phone !== 'string' ||
+		!phone
 	) {
 		throw await redirectWithToast('/signup', {
 			description: 'Invalid verification link',
@@ -338,6 +348,7 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 	const isPending = useIsPending()
 	const isLoading = useSpinDelay(isPending)
 	const target = searchParams.get(TARGET_QUERY_PARAM) ?? ''
+	const phone = searchParams.get('phone') ?? ''
 	const [form, fields] = useForm({
 		id: 'verify-form',
 		constraint: getZodConstraint(VerifySchema),
@@ -348,6 +359,7 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 		defaultValue: {
 			[CODE_QUERY_PARAM]: searchParams.get(CODE_QUERY_PARAM) ?? '',
 			[TARGET_QUERY_PARAM]: target,
+			phone,
 			[TYPE_QUERY_PARAM]: searchParams.get(TYPE_QUERY_PARAM) ?? '',
 		},
 	})
@@ -418,6 +430,7 @@ export default function Verify({loaderData, actionData}: Route.ComponentProps) {
 					<input
 						{...getInputProps(fields[TARGET_QUERY_PARAM], {type: 'hidden'})}
 					/>
+					<input {...getInputProps(fields.phone, {type: 'hidden'})} />
 					<input
 						{...getInputProps(fields[TYPE_QUERY_PARAM], {type: 'hidden'})}
 					/>

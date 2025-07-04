@@ -5,6 +5,7 @@ import {redirectWithToast} from './toast.server.ts'
 export const ONBOARDING_EMAIL_SESSION_KEY = 'onboardingEmail'
 export const ONBOARDING_CLIENT_ID_SESSION_KEY = 'onboardingClientId'
 export const ONBOARDING_VERIFICATION_ID_SESSION_KEY = 'onboardingVerificationId'
+export const ONBOARDING_PHONE_SESSION_KEY = 'onboardingPhone'
 
 export const verifySessionStorage = createCookieSessionStorage({
 	cookie: {

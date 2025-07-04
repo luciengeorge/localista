@@ -15,6 +15,7 @@ import {redirectWithToast} from '@/utils/cookies/toast.server.ts'
 import {
 	ONBOARDING_CLIENT_ID_SESSION_KEY,
 	ONBOARDING_EMAIL_SESSION_KEY,
+	ONBOARDING_PHONE_SESSION_KEY,
 	ONBOARDING_VERIFICATION_ID_SESSION_KEY,
 	verifySessionStorage,
 } from '@/utils/cookies/verify.server.ts'
@@ -99,6 +100,7 @@ export const handleVerification = serverOnly$(
 			request.headers.get('cookie'),
 		)
 		verifySession.set(ONBOARDING_EMAIL_SESSION_KEY, submission.value.target)
+		verifySession.set(ONBOARDING_PHONE_SESSION_KEY, submission.value.phone)
 		verifySession.set(ONBOARDING_CLIENT_ID_SESSION_KEY, clientId)
 		verifySession.set(ONBOARDING_VERIFICATION_ID_SESSION_KEY, verificationId)
 		return redirect('/onboarding', {
@@ -115,6 +117,7 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 		request.headers.get('cookie'),
 	)
 	const email = verifySession.get(ONBOARDING_EMAIL_SESSION_KEY)
+	const phone = verifySession.get(ONBOARDING_PHONE_SESSION_KEY)
 	const verificationId = verifySession.get(
 		ONBOARDING_VERIFICATION_ID_SESSION_KEY,
 	)
@@ -130,11 +133,11 @@ const requireOnboardingInfo = serverOnly$(async (request: Request) => {
 		})
 	}
 	const clientId = verifySession.get(ONBOARDING_CLIENT_ID_SESSION_KEY)
-	return {email, clientId, verificationId}
+	return {email, phone, clientId, verificationId}
 })
 
 export async function loader({request}: Route.LoaderArgs) {
-	const {email, clientId, verificationId} =
+	const {email, phone, clientId, verificationId} =
 		await requireOnboardingInfo!(request)
 
 	const client = clientId
@@ -162,11 +165,11 @@ export async function loader({request}: Route.LoaderArgs) {
 		})
 	}
 
-	return {email, client, verification}
+	return {email, phone, client, verification}
 }
 
 export async function action({request}: Route.ActionArgs) {
-	const {email, clientId} = await requireOnboardingInfo!(request)
+	const {email, phone, clientId} = await requireOnboardingInfo!(request)
 	const formData = await validatePostRequest(request)
 	const requestCookie = request.headers.get('cookie')
 
@@ -230,6 +233,7 @@ export async function action({request}: Route.ActionArgs) {
 			const session = await signup({
 				data,
 				email,
+				phone,
 				clientId,
 				verificationId: data.verificationId,
 			})
