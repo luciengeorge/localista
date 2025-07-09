@@ -41,6 +41,7 @@ import {
 import {
 	Channel,
 	ReviewStatus,
+	Rsvp,
 	type CustomField,
 	type CustomFieldDataType,
 } from '@prisma/client'
@@ -490,6 +491,7 @@ export async function action({request}: Route.ActionArgs) {
 								eventId,
 								contactId: dbContact.id,
 								channel: Channel.EMAIL,
+								rsvp: rsvpAuto ? Rsvp.YES : undefined,
 								reviewStatus: ReviewStatus.APPROVED,
 								reviewedAt: new Date(),
 								reviewedById: user.id,
