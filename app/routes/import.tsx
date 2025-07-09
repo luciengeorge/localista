@@ -406,7 +406,9 @@ export async function action({request}: Route.ActionArgs) {
 						phone,
 						description,
 						instagramHandle,
-						birthdate,
+						birthdate: birthdate
+							? new Date(birthdate).toLocaleString()
+							: undefined,
 						companyPosition,
 						linkedinProfileUrl,
 					}
@@ -491,7 +493,7 @@ export async function action({request}: Route.ActionArgs) {
 								eventId,
 								contactId: dbContact.id,
 								channel: Channel.EMAIL,
-								...(rsvpAuto ? {rsvp: Rsvp.YES} : {}),
+								rsvp: rsvpAuto ? Rsvp.YES : undefined,
 								reviewStatus: ReviewStatus.APPROVED,
 								reviewedAt: new Date(),
 								reviewedById: user.id,
@@ -500,9 +502,9 @@ export async function action({request}: Route.ActionArgs) {
 						})
 					}
 
-					const parsedCustomFields = mappedCustomFields.map(cf =>
-						CustomFieldDataSchema.parse(cf),
-					)
+					const parsedCustomFields = mappedCustomFields.map(cf => {
+						return CustomFieldDataSchema.parse(cf)
+					})
 					upsertCustomFieldsArgs.push({
 						customFields: parsedCustomFields || [],
 						clientId: client.id,
@@ -514,6 +516,7 @@ export async function action({request}: Route.ActionArgs) {
 		}
 	} catch (e) {
 		captureException(e)
+		console.error('Error importing contacts:', e)
 		throw await redirectWithToast(`./?${searchParams.toString()}`, {
 			status: 'error',
 			title: 'Failed to import contacts',

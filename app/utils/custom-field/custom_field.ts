@@ -78,17 +78,19 @@ export function getSelectCustomFieldValues(
 			...customFields
 		} = contact
 
-		Object.entries(customFields).forEach(([fieldName, field]) => {
-			const parsedField = FieldSchema.parse(field)
-			if (parsedField.datatype === 'SELECT') {
-				if (!selectFieldValues.has(fieldName)) {
-					selectFieldValues.set(fieldName, new Set())
+		Object.entries(customFields)
+			.filter(([_fieldName, field]) => typeof field !== 'string')
+			.forEach(([fieldName, field]) => {
+				const parsedField = FieldSchema.parse(field)
+				if (parsedField.datatype === 'SELECT') {
+					if (!selectFieldValues.has(fieldName)) {
+						selectFieldValues.set(fieldName, new Set())
+					}
+					if (parsedField.value) {
+						selectFieldValues.get(fieldName)?.add(parsedField.value)
+					}
 				}
-				if (parsedField.value) {
-					selectFieldValues.get(fieldName)?.add(parsedField.value)
-				}
-			}
-		})
+			})
 	})
 
 	return selectFieldValues
