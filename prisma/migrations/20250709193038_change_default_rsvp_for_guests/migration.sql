@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Guest" ALTER COLUMN "rsvp" SET DEFAULT 'PENDING';
