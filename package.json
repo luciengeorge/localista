@@ -242,7 +242,7 @@
     "@vercel/react-router": "^1.1.0",
     "autoprefixer": "^10.4.21",
     "bufferutil": "^4.0.9",
-    "cssnano": "^6.1.2",
+    "cssnano": "^7.1.1",
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-import-resolver-node": "^0.3.9",
