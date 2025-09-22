@@ -145,7 +145,7 @@
     "execa": "^9.5.2",
     "fs-extra": "^11.2.0",
     "get-port": "^7.1.0",
-    "googleapis": "^146.0.0",
+    "googleapis": "^160.0.0",
     "graceful-fs": "^4.2.11",
     "helmet": "^7.1.0",
     "html-to-text": "^9.0.5",
